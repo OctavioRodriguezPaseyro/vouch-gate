@@ -24,21 +24,22 @@ Start with **10 representative PRs**, not 25. Expand only if the first batch is 
 
 ## Metrics
 
-| Metric                | Definition                                                                       |
-| --------------------- | -------------------------------------------------------------------------------- |
-| Gate pass rate        | PRs where `vouch gate` passes / PRs run                                          |
-| False positive rate   | Blocked PRs that a human reviewer judges correct / blocked PRs                   |
-| False negative rate   | PRs the gate passes but a human reviewer judges incorrect / passed PRs           |
-| Review time           | Time from “ready for review” to substantive approval, plus active review minutes |
-| Escaped defects       | Defects found in a sampled post-merge audit within 14 days, by severity          |
-| Agent pre-PR fix rate | Gate failures the agent fixes before requesting review / gate failures           |
-| Waiver rate           | Claims waived / claims run                                                       |
-| Decision change       | PRs where the evidence changed the reviewer's decision or confidence             |
-| Counterfactual        | What would likely have happened without Vouch, judged by the reviewer            |
-| Tests would catch     | PRs with a known issue where existing tests/CI would likely have caught it       |
-| Vouch-added signal    | PRs where the reviewer reports information they did not already have             |
+| Metric                | Definition                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| Gate pass rate        | PRs where `vouch gate` passes / PRs run                                                |
+| Claim false positive  | Blocked PRs where a claim failed but the change was correct / PRs where a claim failed |
+| Policy friction       | Blocked PRs where only a policy check blocked a correct change / PRs run               |
+| False negative rate   | PRs the gate passes but a human reviewer judges incorrect / passed PRs                 |
+| Review time           | Time from “ready for review” to substantive approval, plus active review minutes       |
+| Escaped defects       | Defects found in a sampled post-merge audit within 14 days, by severity                |
+| Agent pre-PR fix rate | Gate failures the agent fixes before requesting review / gate failures                 |
+| Waiver rate           | Claims waived / claims run                                                             |
+| Decision change       | PRs where the evidence changed the reviewer's decision or confidence                   |
+| Counterfactual        | What would likely have happened without Vouch, judged by the reviewer                  |
+| Tests would catch     | PRs with a known issue where existing tests/CI would likely have caught it             |
+| Vouch-added signal    | PRs where the reviewer reports information they did not already have                   |
 
-The false positive rate is not optional. Count **claim false positives** (a claim fails on a correct change) separately from **policy friction** (a scope or budget check blocks a correct change). Do not collapse them. If the gate blocks work that reviewers consider correct too often, teams will disable it or route around it.
+The claim false positive rate and the policy friction rate are not optional. Count **claim false positives** (a claim fails on a correct change) separately from **policy friction** (a scope or budget check blocks a correct change). Do not collapse them. If the gate blocks work that reviewers consider correct too often, teams will disable it or route around it.
 
 ## Result separation
 
@@ -113,7 +114,7 @@ Continue only if, after 10 representative PRs:
 
 - review time drops by at least 20% versus matched controls,
 - escaped defects do not increase,
-- the false positive rate is below 10–15%,
+- the claim false positive rate is below 10–15%, with policy friction reported separately,
 - at least half of the gate failures are fixed by the agent before review,
 - at least one case shows Vouch catching something tests or humans would likely have missed,
 - at least one case shows where Vouch did not help (recorded, not hidden).
