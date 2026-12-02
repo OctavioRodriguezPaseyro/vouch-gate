@@ -24,13 +24,13 @@ npm pack --dry-run
 
 ## Publish
 
-The repository has a `release` workflow that publishes on a published GitHub release, or manually via `workflow_dispatch`. It uses `NPM_TOKEN` with npm provenance (`id-token: write`). For the first publish, create a granular npm token and add it as a repository secret:
+The repository has a `release` workflow that publishes manually via `workflow_dispatch`. It uses `NPM_TOKEN` with npm provenance (`id-token: write`). For the first publish, create a granular npm token and add it as a repository secret:
 
 ```bash
 gh secret set NPM_TOKEN
 ```
 
-Then create the GitHub release (or run the workflow). You can also publish locally after `npm login`:
+Then run the workflow, and create/publish the GitHub release after the npm version is live. You can also publish locally after `npm login`:
 
 ```bash
 npm publish --provenance
