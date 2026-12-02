@@ -1,0 +1,4 @@
+{
+  "expectVerdict": "fail",
+  "expectCode": "BLOCKER_FAILED"
+}

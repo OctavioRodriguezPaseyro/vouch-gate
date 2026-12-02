@@ -1,0 +1,4 @@
+{
+  "mustContain": "configured",
+  "mustNotMatch": "calibrated:"
+}

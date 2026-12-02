@@ -1,0 +1,49 @@
+version: 1
+claims:
+  - id: GATE-FAIL-CLOSED
+    statement: "A blocker claim failure, an uncalibrated blocker, or a stale bundle always produces a gate failure; no pass verdict includes a blocker."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/gate-fail-closed.mjs"
+    timeout_seconds: 120
+    calibration:
+      good: .vouch/fixtures/gate-fail-closed/good.json
+      cases:
+        - name: wrong-expected-verdict
+          bad: .vouch/fixtures/gate-fail-closed/bad.json
+          expect:
+            code: GATE_FAIL_CLOSED_VIOLATION
+    tags: [meta, gate]
+
+  - id: VALIDATE-HONESTY
+    statement: "`vouch validate` reports calibration as configured, not as an executed result."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/validate-honesty.mjs"
+    timeout_seconds: 120
+    calibration:
+      good: .vouch/fixtures/validate-honesty/good.json
+      cases:
+        - name: wrong-output-expectation
+          bad: .vouch/fixtures/validate-honesty/bad.json
+          expect:
+            code: CALIBRATION_OVERCLAIM
+    tags: [meta, calibration]
+
+  - id: BUNDLE-INTEGRITY
+    statement: "`vouch verify` rejects a bundle whose contents no longer match the recorded hash."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/bundle-integrity.mjs"
+    timeout_seconds: 120
+    calibration:
+      good: .vouch/fixtures/bundle-integrity/good.json
+      cases:
+        - name: tamper-expected-accepted
+          bad: .vouch/fixtures/bundle-integrity/bad.json
+          expect:
+            code: BUNDLE_TAMPER_REJECTED
+    tags: [meta, evidence]

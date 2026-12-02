@@ -1,0 +1,47 @@
+version: 1
+task: VOUCH-SELF
+title: "Vouch self-check: gate, calibration honesty, bundle integrity"
+scope:
+  allow:
+    - "src/**"
+    - "tests/**"
+    - "docs/**"
+    - "schema/**"
+    - "bench/**"
+    - "examples/**"
+    - "adr/**"
+    - "scripts/**"
+    - "rfcs/**"
+    - ".github/**"
+    - "action.yml"
+    - "README.md"
+    - "CHANGELOG.md"
+    - "package.json"
+    - "package-lock.json"
+    - "tsconfig.json"
+    - "tsup.config.ts"
+    - "vitest.config.ts"
+    - "eslint.config.js"
+    - "Makefile"
+    - "SECURITY.md"
+    - "CONTRIBUTING.md"
+    - "GOVERNANCE.md"
+    - "CODE_OF_CONDUCT.md"
+    - "LICENSE"
+    - "RELEASING.md"
+  deny:
+    - ".vouch/**"
+    - ".github/workflows/**"
+claims:
+  - GATE-FAIL-CLOSED
+  - VALIDATE-HONESTY
+  - BUNDLE-INTEGRITY
+assumptions:
+  - "The checks exercise the built CLI; the workflow builds before running."
+  - "The first self-check commit is reviewed by the human owner; after that, the gate runs on PRs."
+not_covered:
+  - "Workflow tampering, branch protection, and malicious checks are outside the gate."
+  - "The gate cannot protect its own implementation; CODEOWNERS and branch protection are required."
+trusted_base:
+  - ".vouch configuration and fixtures."
+rollback: "Revert the commit; no data migration is involved."

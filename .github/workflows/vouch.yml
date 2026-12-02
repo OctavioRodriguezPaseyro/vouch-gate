@@ -1,0 +1,41 @@
+name: vouch
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  vouch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: node dist/cli.js validate
+      - run: node dist/cli.js run --base "origin/${{ github.base_ref }}"
+      - run: node dist/cli.js gate
+
+      - name: Generate review
+        if: always()
+        run: node dist/cli.js review --out .vouch/REVIEW.md
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vouch-evidence
+          path: |
+            .vouch/evidence.json
+            .vouch/gate.json
+            .vouch/REVIEW.md

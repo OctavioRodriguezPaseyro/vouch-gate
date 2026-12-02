@@ -1,0 +1,9 @@
+# Human-owned trust base.
+#
+# CODEOWNERS is only a signal unless branch protection requires review from the
+# owner. The gate cannot protect its own implementation or the workflow from
+# someone who can edit them.
+
+/.vouch/ @OctavioRodriguezPaseyro
+/src/core/ @OctavioRodriguezPaseyro
+/.github/workflows/ @OctavioRodriguezPaseyro
