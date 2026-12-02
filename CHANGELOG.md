@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `vouch validate` reports calibration as configured, not executed. A claim with a calibration block was being called "calibrated" before any check ran; only `vouch run` knows the result.
+
 ### Added
 
 - Stable `code` in check results and `expect.code` in calibration cases.

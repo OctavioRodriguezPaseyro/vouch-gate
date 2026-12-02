@@ -35,9 +35,9 @@ Expected:
 
 ```
 Vouch configuration is valid.
-  claims:     1
-  selected:   1
-  calibrated: 1
+  claims:      1
+  selected:    1
+  calibration: 1 configured (run `vouch run` to execute)
 ```
 
 ## 4. Commit and run

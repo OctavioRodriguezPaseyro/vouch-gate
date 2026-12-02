@@ -18,14 +18,16 @@ export function validateCommand(options: ConfigOptions = {}): number {
   }
 
   const selected = new Set(config.changeFile.claims);
-  const calibrated = config.claimsFile.claims.filter(
+  const withCalibration = config.claimsFile.claims.filter(
     (claim) => claim.calibration !== undefined,
   ).length;
 
   console.log(pc.green("Vouch configuration is valid."));
-  console.log(`  claims:     ${config.claimsFile.claims.length}`);
-  console.log(`  selected:   ${selected.size}`);
-  console.log(`  calibrated: ${calibrated}`);
-  console.log(`  scope:      ${config.changeFile.scope.allow.join(", ")}`);
+  console.log(`  claims:      ${config.claimsFile.claims.length}`);
+  console.log(`  selected:    ${selected.size}`);
+  console.log(
+    `  calibration: ${withCalibration} configured (run \`vouch run\` to execute)`,
+  );
+  console.log(`  scope:       ${config.changeFile.scope.allow.join(", ")}`);
   return 0;
 }
