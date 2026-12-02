@@ -14,6 +14,10 @@ Three questions:
 
 The third question is the one that can justify the product.
 
+The pilot is **prospective**: the claims and the Vouch commit are frozen before the
+PRs. A claim introduced in the same PR is not a regression claim. Retrospective
+audits are not detection evidence.
+
 We also observe, without scoring, whether the reviewer can explain the claim, the
 evidence, and its limits. That is a separate question from whether the gate passes;
 see [`background.md`](background.md).

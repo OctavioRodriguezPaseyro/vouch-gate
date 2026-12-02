@@ -26,6 +26,7 @@ The pilot is only useful if the result is believable, including when it is negat
 ## What we will not claim
 
 - That Vouch detected a regression if the claim only failed on the pre-PR tree.
+- That a retrospective census is a detection rate.
 - That a policy block is a claim failure.
 - That Vouch improves review decisions or reviewer understanding without the reviewer data.
 - That external research validates Vouch.

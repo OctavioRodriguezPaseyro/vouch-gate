@@ -22,6 +22,39 @@ Start with **10 representative PRs**, not 25. Expand only if the first batch is 
   - at least one PR where Vouch does not help.
 - Do not cherry-pick only successful runs. Record the cases where the gate was ignored, bypassed, or wrong.
 
+## Prospective evaluation
+
+A retrospective audit is not detection evidence. For the prospective run:
+
+1. Pick an external repository and team.
+2. Define two or three claims with the team.
+3. Calibrate them against good and bad cases before any pilot PR.
+4. Freeze the claims and the Vouch commit.
+5. Evaluate the next 10–20 PRs without changing the contract.
+6. Record the gate verdict before the reviewer sees it.
+
+The event to look for is:
+
+```text
+pre:  claims=pass, calibration=calibrated
+post: claims=fail, calibration=calibrated
+```
+
+Then ask the reviewer whether the failure was correct and useful. One case is a
+case study, not an efficacy estimate.
+
+## Claim applicability
+
+Only evaluate a claim on PRs where the claim exists at the base. A claim
+introduced in the same PR is not a regression claim; it is a new claim that can
+be evaluated on the post-PR tree only. Do not apply a recent claim to older PRs
+and count the result as a violation.
+
+Until Vouch has a first-class `not_applicable` state (see
+[`rfcs/0001-claim-applicability.md`](../rfcs/0001-claim-applicability.md)), record
+it manually and exclude it from detection counts. A claim that cannot run is
+`error`, not `fail`.
+
 ## Metrics
 
 | Metric                | Definition                                                                             |
@@ -43,22 +76,26 @@ The claim false positive rate and the policy friction rate are not optional. Cou
 
 ## Result separation
 
-Record three results separately for each PR:
+Record these results separately for each PR:
 
 - `claims_result`: pass or fail. A claim failure means the evidence did not satisfy the claim.
 - `calibration_result`: `calibrated`, `uncalibrated`, `unverified`, or `error`. `unverified` means the bad case failed, but not with the expected code.
 - `policy_result`: pass or blocked. Scope, budget, stale evidence, and a dirty worktree are policy results.
+- `not_applicable`: the claim did not exist at the base. Record it manually until the schema supports it; it is neither a pass nor a failure.
 
-The overall `gate_verdict` is the conjunction. A policy block is not a claim failure, and a claim failure is not evidence that the change is wrong until a human confirms it.
+Record the pre-PR and post-PR results separately. The overall `gate_verdict` is
+the conjunction. A policy block is not a claim failure, and a claim failure is
+not evidence that the change is wrong until a human confirms it.
 
 ## Pilot setup
 
 1. Pick one repository, one team, and three claims. Do not start with a catalog rewrite.
 2. Name a human owner for the claims/checks and a separate reviewer for the PRs.
 3. Record five matched control PRs before enabling Vouch.
-4. Run ten PRs. Fill one CSV row per PR, including the cases where Vouch is wrong or ignored.
-5. Interview the reviewer: did the evidence change a decision, reduce work, or add ceremony?
-6. Publish an anonymized CSV and a short note, including the negative cases.
+4. Calibrate the claims before the first pilot PR and freeze the claims and the Vouch commit.
+5. Run ten PRs. Record the gate verdict before the reviewer sees it. Fill one CSV row per PR, including the cases where Vouch is wrong or ignored.
+6. Interview the reviewer: did the evidence change a decision, reduce work, or add ceremony?
+7. Publish an anonymized CSV and a short note, including the negative cases.
 
 The pilot fails honestly if the team disables the gate, ignores the review, or routes around it. Record that outcome; it is data.
 
@@ -90,10 +127,9 @@ Fields:
 - `vouch_version`, `vouch_commit` — the evaluator version used for this result
 - `change_type` — feature, fix, data, docs, infra, dependency
 - `claims` — comma-separated claim IDs
-- `claims_result` — `pass` or `fail`
-- `calibration_result` — `calibrated`, `uncalibrated`, `unverified`, `error`, or `none`
-- `policy_result` — `pass` or `blocked`
-- `gate_verdict` — `pass` or `block`
+- `pre_gate_verdict`, `pre_claims_result`, `pre_calibration_result`, `pre_policy_result` — the pre-PR tree
+- `claims_result`, `calibration_result`, `policy_result` — the post-PR tree
+- `gate_verdict` — the post-PR gate result (`pass` or `block`)
 - `gate_reasons` — codes, comma-separated
 - `reviewer_verdict` — `correct`, `incorrect`, or `uncertain`
 - `review_minutes` — active human review time
