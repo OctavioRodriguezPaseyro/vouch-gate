@@ -1,0 +1,73 @@
+name: Vouch
+description: Run claims, gate the evidence, write a review, and comment on the pull request.
+inputs:
+  version:
+    description: vouch-gate version to run
+    required: false
+    default: "0.2.0"
+  review-path:
+    description: Where to write the generated review
+    required: false
+    default: .vouch/REVIEW.md
+  comment:
+    description: Post or update the review as a PR comment
+    required: false
+    default: "true"
+  upload-artifact:
+    description: Upload the evidence bundle and artifacts
+    required: false
+    default: "true"
+  install-command:
+    description: Optional project install command, for example `npm ci`
+    required: false
+    default: ""
+  base:
+    description: Base ref for the diff; leave empty to auto-detect
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Install project dependencies
+      if: inputs.install-command != ''
+      shell: bash
+      run: ${{ inputs.install-command }}
+    - name: Install Vouch
+      shell: bash
+      run: npm install -g vouch-gate@${{ inputs.version }}
+    - name: Check claim sources
+      shell: bash
+      run: vouch claims check --selected
+    - name: Run claims
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.base }}" ]; then
+          vouch run --base "${{ inputs.base }}"
+        else
+          vouch run
+        fi
+    - name: Gate evidence
+      shell: bash
+      run: vouch gate
+    - name: Write review
+      if: always()
+      shell: bash
+      run: vouch review --out "${{ inputs.review-path }}"
+    - name: Add review to the job summary
+      if: always()
+      shell: bash
+      run: cat "${{ inputs.review-path }}" >> "$GITHUB_STEP_SUMMARY"
+    - name: Comment on pull request
+      if: always() && inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: gh pr comment "$PR_NUMBER" --body-file "${{ inputs.review-path }}" --edit-last --create-if-none
+    - name: Upload evidence
+      if: always() && inputs.upload-artifact == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: vouch-evidence
+        path: .vouch/artifacts
+        if-no-files-found: ignore

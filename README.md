@@ -1,0 +1,229 @@
+# Vouch
+
+**Proof-carrying pull requests for agent-written code and data.**
+
+Agents can generate changes faster than humans can review them. Vouch makes every pull request arrive with a **claim/evidence bundle**: what the change claims, which checks decided it, what was assumed, what is not covered, and what the reviewer still has to decide.
+
+Vouch is not a theorem prover and not an LLM judge. It is the evidence layer between “the tests pass” and “a human can vouch for this.”
+
+> Working name: **Vouch**. The CLI is `vouch`; the npm package is `vouch-gate` because `vouch` and `vouch-cli` were already taken on npm.
+
+---
+
+## The idea
+
+A test answers one question: did this command exit zero?
+
+A claim answers a better one: **what is now justified, and by what evidence?**
+
+```
+claim catalog  →  change selection  →  checks  →  evidence bundle  →  gate  →  review
+   (human)           (agent)          (any)         (machine)        (policy)  (human)
+```
+
+- **Claims and task scope are human-owned.** They live in `.vouch/claims.yaml` and `.vouch/change.yaml`, protected by CODEOWNERS. The human selects the claims and the allowed paths; the agent implements against them. It cannot rewrite the theorem or widen its own scope.
+- **Checks are language-agnostic.** Any executable can be a check. It receives `VOUCH_*` environment variables and returns JSON.
+- **Calibration checks the check.** A blocker check declares a good fixture and a bad fixture. It must pass the good one and fail the bad one. A check that cannot fail is not a check.
+- **The gate fails closed.** Blockers, scope, diff budget, evidence freshness, claim removals and downgrades, and calibration are enforced.
+- **The review is generated.** The reviewer reads one page of evidence and residual decisions, not a 2,000-line diff.
+
+---
+
+## Does it work?
+
+A first synthetic benchmark lives in [`bench/`](bench/). It applies 17 changes to a small sandbox and compares a tests-only gate with Vouch:
+
+| Gate       | Unsafe blocked | Unsafe merged | Safe merged | Safe blocked | Accuracy |
+| ---------- | -------------: | ------------: | ----------: | -----------: | -------: |
+| Tests-only |              1 |            10 |           6 |            0 |    41.2% |
+| Vouch      |             11 |             0 |           4 |            2 |    88.2% |
+
+Vouch caught all 11 unsafe changes, including data-integrity failures, a report-rounding bug, a test-fitting change where the agent updated the test to match the bug, an out-of-scope secrets edit, claim weakening, claim removal, check tampering, and stale evidence.
+
+It also blocked two safe changes: a docs edit outside the declared scope, and a public refactor that broke a human-owned check’s import. That is the tradeoff: more detection, more friction.
+
+A small [agent-loop experiment](bench/agent-loop.md) tested the process, not just the gate. With two tasks and the same agent:
+
+- **Baseline:** 2/2 changes passed the tests but violated a claim. One rounded the report total and updated the test to match; the other created an out-of-scope root README.
+- **Vouch:** 0/2 unsafe changes reached the tree. One task was completed in scope; the other stopped and escalated the claim conflict instead of weakening it.
+
+These benchmarks are synthetic and deliberately favorable to Vouch; see [`bench/README.md`](bench/README.md) and [`bench/agent-loop.md`](bench/agent-loop.md) for the limitations. The real test is ten dogfooded PRs with review time and escaped defects.
+
+---
+
+## Quickstart (from source)
+
+Vouch is pre-release. Build it locally for now:
+
+```bash
+git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git
+cd vouch
+npm install
+npm run build
+npm link          # makes the `vouch` command available
+
+mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
+git init
+vouch init
+vouch validate
+git add -A && git commit -m "init vouch"
+vouch run
+vouch gate
+vouch review --out .vouch/REVIEW.md
+```
+
+`vouch init` creates:
+
+```
+.vouch/
+  claims.yaml          # human-owned claim catalog
+  change.yaml          # human-owned task, claims, and scope
+  policy.yaml          # gate policy
+  checks/              # check scripts
+  fixtures/            # good/bad calibration data
+  .gitignore
+.github/workflows/vouch.yml
+```
+
+Edit `claims.yaml` and `change.yaml` as the human owner, then run the loop again. The generated check is a working example; replace it with a check that reads your real data.
+
+---
+
+## What a claim looks like
+
+```yaml
+version: 1
+claims:
+  - id: ID-TIME-002
+    statement: "Every role date has a declared precision."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/date-precision.mjs"
+    timeout_seconds: 120
+    calibration:
+      good: .vouch/fixtures/time/good.json
+      bad: .vouch/fixtures/time/bad.json
+    artifacts:
+      - report.json
+    tags: [identity, time]
+```
+
+`always_run` claims are the regression set. Every PR runs them, even if the agent does not select them.
+
+The per-PR file is small:
+
+```yaml
+version: 1
+task: PS-123
+title: "Fix role period precision"
+scope:
+  allow:
+    - "src/identity/**"
+    - "tests/identity/**"
+  deny:
+    - "src/billing/**"
+claims:
+  - ID-TIME-002
+```
+
+---
+
+## Already have tests and ADRs?
+
+Do not write a second catalog. Compile one:
+
+```bash
+vouch claims import \
+  --catalog docs/checks.md \
+  --adr docs/adr \
+  --tests __tests__ \
+  --runner jest
+```
+
+Three sources feed the lock:
+
+- a Markdown check table (IDs, severities, descriptions),
+- structured ADR blocks (`<!-- vouch:claim ... -->`),
+- `@vouch` annotations on existing tests.
+
+The generated `.vouch/claims.yaml` records a SHA-256 for each source. If an agent edits the test or the ADR to fit the code, the gate fails with `STALE_CLAIM_SOURCE` until the lock is regenerated and reviewed. See [`docs/claims.md`](docs/claims.md) and the runnable [`examples/lean`](examples/lean/).
+
+## Check protocol
+
+A check can be a shell command, a test runner, a SQL query, or a small script. Vouch sets:
+
+| Variable             | Meaning                                            |
+| -------------------- | -------------------------------------------------- |
+| `VOUCH_CLAIM_ID`     | Claim being checked                                |
+| `VOUCH_COMMIT`       | Head commit                                        |
+| `VOUCH_BASE`         | Base commit                                        |
+| `VOUCH_REPO_ROOT`    | Repository root                                    |
+| `VOUCH_ARTIFACT_DIR` | Where to write artifacts                           |
+| `VOUCH_RESULT_FILE`  | Where to write the JSON result                     |
+| `VOUCH_MODE`         | `normal`, `calibration_good`, or `calibration_bad` |
+| `VOUCH_FIXTURE`      | Fixture path during calibration                    |
+
+A check returns:
+
+```json
+{
+  "status": "pass",
+  "summary": "1,234 rows checked; 0 missing precision",
+  "details": { "checked": 1234, "failures": [] },
+  "artifacts": ["report.json"],
+  "metrics": { "checked": 1234, "failed": 0 }
+}
+```
+
+If no JSON is produced, Vouch falls back to the exit code: `0` pass, `1` fail, `2` error, `3` not applicable. If JSON and exit code disagree, the result is an error, never a pass.
+
+---
+
+## Commands
+
+| Command               | Purpose                                                 |
+| --------------------- | ------------------------------------------------------- |
+| `vouch init`          | Scaffold `.vouch/` and a GitHub Actions workflow        |
+| `vouch claims import` | Compile a claim lock from a catalog, ADRs, and tests    |
+| `vouch claims check`  | Verify the lock and its source hashes                   |
+| `vouch validate`      | Validate claims, change selection, policy, and fixtures |
+| `vouch run`           | Run selected claims and write `.vouch/evidence.json`    |
+| `vouch gate`          | Evaluate policy; exit 1 if the evidence is insufficient |
+| `vouch review`        | Render `REVIEW.md` from the bundle and gate result      |
+| `vouch verify`        | Verify bundle hashes, artifacts, and commit binding     |
+
+Exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle.
+
+---
+
+## What this is not
+
+- Not formal verification of your business logic.
+- Not an LLM that decides whether a PR is safe.
+- Not a hosted dashboard or a compliance certificate.
+- Not a replacement for tests, code review, or human judgment.
+
+Vouch proves **consistency with declared claims and sources**. The trusted base — source documents, metric definitions, legal review, human sign-off — is where business judgment enters. The goal is to make that base small, explicit, and auditable.
+
+---
+
+## Examples
+
+- [`examples/reconciliation`](examples/reconciliation/) — a runnable “report total equals source total” claim with good/bad calibration fixtures.
+
+## Status
+
+`v0.2.1` adds compiled claims: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
+
+A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
+
+See [`docs/roadmap.md`](docs/roadmap.md) for the path to v1.0.
+
+---
+
+## Contributing
+
+Vouch is Apache-2.0 and uses the DCO, not a CLA. See [`CONTRIBUTING.md`](CONTRIBUTING.md). Security reports: [`SECURITY.md`](SECURITY.md).
+
+The project is intended to be neutral infrastructure. It should not depend on any single company’s workflow, model provider, or hosting platform.

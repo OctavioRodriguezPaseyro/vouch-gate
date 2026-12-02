@@ -1,0 +1,18 @@
+# Human-owned task declaration. The agent reads this file;
+# it does not edit the scope or the selected claims.
+version: 1
+task: REPORT-1
+title: "Reconcile the dashboard total to the source snapshot"
+scope:
+  allow:
+    - "src/**"
+  deny: []
+claims:
+  - REPORT-TOTAL-001
+assumptions:
+  - "The source snapshot is complete for the selected period."
+not_covered:
+  - "Late-arriving source rows after the snapshot."
+trusted_base:
+  - "Source snapshot exported at 2026-12-01T00:00:00Z."
+rollback: "Revert the report query; no data is mutated."

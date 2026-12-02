@@ -1,0 +1,126 @@
+# Gate rules
+
+The gate is a policy evaluation over an evidence bundle. It does not run checks. This separation lets a reviewer re-evaluate a bundle under a different policy without re-running anything.
+
+## Default policy
+
+```yaml
+version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: true
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+  require_label: "vouch/allow-claim-change"
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+```
+
+## Rules
+
+### Blocker results
+
+Every claim whose severity is in `require.severities` must have `status: pass`. A `fail`, `error`, or `not_applicable` blocks.
+
+### Regression set
+
+Every `always_run: true` claim must be present in the bundle. An agent cannot deselect it: `change.yaml` is human-owned, and the gate reads the scope and selection from that file.
+
+### Scope
+
+Every changed file must match `scope.allow` and must not match `scope.deny`. Deny wins.
+
+The catalog, checks, fixtures, and policy are normally outside the allowed scope for a feature PR. That is deliberate: the agent cannot rewrite the theorem.
+
+The gate also fails with `PROTECTED_SCOPE` if a scope pattern would match any trust-base path, even if the pattern is broad enough to hide the violation (for example `**`).
+
+### Budget
+
+The change must stay within `max_files` and `max_changed_lines`. Small changes are easier to review and less likely to hide a regression.
+
+### Freshness
+
+- `bundle.commit` must equal `HEAD`.
+- `bundle.base` must be an ancestor of `HEAD`.
+- The bundle must be younger than `max_bundle_age_hours`.
+
+A stale bundle is a failed gate, not a warning. The catalog and task declaration must also match the hashes recorded in the bundle; if either changed after `run`, the gate fails with `STALE_CATALOG` or `STALE_CHANGE_FILE`.
+
+### Calibration
+
+For required severities, the claim must declare calibration and the calibration must be `calibrated` (good passes, bad fails). A missing calibration is `UNCALIBRATED_CHECK`.
+
+### Human ownership
+
+Blockers must be `owner: human` by default. This is the separation between the agent that writes the proof and the human who writes the theorem.
+
+### Change file
+
+`change.yaml` is the human-owned task declaration. If it differs from the base commit, the gate fails with `CHANGE_FILE_CHANGED` unless `claim_changes.allow_change_file` is explicitly enabled. A feature PR must not widen its own scope.
+
+Task-setup PRs that change the declaration are a separate, human-reviewed operation. Enable `allow_change_file` only for that policy, and turn it off again afterward.
+
+### Claim diff
+
+The gate compares the base catalog to the head catalog:
+
+| Change                         | Default               |
+| ------------------------------ | --------------------- |
+| Add a claim                    | allowed               |
+| Remove a claim                 | `CLAIM_REMOVED`       |
+| Lower severity                 | `CLAIM_DOWNGRADED`    |
+| Change statement               | `CLAIM_CHANGED`       |
+| Change a blocker check command | `CHECK_CHANGED`       |
+| Remove calibration             | `CALIBRATION_REMOVED` |
+
+This is the rule that stops an agent from “fixing” a red gate by deleting the red claim.
+
+### Claim sources
+
+If a selected claim records a `source` or `statement_source` hash, the gate verifies it. A changed test, catalog, or ADR fails with `STALE_CLAIM_SOURCE`; a missing file fails with `CLAIM_SOURCE_MISSING`. Regenerate the lock with `vouch claims import` and review the diff.
+
+This is the rule that stops an agent from weakening the test or the ADR that justifies a claim.
+
+### Artifacts
+
+Every declared artifact must exist and its hash must match. A missing artifact is `ARTIFACT_MISSING`.
+
+### Worktree
+
+A dirty worktree produces a warning. In CI, the worktree should be clean. Locally, commit before merging.
+
+## Gate result
+
+```json
+{
+  "verdict": "fail",
+  "reasons": [
+    {
+      "code": "SCOPE_VIOLATION",
+      "severity": "blocker",
+      "message": "README.md: outside the allowed scope"
+    }
+  ],
+  "checked_at": "2026-12-01T12:00:00Z",
+  "bundle_id": "sha256:..."
+}
+```
+
+Exit codes: `0` pass, `1` fail, `5` tampered or unverifiable bundle.
+
+## Waivers
+
+Waivers are planned for v0.2. A waiver must name the claim, give a reason, name an approver, and expire. It is recorded in the bundle and shown in the review. There are no silent skips.
+
+## Policy changes are claim changes
+
+Changing `policy.yaml` can weaken the gate. Treat it as a human-owned change, protect it with CODEOWNERS, and review it like code.

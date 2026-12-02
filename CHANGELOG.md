@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.2.1] - 2026-12-02
+
+### Changed
+
+- Reduced the production dependency tree to five direct packages with no transitive dependencies; removed `execa` in favor of a small internal process runner.
+- Anonymized the private-backend case study; removed project-specific examples and identifiers from the public documentation.
+- Requires Node 22+.
+- Fixed package `bin` and repository metadata for npm publishing.
+
+## [0.2.0] - 2026-12-02
+
+### Added
+
+- `vouch claims import` and `vouch claims check`: compile a claim lock from Markdown check tables, ADR blocks, and `@vouch` test annotations.
+- Source hashes for claim statements and checks; the gate fails with `STALE_CLAIM_SOURCE` when a test, catalog, or ADR changes after the lock.
+- ADR claim blocks (`<!-- vouch:claim ... -->`).
+- `vouch claims` command group and `--runner` inference for Jest, Vitest, node:test, and pytest.
+- Lean example at `examples/lean`: one catalog row, one annotated test, no standalone check script.
+- Composite GitHub Action with PR comment, job summary, and artifact upload.
+- `claims import` preserves manual claims that have no source hashes.
+- `claims check --selected` checks only the claims selected by `change.yaml`; the GitHub Action uses it.
+- `bench/private-backend-case-study.md`: measured comparison of a compiled pack vs a hand-written pack, with identifiers omitted.
+
+### Added
+
+- Initial `vouch` CLI: `init`, `validate`, `run`, `gate`, `review`, `verify`.
+- Claim catalog and per-PR change selection.
+- Language-agnostic check protocol with `VOUCH_*` environment variables.
+- Canonical evidence bundle with SHA-256, commit/base binding, and artifact hashes.
+- Calibration with good/bad fixtures.
+- Gate rules: blockers, always-run claims, scope, budget, freshness, human ownership, calibration, claim diff.
+- Generated `REVIEW.md`.
+- JSON Schemas for claims, change, policy, evidence, and gate results.
+- GitHub Actions workflow scaffold and composite action.
+- Documentation, ADRs, threat model, and examples.
+
+## [0.1.0] - TBD
+
+First public pre-release.

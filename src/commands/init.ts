@@ -1,0 +1,216 @@
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import pc from "picocolors";
+import { VouchError } from "../core/errors.js";
+import { VOUCH_DIR_NAME } from "../core/paths.js";
+
+export interface InitOptions {
+  cwd?: string;
+  force?: boolean;
+}
+
+const CLAIMS_YAML = `version: 1
+claims:
+  - id: EXAMPLE-001
+    statement: "Every example row has an id."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/required-fields.mjs"
+    timeout_seconds: 60
+    calibration:
+      good: .vouch/fixtures/good.json
+      bad: .vouch/fixtures/bad.json
+    artifacts:
+      - report.json
+    tags: [example]
+`;
+
+const CHANGE_YAML = `# Human-owned task declaration. The agent reads this file;
+# it does not edit the scope or the selected claims.
+version: 1
+task: EXAMPLE-1
+title: "Replace this with the task title"
+scope:
+  allow:
+    - "src/**"
+    - "tests/**"
+    - "docs/**"
+  deny: []
+claims:
+  - EXAMPLE-001
+assumptions:
+  - "The example fixture is representative; replace it with your real data source."
+not_covered:
+  - "This example check validates a fixture, not production data."
+trusted_base:
+  - "Example fixture checked into .vouch/fixtures."
+rollback: "Revert this commit; no data migration is involved."
+`;
+
+const POLICY_YAML = `version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: true
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+  require_label: "vouch/allow-claim-change"
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`;
+
+const CHECK_SCRIPT = `#!/usr/bin/env node
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const fixture = process.env.VOUCH_FIXTURE ?? ".vouch/fixtures/good.json";
+const data = JSON.parse(readFileSync(fixture, "utf8"));
+const rows = Array.isArray(data) ? data : data.rows ?? [];
+const failures = rows.filter((row) => !row.id);
+
+const result = {
+  status: failures.length === 0 ? "pass" : "fail",
+  summary: rows.length + " rows checked; " + failures.length + " missing id",
+  details: { checked: rows.length, failures: failures.slice(0, 20) },
+  metrics: { checked: rows.length, failed: failures.length },
+  artifacts: ["report.json"],
+};
+
+const artifactDir = process.env.VOUCH_ARTIFACT_DIR;
+if (artifactDir) {
+  writeFileSync(
+    resolve(artifactDir, "report.json"),
+    JSON.stringify(
+      { checked: rows.length, failures: failures.slice(0, 20) },
+      null,
+      2,
+    ),
+  );
+}
+
+const resultFile = process.env.VOUCH_RESULT_FILE;
+if (resultFile) {
+  writeFileSync(resultFile, JSON.stringify(result));
+} else {
+  console.log(JSON.stringify(result));
+}
+process.exit(result.status === "pass" ? 0 : 1);
+`;
+
+const GOOD_FIXTURE = `[
+  { "id": "row-1", "name": "Example one" },
+  { "id": "row-2", "name": "Example two" }
+]
+`;
+
+const BAD_FIXTURE = `[
+  { "id": "row-1", "name": "Example one" },
+  { "name": "Missing id" }
+]
+`;
+
+const VOUCH_GITIGNORE = `artifacts/
+evidence.json
+gate.json
+REVIEW.md
+`;
+
+const WORKFLOW_YAML = [
+  "name: vouch",
+  "on:",
+  "  pull_request:",
+  "  merge_group:",
+  "",
+  "permissions:",
+  "  contents: read",
+  "  pull-requests: write",
+  "",
+  "jobs:",
+  "  gate:",
+  "    runs-on: ubuntu-latest",
+  "    steps:",
+  "      - uses: actions/checkout@v4",
+  "        with:",
+  "          ref: ${{ github.event.pull_request.head.sha || github.sha }}",
+  "          fetch-depth: 0",
+  "      - uses: actions/setup-node@v4",
+  "        with:",
+  "          node-version: 22",
+  "      - run: npm install -g vouch-gate@0.2.1",
+  "      - run: vouch claims check --selected",
+  "      - run: vouch run",
+  "      - run: vouch gate",
+  "      - run: vouch review --out .vouch/REVIEW.md",
+  "      - uses: actions/upload-artifact@v4",
+  "        with:",
+  "          name: vouch-evidence",
+  "          path: .vouch/artifacts",
+  '      - run: cat .vouch/REVIEW.md >> "$GITHUB_STEP_SUMMARY"',
+  "",
+].join("\n");
+
+const FILES: Array<{ path: string; content: string; mode?: number }> = [
+  { path: "claims.yaml", content: CLAIMS_YAML },
+  { path: "change.yaml", content: CHANGE_YAML },
+  { path: "policy.yaml", content: POLICY_YAML },
+  { path: "checks/required-fields.mjs", content: CHECK_SCRIPT, mode: 0o755 },
+  { path: "fixtures/good.json", content: GOOD_FIXTURE },
+  { path: "fixtures/bad.json", content: BAD_FIXTURE },
+  { path: ".gitignore", content: VOUCH_GITIGNORE },
+];
+
+export function initCommand(options: InitOptions = {}): void {
+  const cwd = resolve(options.cwd ?? process.cwd());
+  const vouchDir = join(cwd, VOUCH_DIR_NAME);
+
+  if (existsSync(vouchDir) && !options.force) {
+    throw new VouchError(
+      `.vouch already exists in ${cwd}. Use --force to overwrite the scaffold.`,
+    );
+  }
+
+  mkdirSync(vouchDir, { recursive: true });
+
+  for (const file of FILES) {
+    const target = join(vouchDir, file.path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, file.content);
+    if (file.mode) chmodSync(target, file.mode);
+  }
+
+  const workflowPath = join(cwd, ".github", "workflows", "vouch.yml");
+  if (existsSync(workflowPath) && !options.force) {
+    console.log(
+      pc.yellow(
+        `.github/workflows/vouch.yml already exists; leaving it untouched.`,
+      ),
+    );
+  } else {
+    mkdirSync(dirname(workflowPath), { recursive: true });
+    writeFileSync(workflowPath, WORKFLOW_YAML);
+  }
+
+  console.log(pc.green("Created .vouch/ configuration."));
+  console.log("");
+  console.log("Next:");
+  console.log("  1. Edit .vouch/claims.yaml and .vouch/change.yaml");
+  console.log("  2. vouch validate");
+  console.log("  3. vouch run");
+  console.log("  4. vouch gate");
+  console.log("  5. vouch review");
+  console.log("");
+  console.log(
+    pc.dim(
+      "The generated workflow is a starting point. Pin GitHub Actions by SHA and the vouch-gate version before production use.",
+    ),
+  );
+}

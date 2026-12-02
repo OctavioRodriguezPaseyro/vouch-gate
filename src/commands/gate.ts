@@ -1,0 +1,166 @@
+import { writeFileSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
+import pc from "picocolors";
+import { loadConfig, type ConfigOptions } from "../core/config.js";
+import { readBundle, verifyBundle } from "../core/bundle.js";
+import { evaluateGate } from "../core/gate.js";
+import { getFileAtRef, getHead, isAncestor } from "../core/git.js";
+import { hashObject } from "../core/hash.js";
+import { displayPath } from "../core/paths.js";
+import { parseYamlText } from "../core/yaml.js";
+import { VouchError } from "../core/errors.js";
+import {
+  ChangeFileSchema,
+  ClaimsFileSchema,
+  type ChangeFile,
+  type Claim,
+} from "../schema/index.js";
+
+export interface GateOptions extends ConfigOptions {
+  bundle?: string;
+}
+
+export async function gateCommand(options: GateOptions = {}): Promise<number> {
+  const config = loadConfig(options);
+  const bundlePath = options.bundle
+    ? isAbsolute(options.bundle)
+      ? options.bundle
+      : resolve(config.repoRoot, options.bundle)
+    : config.bundlePath;
+
+  const { bundle, raw } = readBundle(bundlePath);
+  const verification = verifyBundle(bundle, raw, config.repoRoot);
+  if (!verification.ok) {
+    console.error(pc.red("Evidence bundle failed verification:"));
+    for (const issue of verification.issues) {
+      console.error(pc.red(`  - ${issue}`));
+    }
+    return 5;
+  }
+
+  const head = await getHead(config.repoRoot);
+  const baseClaims = await loadBaseClaims(
+    config.repoRoot,
+    bundle.base,
+    config.vouchDir,
+  );
+  const baseIsAncestor = await isAncestor(config.repoRoot, bundle.base, head);
+  const baseChange = await loadBaseChange(
+    config.repoRoot,
+    bundle.base,
+    config.vouchDir,
+  );
+
+  const result = evaluateGate({
+    bundle,
+    policy: config.policy,
+    currentClaims: config.claimsFile.claims,
+    baseClaims,
+    head,
+    baseIsAncestor,
+    currentCatalogHash: hashObject(config.claimsFile),
+    currentChangeHash: hashObject(config.changeFile),
+    baseChangeHash: baseChange ? hashObject(baseChange) : null,
+    protectedPaths: protectedPaths(config),
+    repoRoot: config.repoRoot,
+  });
+
+  writeFileSync(config.gatePath, `${JSON.stringify(result, null, 2)}\n`);
+
+  const blockers = result.reasons.filter(
+    (reason) => reason.severity === "blocker",
+  );
+  const warnings = result.reasons.filter(
+    (reason) => reason.severity === "warning",
+  );
+
+  if (result.verdict === "pass") {
+    console.log(pc.green("Vouch gate passed."));
+  } else {
+    console.error(pc.red("Vouch gate failed."));
+  }
+
+  for (const reason of [...blockers, ...warnings]) {
+    const label =
+      reason.severity === "blocker" ? pc.red("BLOCKER") : pc.yellow("WARN");
+    console.log(
+      `  ${label} ${reason.code}${reason.claim_id ? ` [${reason.claim_id}]` : ""}: ${reason.message}`,
+    );
+  }
+  if (result.reasons.length === 0) {
+    console.log(pc.dim("  No findings."));
+  }
+
+  console.log(pc.dim(`Gate result written to ${config.gatePath}`));
+  return result.verdict === "pass" ? 0 : 1;
+}
+
+function protectedPaths(config: ReturnType<typeof loadConfig>): string[] {
+  const vouchDir = displayPath(config.repoRoot, config.vouchDir);
+  return [
+    displayPath(config.repoRoot, config.claimsPath),
+    displayPath(config.repoRoot, config.changePath),
+    displayPath(config.repoRoot, config.policyPath),
+    `${vouchDir}/checks/**`,
+    `${vouchDir}/fixtures/**`,
+  ];
+}
+
+async function loadBaseClaims(
+  repoRoot: string,
+  base: string,
+  vouchDir: string,
+): Promise<Claim[] | null> {
+  const relativePath = relative(repoRoot, resolve(vouchDir, "claims.yaml"))
+    .split("\\")
+    .join("/");
+  const text = await getFileAtRef(repoRoot, base, relativePath);
+  if (!text) return null;
+
+  try {
+    const parsed = parseYamlText(
+      text,
+      ClaimsFileSchema,
+      `${base.slice(0, 12)}:${relativePath}`,
+    );
+    return parsed.claims;
+  } catch (error) {
+    if (error instanceof VouchError) {
+      throw new VouchError(
+        `The claim catalog at the base commit is invalid; fix it before trusting claim diff.`,
+        error.exitCode,
+        error.details,
+      );
+    }
+    throw error;
+  }
+}
+
+async function loadBaseChange(
+  repoRoot: string,
+  base: string,
+  vouchDir: string,
+): Promise<ChangeFile | null> {
+  const relativePath = relative(repoRoot, resolve(vouchDir, "change.yaml"))
+    .split("\\")
+    .join("/");
+  const text = await getFileAtRef(repoRoot, base, relativePath);
+  if (!text) return null;
+
+  try {
+    return parseYamlText(
+      text,
+      ChangeFileSchema,
+      `${base.slice(0, 12)}:${relativePath}`,
+    );
+  } catch (error) {
+    if (error instanceof VouchError) {
+      throw new VouchError(
+        `The task declaration at the base commit is invalid; fix it before trusting the gate.`,
+        error.exitCode,
+        error.details,
+      );
+    }
+    throw error;
+  }
+}

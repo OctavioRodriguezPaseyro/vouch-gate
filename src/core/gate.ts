@@ -1,0 +1,312 @@
+import picomatch from "picomatch";
+import type {
+  Claim,
+  EvidenceBundle,
+  GateReason,
+  GateResult,
+  Policy,
+  Severity,
+} from "../schema/index.js";
+import { checkClaimSources } from "./sources.js";
+
+const SEVERITY_RANK: Record<Severity, number> = {
+  low: 1,
+  medium: 2,
+  high: 3,
+  blocker: 4,
+};
+
+export interface GateInput {
+  bundle: EvidenceBundle;
+  policy: Policy;
+  currentClaims: Claim[];
+  baseClaims: Claim[] | null;
+  head: string;
+  baseIsAncestor: boolean;
+  currentCatalogHash: string;
+  currentChangeHash: string;
+  baseChangeHash: string | null;
+  protectedPaths: string[];
+  repoRoot: string;
+}
+
+export function evaluateGate(input: GateInput): GateResult {
+  const reasons: GateReason[] = [];
+  const required = new Set(input.policy.require.severities);
+  const currentById = new Map(
+    input.currentClaims.map((claim) => [claim.id, claim]),
+  );
+  const resultById = new Map(
+    input.bundle.claims.map((claim) => [claim.id, claim]),
+  );
+
+  for (const claim of input.bundle.claims) {
+    if (required.has(claim.severity) && claim.status !== "pass") {
+      reasons.push({
+        code: "BLOCKER_FAILED",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} is ${claim.status}: ${claim.summary}`,
+      });
+    }
+    if (claim.missing_artifacts.length > 0) {
+      reasons.push({
+        code: "ARTIFACT_MISSING",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} declared artifacts that were not produced: ${claim.missing_artifacts.join(", ")}`,
+      });
+    }
+
+    const catalogClaim = currentById.get(claim.id);
+    if (
+      catalogClaim &&
+      claim.severity === "blocker" &&
+      input.policy.require.human_owned_blockers &&
+      claim.owner !== "human"
+    ) {
+      reasons.push({
+        code: "HUMAN_OWNED_BLOCKER",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} is a blocker but is owned by ${claim.owner}; blockers must be human-owned`,
+      });
+    }
+
+    if (
+      catalogClaim &&
+      required.has(claim.severity) &&
+      input.policy.require.calibration
+    ) {
+      if (!catalogClaim.calibration) {
+        reasons.push({
+          code: "UNCALIBRATED_CHECK",
+          severity: "blocker",
+          claim_id: claim.id,
+          message: `${claim.id} has no calibration fixtures; add a good/bad pair`,
+        });
+      } else if (claim.calibration?.status !== "calibrated") {
+        reasons.push({
+          code: "UNCALIBRATED_CHECK",
+          severity: "blocker",
+          claim_id: claim.id,
+          message: `${claim.id} is not calibrated (${claim.calibration?.status ?? "missing"}): good=${claim.calibration?.good ?? "?"}, bad=${claim.calibration?.bad ?? "?"}`,
+        });
+      }
+    }
+  }
+
+  const usedIds = new Set(input.bundle.claims.map((claim) => claim.id));
+  const sourceIssues = checkClaimSources(
+    input.currentClaims.filter((claim) => usedIds.has(claim.id)),
+    input.repoRoot,
+  );
+  for (const issue of sourceIssues) {
+    reasons.push({
+      code: issue.code,
+      severity: "blocker",
+      claim_id: issue.claim_id,
+      message: issue.message,
+    });
+  }
+
+  // Always-run claims are the regression set. An agent cannot deselect them.
+  for (const claim of input.currentClaims) {
+    if (claim.always_run && !resultById.has(claim.id)) {
+      reasons.push({
+        code: "MISSING_REQUIRED_CLAIM",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} is marked always_run but is missing from the evidence bundle`,
+      });
+    }
+  }
+
+  if (input.bundle.scope.violations.length > 0) {
+    for (const violation of input.bundle.scope.violations) {
+      reasons.push({
+        code: "SCOPE_VIOLATION",
+        severity: "blocker",
+        message: `${violation.path}: ${violation.reason}`,
+      });
+    }
+  }
+
+  // The trust base must never be inside the PR's allowed scope. Otherwise an
+  // agent can widen its own scope or rewrite the checks that judge it.
+  for (const pattern of input.bundle.scope.allowed) {
+    for (const protectedPath of input.protectedPaths) {
+      if (picomatch.isMatch(protectedPath, pattern, { dot: true })) {
+        reasons.push({
+          code: "PROTECTED_SCOPE",
+          severity: "blocker",
+          message: `scope pattern "${pattern}" would allow changes to protected path ${protectedPath}`,
+        });
+        break;
+      }
+    }
+  }
+
+  if (!input.bundle.budget.ok) {
+    reasons.push({
+      code: "BUDGET_EXCEEDED",
+      severity: "blocker",
+      message: `change has ${input.bundle.budget.files} files and ${input.bundle.budget.changed_lines} changed lines; limits are ${input.bundle.budget.max_files} files and ${input.bundle.budget.max_changed_lines} lines`,
+    });
+  }
+
+  if (input.bundle.commit !== input.head) {
+    reasons.push({
+      code: "STALE_EVIDENCE",
+      severity: "blocker",
+      message: `bundle is bound to ${input.bundle.commit.slice(0, 12)} but HEAD is ${input.head.slice(0, 12)}; rerun vouch run`,
+    });
+  }
+
+  if (!input.baseIsAncestor) {
+    reasons.push({
+      code: "STALE_BASE",
+      severity: "blocker",
+      message: `bundle base ${input.bundle.base.slice(0, 12)} is not an ancestor of HEAD; rebase and rerun`,
+    });
+  }
+
+  if (input.bundle.catalog_hash !== input.currentCatalogHash) {
+    reasons.push({
+      code: "STALE_CATALOG",
+      severity: "blocker",
+      message:
+        "the claim catalog changed after the bundle was produced; rerun vouch run",
+    });
+  }
+
+  if (input.bundle.change_hash !== input.currentChangeHash) {
+    reasons.push({
+      code: "STALE_CHANGE_FILE",
+      severity: "blocker",
+      message:
+        "the task declaration changed after the bundle was produced; rerun vouch run",
+    });
+  }
+
+  const finishedAt = Date.parse(input.bundle.finished_at);
+  if (Number.isFinite(finishedAt)) {
+    const ageHours = (Date.now() - finishedAt) / 3_600_000;
+    if (ageHours > input.policy.limits.max_bundle_age_hours) {
+      reasons.push({
+        code: "STALE_EVIDENCE",
+        severity: "blocker",
+        message: `bundle is ${ageHours.toFixed(1)}h old; limit is ${input.policy.limits.max_bundle_age_hours}h`,
+      });
+    }
+  }
+
+  if (input.bundle.worktree_dirty) {
+    reasons.push({
+      code: "DIRTY_WORKTREE",
+      severity: "warning",
+      message:
+        "evidence was produced from a dirty worktree; commit the change and rerun before merging",
+    });
+  }
+
+  if (input.baseClaims === null) {
+    reasons.push({
+      code: "BASE_CATALOG_MISSING",
+      severity: "warning",
+      message:
+        "no claim catalog found at the base commit; claim diff skipped for this run",
+    });
+  } else {
+    reasons.push(
+      ...diffCatalogs(input.baseClaims, input.currentClaims, input.policy),
+    );
+  }
+
+  if (
+    input.baseChangeHash !== null &&
+    input.baseChangeHash !== input.currentChangeHash &&
+    !input.policy.claim_changes.allow_change_file
+  ) {
+    reasons.push({
+      code: "CHANGE_FILE_CHANGED",
+      severity: "blocker",
+      message:
+        "the human-owned .vouch/change.yaml changed; task scope and claim selection must be approved separately",
+    });
+  }
+
+  return {
+    verdict: reasons.some((reason) => reason.severity === "blocker")
+      ? "fail"
+      : "pass",
+    reasons,
+    checked_at: new Date().toISOString(),
+    bundle_id: input.bundle.bundle_id,
+  };
+}
+
+function diffCatalogs(
+  baseClaims: Claim[],
+  currentClaims: Claim[],
+  policy: Policy,
+): GateReason[] {
+  const reasons: GateReason[] = [];
+  const currentById = new Map(currentClaims.map((claim) => [claim.id, claim]));
+
+  for (const base of baseClaims) {
+    const current = currentById.get(base.id);
+    if (!current) {
+      if (!policy.claim_changes.allow_remove) {
+        reasons.push({
+          code: "CLAIM_REMOVED",
+          severity: "blocker",
+          claim_id: base.id,
+          message: `${base.id} existed at the base commit and was removed; set claim_changes.allow_remove only with an explicit waiver`,
+        });
+      }
+      continue;
+    }
+
+    if (
+      SEVERITY_RANK[current.severity] < SEVERITY_RANK[base.severity] &&
+      !policy.claim_changes.allow_downgrade
+    ) {
+      reasons.push({
+        code: "CLAIM_DOWNGRADED",
+        severity: "blocker",
+        claim_id: base.id,
+        message: `${base.id} severity changed from ${base.severity} to ${current.severity}`,
+      });
+    }
+
+    if (current.statement !== base.statement) {
+      reasons.push({
+        code: "CLAIM_CHANGED",
+        severity: "blocker",
+        claim_id: base.id,
+        message: `${base.id} statement changed; the theorem changed and needs human review`,
+      });
+    }
+
+    if (current.check !== base.check && base.severity === "blocker") {
+      reasons.push({
+        code: "CHECK_CHANGED",
+        severity: "blocker",
+        claim_id: base.id,
+        message: `${base.id} blocker check command changed; checks must be reviewed like code`,
+      });
+    }
+
+    if (base.calibration && !current.calibration) {
+      reasons.push({
+        code: "CALIBRATION_REMOVED",
+        severity: "blocker",
+        claim_id: base.id,
+        message: `${base.id} lost its calibration fixtures`,
+      });
+    }
+  }
+
+  return reasons;
+}

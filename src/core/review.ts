@@ -1,0 +1,151 @@
+import type {
+  EvidenceBundle,
+  EvidenceClaim,
+  GateResult,
+} from "../schema/index.js";
+
+export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
+  const blockers = gate.reasons.filter(
+    (reason) => reason.severity === "blocker",
+  );
+  const warnings = gate.reasons.filter(
+    (reason) => reason.severity === "warning",
+  );
+
+  const lines: string[] = [];
+  lines.push(`# Evidence review — ${bundle.task}`);
+  lines.push("");
+  lines.push(`**Verdict:** ${gate.verdict === "pass" ? "PASS" : "FAIL"}`);
+  if (bundle.title) lines.push(`**Task:** ${bundle.title}`);
+  lines.push(`**Commit:** \`${bundle.commit.slice(0, 12)}\``);
+  lines.push(`**Base:** \`${bundle.base.slice(0, 12)}\``);
+  lines.push(
+    `**Bundle:** \`${bundle.bundle_id}\` (schema v${bundle.schema_version})`,
+  );
+  lines.push(
+    `**Scope:** ${bundle.budget.files} files, ${bundle.budget.changed_lines} changed lines` +
+      (bundle.budget.ok ? " (within budget)" : " (over budget)"),
+  );
+  lines.push(
+    `**Claims:** ${bundle.claims.filter((claim) => claim.status === "pass").length}/${bundle.claims.length} pass, ` +
+      `${bundle.claims.filter((claim) => claim.calibration?.status === "calibrated").length} calibrated, ` +
+      `${bundle.waivers.length} waivers`,
+  );
+  lines.push("");
+
+  lines.push("## Claims");
+  lines.push("");
+  lines.push("| Claim | Severity | Owner | Status | Evidence |");
+  lines.push("|---|---|---|---|---|");
+  for (const claim of bundle.claims) {
+    lines.push(
+      `| ${escapeCell(claim.id)} | ${claim.severity} | ${claim.owner} | ${statusLabel(claim)} | ${escapeCell(claim.summary)} |`,
+    );
+  }
+  lines.push("");
+
+  lines.push("## What this proves");
+  lines.push("");
+  if (bundle.claims.length === 0) {
+    lines.push("- No claims were selected.");
+  } else {
+    for (const claim of bundle.claims.filter(
+      (item) => item.status === "pass",
+    )) {
+      lines.push(`- ${claim.statement}`);
+    }
+  }
+  lines.push("");
+
+  lines.push("## What it assumes");
+  lines.push("");
+  if (bundle.assumptions.length === 0) {
+    lines.push("- No assumptions recorded.");
+  } else {
+    for (const assumption of bundle.assumptions) {
+      lines.push(`- ${assumption}`);
+    }
+  }
+  lines.push("");
+
+  lines.push("## Trusted base");
+  lines.push("");
+  if (bundle.trusted_base.length === 0) {
+    lines.push("- No trusted-base entries recorded.");
+  } else {
+    for (const entry of bundle.trusted_base) {
+      lines.push(`- ${entry}`);
+    }
+  }
+  lines.push("");
+
+  lines.push("## What it does not cover");
+  lines.push("");
+  if (bundle.not_covered.length === 0) {
+    lines.push("- No coverage gaps recorded.");
+  } else {
+    for (const gap of bundle.not_covered) {
+      lines.push(`- ${gap}`);
+    }
+  }
+  lines.push("");
+
+  lines.push("## Gate findings");
+  lines.push("");
+  if (blockers.length === 0 && warnings.length === 0) {
+    lines.push("No blocking issues or warnings.");
+  } else {
+    for (const reason of [...blockers, ...warnings]) {
+      const prefix = reason.severity === "blocker" ? "BLOCKER" : "WARN";
+      lines.push(
+        `- **${prefix} ${reason.code}:** ${reason.message}${reason.claim_id ? ` (\`${reason.claim_id}\`)` : ""}`,
+      );
+    }
+  }
+  lines.push("");
+
+  lines.push("## Residual decisions for the reviewer");
+  lines.push("");
+  const decisions = [
+    ...blockers.map((reason) => `Resolve: ${reason.message}`),
+    ...warnings.map((reason) => `Review: ${reason.message}`),
+    ...bundle.not_covered.map((gap) => `Decide coverage: ${gap}`),
+  ];
+  if (decisions.length === 0) {
+    lines.push("None recorded. Confirm the claims and assumptions above.");
+  } else {
+    decisions.forEach((decision, index) => {
+      lines.push(`${index + 1}. ${decision}`);
+    });
+  }
+  lines.push("");
+
+  lines.push("## Rollback");
+  lines.push("");
+  lines.push(bundle.rollback ?? "Not declared.");
+  lines.push("");
+
+  lines.push("## Reproduce");
+  lines.push("");
+  lines.push("```bash");
+  lines.push("vouch verify --bundle .vouch/evidence.json");
+  lines.push("vouch gate");
+  lines.push("```");
+  lines.push("");
+
+  return `${lines.join("\n")}\n`;
+}
+
+function statusLabel(claim: EvidenceClaim): string {
+  if (claim.calibration?.status === "uncalibrated") {
+    return `${claim.status} / uncalibrated`;
+  }
+  if (claim.calibration?.status === "error") {
+    return `${claim.status} / calibration error`;
+  }
+  return claim.status;
+}
+
+function escapeCell(value: string): string {
+  return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}

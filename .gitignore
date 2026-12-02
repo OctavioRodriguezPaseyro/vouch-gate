@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.vouch/artifacts/
+.vouch/evidence.json
+.vouch/gate.json
+*.tgz

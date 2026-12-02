@@ -1,0 +1,4 @@
+.vouch/artifacts/
+.vouch/evidence.json
+.vouch/gate.json
+.vouch/REVIEW.md

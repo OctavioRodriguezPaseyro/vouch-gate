@@ -1,0 +1,4 @@
+{
+  "roles": [{ "sessions": 10 }, { "sessions": 21 }],
+  "sessions": [{ "count": 10 }, { "count": 20 }]
+}

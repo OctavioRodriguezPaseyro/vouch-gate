@@ -1,0 +1,15 @@
+version: 1
+claims:
+  - id: REPORT-TOTAL-001
+    statement: "The dashboard total equals the sum of source amounts within tolerance."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/reconcile.mjs"
+    timeout_seconds: 60
+    calibration:
+      good: .vouch/fixtures/good.json
+      bad: .vouch/fixtures/bad.json
+    artifacts:
+      - report.json
+    tags: [report, reconciliation]

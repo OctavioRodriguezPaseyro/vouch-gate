@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "bundle_id": {
+      "type": "string"
+    },
+    "commit": {
+      "type": "string"
+    },
+    "base": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "catalog_hash": {
+      "type": "string"
+    },
+    "change_hash": {
+      "type": "string"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "human",
+              "agent"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "error",
+              "not_applicable"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "details": {},
+          "metrics": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "artifacts": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "bytes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "missing_artifacts": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "calibration": {
+            "type": "object",
+            "properties": {
+              "good": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "error",
+                  "not_applicable"
+                ]
+              },
+              "bad": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "error",
+                  "not_applicable"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "calibrated",
+                  "uncalibrated",
+                  "skipped",
+                  "error"
+                ]
+              },
+              "good_summary": {
+                "type": "string"
+              },
+              "bad_summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "good",
+              "bad",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "default": "manual",
+                "type": "string",
+                "enum": [
+                  "catalog",
+                  "test",
+                  "adr",
+                  "manual"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locator": {
+                "type": "string"
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "statement_source": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "default": "manual",
+                "type": "string",
+                "enum": [
+                  "catalog",
+                  "test",
+                  "adr",
+                  "manual"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locator": {
+                "type": "string"
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "statement",
+          "severity",
+          "owner",
+          "status",
+          "summary",
+          "duration_ms",
+          "artifacts",
+          "missing_artifacts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "actual": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "allowed",
+        "actual",
+        "violations"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_files": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "max_changed_lines": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "changed_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "max_files",
+        "files",
+        "max_changed_lines",
+        "changed_lines",
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "trusted_base": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "not_covered": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rollback": {
+      "type": "string"
+    },
+    "waivers": {
+      "default": [],
+      "type": "array",
+      "items": {}
+    },
+    "worktree_dirty": {
+      "default": false,
+      "type": "boolean"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "incomplete"
+      ]
+    },
+    "started_at": {
+      "type": "string"
+    },
+    "finished_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "commit",
+    "base",
+    "branch",
+    "task",
+    "catalog_hash",
+    "change_hash",
+    "claims",
+    "scope",
+    "budget",
+    "trusted_base",
+    "assumptions",
+    "not_covered",
+    "waivers",
+    "worktree_dirty",
+    "verdict",
+    "started_at",
+    "finished_at"
+  ],
+  "additionalProperties": false
+}

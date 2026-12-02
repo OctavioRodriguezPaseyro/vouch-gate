@@ -1,0 +1,120 @@
+# Writing claims
+
+A claim is the theorem. The check is the proof. The gate is the kernel.
+
+If the claim is vague, no amount of tooling helps. The hardest part of Vouch is writing a statement that is specific enough to fail.
+
+## The test of a good claim
+
+A good claim:
+
+1. Describes one property, not a feature.
+2. Is falsifiable: you can describe an observation that would make it false.
+3. Names its universe: which rows, endpoints, pages, or files?
+4. Has a deterministic check, or an explicit tolerance.
+5. States what it assumes and what it does not cover.
+
+Bad:
+
+> The dashboard is correct.
+
+Better:
+
+> For every published role in the 1985–2025 corpus, the dashboard total equals the sum of that role’s recorded sessions, and the number of roles with no session record is shown as coverage.
+
+That claim can fail. It has a universe, an equation, and a coverage condition.
+
+## Examples by domain
+
+### Data invariant
+
+> Every published order has `placedAt` with a declared precision, and year-only dates have no day or month.
+
+Check: query the collection, count violations, write a JSON report.
+
+### Reconciliation
+
+> The “total revenue” number on `/dashboard` equals `SUM(amount)` for the same filter, within 0 rows and 0.01%.
+
+Check: run both queries against a frozen snapshot; compare counts and sums; attach the diff.
+
+### API behavior
+
+> `GET /api/orders/:unknownId` returns 404 with a JSON body containing `error.code = NOT_FOUND`.
+
+Check: a pytest/Jest test with one known-good ID and one unknown ID.
+
+### UI state
+
+> The account page shows the source, last-updated date, and coverage for every section that has data.
+
+Check: Playwright assertions plus an accessibility scan; attach a screenshot.
+
+### Report claim
+
+> Every factual sentence in the generated report maps to a claim annotation with a source document and locator.
+
+Check: parse the report’s claim annotations, join to the evidence store, list unbacked sentences. This is a consistency check, not a truth check.
+
+### Process invariant
+
+> No deployment marked `APPLIED` has a failed `BLOCKER` check.
+
+Check: query the run collection, assert the invariant, attach the result.
+
+## Severity
+
+- `blocker` — the change must not merge if this fails.
+- `high` — should block by default; policy may allow a waiver.
+- `medium` — advisory; useful for dashboards and trends.
+- `low` — hygiene; rarely worth a CI minute.
+
+Start with three blockers, not thirty. A small set of claims that are actually trusted beats a large set that everyone ignores.
+
+## Owner
+
+- `human` — the claim and check are in a CODEOWNED path. The agent cannot change them in the same PR.
+- `agent` — the agent may maintain the check. Do not use `agent` for blockers unless you have a strong reason.
+
+The important asymmetry: the agent can implement against the claim, but it cannot redefine “done.”
+
+## Always run
+
+`always_run: true` claims are the regression set. They run on every PR, even if the agent does not select them. Use this for the invariants that must never regress: identity uniqueness, date precision, totals, access control.
+
+Do not make everything `always_run`. The gate should finish in minutes, not hours.
+
+## Calibration
+
+For every blocker, provide:
+
+- a `good` fixture where the check must pass,
+- a `bad` fixture where the check must fail.
+
+The bad fixture is the important one. It proves the check can detect the failure you care about. If you cannot construct a bad fixture, you may not understand the claim yet.
+
+## Assumptions and gaps
+
+Record them in the human-owned `change.yaml`:
+
+```yaml
+assumptions:
+  - "The 2020–2025 snapshot is the complete universe for this claim."
+not_covered:
+  - "Records without a source document are reported as CoverageGap."
+trusted_base:
+  - "Source snapshot, sha256:..."
+```
+
+The review will show these. A reviewer who disagrees with an assumption knows exactly what to challenge.
+
+## Anti-patterns
+
+- **The tautology:** “The code does what the code does.” The check imports the same function it is supposed to test.
+- **The mirror:** the test asserts the implementation’s output, not the requirement.
+- **The internal import:** the check imports a private function, so a safe refactor breaks the proof. Check a stable public interface instead.
+- **The oracle:** the check calls the same dashboard query it is verifying, so both are wrong together.
+- **The swamp:** one claim with twelve unrelated assertions. Split it.
+- **The moving target:** the agent edits the claim to match the new behavior. Use a separate claim PR.
+- **The green button:** a check that always exits 0. Calibration catches it.
+- **The sample:** “works on the three rows I looked at.” State the sampling method and the universe.

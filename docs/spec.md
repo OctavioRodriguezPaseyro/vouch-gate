@@ -1,0 +1,229 @@
+# Vouch specification v1 (draft)
+
+Status: draft, schema version `1`. The wire format is frozen at v1.0 after dogfooding.
+
+## 1. Purpose
+
+Vouch binds a change to a set of falsifiable claims and machine-checkable evidence, so a human can decide whether to merge without reconstructing the change from scratch.
+
+The spec is deliberately small. It does not define a programming language, a theorem prover, or an LLM interface. It defines files, a process protocol, an evidence bundle, and gate rules.
+
+## 2. Files
+
+```
+.vouch/
+  claims.yaml
+  change.yaml
+  policy.yaml
+  checks/
+  fixtures/
+  artifacts/       # generated, gitignored
+```
+
+- `claims.yaml` is the catalog. It is human-owned and CODEOWNED.
+- `change.yaml` is per-PR. It declares the task, scope, and selected claims. It is human-owned and protected by CODEOWNERS; the agent reads it but does not edit it. This is what makes the scope fence real rather than self-declared.
+- `policy.yaml` is human-owned.
+- `checks/` and `fixtures/` are human-owned.
+- `artifacts/`, `evidence.json`, `gate.json`, and `REVIEW.md` are generated and gitignored by the scaffold.
+
+## 3. Claim catalog
+
+```yaml
+version: 1
+claims:
+  - id: string
+    statement: string
+    severity: blocker | high | medium | low
+    owner: human | agent
+    always_run: boolean
+    check: string
+    timeout_seconds: integer
+    calibration:
+      good: path
+      bad: path
+      runs: integer
+    source:
+      kind: catalog | test | adr | manual
+      path: path
+      locator: string
+      hash: sha256:...
+    statement_source:
+      kind: catalog | test | adr | manual
+      path: path
+      locator: string
+      hash: sha256:...
+    artifacts: [path]
+    tags: [string]
+```
+
+Rules:
+
+- `id` is stable and unique. It must not encode a PR number.
+- `statement` must be falsifiable. “Works correctly” is invalid.
+- `severity: blocker` means the gate fails if the claim does not pass.
+- `owner: human` means the claim and its check are in a human-owned path. A blocker must be human-owned by default.
+- `always_run: true` means the claim runs on every PR, even if not selected. This is the regression set.
+- `check` is a shell command or executable path, run from the repository root.
+- `calibration` is optional in the schema but required by default policy for blockers.
+- `artifacts` are paths produced by the check, relative to `VOUCH_ARTIFACT_DIR` or the repository root.
+
+## 4. Change selection
+
+```yaml
+version: 1
+task: string
+title: string
+scope:
+  allow: [glob]
+  deny: [glob]
+claims: [claim_id]
+assumptions: [string]
+not_covered: [string]
+trusted_base: [string]
+rollback: string
+```
+
+Rules:
+
+- `scope.allow` must match every changed file. `scope.deny` takes precedence.
+- `scope.allow` must not match the trust base: `claims.yaml`, `change.yaml`, `policy.yaml`, `checks/**`, or `fixtures/**`. Those paths are human-owned. A task-setup PR that changes them is a separate, explicitly reviewed change.
+- `claims` selects claims. `always_run` claims are added automatically.
+- A feature PR cannot add new claims to the catalog. Add the claim in a separate, human-reviewed PR first.
+- `assumptions`, `not_covered`, and `trusted_base` are copied into the bundle and the review. They are not optional decoration; they are the boundary of the proof.
+
+## 4.1 Claim sources
+
+A claim may record where it came from:
+
+- `source` is the check source (a test file or a generated script).
+- `statement_source` is the statement source (a Markdown check table or an ADR block).
+
+Each source may carry a SHA-256. The gate verifies both hashes for the claims it runs. A changed source fails with `STALE_CLAIM_SOURCE`; a missing source fails with `CLAIM_SOURCE_MISSING`.
+
+`vouch claims import` compiles `claims.yaml` from a Markdown table, ADR blocks, and `@vouch` test annotations. The generated lock is reviewed and committed. See [`claims.md`](claims.md).
+
+## 5. Check protocol
+
+### Environment
+
+| Variable             | Meaning                                         |
+| -------------------- | ----------------------------------------------- |
+| `VOUCH_CLAIM_ID`     | Claim id                                        |
+| `VOUCH_COMMIT`       | Head commit                                     |
+| `VOUCH_BASE`         | Base commit                                     |
+| `VOUCH_REPO_ROOT`    | Repository root                                 |
+| `VOUCH_ARTIFACT_DIR` | Artifact directory for this run                 |
+| `VOUCH_RESULT_FILE`  | Path for the JSON result                        |
+| `VOUCH_MODE`         | `normal`, `calibration_good`, `calibration_bad` |
+| `VOUCH_FIXTURE`      | Fixture path in calibration mode                |
+
+### Result
+
+```json
+{
+  "status": "pass | fail | error | not_applicable",
+  "summary": "human-readable one-liner",
+  "details": {},
+  "artifacts": ["report.json"],
+  "metrics": { "checked": 1234, "failed": 0 }
+}
+```
+
+- The result may be written to `VOUCH_RESULT_FILE` or printed as JSON on stdout.
+- If no JSON is available, the exit code decides: `0` pass, `1` fail, `2` error, `3` not applicable.
+- If JSON and exit code disagree, the result is an error. Never a pass.
+- `not_applicable` requires a reason and is only accepted if policy allows it.
+- A check that declares an artifact but does not produce it fails the gate.
+
+### Calibration
+
+For a claim with `calibration`:
+
+1. Run with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`; expect `pass`.
+2. Run with `VOUCH_MODE=calibration_bad` and `VOUCH_FIXTURE=<bad>`; expect `fail`.
+
+If the check passes the bad fixture, it is `uncalibrated`. If either run errors, calibration is `error`. Policy decides whether calibration is required.
+
+## 6. Evidence bundle
+
+```json
+{
+  "schema_version": "1",
+  "bundle_id": "sha256:...",
+  "commit": "...",
+  "base": "...",
+  "branch": "...",
+  "task": "...",
+  "title": "...",
+  "catalog_hash": "sha256:...",
+  "change_hash": "sha256:...",
+  "claims": [],
+  "scope": { "allowed": [], "actual": [], "violations": [] },
+  "budget": {
+    "max_files": 20,
+    "files": 1,
+    "max_changed_lines": 600,
+    "changed_lines": 10,
+    "ok": true
+  },
+  "trusted_base": [],
+  "assumptions": [],
+  "not_covered": [],
+  "rollback": "...",
+  "waivers": [],
+  "worktree_dirty": false,
+  "verdict": "pass | fail | incomplete",
+  "started_at": "...",
+  "finished_at": "..."
+}
+```
+
+### Canonicalization and hashing
+
+- Canonical JSON follows RFC 8785 for the subset Vouch emits.
+- `bundle_id = sha256(canonical JSON excluding bundle_id and signatures)`.
+- Artifacts record `path`, `sha256`, and `bytes`.
+- `commit` must equal the checked-out HEAD at merge time.
+- `base` must be an ancestor of HEAD.
+- Bundles are stored as CI artifacts. They may be committed to the PR branch for audit, but generated bundles should not be committed to `main`.
+
+## 7. Gate rules
+
+| Rule                                          | Default | Code                                          |
+| --------------------------------------------- | ------- | --------------------------------------------- |
+| Required-severity claims pass                 | on      | `BLOCKER_FAILED`                              |
+| `always_run` claims present and pass          | on      | `REGRESSION_FAILED`, `MISSING_REQUIRED_CLAIM` |
+| Changed files within scope                    | on      | `SCOPE_VIOLATION`                             |
+| Scope never covers the trust base             | on      | `PROTECTED_SCOPE`                             |
+| Diff within budget                            | on      | `BUDGET_EXCEEDED`                             |
+| Bundle bound to HEAD                          | on      | `STALE_EVIDENCE`                              |
+| Base is an ancestor of HEAD                   | on      | `STALE_BASE`                                  |
+| Catalog and task declaration match the bundle | on      | `STALE_CATALOG`, `STALE_CHANGE_FILE`          |
+| Blocker checks calibrated                     | on      | `UNCALIBRATED_CHECK`                          |
+| Blocker claims human-owned                    | on      | `HUMAN_OWNED_BLOCKER`                         |
+| Human-owned change file unchanged             | on      | `CHANGE_FILE_CHANGED`                         |
+| Claim removals/downgrades blocked             | on      | `CLAIM_REMOVED`, `CLAIM_DOWNGRADED`           |
+| Statement/check changes blocked               | on      | `CLAIM_CHANGED`, `CHECK_CHANGED`              |
+| Artifacts present and hashed                  | on      | `ARTIFACT_MISSING`                            |
+| Claim sources match the lock                  | on      | `STALE_CLAIM_SOURCE`, `CLAIM_SOURCE_MISSING`  |
+| Waivers explicit and unexpired                | on      | `INVALID_WAIVER` (future)                     |
+
+A gate result has `verdict: pass | fail` and a list of reasons with `code`, `severity`, `message`, and optional `claim_id`.
+
+## 8. Trusted base
+
+Every bundle should declare what the evidence rests on:
+
+- source documents and their hashes,
+- metric definitions and versions,
+- human approvers,
+- assumptions and known gaps.
+
+Vouch can prove consistency with these. It cannot prove they are true. Making the trusted base explicit is the point.
+
+## 9. Versioning
+
+- `schema_version` versions the wire format.
+- The CLI has an independent semver.
+- Breaking schema changes require a new `schema_version` and a migration note.
+- The v1 schema is frozen at v1.0.

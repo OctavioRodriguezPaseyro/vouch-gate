@@ -1,0 +1,18 @@
+version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: true
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+  require_label: "vouch/allow-claim-change"
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true

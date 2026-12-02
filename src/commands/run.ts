@@ -1,0 +1,185 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import pc from "picocolors";
+import { runCalibration } from "../core/calibration.js";
+import { buildBundle, writeBundle } from "../core/bundle.js";
+import { loadConfig, type ConfigOptions } from "../core/config.js";
+import {
+  getBase,
+  getBranch,
+  getChangedFiles,
+  getDiffStats,
+  getHead,
+  isDirty,
+} from "../core/git.js";
+import { hashObject } from "../core/hash.js";
+import { evaluateScope } from "../core/scope.js";
+import { runCheck, type RunContext } from "../core/runner.js";
+import { VouchError } from "../core/errors.js";
+import type { Claim, EvidenceClaim } from "../schema/index.js";
+
+export interface RunOptions extends ConfigOptions {
+  all?: boolean;
+  claims?: string[];
+  base?: string;
+  json?: boolean;
+}
+
+export async function runCommand(options: RunOptions = {}): Promise<void> {
+  const config = loadConfig(options);
+  const logger = (message: string) => {
+    if (!options.json) console.log(message);
+    else console.error(message);
+  };
+
+  const head = await getHead(config.repoRoot);
+  const base = await getBase(config.repoRoot, options.base);
+  const branch = await getBranch(config.repoRoot);
+  const dirty = await isDirty(config.repoRoot);
+  const files = await getChangedFiles(config.repoRoot, base);
+  const stats = await getDiffStats(config.repoRoot, base, files);
+  const scope = evaluateScope(files, config.changeFile.scope);
+  const budget = {
+    max_files: config.policy.limits.max_files,
+    files: stats.files,
+    max_changed_lines: config.policy.limits.max_changed_lines,
+    changed_lines: stats.changed_lines,
+    ok:
+      stats.files <= config.policy.limits.max_files &&
+      stats.changed_lines <= config.policy.limits.max_changed_lines,
+  };
+
+  const selected = selectClaims(
+    config.claimsFile.claims,
+    config.changeFile.claims,
+    options,
+  );
+  if (selected.length === 0) {
+    throw new VouchError(
+      "No claims selected. Add claims to .vouch/change.yaml or pass --claim <id>.",
+    );
+  }
+
+  const startedAt = new Date().toISOString();
+  const runId = startedAt.replace(/[:.]/g, "-");
+  const artifactRoot = join(config.artifactsDir, runId);
+  mkdirSync(artifactRoot, { recursive: true });
+
+  const context: RunContext = {
+    repoRoot: config.repoRoot,
+    vouchDir: config.vouchDir,
+    commit: head,
+    base,
+    artifactRoot,
+  };
+
+  const results: EvidenceClaim[] = [];
+  for (const claim of selected) {
+    logger(pc.dim(`RUN ${claim.id} — ${claim.statement}`));
+    const result = await runCheck(claim, context);
+    if (claim.calibration) {
+      result.calibration = await runCalibration(claim, context);
+    }
+    results.push(result);
+    logger(
+      `  ${statusColor(result.status)} ${pc.dim(`(${result.duration_ms}ms)`)} ${result.summary}`,
+    );
+    if (result.calibration) {
+      logger(
+        `  calibration: ${result.calibration.status} ${pc.dim(`(good=${result.calibration.good}, bad=${result.calibration.bad})`)}`,
+      );
+    }
+  }
+
+  const bundle = buildBundle({
+    commit: head,
+    base,
+    branch,
+    task: config.changeFile.task,
+    title: config.changeFile.title,
+    catalogHash: hashObject(config.claimsFile),
+    changeHash: hashObject(config.changeFile),
+    claims: results,
+    scope,
+    budget,
+    trustedBase: config.changeFile.trusted_base,
+    assumptions: config.changeFile.assumptions,
+    notCovered: config.changeFile.not_covered,
+    rollback: config.changeFile.rollback,
+    worktreeDirty: dirty,
+    startedAt,
+    finishedAt: new Date().toISOString(),
+  });
+
+  writeBundle(config.bundlePath, bundle);
+
+  if (options.json) {
+    console.log(JSON.stringify(bundle, null, 2));
+    return;
+  }
+
+  logger("");
+  logger(pc.bold("Evidence summary"));
+  for (const claim of results) {
+    const calibration = claim.calibration
+      ? pc.dim(` calibration=${claim.calibration.status}`)
+      : "";
+    logger(
+      `  ${statusColor(claim.status)} ${claim.id}${calibration} — ${claim.summary}`,
+    );
+  }
+
+  if (scope.violations.length > 0) {
+    logger(pc.red(`  scope violations: ${scope.violations.length}`));
+    for (const violation of scope.violations) {
+      logger(pc.red(`    ${violation.path}: ${violation.reason}`));
+    }
+  }
+
+  logger(
+    `  budget: ${budget.files}/${budget.max_files} files, ${budget.changed_lines}/${budget.max_changed_lines} lines ${budget.ok ? pc.green("ok") : pc.red("exceeded")}`,
+  );
+  logger("");
+  logger(`Bundle written to ${config.bundlePath}`);
+  logger(pc.dim("Run `vouch gate` to evaluate the policy."));
+}
+
+function selectClaims(
+  catalog: Claim[],
+  selectedFromChange: string[],
+  options: RunOptions,
+): Claim[] {
+  const byId = new Map(catalog.map((claim) => [claim.id, claim]));
+  const ids = new Set<string>();
+
+  if (options.claims && options.claims.length > 0) {
+    for (const id of options.claims) {
+      if (!byId.has(id)) {
+        throw new VouchError(`Unknown claim: ${id}`);
+      }
+      ids.add(id);
+    }
+  } else if (options.all) {
+    for (const claim of catalog) ids.add(claim.id);
+  } else {
+    for (const id of selectedFromChange) {
+      if (!byId.has(id)) {
+        throw new VouchError(`Unknown claim in change.yaml: ${id}`);
+      }
+      ids.add(id);
+    }
+  }
+
+  for (const claim of catalog) {
+    if (claim.always_run) ids.add(claim.id);
+  }
+
+  return [...ids].map((id) => byId.get(id)!);
+}
+
+function statusColor(status: EvidenceClaim["status"]): string {
+  if (status === "pass") return pc.green("PASS");
+  if (status === "fail") return pc.red("FAIL");
+  if (status === "not_applicable") return pc.yellow("N/A ");
+  return pc.red("ERROR");
+}

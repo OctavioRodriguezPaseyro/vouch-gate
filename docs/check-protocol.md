@@ -1,0 +1,169 @@
+# Check protocol
+
+A check is any executable that can read environment variables and return a verdict. Vouch does not embed a language runtime or a plugin API. This is intentional: a SQL reconciliation, a Playwright test, a Python data audit, and a shell script should all be first-class.
+
+## Environment
+
+| Variable             | Meaning                                            |
+| -------------------- | -------------------------------------------------- |
+| `VOUCH_CLAIM_ID`     | Claim being checked                                |
+| `VOUCH_COMMIT`       | Head commit                                        |
+| `VOUCH_BASE`         | Base commit                                        |
+| `VOUCH_REPO_ROOT`    | Repository root                                    |
+| `VOUCH_ARTIFACT_DIR` | Directory for artifacts from this run              |
+| `VOUCH_RESULT_FILE`  | Recommended path for the JSON result               |
+| `VOUCH_MODE`         | `normal`, `calibration_good`, or `calibration_bad` |
+| `VOUCH_FIXTURE`      | Fixture path during calibration                    |
+
+Checks run from `VOUCH_REPO_ROOT`. They inherit the process environment; do not put production secrets in a PR workflow.
+
+## Result format
+
+Write JSON to `VOUCH_RESULT_FILE`, or print it to stdout:
+
+```json
+{
+  "status": "pass",
+  "summary": "1,234 rows checked; 0 missing precision",
+  "details": {
+    "checked": 1234,
+    "failures": []
+  },
+  "artifacts": ["report.json"],
+  "metrics": {
+    "checked": 1234,
+    "failed": 0
+  }
+}
+```
+
+- `status` is required and must be `pass`, `fail`, `error`, or `not_applicable`.
+- `summary` is shown in the review. Make it specific.
+- `details` is free-form JSON for machines.
+- `artifacts` are paths relative to `VOUCH_ARTIFACT_DIR` or the repository root.
+- `metrics` must be a flat object of finite numbers.
+
+If JSON is absent, the exit code is the verdict:
+
+| Exit code     | Status         |
+| ------------- | -------------- |
+| 0             | pass           |
+| 1             | fail           |
+| 2             | error          |
+| 3             | not_applicable |
+| anything else | error          |
+
+If JSON and exit code disagree, Vouch records an error. A check cannot claim `pass` while exiting non-zero.
+
+## Calibration
+
+A check that always returns pass is worse than no check. For blocker claims, declare a good and a bad fixture:
+
+```yaml
+calibration:
+  good: .vouch/fixtures/time/good.json
+  bad: .vouch/fixtures/time/bad.json
+```
+
+Vouch runs the check twice:
+
+- `VOUCH_MODE=calibration_good`, `VOUCH_FIXTURE=<good>` → must return `pass`.
+- `VOUCH_MODE=calibration_bad`, `VOUCH_FIXTURE=<bad>` → must return `fail`.
+
+If the bad fixture passes, the check is `uncalibrated` and the gate fails by default.
+
+Calibration is the defense against an agent writing both the code and a test that fits the code. The fixture is human-owned.
+
+## Examples
+
+### Node
+
+```js
+#!/usr/bin/env node
+import { readFileSync, writeFileSync } from "node:fs";
+
+const data = JSON.parse(readFileSync(process.env.VOUCH_FIXTURE, "utf8"));
+const bad = data.rows.filter((row) => !row.id);
+
+const result = {
+  status: bad.length === 0 ? "pass" : "fail",
+  summary: `${data.rows.length} rows checked; ${bad.length} missing id`,
+  details: { failures: bad.slice(0, 20) },
+  metrics: { checked: data.rows.length, failed: bad.length },
+};
+
+writeFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify(result));
+process.exit(result.status === "pass" ? 0 : 1);
+```
+
+### Python
+
+```python
+import json
+import os
+
+with open(os.environ["VOUCH_FIXTURE"]) as f:
+    data = json.load(f)
+
+bad = [row for row in data["rows"] if not row.get("id")]
+result = {
+    "status": "pass" if not bad else "fail",
+    "summary": f"{len(data['rows'])} rows checked; {len(bad)} missing id",
+    "details": {"failures": bad[:20]},
+    "metrics": {"checked": len(data["rows"]), "failed": len(bad)},
+}
+with open(os.environ["VOUCH_RESULT_FILE"], "w") as f:
+    json.dump(result, f)
+raise SystemExit(0 if result["status"] == "pass" else 1)
+```
+
+### Shell
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+if grep -q "TODO" src/*.js; then
+  printf '{"status":"fail","summary":"TODO found in source"}\n' > "$VOUCH_RESULT_FILE"
+  exit 1
+fi
+
+printf '{"status":"pass","summary":"no TODO markers"}\n' > "$VOUCH_RESULT_FILE"
+```
+
+## Checks are an interface
+
+A check that imports an internal function couples the proof to that function. A safe refactor can then break the check, and the gate will block a change that is otherwise correct. Prefer a stable public API, a CLI, or an HTTP endpoint.
+
+If the interface must change, update the check in a separate human-owned claim PR. Do not let the agent rewrite the check to fit the refactor; that turns the proof into a mirror of the implementation.
+
+## Artifacts
+
+Artifacts are the evidence a reviewer or auditor can inspect later:
+
+- reconciliation reports,
+- query results,
+- screenshots,
+- coverage summaries,
+- test logs.
+
+Vouch hashes every artifact and records its size. `vouch verify` checks that the files still match the bundle. Keep artifacts small; upload large datasets separately and record their hash.
+
+## Timeouts and failures
+
+- `timeout_seconds` is per claim (default 120, max 3600).
+- A timeout is an error, not a failure.
+- A missing artifact is a blocker.
+- A check that crashes is an error; the gate fails.
+
+## Security
+
+Checks run with the permissions of the CI job. Vouch v0.1 does not sandbox them.
+
+- Do not expose production credentials to PR workflows.
+- Use `pull_request`, not `pull_request_target`.
+- Review changes to `.vouch/checks/**` and `.vouch/fixtures/**` like code.
+- Prefer read-only credentials and least privilege.
+- Treat check output as untrusted text; never `eval` it.
+
+Sandboxed/containerized checks are on the roadmap.

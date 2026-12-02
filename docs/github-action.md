@@ -1,0 +1,81 @@
+# GitHub Action
+
+The composite action installs Vouch, runs the selected claims, gates the evidence, writes `REVIEW.md`, posts it as a sticky PR comment, and uploads the bundle.
+
+## Workflow
+
+```yaml
+name: vouch
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.2.1
+        with:
+          version: "0.2.0"
+          base: "" # auto-detect origin/HEAD; set explicitly if needed
+          install-command: ""
+          comment: "true"
+          upload-artifact: "true"
+```
+
+The example uses the `v0.2.0` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release.
+
+`fetch-depth: 0` is required: Vouch computes the base commit and the diff. `ref` checks out the PR head rather than the merge commit, so the evidence binds to the commit you are reviewing.
+
+## Claims check
+
+If you compile claims from a catalog and tests, add a separate step before the action:
+
+```yaml
+- run: vouch claims check --catalog docs/checks.md --tests tests --runner jest
+```
+
+This fails if the lock is stale or a source file changed. The action itself runs `vouch claims check --selected` for the PR selection; the full check above is stricter. Keep it in the same job or a dedicated `claims` job; branch protection can require both.
+
+## Branch protection
+
+Require the `gate` job. Also protect the trust base with CODEOWNERS:
+
+```
+/.vouch/claims.yaml   @your-team
+/.vouch/change.yaml   @your-team
+/.vouch/policy.yaml   @your-team
+/.vouch/checks/**     @your-team
+/.vouch/fixtures/**   @your-team
+```
+
+A feature PR should not be able to widen its own scope or rewrite a check. The gate also blocks those changes (`PROTECTED_SCOPE`, `CHANGE_FILE_CHANGED`), but CODEOWNERS is the human backstop.
+
+## Security
+
+- Use `pull_request`, never `pull_request_target`, for PR code.
+- Do not expose production secrets to check environments.
+- Treat `.vouch/checks/**` and `.vouch/fixtures/**` as code.
+- Pin third-party actions by SHA.
+- Treat hash-only bundles as tamper-evident, not tamper-proof. Sigstore signing is planned.
+
+## Merge queue
+
+The workflow includes `merge_group`. Vouch re-runs the gate on the merge group commit, so a PR cannot merge with evidence from an older base. If your repository uses a merge queue, require the same check there.
+
+## Artifacts
+
+The action uploads `.vouch/artifacts` with a default retention period. The bundle and its artifact hashes are in `.vouch/evidence.json`; `vouch verify` checks them. For longer retention, upload to your own object store and record the URI in the bundle’s trusted base.

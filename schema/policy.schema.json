@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "require": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "severities": {
+          "default": [
+            "blocker"
+          ],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "human_owned_blockers": {
+          "default": true,
+          "type": "boolean"
+        },
+        "calibration": {
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    },
+    "limits": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "max_files": {
+          "default": 20,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_changed_lines": {
+          "default": 600,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_bundle_age_hours": {
+          "default": 24,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "claim_changes": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "allow_remove": {
+          "default": false,
+          "type": "boolean"
+        },
+        "allow_downgrade": {
+          "default": false,
+          "type": "boolean"
+        },
+        "allow_change_file": {
+          "default": false,
+          "type": "boolean"
+        },
+        "require_label": {
+          "default": "vouch/allow-claim-change",
+          "type": "string"
+        }
+      }
+    },
+    "waivers": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "type": "boolean"
+        },
+        "max_days": {
+          "default": 7,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "require_approver": {
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "required": [
+    "version"
+  ]
+}

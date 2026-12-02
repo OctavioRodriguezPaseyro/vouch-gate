@@ -1,0 +1,20 @@
+# Human-owned task declaration. The agent reads this file;
+# it does not edit the scope or the selected claims.
+version: 1
+task: LEAN-1
+title: "Lean example: claim from a test annotation"
+scope:
+  allow:
+    - "src/**"
+    - "tests/**"
+  deny: []
+claims:
+  - EXAMPLE-001
+assumptions:
+  - "The test is the check; its source hash is in the lock."
+not_covered:
+  - "No live data; this is a code-level example."
+trusted_base:
+  - "catalog.md"
+  - "tests/format.test.mjs"
+rollback: "Revert the change."

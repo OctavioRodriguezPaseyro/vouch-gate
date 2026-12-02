@@ -1,0 +1,290 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
+import { runProcess } from "./process.js";
+import type {
+  CheckStatus,
+  Claim,
+  EvidenceArtifact,
+  EvidenceClaim,
+} from "../schema/index.js";
+import { sha256File } from "./hash.js";
+import { toPosix } from "./paths.js";
+
+export interface RunContext {
+  repoRoot: string;
+  vouchDir: string;
+  commit: string;
+  base: string;
+  artifactRoot: string;
+}
+
+export interface RunCheckOptions {
+  mode?: "normal" | "calibration_good" | "calibration_bad";
+  fixture?: string;
+  artifactDir?: string;
+}
+
+interface ParsedResult {
+  status: CheckStatus;
+  summary: string;
+  details?: unknown;
+  artifacts?: string[];
+  metrics?: Record<string, number>;
+}
+
+const STATUS_BY_EXIT: Record<number, CheckStatus> = {
+  0: "pass",
+  1: "fail",
+  2: "error",
+  3: "not_applicable",
+};
+
+export async function runCheck(
+  claim: Claim,
+  context: RunContext,
+  options: RunCheckOptions = {},
+): Promise<EvidenceClaim> {
+  const artifactDir =
+    options.artifactDir ??
+    resolve(context.artifactRoot, safeArtifactName(claim.id));
+  mkdirSync(artifactDir, { recursive: true });
+
+  const resultFile = resolve(artifactDir, "result.json");
+  const stdoutFile = resolve(artifactDir, "stdout.log");
+  const stderrFile = resolve(artifactDir, "stderr.log");
+  const started = Date.now();
+
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    VOUCH_CLAIM_ID: claim.id,
+    VOUCH_COMMIT: context.commit,
+    VOUCH_BASE: context.base,
+    VOUCH_REPO_ROOT: context.repoRoot,
+    VOUCH_ARTIFACT_DIR: artifactDir,
+    VOUCH_RESULT_FILE: resultFile,
+    VOUCH_MODE: options.mode ?? "normal",
+  };
+  if (options.fixture) {
+    env.VOUCH_FIXTURE = options.fixture;
+  }
+
+  let stdout = "";
+  let stderr = "";
+  let exitCode: number | null = null;
+  let launchError: string | undefined;
+
+  const result = await runProcess(claim.check, [], {
+    shell: true,
+    cwd: context.repoRoot,
+    env,
+    timeoutMs: claim.timeout_seconds * 1000,
+  });
+  stdout = result.stdout;
+  stderr = result.stderr;
+  exitCode = result.exitCode;
+  if (result.error) {
+    launchError = result.error;
+  } else if (result.timedOut) {
+    launchError = `timed out after ${claim.timeout_seconds}s`;
+  }
+
+  writeFileSync(stdoutFile, stdout);
+  writeFileSync(stderrFile, stderr);
+
+  if (launchError) {
+    return {
+      id: claim.id,
+      statement: claim.statement,
+      severity: claim.severity,
+      owner: claim.owner,
+      status: "error",
+      summary: `check failed to run: ${launchError}`,
+      duration_ms: Date.now() - started,
+      artifacts: collectExisting(context, artifactDir, [
+        stdoutFile,
+        stderrFile,
+      ]),
+      missing_artifacts: [],
+      ...(claim.source ? { source: claim.source } : {}),
+      ...(claim.statement_source
+        ? { statement_source: claim.statement_source }
+        : {}),
+    };
+  }
+
+  const parsed = readResult(resultFile, stdout, exitCode);
+  const statusMismatch =
+    parsed.fromJson &&
+    exitCode !== null &&
+    STATUS_BY_EXIT[exitCode] !== undefined &&
+    STATUS_BY_EXIT[exitCode] !== parsed.status;
+
+  const status: CheckStatus = statusMismatch ? "error" : parsed.status;
+  const summary = statusMismatch
+    ? `check reported "${parsed.status}" but exited ${exitCode}; treat as error`
+    : parsed.summary;
+
+  const declaredArtifacts = [...(parsed.artifacts ?? []), ...claim.artifacts];
+  const { artifacts, missing } = collectArtifacts(
+    context,
+    artifactDir,
+    declaredArtifacts,
+  );
+
+  const logArtifacts = collectExisting(context, artifactDir, [
+    stdoutFile,
+    stderrFile,
+    ...(existsSync(resultFile) ? [resultFile] : []),
+  ]);
+
+  return {
+    id: claim.id,
+    statement: claim.statement,
+    severity: claim.severity,
+    owner: claim.owner,
+    status,
+    summary,
+    details: parsed.details,
+    metrics: parsed.metrics,
+    duration_ms: Date.now() - started,
+    artifacts: dedupeArtifacts([...logArtifacts, ...artifacts]),
+    missing_artifacts: missing,
+    ...(claim.source ? { source: claim.source } : {}),
+    ...(claim.statement_source
+      ? { statement_source: claim.statement_source }
+      : {}),
+  };
+}
+
+function readResult(
+  resultFile: string,
+  stdout: string,
+  exitCode: number | null,
+): ParsedResult & { fromJson: boolean } {
+  const candidates: string[] = [];
+  if (existsSync(resultFile)) {
+    candidates.push(readFileSync(resultFile, "utf8"));
+  }
+  if (stdout.trim().startsWith("{")) {
+    candidates.push(stdout);
+  }
+
+  for (const candidate of candidates) {
+    try {
+      const raw = JSON.parse(candidate) as Record<string, unknown>;
+      const status = raw.status;
+      if (
+        status === "pass" ||
+        status === "fail" ||
+        status === "error" ||
+        status === "not_applicable"
+      ) {
+        return {
+          status,
+          summary:
+            typeof raw.summary === "string" && raw.summary.length > 0
+              ? raw.summary
+              : `check reported ${status}`,
+          details: raw.details,
+          artifacts: Array.isArray(raw.artifacts)
+            ? raw.artifacts.filter(
+                (item): item is string => typeof item === "string",
+              )
+            : undefined,
+          metrics: isNumberRecord(raw.metrics) ? raw.metrics : undefined,
+          fromJson: true,
+        };
+      }
+    } catch {
+      // Try the next candidate, then fall back to the exit code.
+    }
+  }
+
+  const status =
+    exitCode === null ? "error" : (STATUS_BY_EXIT[exitCode] ?? "error");
+  return {
+    status,
+    summary:
+      status === "pass"
+        ? "exit 0"
+        : `exit ${exitCode ?? "unknown"}${status === "error" ? " (unrecognized result)" : ""}`,
+    fromJson: false,
+  };
+}
+
+function isNumberRecord(value: unknown): value is Record<string, number> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  return Object.values(value).every(
+    (item) => typeof item === "number" && Number.isFinite(item),
+  );
+}
+
+function collectArtifacts(
+  context: RunContext,
+  artifactDir: string,
+  declared: string[],
+): { artifacts: EvidenceArtifact[]; missing: string[] } {
+  const artifacts: EvidenceArtifact[] = [];
+  const missing: string[] = [];
+
+  for (const path of declared) {
+    const absolute = resolveArtifact(path, artifactDir, context.repoRoot);
+    if (!absolute || !existsSync(absolute)) {
+      missing.push(path);
+      continue;
+    }
+    artifacts.push(toArtifact(context.repoRoot, absolute));
+  }
+
+  return { artifacts: dedupeArtifacts(artifacts), missing };
+}
+
+function collectExisting(
+  context: RunContext,
+  artifactDir: string,
+  paths: string[],
+): EvidenceArtifact[] {
+  return paths
+    .filter((path) => existsSync(path))
+    .map((path) => toArtifact(context.repoRoot, path));
+}
+
+function resolveArtifact(
+  path: string,
+  artifactDir: string,
+  repoRoot: string,
+): string | null {
+  if (isAbsolute(path)) return existsSync(path) ? path : null;
+  const inArtifacts = resolve(artifactDir, path);
+  if (existsSync(inArtifacts)) return inArtifacts;
+  const inRepo = resolve(repoRoot, path);
+  if (existsSync(inRepo)) return inRepo;
+  return null;
+}
+
+function toArtifact(repoRoot: string, absolute: string): EvidenceArtifact {
+  const relativePath = relative(repoRoot, absolute);
+  const display = relativePath.startsWith("..")
+    ? toPosix(absolute)
+    : toPosix(relativePath);
+  const bytes = readFileSync(absolute).byteLength;
+  return {
+    path: display,
+    sha256: `sha256:${sha256File(absolute)}`,
+    bytes,
+  };
+}
+
+function dedupeArtifacts(artifacts: EvidenceArtifact[]): EvidenceArtifact[] {
+  const seen = new Map<string, EvidenceArtifact>();
+  for (const artifact of artifacts) {
+    seen.set(artifact.path, artifact);
+  }
+  return [...seen.values()].sort((a, b) => a.path.localeCompare(b.path));
+}
+
+function safeArtifactName(id: string): string {
+  return id.replace(/[^A-Za-z0-9._-]/g, "_");
+}

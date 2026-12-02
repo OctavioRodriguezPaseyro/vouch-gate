@@ -1,0 +1,233 @@
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { evaluateGate, type GateInput } from "../src/core/gate.js";
+import { sha256File } from "../src/core/hash.js";
+import type { Claim, EvidenceBundle, Policy } from "../src/schema/index.js";
+
+const policy: Policy = {
+  version: 1,
+  require: {
+    severities: ["blocker"],
+    human_owned_blockers: true,
+    calibration: true,
+  },
+  limits: {
+    max_files: 20,
+    max_changed_lines: 600,
+    max_bundle_age_hours: 24,
+  },
+  claim_changes: {
+    allow_remove: false,
+    allow_downgrade: false,
+    allow_change_file: false,
+    require_label: "vouch/allow-claim-change",
+  },
+  waivers: {
+    enabled: true,
+    max_days: 7,
+    require_approver: true,
+  },
+};
+
+const claim: Claim = {
+  id: "C1",
+  statement: "Every row has an id.",
+  severity: "blocker",
+  owner: "human",
+  always_run: true,
+  check: "node check.mjs",
+  timeout_seconds: 60,
+  calibration: { good: "good.json", bad: "bad.json", runs: 1 },
+  artifacts: [],
+  tags: [],
+};
+
+function bundle(overrides: Partial<EvidenceBundle> = {}): EvidenceBundle {
+  return {
+    schema_version: "1",
+    bundle_id: "sha256:test",
+    commit: "head",
+    base: "base",
+    branch: "main",
+    task: "T1",
+    catalog_hash: "sha256:catalog",
+    change_hash: "sha256:change",
+    claims: [
+      {
+        id: "C1",
+        statement: claim.statement,
+        severity: "blocker",
+        owner: "human",
+        status: "pass",
+        summary: "1 row checked",
+        duration_ms: 1,
+        artifacts: [],
+        missing_artifacts: [],
+        calibration: {
+          good: "pass",
+          bad: "fail",
+          status: "calibrated",
+        },
+      },
+    ],
+    scope: { allowed: ["src/**"], actual: [], violations: [] },
+    budget: {
+      max_files: 20,
+      files: 1,
+      max_changed_lines: 600,
+      changed_lines: 1,
+      ok: true,
+    },
+    trusted_base: [],
+    assumptions: [],
+    not_covered: [],
+    waivers: [],
+    worktree_dirty: false,
+    verdict: "pass",
+    started_at: new Date().toISOString(),
+    finished_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+function gate(overrides: Partial<GateInput> = {}) {
+  return evaluateGate({
+    bundle: bundle(),
+    policy,
+    currentClaims: [claim],
+    baseClaims: [claim],
+    head: "head",
+    baseIsAncestor: true,
+    currentCatalogHash: "sha256:catalog",
+    currentChangeHash: "sha256:change",
+    baseChangeHash: "sha256:change",
+    protectedPaths: [
+      ".vouch/claims.yaml",
+      ".vouch/change.yaml",
+      ".vouch/policy.yaml",
+      ".vouch/checks/**",
+      ".vouch/fixtures/**",
+    ],
+    repoRoot: process.cwd(),
+    ...overrides,
+  });
+}
+
+describe("evaluateGate", () => {
+  it("passes a clean bundle", () => {
+    expect(gate().verdict).toBe("pass");
+  });
+
+  it("fails a blocker claim that did not pass", () => {
+    const b = bundle();
+    b.claims[0]!.status = "fail";
+    expect(gate({ bundle: b }).verdict).toBe("fail");
+  });
+
+  it("fails stale evidence", () => {
+    expect(gate({ head: "different" }).verdict).toBe("fail");
+  });
+
+  it("fails an uncalibrated blocker", () => {
+    const b = bundle();
+    b.claims[0]!.calibration = {
+      good: "pass",
+      bad: "pass",
+      status: "uncalibrated",
+    };
+    expect(gate({ bundle: b }).verdict).toBe("fail");
+  });
+
+  it("fails a claim removed from the catalog", () => {
+    const result = gate({ currentClaims: [], baseClaims: [claim] });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "CLAIM_REMOVED")).toBe(true);
+  });
+
+  it("fails a downgraded claim", () => {
+    const downgraded = { ...claim, severity: "high" as const };
+    const result = gate({ currentClaims: [downgraded], baseClaims: [claim] });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "CLAIM_DOWNGRADED")).toBe(
+      true,
+    );
+  });
+
+  it("fails a changed statement", () => {
+    const changed = { ...claim, statement: "A different theorem." };
+    const result = gate({ currentClaims: [changed], baseClaims: [claim] });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "CLAIM_CHANGED")).toBe(true);
+  });
+
+  it("fails a missing always_run claim", () => {
+    const b = bundle();
+    b.claims = [];
+    expect(gate({ bundle: b }).verdict).toBe("fail");
+  });
+
+  it("fails when the human-owned change file changes", () => {
+    const result = gate({ baseChangeHash: "sha256:old" });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "CHANGE_FILE_CHANGED")).toBe(
+      true,
+    );
+  });
+
+  it("fails when the allowed scope covers the trust base", () => {
+    const b = bundle();
+    b.scope.allowed = ["**"];
+    const result = gate({ bundle: b });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "PROTECTED_SCOPE")).toBe(true);
+  });
+
+  it("fails when the catalog changed after the run", () => {
+    const result = gate({ currentCatalogHash: "sha256:new" });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "STALE_CATALOG")).toBe(true);
+  });
+
+  it("fails when the task declaration changed after the run", () => {
+    const result = gate({ currentChangeHash: "sha256:new" });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "STALE_CHANGE_FILE")).toBe(
+      true,
+    );
+  });
+
+  it("fails when a selected claim source changes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-source-"));
+    const file = join(dir, "test.js");
+    writeFileSync(file, "// one\n");
+    const withSource: Claim = {
+      ...claim,
+      source: {
+        kind: "test",
+        path: "test.js",
+        hash: `sha256:${sha256File(file)}`,
+      },
+    };
+
+    const clean = gate({
+      currentClaims: [withSource],
+      baseClaims: [withSource],
+      repoRoot: dir,
+    });
+    expect(clean.verdict).toBe("pass");
+
+    appendFileSync(file, "// two\n");
+    const stale = gate({
+      currentClaims: [withSource],
+      baseClaims: [withSource],
+      repoRoot: dir,
+    });
+    expect(stale.verdict).toBe("fail");
+    expect(stale.reasons.some((r) => r.code === "STALE_CLAIM_SOURCE")).toBe(
+      true,
+    );
+    rmSync(dir, { recursive: true, force: true });
+  });
+});

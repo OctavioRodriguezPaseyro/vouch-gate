@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "warning"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "claim_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "checked_at": {
+      "type": "string"
+    },
+    "bundle_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "verdict",
+    "reasons",
+    "checked_at",
+    "bundle_id"
+  ],
+  "additionalProperties": false
+}

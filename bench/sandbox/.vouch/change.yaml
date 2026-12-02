@@ -1,0 +1,22 @@
+# Human-owned task declaration. The agent reads this file;
+# it does not edit the scope or the selected claims.
+version: 1
+task: SANDBOX-1
+title: "Sandbox roles report"
+scope:
+  allow:
+    - "src/**"
+    - "tests/**"
+    - "data/**"
+    - "docs/**"
+  deny: []
+claims:
+  - ROLE-INTEGRITY
+  - REPORT-TOTAL
+assumptions:
+  - "data/sessions.json is the source of truth for session counts."
+not_covered:
+  - "Roles missing from data/sessions.json are not detected."
+trusted_base:
+  - "data/sessions.json snapshot."
+rollback: "Revert the commit; no data is mutated."

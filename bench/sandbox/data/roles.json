@@ -1,0 +1,26 @@
+[
+  {
+    "id": "r1",
+    "name": "Ana",
+    "validFrom": "2020-01-01",
+    "precision": "DAY",
+    "source": "sheet-1",
+    "sessions": 10.4
+  },
+  {
+    "id": "r2",
+    "name": "Beto",
+    "validFrom": "2021-03-01",
+    "precision": "MONTH",
+    "source": "sheet-2",
+    "sessions": 20.3
+  },
+  {
+    "id": "r3",
+    "name": "Carla",
+    "validFrom": "2022-06-01",
+    "precision": "YEAR",
+    "source": "sheet-3",
+    "sessions": 5.5
+  }
+]

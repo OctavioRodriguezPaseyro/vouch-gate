@@ -1,0 +1,26 @@
+version: 1
+claims:
+  - id: ROLE-INTEGRITY
+    statement: "Every role has a unique id, a valid validFrom, a declared precision, and a source."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/role-integrity.mjs"
+    timeout_seconds: 60
+    calibration:
+      good: .vouch/fixtures/roles-good.json
+      bad: .vouch/fixtures/roles-bad.json
+    artifacts:
+      - report.json
+  - id: REPORT-TOTAL
+    statement: "The roles report total equals the sum of source session counts within 0.01."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/report-total.mjs"
+    timeout_seconds: 60
+    calibration:
+      good: .vouch/fixtures/report-good.json
+      bad: .vouch/fixtures/report-bad.json
+    artifacts:
+      - report.json
