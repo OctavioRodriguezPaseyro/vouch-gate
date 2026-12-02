@@ -1,0 +1,29 @@
+name: deprecate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to deprecate
+        required: true
+        default: "0.2.0"
+      message:
+        description: Deprecation message
+        required: true
+        default: "Superseded by 0.2.1; 0.2.0 source history was withdrawn."
+
+permissions:
+  contents: read
+
+jobs:
+  deprecate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Deprecate package version
+        run: npm deprecate "vouch-gate@${{ inputs.version }}" "${{ inputs.message }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
