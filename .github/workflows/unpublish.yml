@@ -1,0 +1,25 @@
+name: unpublish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to unpublish (use with care)
+        required: true
+        default: "0.2.0"
+
+permissions:
+  contents: read
+
+jobs:
+  unpublish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Unpublish package version
+        run: npm unpublish "vouch-gate@${{ inputs.version }}" --force
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
