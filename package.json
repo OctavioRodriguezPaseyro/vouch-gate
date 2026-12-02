@@ -29,7 +29,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "smoke": "bash scripts/smoke.sh",
-    "red-team": "node bench/red-team/run.mjs"
+    "red-team": "node bench/red-team/run.mjs",
+    "mutations": "node bench/mutations/run.mjs"
   },
   "keywords": [
     "agents",

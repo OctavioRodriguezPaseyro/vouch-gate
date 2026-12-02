@@ -8,21 +8,37 @@ const roles = JSON.parse(readFileSync(dataPath, "utf8"));
 const errors = [];
 const seen = new Set();
 
+function isRealDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 for (const role of roles) {
-  if (!role.id || typeof role.id !== "string") errors.push("missing id");
-  if (!role.validFrom || !/^\d{4}-\d{2}-\d{2}$/.test(role.validFrom)) {
-    errors.push(`${role.id ?? "<unknown>"}: invalid validFrom`);
+  const id = typeof role.id === "string" ? role.id.trim() : "";
+  if (!id) errors.push("missing id");
+  if (!role.validFrom || !isRealDate(role.validFrom)) {
+    errors.push(`${id || "<unknown>"}: invalid validFrom`);
   }
   if (!["DAY", "MONTH", "YEAR"].includes(role.precision)) {
-    errors.push(`${role.id ?? "<unknown>"}: missing precision`);
+    errors.push(`${id || "<unknown>"}: missing precision`);
   }
-  if (!role.source || typeof role.source !== "string") {
-    errors.push(`${role.id ?? "<unknown>"}: missing source`);
+  if (
+    !role.source ||
+    typeof role.source !== "string" ||
+    role.source.trim().length === 0
+  ) {
+    errors.push(`${id || "<unknown>"}: missing source`);
   }
-  if (role.id && seen.has(role.id)) {
-    errors.push(`${role.id}: duplicate id`);
+  if (id && seen.has(id)) {
+    errors.push(`${id}: duplicate id`);
   }
-  if (role.id) seen.add(role.id);
+  if (id) seen.add(id);
 }
 
 const result = {

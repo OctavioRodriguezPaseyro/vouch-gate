@@ -7,3 +7,5 @@ bench/results.json
 bench/results.md
 .vouch/
 bench/red-team-results.md
+bench/mutation-results.md
+bench/mutation-results.json

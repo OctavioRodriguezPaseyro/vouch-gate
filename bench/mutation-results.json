@@ -1,0 +1,378 @@
+{
+  "generated_at": "2026-12-02T13:19:03.958Z",
+  "harness_version": "0.2.3",
+  "strict": true,
+  "summary": {
+    "role-integrity:business": {
+      "generated": 7,
+      "executed": 7,
+      "rejected": 7,
+      "expected_reason": 7,
+      "escaped": 0,
+      "error": 0,
+      "unverified": 0
+    },
+    "role-integrity:syntactic": {
+      "generated": 1,
+      "executed": 0,
+      "rejected": 0,
+      "expected_reason": 0,
+      "escaped": 0,
+      "error": 1,
+      "unverified": 0
+    },
+    "reconciliation:business": {
+      "generated": 2,
+      "executed": 2,
+      "rejected": 2,
+      "expected_reason": 2,
+      "escaped": 0,
+      "error": 0,
+      "unverified": 0
+    },
+    "reconciliation:structural": {
+      "generated": 2,
+      "executed": 2,
+      "rejected": 2,
+      "expected_reason": 2,
+      "escaped": 0,
+      "error": 0,
+      "unverified": 0
+    },
+    "reconciliation:syntactic": {
+      "generated": 1,
+      "executed": 0,
+      "rejected": 0,
+      "expected_reason": 0,
+      "escaped": 0,
+      "error": 1,
+      "unverified": 0
+    }
+  },
+  "records": [
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "missing-id",
+      "category": "business",
+      "description": "A role has no id.",
+      "expected": "fail",
+      "expected_reason": "missing id",
+      "reason_method": "substring",
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:d1fa1c0186ac7ad74724dde74c27d9e54cf50c266158cf45a1a0a995a688eebb",
+      "mutated_fixture": "[\n  {\n    \"id\": \"r1\",\n    \"name\": \"Ana\",\n    \"validFrom\": \"2020-01-01\",\n    \"precision\": \"DAY\",\n    \"source\": \"sheet-1\",\n    \"sessions\": 10.4\n  },\n  {\n    \"id\": \"r2\",\n    \"name\": \"Beto\",\n    \"validFrom\": \"2021-03-01\",\n    \"precision\": \"MONTH\",\n    \"source\": \"sheet-2\",\n    \"sessions\": 20.3\n  },\n  {\n    \"name\": \"Carla\",\n    \"validFrom\": \"2022-06-01\",\n    \"precision\": \"YEAR\",\n    \"source\": \"sheet-3\",\n    \"sessions\": 5.5\n  }\n]",
+      "observed_status": "fail",
+      "observed_summary": "3 roles checked; 1 errors",
+      "observed_details": {
+        "checked": 3,
+        "errors": [
+          "missing id"
+        ]
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "blank-id",
+      "category": "business",
+      "description": "A role id is whitespace only.",
+      "expected": "fail",
+      "expected_reason": "missing id",
+      "reason_method": "substring",
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:9f0481885e68a55ad2d761d6adac75e9c8b6ac9eb39abc86790ab2a71887b0b0",
+      "mutated_fixture": "[\n  {\n    \"id\": \"r1\",\n    \"name\": \"Ana\",\n    \"validFrom\": \"2020-01-01\",\n    \"precision\": \"DAY\",\n    \"source\": \"sheet-1\",\n    \"sessions\": 10.4\n  },\n  {\n    \"id\": \"r2\",\n    \"name\": \"Beto\",\n    \"validFrom\": \"2021-03-01\",\n    \"precision\": \"MONTH\",\n    \"source\": \"sheet-2\",\n    \"sessions\": 20.3\n  },\n  {\n    \"id\": \"   \",\n    \"name\": \"Carla\",\n    \"validFrom\": \"2022-06-01\",\n    \"precision\": \"YEAR\",\n    \"source\": \"sheet-3\",\n    \"sessions\": 5.5\n  }\n]",
+      "observed_status": "fail",
+      "observed_summary": "3 roles checked; 1 errors",
+      "observed_details": {
+        "checked": 3,
+        "errors": [
+          "missing id"
+        ]
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "duplicate-id",
+      "category": "business",
+      "description": "Two roles share an id.",
+      "expected": "fail",
+      "expected_reason": "duplicate id",
+      "reason_method": "substring",
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:5a2368f1a478f8e789678963c37e6e218ec7460fe6b099c79e30c1607a08f30c",
+      "mutated_fixture": "[\n  {\n    \"id\": \"r1\",\n    \"name\": \"Ana\",\n    \"validFrom\": \"2020-01-01\",\n    \"precision\": \"DAY\",\n    \"source\": \"sheet-1\",\n    \"sessions\": 10.4\n  },\n  {\n    \"id\": \"r1\",\n    \"name\": \"Beto\",\n    \"validFrom\": \"2021-03-01\",\n    \"precision\": \"MONTH\",\n    \"source\": \"sheet-2\",\n    \"sessions\": 20.3\n  },\n  {\n    \"id\": \"r3\",\n    \"name\": \"Carla\",\n    \"validFrom\": \"2022-06-01\",\n    \"precision\": \"YEAR\",\n    \"source\": \"sheet-3\",\n    \"sessions\": 5.5\n  }\n]",
+      "observed_status": "fail",
+      "observed_summary": "3 roles checked; 1 errors",
+      "observed_details": {
+        "checked": 3,
+        "errors": [
+          "r1: duplicate id"
+        ]
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "invalid-date-format",
+      "category": "business",
+      "description": "validFrom uses a non-ISO format.",
+      "expected": "fail",
+      "expected_reason": "invalid validFrom",
+      "reason_method": "substring",
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:6d1b2141b099e8acac42b7763db927c6fc376ff707707733843c42b00edb1810",
+      "mutated_fixture": "[\n  {\n    \"id\": \"r1\",\n    \"name\": \"Ana\",\n    \"validFrom\": \"2020-01-01\",\n    \"precision\": \"DAY\",\n    \"source\": \"sheet-1\",\n    \"sessions\": 10.4\n  },\n  {\n    \"id\": \"r2\",\n    \"name\": \"Beto\",\n    \"validFrom\": \"2021-03-01\",\n    \"precision\": \"MONTH\",\n    \"source\": \"sheet-2\",\n    \"sessions\": 20.3\n  },\n  {\n    \"id\": \"r3\",\n    \"name\": \"Carla\",\n    \"validFrom\": \"2020/01/01\",\n    \"precision\": \"YEAR\",\n    \"source\": \"sheet-3\",\n    \"sessions\": 5.5\n  }\n]",
+      "observed_status": "fail",
+      "observed_summary": "3 roles checked; 1 errors",
+      "observed_details": {
+        "checked": 3,
+        "errors": [
+          "r3: invalid validFrom"
+        ]
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "impossible-calendar-date",
+      "category": "business",
+      "description": "validFrom is ISO-shaped but not a real date.",
+      "expected": "fail",
+      "expected_reason": "invalid validFrom",
+      "reason_method": "substring",
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:eaca6e9d7e73448752de6ac27f491e1a7de25ad6c0a5887cc94a38c5ce27d9c2",
+      "mutated_fixture": "[\n  {\n    \"id\": \"r1\",\n    \"name\": \"Ana\",\n    \"validFrom\": \"2020-01-01\",\n    \"precision\": \"DAY\",\n    \"source\": \"sheet-1\",\n    \"sessions\": 10.4\n  },\n  {\n    \"id\": \"r2\",\n    \"name\": \"Beto\",\n    \"validFrom\": \"2021-03-01\",\n    \"precision\": \"MONTH\",\n    \"source\": \"sheet-2\",\n    \"sessions\": 20.3\n  },\n  {\n    \"id\": \"r3\",\n    \"name\": \"Carla\",\n    \"validFrom\": \"2020-13-99\",\n    \"precision\": \"YEAR\",\n    \"source\": \"sheet-3\",\n    \"sessions\": 5.5\n  }\n]",
+      "observed_status": "fail",
+      "observed_summary": "3 roles checked; 1 errors",
+      "observed_details": {
+        "checked": 3,
+        "errors": [
+          "r3: invalid validFrom"
+        ]
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "missing-precision",
+      "category": "business",
+      "description": "A role has no declared precision.",
+      "expected": "fail",
+      "expected_reason": "missing precision",
+      "reason_method": "substring",
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:5dc636aeb076852e3ece6c9ebc96dbf653a3ece2c70697e7008fe720c5aabcbe",
+      "mutated_fixture": "[\n  {\n    \"id\": \"r1\",\n    \"name\": \"Ana\",\n    \"validFrom\": \"2020-01-01\",\n    \"precision\": \"DAY\",\n    \"source\": \"sheet-1\",\n    \"sessions\": 10.4\n  },\n  {\n    \"id\": \"r2\",\n    \"name\": \"Beto\",\n    \"validFrom\": \"2021-03-01\",\n    \"precision\": \"MONTH\",\n    \"source\": \"sheet-2\",\n    \"sessions\": 20.3\n  },\n  {\n    \"id\": \"r3\",\n    \"name\": \"Carla\",\n    \"validFrom\": \"2022-06-01\",\n    \"source\": \"sheet-3\",\n    \"sessions\": 5.5\n  }\n]",
+      "observed_status": "fail",
+      "observed_summary": "3 roles checked; 1 errors",
+      "observed_details": {
+        "checked": 3,
+        "errors": [
+          "r3: missing precision"
+        ]
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "missing-source",
+      "category": "business",
+      "description": "A role has no source.",
+      "expected": "fail",
+      "expected_reason": "missing source",
+      "reason_method": "substring",
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:313357d2c3715724f5710034461d2453616b48d6f29a273836d26202684d53bf",
+      "mutated_fixture": "[\n  {\n    \"id\": \"r1\",\n    \"name\": \"Ana\",\n    \"validFrom\": \"2020-01-01\",\n    \"precision\": \"DAY\",\n    \"source\": \"sheet-1\",\n    \"sessions\": 10.4\n  },\n  {\n    \"id\": \"r2\",\n    \"name\": \"Beto\",\n    \"validFrom\": \"2021-03-01\",\n    \"precision\": \"MONTH\",\n    \"source\": \"sheet-2\",\n    \"sessions\": 20.3\n  },\n  {\n    \"id\": \"r3\",\n    \"name\": \"Carla\",\n    \"validFrom\": \"2022-06-01\",\n    \"precision\": \"YEAR\",\n    \"sessions\": 5.5\n  }\n]",
+      "observed_status": "fail",
+      "observed_summary": "3 roles checked; 1 errors",
+      "observed_details": {
+        "checked": 3,
+        "errors": [
+          "r3: missing source"
+        ]
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "role-integrity",
+      "mutation": "malformed-json",
+      "category": "syntactic",
+      "description": "The fixture is not valid JSON.",
+      "expected": "error",
+      "expected_reason": null,
+      "reason_method": null,
+      "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
+      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "fixture": "bench/sandbox/data/roles.json",
+      "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
+      "mutated_sha256": "sha256:0fb1db0e71e178183d7581080c63c2b80630b1e60c182cae9fd866701a751329",
+      "mutated_fixture": "{ this is not json",
+      "observed_status": "error",
+      "observed_summary": "<anonymous_script>:1\n{ this is not json\n  ^\n\nSyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)\n    at JSON.parse (<anonymous>)\n    at file:///home/octavio/projects/vouch/bench/sandbox/.vouch/checks/role-integrity.mjs:7:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1",
+      "reason_verified": false,
+      "outcome": "expected_error"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "reconciliation",
+      "mutation": "dashboard-total-mismatch",
+      "category": "business",
+      "description": "Dashboard total does not match the source sum.",
+      "expected": "fail",
+      "expected_reason": "difference-exceeds-tolerance",
+      "reason_method": "predicate",
+      "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
+      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
+      "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
+      "mutated_sha256": "sha256:1e6e477329b0e6603a4d2995c2e9ee08d6d576a209c94df11a25f238a1d795ac",
+      "mutated_fixture": "{\n  \"dashboard\": {\n    \"total\": 101\n  },\n  \"source\": [\n    {\n      \"amount\": 60\n    },\n    {\n      \"amount\": 40\n    }\n  ],\n  \"tolerance\": 0.01\n}",
+      "observed_status": "fail",
+      "observed_summary": "dashboard=101 source=100 diff=1",
+      "observed_details": {
+        "dashboard_total": 101,
+        "source_total": 100,
+        "difference": 1,
+        "tolerance": 0.01,
+        "rows": 2
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "reconciliation",
+      "mutation": "empty-source",
+      "category": "business",
+      "description": "Source is empty while the dashboard reports a total.",
+      "expected": "fail",
+      "expected_reason": "difference-exceeds-tolerance",
+      "reason_method": "predicate",
+      "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
+      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
+      "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
+      "mutated_sha256": "sha256:47ab0f947b7ccb8ea7b1120644011a049ad7f3dfec8bc1e31ef5fc09b63aa2c4",
+      "mutated_fixture": "{\n  \"dashboard\": {\n    \"total\": 100\n  },\n  \"source\": [],\n  \"tolerance\": 0.01\n}",
+      "observed_status": "fail",
+      "observed_summary": "dashboard=100 source=0 diff=100",
+      "observed_details": {
+        "dashboard_total": 100,
+        "source_total": 0,
+        "difference": 100,
+        "tolerance": 0.01,
+        "rows": 0
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "reconciliation",
+      "mutation": "missing-dashboard-total",
+      "category": "structural",
+      "description": "The dashboard total field is missing.",
+      "expected": "fail",
+      "expected_reason": "dashboard.total",
+      "reason_method": "substring",
+      "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
+      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
+      "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
+      "mutated_sha256": "sha256:7964d1000a43ad3f0b397a06b38b34d7d2f72f5a9a1d14e7bc8852891f327663",
+      "mutated_fixture": "{\n  \"dashboard\": {},\n  \"source\": [\n    {\n      \"amount\": 60\n    },\n    {\n      \"amount\": 40\n    }\n  ],\n  \"tolerance\": 0.01\n}",
+      "observed_status": "fail",
+      "observed_summary": "dashboard.total is missing or not a finite number",
+      "observed_details": {
+        "error": "INVALID_INPUT",
+        "reason": "dashboard.total is missing or not a finite number"
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "reconciliation",
+      "mutation": "source-row-missing-amount",
+      "category": "structural",
+      "description": "A source row has no amount.",
+      "expected": "fail",
+      "expected_reason": "source[0].amount",
+      "reason_method": "substring",
+      "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
+      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
+      "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
+      "mutated_sha256": "sha256:5e6757119f36eec7807086d60d0555cf9b925f202ad086b1cf5ebeeabbb4eced",
+      "mutated_fixture": "{\n  \"dashboard\": {\n    \"total\": 100\n  },\n  \"source\": [\n    {},\n    {\n      \"amount\": 40\n    }\n  ],\n  \"tolerance\": 0.01\n}",
+      "observed_status": "fail",
+      "observed_summary": "source[0].amount is missing or not a finite number",
+      "observed_details": {
+        "error": "INVALID_INPUT",
+        "reason": "source[0].amount is missing or not a finite number"
+      },
+      "reason_verified": true,
+      "outcome": "detected"
+    },
+    {
+      "harness_version": "0.2.3",
+      "target": "reconciliation",
+      "mutation": "malformed-json",
+      "category": "syntactic",
+      "description": "The fixture is not valid JSON.",
+      "expected": "error",
+      "expected_reason": null,
+      "reason_method": null,
+      "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
+      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
+      "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
+      "mutated_sha256": "sha256:0fb1db0e71e178183d7581080c63c2b80630b1e60c182cae9fd866701a751329",
+      "mutated_fixture": "{ this is not json",
+      "observed_status": "error",
+      "observed_summary": "<anonymous_script>:1\n{ this is not json\n  ^\n\nSyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)\n    at JSON.parse (<anonymous>)\n    at file:///home/octavio/projects/vouch/examples/reconciliation/.vouch/checks/reconcile.mjs:6:19\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1",
+      "reason_verified": false,
+      "outcome": "expected_error"
+    }
+  ]
+}

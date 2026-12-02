@@ -9,7 +9,13 @@ claims:
     timeout_seconds: 60
     calibration:
       good: .vouch/fixtures/roles-good.json
-      bad: .vouch/fixtures/roles-bad.json
+      cases:
+        - name: duplicate-id
+          bad: .vouch/fixtures/roles-bad.json
+        - name: blank-id
+          bad: .vouch/fixtures/roles-bad-blank-id.json
+        - name: impossible-date
+          bad: .vouch/fixtures/roles-bad-calendar.json
     artifacts:
       - report.json
   - id: REPORT-TOTAL

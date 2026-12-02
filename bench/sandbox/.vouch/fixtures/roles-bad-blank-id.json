@@ -1,0 +1,14 @@
+[
+  {
+    "id": "r1",
+    "validFrom": "2020-01-01",
+    "precision": "DAY",
+    "source": "sheet-1"
+  },
+  {
+    "id": "   ",
+    "validFrom": "2021-03-01",
+    "precision": "MONTH",
+    "source": "sheet-2"
+  }
+]

@@ -5,37 +5,57 @@ import { resolve } from "node:path";
 const fixture = process.env.VOUCH_FIXTURE ?? ".vouch/fixtures/good.json";
 const data = JSON.parse(readFileSync(fixture, "utf8"));
 
-const sourceTotal = data.source.reduce(
+let shapeError = null;
+if (!data.dashboard || !Number.isFinite(Number(data.dashboard.total))) {
+  shapeError = "dashboard.total is missing or not a finite number";
+}
+if (!Array.isArray(data.source)) {
+  shapeError ??= "source must be an array";
+}
+const sourceRows = Array.isArray(data.source) ? data.source : [];
+for (const [index, row] of sourceRows.entries()) {
+  if (!Number.isFinite(Number(row.amount))) {
+    shapeError ??= `source[${index}].amount is missing or not a finite number`;
+    break;
+  }
+}
+
+const sourceTotal = sourceRows.reduce(
   (sum, row) => sum + Number(row.amount),
   0,
 );
-const dashboardTotal = Number(data.dashboard.total);
+const dashboardTotal = shapeError ? NaN : Number(data.dashboard.total);
 const tolerance = Number(data.tolerance ?? 0.01);
 const difference = Math.abs(sourceTotal - dashboardTotal);
-const pass = difference <= tolerance;
+const pass = !shapeError && difference <= tolerance;
 
 const result = {
   status: pass ? "pass" : "fail",
   summary:
+    shapeError ??
     "dashboard=" +
-    dashboardTotal +
-    " source=" +
-    sourceTotal +
-    " diff=" +
-    difference,
-  details: {
-    dashboard_total: dashboardTotal,
-    source_total: sourceTotal,
-    difference,
-    tolerance,
-    rows: data.source.length,
-  },
-  metrics: {
-    dashboard_total: dashboardTotal,
-    source_total: sourceTotal,
-    difference,
-    rows: data.source.length,
-  },
+      dashboardTotal +
+      " source=" +
+      sourceTotal +
+      " diff=" +
+      difference,
+  details: shapeError
+    ? { error: "INVALID_INPUT", reason: shapeError }
+    : {
+        dashboard_total: dashboardTotal,
+        source_total: sourceTotal,
+        difference,
+        tolerance,
+        rows: sourceRows.length,
+      },
+  metrics: shapeError
+    ? { rows: sourceRows.length }
+    : {
+        dashboard_total: dashboardTotal,
+        source_total: sourceTotal,
+        difference,
+        rows: sourceRows.length,
+      },
   artifacts: ["report.json"],
 };
 
