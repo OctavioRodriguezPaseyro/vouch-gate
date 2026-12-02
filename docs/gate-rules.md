@@ -96,7 +96,7 @@ Every declared artifact must exist and its hash must match. A missing artifact i
 
 ### Worktree
 
-A dirty worktree produces a warning. In CI, the worktree should be clean. Locally, commit before merging.
+A dirty worktree is a **blocker**. The evidence must describe the committed tree; an uncommitted file can change the code after the checks ran. Commit first, then run the gate.
 
 ## Gate result
 

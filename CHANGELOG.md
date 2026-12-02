@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-02
+
+### Security
+
+- A dirty worktree is now a blocker (`DIRTY_WORKTREE`). Evidence must describe the committed tree.
+- Added the red-team suite: 9/9 attacks blocked.
+- Added the trust-boundary document and clarified calibration limits.
+- Documented the attacks Vouch cannot stop alone: workflow tampering, malicious checks, compromised CI, and rubber-stamping.
+
 ## [0.2.1] - 2026-12-02
 
 ### Changed

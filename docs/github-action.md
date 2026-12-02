@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.2.1
+      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.2.2
         with:
           version: "0.2.0"
           base: "" # auto-detect origin/HEAD; set explicitly if needed

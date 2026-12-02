@@ -198,6 +198,14 @@ describe("evaluateGate", () => {
     );
   });
 
+  it("fails when the worktree is dirty", () => {
+    const b = bundle();
+    b.worktree_dirty = true;
+    const result = gate({ bundle: b });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "DIRTY_WORKTREE")).toBe(true);
+  });
+
   it("fails when a selected claim source changes", () => {
     const dir = mkdtempSync(join(tmpdir(), "vouch-gate-source-"));
     const file = join(dir, "test.js");

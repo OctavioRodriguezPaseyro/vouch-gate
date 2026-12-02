@@ -18,6 +18,8 @@
 - [x] `vouch claims import` / `claims check`: Markdown tables, ADR blocks, test annotations.
 - [x] Source hashes and `STALE_CLAIM_SOURCE` gating.
 - [x] Lean example and measured compiled-pack comparison.
+- [x] Red-team suite: 9/9 attacks blocked; trust-boundary document.
+- [ ] Mutation testing of checks.
 - [x] GitHub Action with PR comment and artifact upload.
 - [ ] Waivers with approver, reason, expiry, and audit trail.
 - [ ] Sigstore signing and `vouch verify --signature`.

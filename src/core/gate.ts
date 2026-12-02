@@ -204,7 +204,7 @@ export function evaluateGate(input: GateInput): GateResult {
   if (input.bundle.worktree_dirty) {
     reasons.push({
       code: "DIRTY_WORKTREE",
-      severity: "warning",
+      severity: "blocker",
       message:
         "evidence was produced from a dirty worktree; commit the change and rerun before merging",
     });

@@ -54,6 +54,10 @@ A separate with/without agent experiment is documented in [`agent-loop.md`](agen
 
 This is a demonstration of the process, not a statistically meaningful result.
 
+## Red team
+
+The [`red-team`](red-team/) suite attacks the gate: claim deletion, blocker weakening, check tampering, fixture tampering, scope widening, stale evidence, bundle forgery, dirty worktrees, and test-source changes. Current result: **9/9 attacks blocked**. The attacks that Vouch cannot defend alone — workflow tampering, malicious checks, compromised CI — are listed in [`docs/trust-boundary.md`](../docs/trust-boundary.md).
+
 ## Private-backend case study
 
 A private backend compiled three invariants from an existing check table and its tests. The measured comparison and the ten-open-PR sample are summarized in [`private-backend-case-study.md`](private-backend-case-study.md), without project identifiers or data. The lean pack was 199 lines vs 524, with no new check scripts or fixtures, but code-level coverage only. The semantic-drift problem and the required statement overrides are the main lesson.

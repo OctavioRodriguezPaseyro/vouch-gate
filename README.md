@@ -47,6 +47,8 @@ A small [agent-loop experiment](bench/agent-loop.md) tested the process, not jus
 - **Baseline:** 2/2 changes passed the tests but violated a claim. One rounded the report total and updated the test to match; the other created an out-of-scope root README.
 - **Vouch:** 0/2 unsafe changes reached the tree. One task was completed in scope; the other stopped and escalated the claim conflict instead of weakening it.
 
+A separate [`red-team`](bench/red-team/) suite tries to evade the gate: delete a claim, weaken it, edit the check or fixture, widen the scope, replay stale evidence, forge a bundle, run from a dirty worktree, or edit the test source. Current result: **9/9 blocked**. The attacks Vouch cannot stop alone are in [`docs/trust-boundary.md`](docs/trust-boundary.md).
+
 These benchmarks are synthetic and deliberately favorable to Vouch; see [`bench/README.md`](bench/README.md) and [`bench/agent-loop.md`](bench/agent-loop.md) for the limitations. The real test is ten dogfooded PRs with review time and escaped defects.
 
 ---
@@ -203,6 +205,7 @@ Exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` 
 - Not an LLM that decides whether a PR is safe.
 - Not a hosted dashboard or a compliance certificate.
 - Not a replacement for tests, code review, or human judgment.
+- Not a sandbox. The trust boundary is explicit: read [`docs/trust-boundary.md`](docs/trust-boundary.md).
 
 Vouch proves **consistency with declared claims and sources**. The trusted base — source documents, metric definitions, legal review, human sign-off — is where business judgment enters. The goal is to make that base small, explicit, and auditable.
 
@@ -214,7 +217,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.2.1` adds compiled claims: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
+`v0.2.2` adds compiled claims: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

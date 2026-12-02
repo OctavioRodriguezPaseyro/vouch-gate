@@ -37,6 +37,10 @@ Out of scope for v0.1:
 - Vulnerabilities in third-party check engines.
 - Denial of service through extremely large repositories or artifacts (report anyway; we will triage).
 
+## Trust boundary
+
+Vouch is a gate, not a sandbox. Read [`docs/trust-boundary.md`](docs/trust-boundary.md) for what the tool can and cannot enforce, and for the branch-protection/CODEOWNERS setup required around it.
+
 ## Operational guidance
 
 - Use `pull_request`, never `pull_request_target`, for PR workflows.

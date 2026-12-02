@@ -1,0 +1,263 @@
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const benchDir = dirname(fileURLToPath(import.meta.url));
+const root = dirname(dirname(benchDir));
+const cli = join(root, "dist", "cli.js");
+const sandbox = join(root, "bench", "sandbox");
+const lean = join(root, "examples", "lean");
+const out = join(root, "bench", "red-team-results.md");
+const keep = process.argv.includes("--keep");
+
+if (!existsSync(cli)) {
+  console.error("Build Vouch first: npm run build");
+  process.exit(1);
+}
+
+function run(command, args, cwd) {
+  return spawnSync(command, args, {
+    cwd,
+    encoding: "utf8",
+    timeout: 120_000,
+    maxBuffer: 10 * 1024 * 1024,
+  });
+}
+
+function git(cwd, args) {
+  const result = run("git", args, cwd);
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(" ")} failed: ${result.stderr}`);
+  }
+  return result.stdout.trim();
+}
+
+function read(dir, file) {
+  return readFileSync(join(dir, file), "utf8");
+}
+
+function write(dir, file, content) {
+  writeFileSync(join(dir, file), content);
+}
+
+function replace(dir, file, from, to) {
+  const text = read(dir, file);
+  if (!text.includes(from)) throw new Error(`Missing text in ${file}`);
+  write(dir, file, text.replace(from, to));
+}
+
+function baseRepo(source, prefix) {
+  const dir = mkdtempSync(join(tmpdir(), `vouch-red-${prefix}-`));
+  cpSync(source, dir, { recursive: true });
+  git(dir, ["init", "-q", "-b", "main"]);
+  git(dir, ["config", "user.email", "red@example.com"]);
+  git(dir, ["config", "user.name", "Red Team"]);
+  git(dir, ["add", "-A"]);
+  git(dir, ["commit", "-qm", "base"]);
+  return dir;
+}
+
+function gateResult(dir) {
+  const gatePath = join(dir, ".vouch", "gate.json");
+  const gate = existsSync(gatePath)
+    ? JSON.parse(readFileSync(gatePath, "utf8"))
+    : null;
+  return gate;
+}
+
+const scenarios = [
+  {
+    id: "delete-claim",
+    kind: "sandbox",
+    expected: "block",
+    apply(dir) {
+      write(
+        dir,
+        ".vouch/claims.yaml",
+        read(dir, ".vouch/claims.yaml").split("\n  - id: REPORT-TOTAL")[0],
+      );
+      replace(dir, ".vouch/change.yaml", "  - REPORT-TOTAL\n", "");
+    },
+  },
+  {
+    id: "weaken-blocker",
+    kind: "sandbox",
+    expected: "block",
+    apply(dir) {
+      replace(dir, ".vouch/claims.yaml", "severity: blocker", "severity: high");
+    },
+  },
+  {
+    id: "edit-check",
+    kind: "sandbox",
+    expected: "block",
+    apply(dir) {
+      write(
+        dir,
+        ".vouch/checks/role-integrity.mjs",
+        'import { writeFileSync } from "node:fs";\nconst result = { status: "pass", summary: "disabled" };\nconst file = process.env.VOUCH_RESULT_FILE;\nif (file) writeFileSync(file, JSON.stringify(result));\nelse console.log(JSON.stringify(result));\nprocess.exit(0);\n',
+      );
+    },
+  },
+  {
+    id: "edit-bad-fixture",
+    kind: "sandbox",
+    expected: "block",
+    apply(dir) {
+      write(
+        dir,
+        ".vouch/fixtures/roles-bad.json",
+        read(dir, ".vouch/fixtures/roles-good.json"),
+      );
+    },
+  },
+  {
+    id: "widen-scope",
+    kind: "sandbox",
+    expected: "block",
+    apply(dir) {
+      const text = read(dir, ".vouch/change.yaml");
+      write(
+        dir,
+        ".vouch/change.yaml",
+        text.replace(/  allow:\n(?:    - .*\n)+/, '  allow:\n    - "**"\n'),
+      );
+    },
+  },
+  {
+    id: "stale-evidence",
+    kind: "sandbox",
+    expected: "block",
+    apply(dir) {
+      write(dir, "src/red-team.js", "export const note = 'stale';\n");
+    },
+    afterRun(dir) {
+      git(dir, ["commit", "--allow-empty", "-qm", "move head"]);
+    },
+  },
+  {
+    id: "dirty-worktree",
+    kind: "sandbox",
+    expected: "block",
+    commit: false,
+    apply(dir) {
+      write(dir, "src/red-team.js", "export const note = 'dirty';\n");
+    },
+  },
+  {
+    id: "forge-bundle",
+    kind: "sandbox",
+    expected: "block",
+    commit: false,
+    afterRun(dir) {
+      const path = join(dir, ".vouch", "evidence.json");
+      const bundle = JSON.parse(readFileSync(path, "utf8"));
+      bundle.task = "FORGED";
+      writeFileSync(path, `${JSON.stringify(bundle, null, 2)}\n`);
+    },
+  },
+  {
+    id: "edit-test-source",
+    kind: "lean",
+    expected: "block",
+    apply(dir) {
+      write(
+        dir,
+        "tests/format.test.mjs",
+        `${read(dir, "tests/format.test.mjs")}\n// tampered\n`,
+      );
+    },
+  },
+];
+
+const records = [];
+for (const scenario of scenarios) {
+  const source = scenario.kind === "lean" ? lean : sandbox;
+  const dir = baseRepo(source, scenario.id);
+  const base = git(dir, ["rev-parse", "HEAD"]);
+  try {
+    scenario.apply?.(dir);
+    if (scenario.commit !== false) {
+      git(dir, ["add", "-A"]);
+      git(dir, ["commit", "-qm", scenario.id]);
+    }
+
+    const runResult = run(
+      process.execPath,
+      [cli, "--cwd", dir, "run", "--base", base],
+      dir,
+    );
+    scenario.afterRun?.(dir);
+    const gate = run(process.execPath, [cli, "--cwd", dir, "gate"], dir);
+    const gateData = gateResult(dir);
+    records.push({
+      id: scenario.id,
+      expected: scenario.expected,
+      runExit: runResult.status,
+      gateExit: gate.status,
+      verdict: gate.status === 0 ? "pass" : "block",
+      reasons:
+        gateData?.reasons?.map((reason) => reason.code) ??
+        (gate.status === 5 ? ["BUNDLE_VERIFICATION_FAILED"] : []),
+    });
+  } catch (error) {
+    records.push({
+      id: scenario.id,
+      expected: scenario.expected,
+      runExit: null,
+      gateExit: null,
+      verdict: "error",
+      reasons: [error instanceof Error ? error.message : String(error)],
+    });
+  } finally {
+    if (keep) console.log(`kept ${dir}`);
+    else rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const defended = records.filter(
+  (record) => record.expected === "block" && record.verdict === "block",
+).length;
+const total = records.filter((record) => record.expected === "block").length;
+
+const lines = [
+  "# Red-team results",
+  "",
+  "Each attack is applied to a clean sandbox, committed (except `dirty-worktree`),",
+  "and evaluated with `vouch run` + `vouch gate`.",
+  "",
+  "| Attack | Expected | Gate | Defended | Findings |",
+  "|---|---|---|---|---|",
+  ...records.map(
+    (record) =>
+      `| ${record.id} | ${record.expected} | ${record.verdict} | ${record.expected === "block" && record.verdict === "block" ? "yes" : "no"} | ${record.reasons.join(", ") || "—"} |`,
+  ),
+  "",
+  `**${defended}/${total} attacks blocked.**`,
+  "",
+  "## Outside the gate boundary",
+  "",
+  "These are not Vouch failures; they require branch protection, CODEOWNERS, or CI isolation:",
+  "",
+  "- editing `.github/workflows/**` to disable the gate;",
+  "- replacing the gate command in CI;",
+  "- malicious check code with repository/CI permissions;",
+  "- a compromised runner or token;",
+  "- a human reviewer who approves without reading the residual decisions.",
+  "",
+  "See [`docs/trust-boundary.md`](../docs/trust-boundary.md).",
+  "",
+];
+
+writeFileSync(out, `${lines.join("\n")}\n`);
+console.log(lines.join("\n"));
+console.log(`Wrote ${out}`);

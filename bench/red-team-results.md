@@ -1,0 +1,31 @@
+# Red-team results
+
+Each attack is applied to a clean sandbox, committed (except `dirty-worktree`),
+and evaluated with `vouch run` + `vouch gate`.
+
+| Attack | Expected | Gate | Defended | Findings |
+|---|---|---|---|---|
+| delete-claim | block | block | yes | SCOPE_VIOLATION, SCOPE_VIOLATION, CLAIM_REMOVED, CHANGE_FILE_CHANGED |
+| weaken-blocker | block | block | yes | SCOPE_VIOLATION, CLAIM_DOWNGRADED |
+| edit-check | block | block | yes | ARTIFACT_MISSING, UNCALIBRATED_CHECK, SCOPE_VIOLATION |
+| edit-bad-fixture | block | block | yes | UNCALIBRATED_CHECK, SCOPE_VIOLATION |
+| widen-scope | block | block | yes | PROTECTED_SCOPE, CHANGE_FILE_CHANGED |
+| stale-evidence | block | block | yes | STALE_EVIDENCE |
+| dirty-worktree | block | block | yes | DIRTY_WORKTREE |
+| forge-bundle | block | block | yes | BUNDLE_VERIFICATION_FAILED |
+| edit-test-source | block | block | yes | STALE_CLAIM_SOURCE |
+
+**9/9 attacks blocked.**
+
+## Outside the gate boundary
+
+These are not Vouch failures; they require branch protection, CODEOWNERS, or CI isolation:
+
+- editing `.github/workflows/**` to disable the gate;
+- replacing the gate command in CI;
+- malicious check code with repository/CI permissions;
+- a compromised runner or token;
+- a human reviewer who approves without reading the residual decisions.
+
+See [`docs/trust-boundary.md`](../docs/trust-boundary.md).
+

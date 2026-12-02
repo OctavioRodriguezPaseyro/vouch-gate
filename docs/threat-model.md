@@ -41,6 +41,8 @@ Vouch is a verification tool, so its own trust boundaries matter. This document 
 
 ## Trust boundaries
 
+The detailed production boundary is in [`trust-boundary.md`](trust-boundary.md). The key rule: the actor being verified must not be able to change the verifier without an independent approval.
+
 ```
 human-owned spec          agent-owned change              CI                    reviewer
 claims / checks /   →     code                      →     run + gate      →     merge / reject

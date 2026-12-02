@@ -38,6 +38,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run smoke
+      - run: npm run red-team
+      - run: git diff --exit-code bench/red-team-results.md
 
   dco:
     if: github.event_name == 'pull_request'
