@@ -22,7 +22,9 @@ vouch --version
 vouch claims --help
 ```
 
-Record the pinned SHA in the pilot report. If `npm link` is not appropriate for the environment, use a tarball:
+Record the pinned SHA in the pilot report. At the time of writing, the recommended
+pin is `35c0d43`: 0.2.3 plus the self-check, the calibration-honesty fix, and the
+CI fix. If `npm link` is not appropriate for the environment, use a tarball:
 
 ```bash
 npm pack

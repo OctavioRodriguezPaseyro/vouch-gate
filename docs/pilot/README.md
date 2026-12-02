@@ -24,9 +24,9 @@ see [`background.md`](background.md).
 
 ## What it involves
 
-- **One repository, one team, three claims.**
+- **One repository, one team, three claims**, defined and calibrated before the pilot PRs.
 - **Five matched control PRs** before enabling Vouch.
-- **Ten representative PRs** with Vouch.
+- **Ten representative PRs** with Vouch, evaluated prospectively.
 - 20–30 minutes of setup, a few minutes of data entry per PR, and one reviewer interview.
 - One short [reviewer sheet](reviewer-sheet.md) per PR.
 - Two to four weeks, depending on your PR flow.
