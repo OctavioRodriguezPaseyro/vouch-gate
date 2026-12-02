@@ -12,13 +12,15 @@ Record the PR, the claim IDs, the gate verdict, and the human judgment. Do not a
 
 ## Sample
 
-- 10–25 PRs.
-- At least two repositories or teams.
+Start with **10 representative PRs**, not 25. Expand only if the first batch is ambiguous.
+
+- At least two repositories or teams if possible.
 - A mix of:
   - PRs that touch a claim's code or data,
   - PRs that are unrelated to any claim,
-  - at least one PR where the author expects the gate to fail.
-- Do not cherry-pick only successful runs.
+  - at least one PR where the author expects the gate to fail,
+  - at least one PR where Vouch does not help.
+- Do not cherry-pick only successful runs. Record the cases where the gate was ignored, bypassed, or wrong.
 
 ## Metrics
 
@@ -31,8 +33,35 @@ Record the PR, the claim IDs, the gate verdict, and the human judgment. Do not a
 | Escaped defects       | Defects found in a sampled post-merge audit within 14 days, by severity          |
 | Agent pre-PR fix rate | Gate failures the agent fixes before requesting review / gate failures           |
 | Waiver rate           | Claims waived / claims run                                                       |
+| Decision change       | PRs where the evidence changed the reviewer's decision or confidence             |
+| Counterfactual        | What would likely have happened without Vouch, judged by the reviewer            |
 
 The false positive rate is not optional. If the gate blocks work that reviewers consider correct too often, teams will disable it or route around it.
+
+## Pilot setup
+
+1. Pick one repository, one team, and three claims. Do not start with a catalog rewrite.
+2. Name a human owner for the claims/checks and a separate reviewer for the PRs.
+3. Record five matched control PRs before enabling Vouch.
+4. Run ten PRs. Fill one CSV row per PR, including the cases where Vouch is wrong or ignored.
+5. Interview the reviewer: did the evidence change a decision, reduce work, or add ceremony?
+6. Publish an anonymized CSV and a short note, including the negative cases.
+
+The pilot fails honestly if the team disables the gate, ignores the review, or routes around it. Record that outcome; it is data.
+
+## The counterfactual
+
+A pass/fail rate alone cannot show that Vouch helped. For each PR, record what would likely have happened without it:
+
+- `would_have_merged`: the change was correct and would have merged anyway.
+- `human_would_catch`: a reviewer would likely have caught the issue without Vouch.
+- `tests_would_catch`: existing tests/CI would likely have caught it.
+- `would_have_escaped`: the issue would likely have merged unnoticed.
+- `unknown`: no defensible counterfactual.
+
+For blocked PRs, ask the reviewer. For passed PRs, use the post-merge audit. Record confidence (`low`, `medium`, `high`). This is a judgment, not a measurement; label it as such.
+
+For review time, use a matched control: a prior PR in the same repository with similar size, type, and author. Do not compare against an unrelated average.
 
 ## CSV
 
@@ -40,23 +69,32 @@ Use [`bench/dogfood-template.csv`](../bench/dogfood-template.csv). One row per P
 
 Fields:
 
-- `pr`, `repo`, `date`
+- `pr`, `repo`, `team`, `date`
+- `change_type` — feature, fix, data, docs, infra, dependency
 - `claims` — comma-separated claim IDs
 - `gate_verdict` — `pass` or `block`
 - `gate_reasons` — codes, comma-separated
 - `reviewer_verdict` — `correct`, `incorrect`, or `uncertain`
 - `review_minutes` — active human review time
+- `baseline_review_minutes` — matched control PR
+- `without_vouch_outcome` — `would_have_merged`, `human_would_catch`, `tests_would_catch`, `would_have_escaped`, `unknown`
+- `counterfactual_confidence` — `low`, `medium`, `high`
+- `decision_changed` — `yes`, `no`, `unknown`
+- `agent_pre_review_fixes` — number
 - `escaped_defect`, `escaped_severity`
+- `waiver`, `waiver_reason`
 - `notes`
 
 ## Success criteria
 
-Continue only if, after 10–25 PRs:
+Continue only if, after 10 representative PRs:
 
-- review time drops by at least 20% versus the same team's baseline,
+- review time drops by at least 20% versus matched controls,
 - escaped defects do not increase,
 - the false positive rate is below 10–15%,
-- at least half of the gate failures are fixed by the agent before review.
+- at least half of the gate failures are fixed by the agent before review,
+- at least one case shows Vouch catching something tests or humans would likely have missed,
+- at least one case shows where Vouch did not help (recorded, not hidden).
 
 If those do not hold, do not add adapters. Fix the claim design, the scope, or the check quality first.
 

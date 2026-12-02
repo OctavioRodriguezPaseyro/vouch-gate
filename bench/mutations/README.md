@@ -49,7 +49,8 @@ Each JSON record contains:
 - `lockfile_sha256`
 - `check_sha256`
 - `fixture_sha256`
-- `mutated_sha256`
+- `mutated_sha256`, `mutated_hash_verified`
+- `fixture_hash_verified`
 - `mutated_fixture`
 - `expected`, `expected_reason`, `expected_code`
 - `observed_status`, `observed_code`, `observed_summary`, `observed_details`

@@ -255,6 +255,8 @@ for (const target of targets) {
       mutation.raw ?? JSON.stringify(mutation.apply(clone(base)), null, 2);
     const fixturePath = join(mutantsDir, `${target.id}-${mutation.id}.json`);
     writeFileSync(fixturePath, mutated);
+    const storedMutant = readFileSync(fixturePath, "utf8");
+    const mutatedHashVerified = sha256(storedMutant) === sha256(mutated);
     const result = runCheck(target.check, fixturePath);
 
     let outcome;
@@ -271,6 +273,10 @@ for (const target of targets) {
       outcome = reasonVerified ? "detected" : "detected_unverified_reason";
     } else {
       outcome = "indeterminate";
+    }
+    if (!mutatedHashVerified) {
+      reasonVerified = false;
+      outcome = "generator_error";
     }
 
     records.push({
@@ -292,6 +298,9 @@ for (const target of targets) {
       fixture: target.good.replace(`${root}/`, ""),
       fixture_sha256: `sha256:${sha256(original)}`,
       mutated_sha256: `sha256:${sha256(mutated)}`,
+      mutated_hash_verified: mutatedHashVerified,
+      fixture_hash_verified:
+        sha256(original) === sha256(readFileSync(target.good, "utf8")),
       mutated_fixture: mutated,
       observed_status: result.status,
       observed_summary: result.summary,
