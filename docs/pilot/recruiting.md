@@ -1,0 +1,50 @@
+# Recruiting the first pilot team
+
+## Fit
+
+Good fit:
+
+- already opens agent-authored PRs,
+- has CI and a human review step,
+- has at least ten PRs in a month,
+- can name one human owner for the claims,
+- is willing to report negative results.
+
+Poor fit:
+
+- no human review,
+- a single huge PR per month,
+- no stable test/CI signal,
+- wants a guarantee or a certification,
+- wants a vendor demo rather than an experiment.
+
+## The ask
+
+One repository, one team, three claims, five control PRs, ten pilot PRs, one interview, and permission to publish an anonymized result.
+
+## Outreach message
+
+Keep it short and neutral. Do not sell the tool; propose an experiment.
+
+> We are testing whether a claim/evidence gate helps teams that already use coding agents on real PRs. It is not a sales call and there is no cost.
+>
+> The pilot is one repository, three claims, ten PRs, and a short reviewer interview. We will publish the result even if it does not help.
+>
+> If you already have CI and human review, and you are willing to record review time and the cases where the gate is wrong, I can send the one-page protocol.
+
+Spanish:
+
+> Estamos probando si una compuerta de claims y evidencia ayuda a equipos que ya usan agentes de programación en PRs reales. No es una venta y no tiene costo.
+>
+> El piloto es un repositorio, tres claims, diez PRs y una entrevista breve con quien revisa. Publicamos el resultado aunque no sirva.
+>
+> Si ya tienen CI y revisión humana, y están dispuestos a registrar tiempo de revisión y los casos donde la compuerta se equivoca, les paso el protocolo de una página.
+
+## What not to say
+
+- “This proves your PRs are safe.”
+- “It replaces review.”
+- “It works for every codebase.”
+- “Just add these twenty claims.”
+
+The pitch is the experiment, not the product.

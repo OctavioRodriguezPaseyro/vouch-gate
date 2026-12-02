@@ -225,6 +225,12 @@ See [`docs/roadmap.md`](docs/roadmap.md) for the path to v1.0.
 
 ---
 
+## Pilot
+
+We are looking for a small number of teams that already use coding agents on real PRs and have CI plus human review. The pilot is one repository, three claims, five control PRs, ten pilot PRs, and a short reviewer interview. We will publish the result even if Vouch does not help.
+
+Start at [`docs/pilot/README.md`](docs/pilot/README.md), or open a [pilot application](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/new?template=pilot.md).
+
 ## Contributing
 
 Vouch is Apache-2.0 and uses the DCO, not a CLA. See [`CONTRIBUTING.md`](CONTRIBUTING.md). Security reports: [`SECURITY.md`](SECURITY.md).
