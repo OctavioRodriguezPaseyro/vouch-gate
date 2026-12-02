@@ -39,7 +39,7 @@ const claim: Claim = {
   always_run: true,
   check: "node check.mjs",
   timeout_seconds: 60,
-  calibration: { good: "good.json", bad: "bad.json", runs: 1 },
+  calibration: { good: "good.json", bad: "bad.json", cases: [], runs: 1 },
   artifacts: [],
   tags: [],
 };
@@ -69,6 +69,7 @@ function bundle(overrides: Partial<EvidenceBundle> = {}): EvidenceBundle {
           good: "pass",
           bad: "fail",
           status: "calibrated",
+          cases: [],
         },
       },
     ],
@@ -136,6 +137,7 @@ describe("evaluateGate", () => {
       good: "pass",
       bad: "pass",
       status: "uncalibrated",
+      cases: [],
     };
     expect(gate({ bundle: b }).verdict).toBe("fail");
   });

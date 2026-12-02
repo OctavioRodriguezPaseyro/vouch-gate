@@ -40,7 +40,8 @@ claims:
     timeout_seconds: integer
     calibration:
       good: path
-      bad: path
+      bad: path | [path] # legacy, optional
+      cases: [{ name, bad: path }] # preferred
       runs: integer
     source:
       kind: catalog | test | adr | manual

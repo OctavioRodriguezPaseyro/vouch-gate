@@ -14,6 +14,7 @@ import { VouchError } from "./errors.js";
 import { displayPath, resolveVouchDir } from "./paths.js";
 import { readYamlFile } from "./yaml.js";
 import { checkClaimSources } from "./sources.js";
+import { calibrationCases } from "./calibration.js";
 
 export interface LoadedConfig {
   vouchDir: string;
@@ -117,7 +118,11 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
 
   for (const claim of config.claimsFile.claims) {
     if (claim.calibration) {
-      for (const fixture of [claim.calibration.good, claim.calibration.bad]) {
+      const fixtures = [
+        claim.calibration.good,
+        ...calibrationCases(claim.calibration).map((item) => item.path),
+      ];
+      for (const fixture of fixtures) {
         const absolute = isAbsolute(fixture)
           ? fixture
           : resolve(config.repoRoot, fixture);

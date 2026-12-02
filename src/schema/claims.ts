@@ -6,11 +6,31 @@ export type Severity = z.infer<typeof SeveritySchema>;
 export const ClaimOwnerSchema = z.enum(["human", "agent"]);
 export type ClaimOwner = z.infer<typeof ClaimOwnerSchema>;
 
-export const CalibrationSchema = z.object({
-  good: z.string().min(1, "calibration.good is required"),
-  bad: z.string().min(1, "calibration.bad is required"),
-  runs: z.number().int().min(1).max(10).default(1),
+export const CalibrationCaseSchema = z.object({
+  name: z.string().min(1, "calibration case name is required"),
+  bad: z.string().min(1, "calibration case fixture is required"),
 });
+export type CalibrationCase = z.infer<typeof CalibrationCaseSchema>;
+
+export const CalibrationSchema = z
+  .object({
+    good: z.string().min(1, "calibration.good is required"),
+    /** Legacy single bad fixture. Prefer `cases` for new claims. */
+    bad: z
+      .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
+      .optional(),
+    cases: z.array(CalibrationCaseSchema).default([]),
+    runs: z.number().int().min(1).max(10).default(1),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.bad && value.cases.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["cases"],
+        message: "calibration.bad or calibration.cases is required",
+      });
+    }
+  });
 export type Calibration = z.infer<typeof CalibrationSchema>;
 
 export const ClaimSourceSchema = z.object({

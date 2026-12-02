@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -55,6 +55,55 @@ describe("check runner", () => {
     expect(calibration?.status).toBe("calibrated");
     expect(calibration?.good).toBe("pass");
     expect(calibration?.bad).toBe("fail");
+  });
+
+  it("requires every bad calibration case to fail", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const base = config.claimsFile.claims[0]!;
+    const claim = {
+      ...base,
+      calibration: {
+        good: base.calibration!.good,
+        cases: [
+          { name: "missing-id", bad: base.calibration!.bad as string },
+          { name: "second-missing-id", bad: base.calibration!.bad as string },
+        ],
+        runs: 1,
+      },
+    };
+
+    const calibration = await runCalibration(claim, context);
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases).toHaveLength(2);
+    expect(calibration?.cases.every((item) => item.status === "fail")).toBe(
+      true,
+    );
+  });
+
+  it("fails calibration when one bad case passes", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const base = config.claimsFile.claims[0]!;
+    const passingBad = join(dir, ".vouch", "fixtures", "passing-bad.json");
+    writeFileSync(
+      passingBad,
+      JSON.stringify([{ id: "row-1" }, { id: "row-2" }]),
+    );
+    const claim = {
+      ...base,
+      calibration: {
+        good: base.calibration!.good,
+        cases: [
+          { name: "missing-id", bad: base.calibration!.bad as string },
+          { name: "passing-bad", bad: ".vouch/fixtures/passing-bad.json" },
+        ],
+        runs: 1,
+      },
+    };
+
+    const calibration = await runCalibration(claim, context);
+    expect(calibration?.status).toBe("uncalibrated");
   });
 
   it("reports a missing declared artifact", async () => {

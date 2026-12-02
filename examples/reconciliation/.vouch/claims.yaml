@@ -9,7 +9,11 @@ claims:
     timeout_seconds: 60
     calibration:
       good: .vouch/fixtures/good.json
-      bad: .vouch/fixtures/bad.json
+      cases:
+        - name: total-mismatch
+          bad: .vouch/fixtures/bad.json
+        - name: empty-source
+          bad: .vouch/fixtures/bad-empty.json
     artifacts:
       - report.json
     tags: [report, reconciliation]

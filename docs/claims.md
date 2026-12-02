@@ -85,7 +85,21 @@ Claims in the lock without a `source` or `statement_source` are treated as manua
 
 Calibration proves that a check fails on a known bad fixture. It does **not** prove that the check covers every relevant defect. A check can pass a good fixture, fail the one bad fixture, and still miss another format, a timezone edge, a duplicate, or a partially corrupt row.
 
-Use calibration as a floor, not a ceiling. The next step is mutation testing of the checks (inject known defects and measure which ones each check catches) and a red-team pass. A green calibration is evidence, not a proof of sufficiency.
+Use calibration as a floor, not a ceiling. Add one bad case per defect class you care about:
+
+```yaml
+calibration:
+  good: .vouch/fixtures/time/good.json
+  cases:
+    - name: missing-precision
+      bad: .vouch/fixtures/time/missing-precision.json
+    - name: duplicate-id
+      bad: .vouch/fixtures/time/duplicate-id.json
+    - name: invalid-date
+      bad: .vouch/fixtures/time/invalid-date.json
+```
+
+Every bad case must fail. The legacy `bad: path` form still works. The next step is mutation testing of the checks (inject known defects and measure which ones each check catches) and a red-team pass. A green calibration is evidence, not a proof of sufficiency.
 
 ## Source hashes and the stale rule
 

@@ -23,7 +23,7 @@ claim catalog  →  change selection  →  checks  →  evidence bundle  →  ga
 
 - **Claims and task scope are human-owned.** They live in `.vouch/claims.yaml` and `.vouch/change.yaml`, protected by CODEOWNERS. The human selects the claims and the allowed paths; the agent implements against them. It cannot rewrite the theorem or widen its own scope.
 - **Checks are language-agnostic.** Any executable can be a check. It receives `VOUCH_*` environment variables and returns JSON.
-- **Calibration checks the check.** A blocker check declares a good fixture and a bad fixture. It must pass the good one and fail the bad one. A check that cannot fail is not a check.
+- **Calibration checks the check.** A blocker check declares a good fixture and one or more bad cases. It must pass the good one and fail every bad case. A check that cannot fail is not a check.
 - **The gate fails closed.** Blockers, scope, diff budget, evidence freshness, claim removals and downgrades, and calibration are enforced.
 - **The review is generated.** The reviewer reads one page of evidence and residual decisions, not a 2,000-line diff.
 
@@ -217,7 +217,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.2.2` adds compiled claims: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
+`v0.2.3` adds compiled claims: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

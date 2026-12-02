@@ -44,6 +44,23 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   }
   lines.push("");
 
+  const calibrated = bundle.claims.filter((claim) => claim.calibration);
+  if (calibrated.length > 0) {
+    lines.push("## Calibration");
+    lines.push("");
+    lines.push("| Claim | Good | Bad cases | Result |");
+    lines.push("|---|---|---|---|");
+    for (const claim of calibrated) {
+      const calibration = claim.calibration!;
+      const cases = calibration.cases ?? [];
+      const bad = cases.map((item) => `${item.name}:${item.status}`).join(", ");
+      lines.push(
+        `| ${escapeCell(claim.id)} | ${calibration.good} | ${escapeCell(bad || `${calibration.bad}`)} | ${calibration.status} |`,
+      );
+    }
+    lines.push("");
+  }
+
   lines.push("## What this proves");
   lines.push("");
   if (bundle.claims.length === 0) {

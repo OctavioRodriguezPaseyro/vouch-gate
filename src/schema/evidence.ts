@@ -28,10 +28,22 @@ export const EvidenceArtifactSchema = z.object({
 });
 export type EvidenceArtifact = z.infer<typeof EvidenceArtifactSchema>;
 
+export const CalibrationCaseResultSchema = z.object({
+  name: z.string(),
+  path: z.string(),
+  status: CheckStatusSchema,
+  summary: z.string().optional(),
+});
+export type CalibrationCaseResult = z.infer<
+  typeof CalibrationCaseResultSchema
+>;
+
 export const CalibrationResultSchema = z.object({
   good: CheckStatusSchema,
+  /** First bad case, kept for compatibility with schema v1. */
   bad: CheckStatusSchema,
   status: CalibrationStatusSchema,
+  cases: z.array(CalibrationCaseResultSchema).default([]),
   good_summary: z.string().optional(),
   bad_summary: z.string().optional(),
 });

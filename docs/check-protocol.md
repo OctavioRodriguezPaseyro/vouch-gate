@@ -57,22 +57,25 @@ If JSON and exit code disagree, Vouch records an error. A check cannot claim `pa
 
 ## Calibration
 
-A check that always returns pass is worse than no check. For blocker claims, declare a good and a bad fixture:
+A check that always returns pass is worse than no check. For blocker claims, declare a good fixture and one or more bad cases:
 
 ```yaml
 calibration:
   good: .vouch/fixtures/time/good.json
-  bad: .vouch/fixtures/time/bad.json
+  cases:
+    - name: missing-precision
+      bad: .vouch/fixtures/time/missing-precision.json
+    - name: duplicate-id
+      bad: .vouch/fixtures/time/duplicate-id.json
 ```
 
-Vouch runs the check twice:
+The legacy form `bad: path` is still accepted; `bad: [path1, path2]` is also accepted.
 
-- `VOUCH_MODE=calibration_good`, `VOUCH_FIXTURE=<good>` → must return `pass`.
-- `VOUCH_MODE=calibration_bad`, `VOUCH_FIXTURE=<bad>` → must return `fail`.
+Vouch runs the check once with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`, which must return `pass`, and once per bad case with `VOUCH_MODE=calibration_bad`, each of which must return `fail`.
 
-If the bad fixture passes, the check is `uncalibrated` and the gate fails by default.
+If any bad case passes, the check is `uncalibrated` and the gate fails by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
 
-Calibration is the defense against an agent writing both the code and a test that fits the code. The fixture is human-owned.
+Calibration is the defense against an agent writing both the code and a test that fits the code. The fixtures are human-owned.
 
 ## Examples
 

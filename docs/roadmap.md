@@ -19,6 +19,7 @@
 - [x] Source hashes and `STALE_CLAIM_SOURCE` gating.
 - [x] Lean example and measured compiled-pack comparison.
 - [x] Red-team suite: 9/9 attacks blocked; trust-boundary document.
+- [x] Multiple calibration cases; every bad case must fail.
 - [ ] Mutation testing of checks.
 - [x] GitHub Action with PR comment and artifact upload.
 - [ ] Waivers with approver, reason, expiry, and audit trail.
