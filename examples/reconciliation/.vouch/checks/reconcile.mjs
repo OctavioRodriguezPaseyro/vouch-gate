@@ -29,8 +29,17 @@ const tolerance = Number(data.tolerance ?? 0.01);
 const difference = Math.abs(sourceTotal - dashboardTotal);
 const pass = !shapeError && difference <= tolerance;
 
+const code = shapeError
+  ? "INVALID_INPUT"
+  : sourceRows.length === 0 && dashboardTotal !== 0
+    ? "SOURCE_EMPTY"
+    : difference > tolerance
+      ? "TOTAL_MISMATCH"
+      : "OK";
+
 const result = {
   status: pass ? "pass" : "fail",
+  code,
   summary:
     shapeError ??
     "dashboard=" +

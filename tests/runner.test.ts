@@ -106,6 +106,118 @@ describe("check runner", () => {
     expect(calibration?.status).toBe("uncalibrated");
   });
 
+  it("requires the expected calibration code", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const base = config.claimsFile.claims[0]!;
+    writeFileSync(
+      join(dir, ".vouch", "checks", "coded.mjs"),
+      `import { readFileSync, writeFileSync } from "node:fs";\nconst data = JSON.parse(readFileSync(process.env.VOUCH_FIXTURE, "utf8"));\nconst bad = data.rows.some((row) => !row.id);\nconst result = { status: bad ? "fail" : "pass", code: bad ? "ROW_ID_MISSING" : "OK", summary: bad ? "missing id" : "ok" };\nwriteFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify(result));\nprocess.exit(bad ? 1 : 0);\n`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "fixtures", "coded-good.json"),
+      JSON.stringify({ rows: [{ id: "a" }] }),
+    );
+    writeFileSync(
+      join(dir, ".vouch", "fixtures", "coded-bad.json"),
+      JSON.stringify({ rows: [{}] }),
+    );
+    const claim = {
+      ...base,
+      check: "node .vouch/checks/coded.mjs",
+      calibration: {
+        good: ".vouch/fixtures/coded-good.json",
+        cases: [
+          {
+            name: "missing-id",
+            bad: ".vouch/fixtures/coded-bad.json",
+            expect: { code: "ROW_ID_MISSING" },
+          },
+        ],
+        runs: 1,
+      },
+    };
+
+    const calibration = await runCalibration(claim, context);
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.reason_verified).toBe(true);
+    expect(calibration?.cases[0]?.code).toBe("ROW_ID_MISSING");
+  });
+
+  it("marks a calibration case unverified when the code does not match", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const base = config.claimsFile.claims[0]!;
+    writeFileSync(
+      join(dir, ".vouch", "checks", "coded.mjs"),
+      `import { readFileSync, writeFileSync } from "node:fs";\nconst data = JSON.parse(readFileSync(process.env.VOUCH_FIXTURE, "utf8"));\nconst bad = data.rows.some((row) => !row.id);\nconst result = { status: bad ? "fail" : "pass", code: bad ? "WRONG_CODE" : "OK", summary: bad ? "missing id" : "ok" };\nwriteFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify(result));\nprocess.exit(bad ? 1 : 0);\n`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "fixtures", "coded-good.json"),
+      JSON.stringify({ rows: [{ id: "a" }] }),
+    );
+    writeFileSync(
+      join(dir, ".vouch", "fixtures", "coded-bad.json"),
+      JSON.stringify({ rows: [{}] }),
+    );
+    const claim = {
+      ...base,
+      check: "node .vouch/checks/coded.mjs",
+      calibration: {
+        good: ".vouch/fixtures/coded-good.json",
+        cases: [
+          {
+            name: "missing-id",
+            bad: ".vouch/fixtures/coded-bad.json",
+            expect: { code: "ROW_ID_MISSING" },
+          },
+        ],
+        runs: 1,
+      },
+    };
+
+    const calibration = await runCalibration(claim, context);
+    expect(calibration?.status).toBe("unverified");
+    expect(calibration?.cases[0]?.reason_verified).toBe(false);
+  });
+
+  it("does not let an error satisfy an expected calibration code", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const base = config.claimsFile.claims[0]!;
+    writeFileSync(
+      join(dir, ".vouch", "checks", "error-code.mjs"),
+      `import { writeFileSync } from "node:fs";\nconst result = { status: "error", code: "ROW_ID_MISSING", summary: "could not run" };\nwriteFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify(result));\nprocess.exit(2);\n`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "fixtures", "coded-good.json"),
+      JSON.stringify({ rows: [{ id: "a" }] }),
+    );
+    writeFileSync(
+      join(dir, ".vouch", "fixtures", "coded-bad.json"),
+      JSON.stringify({ rows: [{}] }),
+    );
+    const claim = {
+      ...base,
+      check: "node .vouch/checks/error-code.mjs",
+      calibration: {
+        good: ".vouch/fixtures/coded-good.json",
+        cases: [
+          {
+            name: "missing-id",
+            bad: ".vouch/fixtures/coded-bad.json",
+            expect: { code: "ROW_ID_MISSING" },
+          },
+        ],
+        runs: 1,
+      },
+    };
+
+    const calibration = await runCalibration(claim, context);
+    expect(calibration?.status).toBe("error");
+    expect(calibration?.cases[0]?.reason_verified).toBe(false);
+  });
+
   it("reports a missing declared artifact", async () => {
     const { dir, context } = tempRepo();
     const config = loadConfig({ cwd: dir });

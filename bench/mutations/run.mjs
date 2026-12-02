@@ -45,10 +45,10 @@ const targets = [
     mutations: [
       {
         id: "missing-id",
-        category: "business",
+        category: "semantic",
         description: "A role has no id.",
         expect: "fail",
-        reason: { type: "substring", value: "missing id" },
+        reason: { type: "code", value: "ROLE_ID_MISSING" },
         apply(data) {
           delete data[2].id;
           return data;
@@ -56,10 +56,10 @@ const targets = [
       },
       {
         id: "blank-id",
-        category: "business",
+        category: "semantic",
         description: "A role id is whitespace only.",
         expect: "fail",
-        reason: { type: "substring", value: "missing id" },
+        reason: { type: "code", value: "ROLE_ID_MISSING" },
         apply(data) {
           data[2].id = "   ";
           return data;
@@ -67,10 +67,10 @@ const targets = [
       },
       {
         id: "duplicate-id",
-        category: "business",
+        category: "semantic",
         description: "Two roles share an id.",
         expect: "fail",
-        reason: { type: "substring", value: "duplicate id" },
+        reason: { type: "code", value: "ROLE_ID_DUPLICATE" },
         apply(data) {
           data[1].id = data[0].id;
           return data;
@@ -78,10 +78,10 @@ const targets = [
       },
       {
         id: "invalid-date-format",
-        category: "business",
+        category: "semantic",
         description: "validFrom uses a non-ISO format.",
         expect: "fail",
-        reason: { type: "substring", value: "invalid validFrom" },
+        reason: { type: "code", value: "ROLE_DATE_INVALID" },
         apply(data) {
           data[2].validFrom = "2020/01/01";
           return data;
@@ -89,10 +89,10 @@ const targets = [
       },
       {
         id: "impossible-calendar-date",
-        category: "business",
+        category: "semantic",
         description: "validFrom is ISO-shaped but not a real date.",
         expect: "fail",
-        reason: { type: "substring", value: "invalid validFrom" },
+        reason: { type: "code", value: "ROLE_DATE_INVALID" },
         apply(data) {
           data[2].validFrom = "2020-13-99";
           return data;
@@ -100,10 +100,10 @@ const targets = [
       },
       {
         id: "missing-precision",
-        category: "business",
+        category: "semantic",
         description: "A role has no declared precision.",
         expect: "fail",
-        reason: { type: "substring", value: "missing precision" },
+        reason: { type: "code", value: "ROLE_PRECISION_MISSING" },
         apply(data) {
           delete data[2].precision;
           return data;
@@ -111,10 +111,10 @@ const targets = [
       },
       {
         id: "missing-source",
-        category: "business",
+        category: "semantic",
         description: "A role has no source.",
         expect: "fail",
-        reason: { type: "substring", value: "missing source" },
+        reason: { type: "code", value: "ROLE_SOURCE_MISSING" },
         apply(data) {
           delete data[2].source;
           return data;
@@ -122,7 +122,7 @@ const targets = [
       },
       {
         id: "malformed-json",
-        category: "syntactic",
+        category: "syntax",
         description: "The fixture is not valid JSON.",
         expect: "error",
         raw: "{ this is not json",
@@ -136,21 +136,10 @@ const targets = [
     mutations: [
       {
         id: "dashboard-total-mismatch",
-        category: "business",
+        category: "semantic",
         description: "Dashboard total does not match the source sum.",
         expect: "fail",
-        reason: {
-          type: "predicate",
-          name: "difference-exceeds-tolerance",
-          verify(result) {
-            const d = result.details ?? {};
-            return (
-              Number.isFinite(d.difference) &&
-              Number.isFinite(d.tolerance) &&
-              d.difference > d.tolerance
-            );
-          },
-        },
+        reason: { type: "code", value: "TOTAL_MISMATCH" },
         apply(data) {
           data.dashboard.total = 101;
           return data;
@@ -158,21 +147,10 @@ const targets = [
       },
       {
         id: "empty-source",
-        category: "business",
+        category: "semantic",
         description: "Source is empty while the dashboard reports a total.",
         expect: "fail",
-        reason: {
-          type: "predicate",
-          name: "difference-exceeds-tolerance",
-          verify(result) {
-            const d = result.details ?? {};
-            return (
-              Number.isFinite(d.difference) &&
-              Number.isFinite(d.tolerance) &&
-              d.difference > d.tolerance
-            );
-          },
-        },
+        reason: { type: "code", value: "SOURCE_EMPTY" },
         apply(data) {
           data.source = [];
           return data;
@@ -183,7 +161,7 @@ const targets = [
         category: "structural",
         description: "The dashboard total field is missing.",
         expect: "fail",
-        reason: { type: "substring", value: "dashboard.total" },
+        reason: { type: "code", value: "INVALID_INPUT" },
         apply(data) {
           delete data.dashboard.total;
           return data;
@@ -194,7 +172,7 @@ const targets = [
         category: "structural",
         description: "A source row has no amount.",
         expect: "fail",
-        reason: { type: "substring", value: "source[0].amount" },
+        reason: { type: "code", value: "INVALID_INPUT" },
         apply(data) {
           delete data.source[0].amount;
           return data;
@@ -202,7 +180,7 @@ const targets = [
       },
       {
         id: "malformed-json",
-        category: "syntactic",
+        category: "syntax",
         description: "The fixture is not valid JSON.",
         expect: "error",
         raw: "{ this is not json",
@@ -233,6 +211,7 @@ function runCheck(check, fixturePath) {
       rmSync(resultFile, { force: true });
       return {
         status: parsed.status ?? "error",
+        code: typeof parsed.code === "string" ? parsed.code : undefined,
         summary: parsed.summary ?? "",
         details: parsed.details,
       };
@@ -251,6 +230,7 @@ function runCheck(check, fixturePath) {
 }
 
 function verifyReason(reason, result) {
+  if (reason.type === "code") return result.code === reason.value;
   if (reason.type === "predicate") return reason.verify(result);
   if (reason.type === "substring") {
     const errors = Array.isArray(result.details?.errors)
@@ -304,6 +284,9 @@ for (const target of targets) {
         ? (mutation.reason.value ?? mutation.reason.name)
         : null,
       reason_method: mutation.reason?.type ?? null,
+      expected_code:
+        mutation.reason?.type === "code" ? mutation.reason.value : null,
+      observed_code: result.code ?? null,
       check: target.check.replace(`${root}/`, ""),
       check_sha256: `sha256:${sha256(checkText)}`,
       fixture: target.good.replace(`${root}/`, ""),
@@ -348,6 +331,11 @@ writeFileSync(
     {
       generated_at: new Date().toISOString(),
       harness_version: packageJson.version,
+      protocol_version: "1",
+      node_version: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      lockfile_sha256: `sha256:${sha256(readFileSync(join(root, "package-lock.json"), "utf8"))}`,
       strict,
       summary,
       records,

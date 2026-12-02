@@ -66,6 +66,9 @@
               "not_applicable"
             ]
           },
+          "code": {
+            "type": "string"
+          },
           "summary": {
             "type": "string"
           },
@@ -143,9 +146,54 @@
                 "enum": [
                   "calibrated",
                   "uncalibrated",
+                  "unverified",
                   "skipped",
                   "error"
                 ]
+              },
+              "cases": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pass",
+                        "fail",
+                        "error",
+                        "not_applicable"
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "expected_code": {
+                      "type": "string"
+                    },
+                    "reason_verified": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "summary": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "path",
+                    "status",
+                    "reason_verified"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "good_summary": {
                 "type": "string"
@@ -157,7 +205,8 @@
             "required": [
               "good",
               "bad",
-              "status"
+              "status",
+              "cases"
             ],
             "additionalProperties": false
           },

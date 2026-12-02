@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Stable `code` in check results and `expect.code` in calibration cases.
+- `unverified` calibration status when a bad case fails for the wrong reason.
+- Input mutation harness with reproducible metadata (Node, platform, lockfile hash, check/fixture hashes) and per-class results.
+- Two real escapes found and fixed: whitespace-only ids and impossible calendar dates.
+
 ## [0.2.3] - 2026-12-02
 
 ### Added

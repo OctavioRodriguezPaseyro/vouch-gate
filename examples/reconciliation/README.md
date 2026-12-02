@@ -26,7 +26,8 @@ The check reads `VOUCH_FIXTURE` during calibration:
 
 - `good.json`: dashboard `100`, source `60 + 40` → pass.
 - `bad.json`: dashboard `100`, source `60 + 30` → fail.
-- `bad-empty.json`: dashboard `100`, source empty → fail.
+- `bad-empty.json`: dashboard `100`, source empty → fail (`SOURCE_EMPTY`).
+- `bad-missing-total.json`: dashboard total missing → fail (`INVALID_INPUT`).
 
 Both bad fixtures must fail. If either passes, the check is uncalibrated and the gate fails.
 

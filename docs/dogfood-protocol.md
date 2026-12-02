@@ -93,11 +93,9 @@ Report per class:
 
 A single percentage hides the classes that remain undetected. Do not publish one.
 
-## Known calibration gap
+## Calibration reason contract
 
-In v0.2.x, a bad case counts as detected if the check fails. Vouch does **not** verify that it failed for the intended reason. A malformed fixture can fail because of a JSON parse error, not because the check found the duplicate id.
-
-The planned fix is an optional expected failure reason per case:
+Calibration cases can require a stable code:
 
 ```yaml
 calibration:
@@ -108,7 +106,9 @@ calibration:
         code: DUPLICATE_ID
 ```
 
-Do not add this until the check protocol has stable machine-readable codes. `summary_contains` is a fallback, not a substitute for a code.
+A case that fails with the wrong code is `unverified`; a case that errors never satisfies `expect.code`. `summary_contains` is available as a fallback for checks that do not emit codes, but it is weaker than a contract.
+
+Checks without `code` still work with status-only calibration; that is legacy, not the target state.
 
 ## External red team
 

@@ -48,14 +48,22 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   if (calibrated.length > 0) {
     lines.push("## Calibration");
     lines.push("");
-    lines.push("| Claim | Good | Bad cases | Result |");
-    lines.push("|---|---|---|---|");
+    lines.push("| Claim | Good | Bad cases | Reason | Result |");
+    lines.push("|---|---|---|---|---|");
     for (const claim of calibrated) {
       const calibration = claim.calibration!;
       const cases = calibration.cases ?? [];
-      const bad = cases.map((item) => `${item.name}:${item.status}`).join(", ");
+      const bad = cases
+        .map(
+          (item) =>
+            `${item.name}:${item.status}${item.code ? ` (${item.code})` : ""}`,
+        )
+        .join(", ");
+      const reason = cases.every((item) => item.reason_verified)
+        ? "verified"
+        : "unverified";
       lines.push(
-        `| ${escapeCell(claim.id)} | ${calibration.good} | ${escapeCell(bad || `${calibration.bad}`)} | ${calibration.status} |`,
+        `| ${escapeCell(claim.id)} | ${calibration.good} | ${escapeCell(bad || `${calibration.bad}`)} | ${reason} | ${calibration.status} |`,
       );
     }
     lines.push("");
@@ -159,6 +167,9 @@ function statusLabel(claim: EvidenceClaim): string {
   }
   if (claim.calibration?.status === "error") {
     return `${claim.status} / calibration error`;
+  }
+  if (claim.calibration?.status === "unverified") {
+    return `${claim.status} / unverified calibration`;
   }
   return claim.status;
 }

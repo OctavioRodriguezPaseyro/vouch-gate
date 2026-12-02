@@ -12,8 +12,16 @@ claims:
       cases:
         - name: total-mismatch
           bad: .vouch/fixtures/bad.json
+          expect:
+            code: TOTAL_MISMATCH
         - name: empty-source
           bad: .vouch/fixtures/bad-empty.json
+          expect:
+            code: SOURCE_EMPTY
+        - name: missing-total
+          bad: .vouch/fixtures/bad-missing-total.json
+          expect:
+            code: INVALID_INPUT
     artifacts:
       - report.json
     tags: [report, reconciliation]

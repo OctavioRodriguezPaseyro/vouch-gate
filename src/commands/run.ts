@@ -88,7 +88,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
       const cases = result.calibration.cases ?? [];
       const badSummary =
         cases.length > 1
-          ? `cases=${cases.length} (${cases.filter((item) => item.status === "fail").length} fail)`
+          ? `cases=${cases.length} (${cases.filter((item) => item.status === "fail").length} fail, ${cases.every((item) => item.reason_verified) ? "reason verified" : "reason unverified"})`
           : `bad=${result.calibration.bad}`;
       logger(
         `  calibration: ${result.calibration.status} ${pc.dim(`(good=${result.calibration.good}, ${badSummary})`)}`,

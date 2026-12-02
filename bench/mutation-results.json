@@ -1,9 +1,14 @@
 {
-  "generated_at": "2026-12-02T13:19:03.958Z",
+  "generated_at": "2026-12-02T13:50:50.588Z",
   "harness_version": "0.2.3",
+  "protocol_version": "1",
+  "node_version": "v24.22.1",
+  "platform": "linux",
+  "arch": "x64",
+  "lockfile_sha256": "sha256:c5a32c0f5a2d07ce8768f16c8f42026b55d40be83013fb7c9d6de4855066df0e",
   "strict": true,
   "summary": {
-    "role-integrity:business": {
+    "role-integrity:semantic": {
       "generated": 7,
       "executed": 7,
       "rejected": 7,
@@ -12,7 +17,7 @@
       "error": 0,
       "unverified": 0
     },
-    "role-integrity:syntactic": {
+    "role-integrity:syntax": {
       "generated": 1,
       "executed": 0,
       "rejected": 0,
@@ -21,7 +26,7 @@
       "error": 1,
       "unverified": 0
     },
-    "reconciliation:business": {
+    "reconciliation:semantic": {
       "generated": 2,
       "executed": 2,
       "rejected": 2,
@@ -39,7 +44,7 @@
       "error": 0,
       "unverified": 0
     },
-    "reconciliation:syntactic": {
+    "reconciliation:syntax": {
       "generated": 1,
       "executed": 0,
       "rejected": 0,
@@ -54,13 +59,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "missing-id",
-      "category": "business",
+      "category": "semantic",
       "description": "A role has no id.",
       "expected": "fail",
-      "expected_reason": "missing id",
-      "reason_method": "substring",
+      "expected_reason": "ROLE_ID_MISSING",
+      "reason_method": "code",
+      "expected_code": "ROLE_ID_MISSING",
+      "observed_code": "ROLE_ID_MISSING",
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:d1fa1c0186ac7ad74724dde74c27d9e54cf50c266158cf45a1a0a995a688eebb",
@@ -70,7 +77,10 @@
       "observed_details": {
         "checked": 3,
         "errors": [
-          "missing id"
+          {
+            "code": "ROLE_ID_MISSING",
+            "message": "missing id"
+          }
         ]
       },
       "reason_verified": true,
@@ -80,13 +90,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "blank-id",
-      "category": "business",
+      "category": "semantic",
       "description": "A role id is whitespace only.",
       "expected": "fail",
-      "expected_reason": "missing id",
-      "reason_method": "substring",
+      "expected_reason": "ROLE_ID_MISSING",
+      "reason_method": "code",
+      "expected_code": "ROLE_ID_MISSING",
+      "observed_code": "ROLE_ID_MISSING",
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:9f0481885e68a55ad2d761d6adac75e9c8b6ac9eb39abc86790ab2a71887b0b0",
@@ -96,7 +108,10 @@
       "observed_details": {
         "checked": 3,
         "errors": [
-          "missing id"
+          {
+            "code": "ROLE_ID_MISSING",
+            "message": "missing id"
+          }
         ]
       },
       "reason_verified": true,
@@ -106,13 +121,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "duplicate-id",
-      "category": "business",
+      "category": "semantic",
       "description": "Two roles share an id.",
       "expected": "fail",
-      "expected_reason": "duplicate id",
-      "reason_method": "substring",
+      "expected_reason": "ROLE_ID_DUPLICATE",
+      "reason_method": "code",
+      "expected_code": "ROLE_ID_DUPLICATE",
+      "observed_code": "ROLE_ID_DUPLICATE",
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:5a2368f1a478f8e789678963c37e6e218ec7460fe6b099c79e30c1607a08f30c",
@@ -122,7 +139,10 @@
       "observed_details": {
         "checked": 3,
         "errors": [
-          "r1: duplicate id"
+          {
+            "code": "ROLE_ID_DUPLICATE",
+            "message": "r1: duplicate id"
+          }
         ]
       },
       "reason_verified": true,
@@ -132,13 +152,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "invalid-date-format",
-      "category": "business",
+      "category": "semantic",
       "description": "validFrom uses a non-ISO format.",
       "expected": "fail",
-      "expected_reason": "invalid validFrom",
-      "reason_method": "substring",
+      "expected_reason": "ROLE_DATE_INVALID",
+      "reason_method": "code",
+      "expected_code": "ROLE_DATE_INVALID",
+      "observed_code": "ROLE_DATE_INVALID",
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:6d1b2141b099e8acac42b7763db927c6fc376ff707707733843c42b00edb1810",
@@ -148,7 +170,10 @@
       "observed_details": {
         "checked": 3,
         "errors": [
-          "r3: invalid validFrom"
+          {
+            "code": "ROLE_DATE_INVALID",
+            "message": "r3: invalid validFrom"
+          }
         ]
       },
       "reason_verified": true,
@@ -158,13 +183,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "impossible-calendar-date",
-      "category": "business",
+      "category": "semantic",
       "description": "validFrom is ISO-shaped but not a real date.",
       "expected": "fail",
-      "expected_reason": "invalid validFrom",
-      "reason_method": "substring",
+      "expected_reason": "ROLE_DATE_INVALID",
+      "reason_method": "code",
+      "expected_code": "ROLE_DATE_INVALID",
+      "observed_code": "ROLE_DATE_INVALID",
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:eaca6e9d7e73448752de6ac27f491e1a7de25ad6c0a5887cc94a38c5ce27d9c2",
@@ -174,7 +201,10 @@
       "observed_details": {
         "checked": 3,
         "errors": [
-          "r3: invalid validFrom"
+          {
+            "code": "ROLE_DATE_INVALID",
+            "message": "r3: invalid validFrom"
+          }
         ]
       },
       "reason_verified": true,
@@ -184,13 +214,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "missing-precision",
-      "category": "business",
+      "category": "semantic",
       "description": "A role has no declared precision.",
       "expected": "fail",
-      "expected_reason": "missing precision",
-      "reason_method": "substring",
+      "expected_reason": "ROLE_PRECISION_MISSING",
+      "reason_method": "code",
+      "expected_code": "ROLE_PRECISION_MISSING",
+      "observed_code": "ROLE_PRECISION_MISSING",
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:5dc636aeb076852e3ece6c9ebc96dbf653a3ece2c70697e7008fe720c5aabcbe",
@@ -200,7 +232,10 @@
       "observed_details": {
         "checked": 3,
         "errors": [
-          "r3: missing precision"
+          {
+            "code": "ROLE_PRECISION_MISSING",
+            "message": "r3: missing precision"
+          }
         ]
       },
       "reason_verified": true,
@@ -210,13 +245,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "missing-source",
-      "category": "business",
+      "category": "semantic",
       "description": "A role has no source.",
       "expected": "fail",
-      "expected_reason": "missing source",
-      "reason_method": "substring",
+      "expected_reason": "ROLE_SOURCE_MISSING",
+      "reason_method": "code",
+      "expected_code": "ROLE_SOURCE_MISSING",
+      "observed_code": "ROLE_SOURCE_MISSING",
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:313357d2c3715724f5710034461d2453616b48d6f29a273836d26202684d53bf",
@@ -226,7 +263,10 @@
       "observed_details": {
         "checked": 3,
         "errors": [
-          "r3: missing source"
+          {
+            "code": "ROLE_SOURCE_MISSING",
+            "message": "r3: missing source"
+          }
         ]
       },
       "reason_verified": true,
@@ -236,13 +276,15 @@
       "harness_version": "0.2.3",
       "target": "role-integrity",
       "mutation": "malformed-json",
-      "category": "syntactic",
+      "category": "syntax",
       "description": "The fixture is not valid JSON.",
       "expected": "error",
       "expected_reason": null,
       "reason_method": null,
+      "expected_code": null,
+      "observed_code": null,
       "check": "bench/sandbox/.vouch/checks/role-integrity.mjs",
-      "check_sha256": "sha256:effc16f5453f58e4c648075cd0b9a24c257b676da1d39dc5a7da46f2639dd31d",
+      "check_sha256": "sha256:592d1a51df795b920f0708ee99afabdacf8e429b933f430661ea63df55f96efb",
       "fixture": "bench/sandbox/data/roles.json",
       "fixture_sha256": "sha256:b765da2babf57b31a419d1f6cdbbaea5e4e69a3c41165d4dbd4d57575c659e8e",
       "mutated_sha256": "sha256:0fb1db0e71e178183d7581080c63c2b80630b1e60c182cae9fd866701a751329",
@@ -256,13 +298,15 @@
       "harness_version": "0.2.3",
       "target": "reconciliation",
       "mutation": "dashboard-total-mismatch",
-      "category": "business",
+      "category": "semantic",
       "description": "Dashboard total does not match the source sum.",
       "expected": "fail",
-      "expected_reason": "difference-exceeds-tolerance",
-      "reason_method": "predicate",
+      "expected_reason": "TOTAL_MISMATCH",
+      "reason_method": "code",
+      "expected_code": "TOTAL_MISMATCH",
+      "observed_code": "TOTAL_MISMATCH",
       "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
-      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "check_sha256": "sha256:c1d8529c43e1287f00b0213abbaefb7bed51d047c38a394e41d513f4987459a2",
       "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
       "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
       "mutated_sha256": "sha256:1e6e477329b0e6603a4d2995c2e9ee08d6d576a209c94df11a25f238a1d795ac",
@@ -283,13 +327,15 @@
       "harness_version": "0.2.3",
       "target": "reconciliation",
       "mutation": "empty-source",
-      "category": "business",
+      "category": "semantic",
       "description": "Source is empty while the dashboard reports a total.",
       "expected": "fail",
-      "expected_reason": "difference-exceeds-tolerance",
-      "reason_method": "predicate",
+      "expected_reason": "SOURCE_EMPTY",
+      "reason_method": "code",
+      "expected_code": "SOURCE_EMPTY",
+      "observed_code": "SOURCE_EMPTY",
       "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
-      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "check_sha256": "sha256:c1d8529c43e1287f00b0213abbaefb7bed51d047c38a394e41d513f4987459a2",
       "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
       "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
       "mutated_sha256": "sha256:47ab0f947b7ccb8ea7b1120644011a049ad7f3dfec8bc1e31ef5fc09b63aa2c4",
@@ -313,10 +359,12 @@
       "category": "structural",
       "description": "The dashboard total field is missing.",
       "expected": "fail",
-      "expected_reason": "dashboard.total",
-      "reason_method": "substring",
+      "expected_reason": "INVALID_INPUT",
+      "reason_method": "code",
+      "expected_code": "INVALID_INPUT",
+      "observed_code": "INVALID_INPUT",
       "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
-      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "check_sha256": "sha256:c1d8529c43e1287f00b0213abbaefb7bed51d047c38a394e41d513f4987459a2",
       "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
       "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
       "mutated_sha256": "sha256:7964d1000a43ad3f0b397a06b38b34d7d2f72f5a9a1d14e7bc8852891f327663",
@@ -337,10 +385,12 @@
       "category": "structural",
       "description": "A source row has no amount.",
       "expected": "fail",
-      "expected_reason": "source[0].amount",
-      "reason_method": "substring",
+      "expected_reason": "INVALID_INPUT",
+      "reason_method": "code",
+      "expected_code": "INVALID_INPUT",
+      "observed_code": "INVALID_INPUT",
       "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
-      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "check_sha256": "sha256:c1d8529c43e1287f00b0213abbaefb7bed51d047c38a394e41d513f4987459a2",
       "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
       "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
       "mutated_sha256": "sha256:5e6757119f36eec7807086d60d0555cf9b925f202ad086b1cf5ebeeabbb4eced",
@@ -358,13 +408,15 @@
       "harness_version": "0.2.3",
       "target": "reconciliation",
       "mutation": "malformed-json",
-      "category": "syntactic",
+      "category": "syntax",
       "description": "The fixture is not valid JSON.",
       "expected": "error",
       "expected_reason": null,
       "reason_method": null,
+      "expected_code": null,
+      "observed_code": null,
       "check": "examples/reconciliation/.vouch/checks/reconcile.mjs",
-      "check_sha256": "sha256:e18ddae6676a02226181dd291ca5b518af720b42f3638daea905c9af9a8f7e9c",
+      "check_sha256": "sha256:c1d8529c43e1287f00b0213abbaefb7bed51d047c38a394e41d513f4987459a2",
       "fixture": "examples/reconciliation/.vouch/fixtures/good.json",
       "fixture_sha256": "sha256:f36c578975beb0dd6d0cdcedeba3ab3db163d95c955f7c487562c184630c02e8",
       "mutated_sha256": "sha256:0fb1db0e71e178183d7581080c63c2b80630b1e60c182cae9fd866701a751329",

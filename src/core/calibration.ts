@@ -12,6 +12,8 @@ import { runCheck, type RunContext } from "./runner.js";
 export interface NormalizedCalibrationCase {
   name: string;
   path: string;
+  expectCode?: string;
+  expectSummary?: string;
 }
 
 /**
@@ -33,7 +35,12 @@ export function calibrationCases(
   }
 
   for (const item of calibration.cases) {
-    cases.push({ name: item.name, path: item.bad });
+    cases.push({
+      name: item.name,
+      path: item.bad,
+      expectCode: item.expect?.code,
+      expectSummary: item.expect?.summary_contains,
+    });
   }
 
   return cases;
@@ -63,6 +70,8 @@ export async function runCalibration(
         name: item.name,
         path: item.path,
         status: "error",
+        expected_code: item.expectCode,
+        reason_verified: false,
         summary: "calibration fixture is missing",
       });
       continue;
@@ -73,10 +82,15 @@ export async function runCalibration(
       fixture,
       artifactDir: resolve(baseDir, `bad-${index + 1}-${safeName(item.name)}`),
     });
+
+    const reasonVerified = checkExpectedReason(result, item);
     cases.push({
       name: item.name,
       path: item.path,
       status: result.status,
+      code: result.code,
+      expected_code: item.expectCode,
+      reason_verified: reasonVerified,
       summary: result.summary,
     });
   }
@@ -89,12 +103,14 @@ export async function runCalibration(
   ) {
     status = "error";
   } else if (
-    good.status === "pass" &&
-    cases.every((item) => item.status === "fail")
+    good.status !== "pass" ||
+    cases.some((item) => item.status !== "fail")
   ) {
+    status = "uncalibrated";
+  } else if (cases.every((item) => item.reason_verified)) {
     status = "calibrated";
   } else {
-    status = "uncalibrated";
+    status = "unverified";
   }
 
   return {
@@ -105,6 +121,22 @@ export async function runCalibration(
     good_summary: good.summary,
     bad_summary: cases[0]?.summary,
   };
+}
+
+function checkExpectedReason(
+  result: { status: string; code?: string; summary: string },
+  expected: NormalizedCalibrationCase,
+): boolean {
+  if (!expected.expectCode && !expected.expectSummary) return true;
+  if (result.status !== "fail") return false;
+  if (expected.expectCode && result.code !== expected.expectCode) return false;
+  if (
+    expected.expectSummary &&
+    !result.summary.includes(expected.expectSummary)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function safeName(id: string): string {

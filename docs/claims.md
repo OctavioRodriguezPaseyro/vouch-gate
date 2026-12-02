@@ -93,15 +93,21 @@ calibration:
   cases:
     - name: missing-precision
       bad: .vouch/fixtures/time/missing-precision.json
+      expect:
+        code: DATE_PRECISION_MISSING
     - name: duplicate-id
       bad: .vouch/fixtures/time/duplicate-id.json
+      expect:
+        code: ROLE_ID_DUPLICATE
     - name: invalid-date
       bad: .vouch/fixtures/time/invalid-date.json
+      expect:
+        code: DATE_INVALID
 ```
 
 Every bad case must fail. The legacy `bad: path` form still works.
 
-One caveat in v0.2.x: a bad case counts as detected if the check fails, but Vouch does not verify **why** it failed. A malformed fixture can fail because of a parse error, not because the check found the intended defect. Expected failure codes are planned; see [`dogfood-protocol.md`](dogfood-protocol.md).
+`expect.code` makes the reason part of the contract. A case that fails with the wrong code is `unverified`, not `calibrated`. A case that errors never satisfies `expect.code`. Checks that do not emit a code can still use the legacy status-only calibration, but that is weaker; see [`dogfood-protocol.md`](dogfood-protocol.md).
 
 The next step is input mutation testing (inject known defect classes and measure which ones each check catches), then code mutation testing of the checks themselves. A green calibration is evidence, not a proof of sufficiency.
 

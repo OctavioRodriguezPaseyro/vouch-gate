@@ -44,16 +44,19 @@ Syntactic errors are reported separately and are **not** counted as detection.
 Each JSON record contains:
 
 - `harness_version`
+- `protocol_version`
+- `node_version`, `platform`, `arch`
+- `lockfile_sha256`
 - `check_sha256`
 - `fixture_sha256`
 - `mutated_sha256`
 - `mutated_fixture`
-- `expected`, `expected_reason`
-- `observed_status`, `observed_summary`, `observed_details`
+- `expected`, `expected_reason`, `expected_code`
+- `observed_status`, `observed_code`, `observed_summary`, `observed_details`
 - `reason_verified`, `reason_method`, `outcome`
 
 `--keep` writes the generated fixtures to `bench/mutation-fixtures/<timestamp>/`.
 
 ## Limitation
 
-The checks do not emit a stable `code` yet, so reason verification uses a substring or a predicate. That is weaker than a contract. The next calibration step is a stable `code` field and `expect.code` per case; see [`docs/dogfood-protocol.md`](../../docs/dogfood-protocol.md).
+The sandbox and reconciliation checks emit stable codes, and calibration cases can require `expect.code`. Other checks may still emit only `status`/`summary`; those fall back to status-only calibration or `summary_contains`, which is weaker than a code contract.

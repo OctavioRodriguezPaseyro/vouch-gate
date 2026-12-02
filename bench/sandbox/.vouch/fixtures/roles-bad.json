@@ -8,6 +8,7 @@
   {
     "id": "r1",
     "validFrom": "2021-03-01",
+    "precision": "MONTH",
     "source": "sheet-2"
   }
 ]

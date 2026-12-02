@@ -123,6 +123,7 @@ Each source may carry a SHA-256. The gate verifies both hashes for the claims it
 ```json
 {
   "status": "pass | fail | error | not_applicable",
+  "code": "STABLE_MACHINE_CODE",
   "summary": "human-readable one-liner",
   "details": {},
   "artifacts": ["report.json"],
@@ -133,6 +134,7 @@ Each source may carry a SHA-256. The gate verifies both hashes for the claims it
 - The result may be written to `VOUCH_RESULT_FILE` or printed as JSON on stdout.
 - If no JSON is available, the exit code decides: `0` pass, `1` fail, `2` error, `3` not applicable.
 - If JSON and exit code disagree, the result is an error. Never a pass.
+- `code` is a stable interface. `pass` should not carry an error code; `fail` should carry one when a calibration case expects it; `error` never satisfies `expect.code`.
 - `not_applicable` requires a reason and is only accepted if policy allows it.
 - A check that declares an artifact but does not produce it fails the gate.
 
@@ -141,9 +143,10 @@ Each source may carry a SHA-256. The gate verifies both hashes for the claims it
 For a claim with `calibration`:
 
 1. Run with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`; expect `pass`.
-2. Run with `VOUCH_MODE=calibration_bad` and `VOUCH_FIXTURE=<bad>`; expect `fail`.
+2. Run once per bad case with `VOUCH_MODE=calibration_bad`; each must return `fail`.
+3. If a case declares `expect.code`, the observed `code` must match and the status must be `fail`; an `error` never matches.
 
-If the check passes the bad fixture, it is `uncalibrated`. If either run errors, calibration is `error`. Policy decides whether calibration is required.
+If a bad case passes, calibration is `uncalibrated`. If all fail but a code does not match, it is `unverified`. If a run errors, calibration is `error`. Policy decides whether calibration is required.
 
 ## 6. Evidence bundle
 

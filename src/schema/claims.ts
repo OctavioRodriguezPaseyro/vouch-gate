@@ -6,9 +6,18 @@ export type Severity = z.infer<typeof SeveritySchema>;
 export const ClaimOwnerSchema = z.enum(["human", "agent"]);
 export type ClaimOwner = z.infer<typeof ClaimOwnerSchema>;
 
+export const CalibrationExpectationSchema = z.object({
+  code: z.string().min(1).optional(),
+  summary_contains: z.string().min(1).optional(),
+});
+export type CalibrationExpectation = z.infer<
+  typeof CalibrationExpectationSchema
+>;
+
 export const CalibrationCaseSchema = z.object({
   name: z.string().min(1, "calibration case name is required"),
   bad: z.string().min(1, "calibration case fixture is required"),
+  expect: CalibrationExpectationSchema.optional(),
 });
 export type CalibrationCase = z.infer<typeof CalibrationCaseSchema>;
 

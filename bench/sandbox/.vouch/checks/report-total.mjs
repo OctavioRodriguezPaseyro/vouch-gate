@@ -24,6 +24,7 @@ const pass = difference <= tolerance;
 
 const result = {
   status: pass ? "pass" : "fail",
+  code: pass ? "OK" : "TOTAL_MISMATCH",
   summary: `report=${reportTotal} source=${sourceTotal} diff=${difference}`,
   details: {
     report_total: reportTotal,

@@ -19,30 +19,39 @@ function isRealDate(value) {
   );
 }
 
+function addError(code, message) {
+  errors.push({ code, message });
+}
+
 for (const role of roles) {
   const id = typeof role.id === "string" ? role.id.trim() : "";
-  if (!id) errors.push("missing id");
+  if (!id) addError("ROLE_ID_MISSING", "missing id");
+  if (id && seen.has(id)) addError("ROLE_ID_DUPLICATE", `${id}: duplicate id`);
+  if (id) seen.add(id);
   if (!role.validFrom || !isRealDate(role.validFrom)) {
-    errors.push(`${id || "<unknown>"}: invalid validFrom`);
+    addError(
+      "ROLE_DATE_INVALID",
+      `${id || "<unknown>"}: invalid validFrom`,
+    );
   }
   if (!["DAY", "MONTH", "YEAR"].includes(role.precision)) {
-    errors.push(`${id || "<unknown>"}: missing precision`);
+    addError(
+      "ROLE_PRECISION_MISSING",
+      `${id || "<unknown>"}: missing precision`,
+    );
   }
   if (
     !role.source ||
     typeof role.source !== "string" ||
     role.source.trim().length === 0
   ) {
-    errors.push(`${id || "<unknown>"}: missing source`);
+    addError("ROLE_SOURCE_MISSING", `${id || "<unknown>"}: missing source`);
   }
-  if (id && seen.has(id)) {
-    errors.push(`${id}: duplicate id`);
-  }
-  if (id) seen.add(id);
 }
 
 const result = {
   status: errors.length === 0 ? "pass" : "fail",
+  code: errors[0]?.code ?? "ROLE_INTEGRITY_OK",
   summary: `${roles.length} roles checked; ${errors.length} errors`,
   details: { checked: roles.length, errors: errors.slice(0, 20) },
   metrics: { checked: roles.length, failed: errors.length },

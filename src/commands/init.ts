@@ -79,6 +79,7 @@ const failures = rows.filter((row) => !row.id);
 
 const result = {
   status: failures.length === 0 ? "pass" : "fail",
+  code: failures.length === 0 ? "OK" : "EXAMPLE_ID_MISSING",
   summary: rows.length + " rows checked; " + failures.length + " missing id",
   details: { checked: rows.length, failures: failures.slice(0, 20) },
   metrics: { checked: rows.length, failed: failures.length },

@@ -26,6 +26,7 @@ export interface RunCheckOptions {
 
 interface ParsedResult {
   status: CheckStatus;
+  code?: string;
   summary: string;
   details?: unknown;
   artifacts?: string[];
@@ -98,6 +99,7 @@ export async function runCheck(
       severity: claim.severity,
       owner: claim.owner,
       status: "error",
+      code: "CHECK_LAUNCH_ERROR",
       summary: `check failed to run: ${launchError}`,
       duration_ms: Date.now() - started,
       artifacts: collectExisting(context, artifactDir, [
@@ -120,6 +122,9 @@ export async function runCheck(
     STATUS_BY_EXIT[exitCode] !== parsed.status;
 
   const status: CheckStatus = statusMismatch ? "error" : parsed.status;
+  const code = statusMismatch
+    ? "CHECK_RESULT_MISMATCH"
+    : (parsed.code ?? (status === "error" ? "CHECK_ERROR" : undefined));
   const summary = statusMismatch
     ? `check reported "${parsed.status}" but exited ${exitCode}; treat as error`
     : parsed.summary;
@@ -143,6 +148,7 @@ export async function runCheck(
     severity: claim.severity,
     owner: claim.owner,
     status,
+    ...(code ? { code } : {}),
     summary,
     details: parsed.details,
     metrics: parsed.metrics,
@@ -181,6 +187,7 @@ function readResult(
       ) {
         return {
           status,
+          code: typeof raw.code === "string" ? raw.code : undefined,
           summary:
             typeof raw.summary === "string" && raw.summary.length > 0
               ? raw.summary

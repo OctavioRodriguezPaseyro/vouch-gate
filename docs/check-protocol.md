@@ -24,6 +24,7 @@ Write JSON to `VOUCH_RESULT_FILE`, or print it to stdout:
 ```json
 {
   "status": "pass",
+  "code": "OK",
   "summary": "1,234 rows checked; 0 missing precision",
   "details": {
     "checked": 1234,
@@ -38,6 +39,7 @@ Write JSON to `VOUCH_RESULT_FILE`, or print it to stdout:
 ```
 
 - `status` is required and must be `pass`, `fail`, `error`, or `not_applicable`.
+- `code` is a stable machine-readable result code. It is an interface, not text derived from `summary`.
 - `summary` is shown in the review. Make it specific.
 - `details` is free-form JSON for machines.
 - `artifacts` are paths relative to `VOUCH_ARTIFACT_DIR` or the repository root.
@@ -55,6 +57,13 @@ If JSON is absent, the exit code is the verdict:
 
 If JSON and exit code disagree, Vouch records an error. A check cannot claim `pass` while exiting non-zero.
 
+Protocol rules:
+
+1. `pass` should not carry an error code.
+2. `fail` should carry a stable code when a calibration case expects one.
+3. `error` means the check could not execute or return a valid result; it never satisfies `expect.code`, even if the code string matches.
+4. `code` must not be derived from `summary`; changing the wording must not change the contract.
+
 ## Calibration
 
 A check that always returns pass is worse than no check. For blocker claims, declare a good fixture and one or more bad cases:
@@ -65,15 +74,19 @@ calibration:
   cases:
     - name: missing-precision
       bad: .vouch/fixtures/time/missing-precision.json
+      expect:
+        code: DATE_PRECISION_MISSING
     - name: duplicate-id
       bad: .vouch/fixtures/time/duplicate-id.json
+      expect:
+        code: ROLE_ID_DUPLICATE
 ```
 
 The legacy form `bad: path` is still accepted; `bad: [path1, path2]` is also accepted.
 
 Vouch runs the check once with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`, which must return `pass`, and once per bad case with `VOUCH_MODE=calibration_bad`, each of which must return `fail`.
 
-If any bad case passes, the check is `uncalibrated` and the gate fails by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
+If any bad case passes, the check is `uncalibrated`. If a bad case fails but the observed `code` does not match `expect.code`, the check is `unverified`. Both fail the gate by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
 
 Calibration is the defense against an agent writing both the code and a test that fits the code. The fixtures are human-owned.
 

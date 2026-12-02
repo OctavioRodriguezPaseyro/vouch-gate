@@ -12,10 +12,16 @@ claims:
       cases:
         - name: duplicate-id
           bad: .vouch/fixtures/roles-bad.json
+          expect:
+            code: ROLE_ID_DUPLICATE
         - name: blank-id
           bad: .vouch/fixtures/roles-bad-blank-id.json
+          expect:
+            code: ROLE_ID_MISSING
         - name: impossible-date
           bad: .vouch/fixtures/roles-bad-calendar.json
+          expect:
+            code: ROLE_DATE_INVALID
     artifacts:
       - report.json
   - id: REPORT-TOTAL
@@ -27,6 +33,10 @@ claims:
     timeout_seconds: 60
     calibration:
       good: .vouch/fixtures/report-good.json
-      bad: .vouch/fixtures/report-bad.json
+      cases:
+        - name: total-mismatch
+          bad: .vouch/fixtures/report-bad.json
+          expect:
+            code: TOTAL_MISMATCH
     artifacts:
       - report.json

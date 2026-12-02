@@ -16,6 +16,7 @@ export type CheckStatus = z.infer<typeof CheckStatusSchema>;
 export const CalibrationStatusSchema = z.enum([
   "calibrated",
   "uncalibrated",
+  "unverified",
   "skipped",
   "error",
 ]);
@@ -32,6 +33,9 @@ export const CalibrationCaseResultSchema = z.object({
   name: z.string(),
   path: z.string(),
   status: CheckStatusSchema,
+  code: z.string().optional(),
+  expected_code: z.string().optional(),
+  reason_verified: z.boolean().default(false),
   summary: z.string().optional(),
 });
 export type CalibrationCaseResult = z.infer<
@@ -55,6 +59,7 @@ export const EvidenceClaimSchema = z.object({
   severity: SeveritySchema,
   owner: ClaimOwnerSchema,
   status: CheckStatusSchema,
+  code: z.string().optional(),
   summary: z.string(),
   details: z.unknown().optional(),
   metrics: z.record(z.string(), z.number()).optional(),

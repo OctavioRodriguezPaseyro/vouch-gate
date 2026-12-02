@@ -61,8 +61,54 @@
                 "minLength": 1
               },
               "bad": {
-                "type": "string",
-                "minLength": 1
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                ]
+              },
+              "cases": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "bad": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "expect": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "summary_contains": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "bad"
+                  ]
+                }
               },
               "runs": {
                 "default": 1,
@@ -72,8 +118,7 @@
               }
             },
             "required": [
-              "good",
-              "bad"
+              "good"
             ]
           },
           "source": {
