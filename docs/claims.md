@@ -99,7 +99,11 @@ calibration:
       bad: .vouch/fixtures/time/invalid-date.json
 ```
 
-Every bad case must fail. The legacy `bad: path` form still works. The next step is mutation testing of the checks (inject known defects and measure which ones each check catches) and a red-team pass. A green calibration is evidence, not a proof of sufficiency.
+Every bad case must fail. The legacy `bad: path` form still works.
+
+One caveat in v0.2.x: a bad case counts as detected if the check fails, but Vouch does not verify **why** it failed. A malformed fixture can fail because of a parse error, not because the check found the intended defect. Expected failure codes are planned; see [`dogfood-protocol.md`](dogfood-protocol.md).
+
+The next step is input mutation testing (inject known defect classes and measure which ones each check catches), then code mutation testing of the checks themselves. A green calibration is evidence, not a proof of sufficiency.
 
 ## Source hashes and the stale rule
 

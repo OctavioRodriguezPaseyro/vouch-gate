@@ -1,0 +1,3 @@
+pr,repo,date,claims,gate_verdict,gate_reasons,reviewer_verdict,review_minutes,escaped_defect,escaped_severity,notes
+# example,example,2026-12-02,"CLAIM-1, CLAIM-2",block,"SCOPE_VIOLATION",correct,18,no,,Reviewer agreed the file was out of scope
+# example,example,2026-12-02,"CLAIM-1",pass,,correct,12,no,,No residual issue found

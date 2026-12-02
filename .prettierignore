@@ -6,3 +6,4 @@ schema/
 bench/results.json
 bench/results.md
 .vouch/
+bench/red-team-results.md

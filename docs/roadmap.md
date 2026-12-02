@@ -20,7 +20,10 @@
 - [x] Lean example and measured compiled-pack comparison.
 - [x] Red-team suite: 9/9 attacks blocked; trust-boundary document.
 - [x] Multiple calibration cases; every bad case must fail.
-- [ ] Mutation testing of checks.
+- [ ] Expected failure reason per calibration case (`expect.code`).
+- [ ] Input mutation testing, reported per defect class.
+- [ ] Code mutation testing of the checks themselves.
+- [ ] Dogfood 10–25 real PRs using [`dogfood-protocol.md`](dogfood-protocol.md).
 - [x] GitHub Action with PR comment and artifact upload.
 - [ ] Waivers with approver, reason, expiry, and audit trail.
 - [ ] Sigstore signing and `vouch verify --signature`.
