@@ -3,6 +3,7 @@ name: vouch
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node dist/cli.js validate
-      - run: node dist/cli.js run --base "origin/${{ github.base_ref }}"
+      - run: node dist/cli.js run --base "origin/${{ github.base_ref || 'main' }}"
       - run: node dist/cli.js gate
 
       - name: Generate review
