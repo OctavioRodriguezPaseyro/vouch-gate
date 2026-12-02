@@ -24,6 +24,8 @@ The third question is the one that can justify the product.
 
 The full protocol is [`docs/dogfood-protocol.md`](../dogfood-protocol.md). The data template is [`bench/dogfood-template.csv`](../../bench/dogfood-template.csv).
 
+Accepting the pilot is not validation. The signal is whether the team keeps using it after the ten PRs.
+
 ## What we ask from the team
 
 - A human owner for the claims and checks, separate from the agent author.

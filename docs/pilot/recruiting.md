@@ -1,5 +1,9 @@
 # Recruiting the first pilot team
 
+## Where to start
+
+Start with open-source maintainers and small teams that already publish their agent workflows. Large-company procurement and security review can consume more time than the experiment itself.
+
 ## Fit
 
 Good fit:

@@ -15,6 +15,7 @@ The pilot is only useful if the result is believable, including when it is negat
 
 - Team, repository, product, or individual names without written permission.
 - Source code, production data, customer data, or secrets.
+- Branch names, commit messages, unusual technology choices, exact dates, or incident descriptions that could re-identify a small team.
 - Raw interview quotes attributed to a person without consent.
 - A favourable subset that hides the negative cases.
 
