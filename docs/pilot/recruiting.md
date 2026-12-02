@@ -28,7 +28,8 @@ One repository, one team, three claims defined and calibrated before the pilot P
 
 ## Outreach message
 
-Keep it short and neutral. Do not sell the tool; propose an experiment.
+For a public post, use [`public-call.md`](public-call.md). For direct outreach,
+keep it short and neutral. Do not sell the tool; propose an experiment.
 
 > We are testing whether a claim/evidence gate helps teams that already use coding agents on real PRs. It is not a sales call and there is no cost.
 >

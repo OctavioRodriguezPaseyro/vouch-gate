@@ -31,7 +31,7 @@ see [`background.md`](background.md).
 - One short [reviewer sheet](reviewer-sheet.md) per PR.
 - Two to four weeks, depending on your PR flow.
 
-The full protocol is [`docs/dogfood-protocol.md`](../dogfood-protocol.md). The data template is [`bench/dogfood-template.csv`](../../bench/dogfood-template.csv). The one-page sheet is [`reviewer-sheet.md`](reviewer-sheet.md); the background is [`background.md`](background.md).
+The full protocol is [`docs/dogfood-protocol.md`](../dogfood-protocol.md). The data template is [`bench/dogfood-template.csv`](../../bench/dogfood-template.csv). The one-page sheet is [`reviewer-sheet.md`](reviewer-sheet.md); the background is [`background.md`](background.md). The public call is [`public-call.md`](public-call.md).
 
 Accepting the pilot is not validation. The signal is whether the team keeps using it after the ten PRs.
 
