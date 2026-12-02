@@ -14,22 +14,27 @@ Three questions:
 
 The third question is the one that can justify the product.
 
+We also observe, without scoring, whether the reviewer can explain the claim, the
+evidence, and its limits. That is a separate question from whether the gate passes;
+see [`background.md`](background.md).
+
 ## What it involves
 
 - **One repository, one team, three claims.**
 - **Five matched control PRs** before enabling Vouch.
 - **Ten representative PRs** with Vouch.
 - 20–30 minutes of setup, a few minutes of data entry per PR, and one reviewer interview.
+- One short [reviewer sheet](reviewer-sheet.md) per PR.
 - Two to four weeks, depending on your PR flow.
 
-The full protocol is [`docs/dogfood-protocol.md`](../dogfood-protocol.md). The data template is [`bench/dogfood-template.csv`](../../bench/dogfood-template.csv).
+The full protocol is [`docs/dogfood-protocol.md`](../dogfood-protocol.md). The data template is [`bench/dogfood-template.csv`](../../bench/dogfood-template.csv). The one-page sheet is [`reviewer-sheet.md`](reviewer-sheet.md); the background is [`background.md`](background.md).
 
 Accepting the pilot is not validation. The signal is whether the team keeps using it after the ten PRs.
 
 ## What we ask from the team
 
 - A human owner for the claims and checks, separate from the agent author.
-- A reviewer who will record active review time and the counterfactual.
+- A reviewer who will fill one short sheet per PR: review time, counterfactual, confidence, and what Vouch did not explain.
 - Running the pilot from a pinned commit; we provide the install guide.
 - Permission to publish an anonymized report, including negative cases.
 - A short interview at the end.

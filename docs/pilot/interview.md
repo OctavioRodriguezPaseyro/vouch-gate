@@ -21,6 +21,17 @@ Run this after the ten PRs. Keep it short; the CSV is the quantitative data, thi
 9. Would you keep it for another ten PRs? Under what conditions?
 10. What would make you turn it off?
 
+## Comprehension (observation, not a score)
+
+Record whether the reviewer can explain the claim, its evidence, and its limits.
+Do not grade the answers; note hesitation and missing information. These questions
+are informed by the skill-formation study in [`background.md`](background.md). The
+study motivates the question; it does not validate Vouch.
+
+1. Can you explain what this claim guarantees?
+2. Can you point to the evidence that shows it is satisfied?
+3. Can you explain what defect it would catch and what it would not?
+
 ## Counterfactual discipline
 
 Do not force certainty. `unknown` is a valid answer. Record confidence (`low`, `medium`, `high`) and the reasoning, not just the label.

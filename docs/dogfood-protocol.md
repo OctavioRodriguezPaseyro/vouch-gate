@@ -35,8 +35,20 @@ Start with **10 representative PRs**, not 25. Expand only if the first batch is 
 | Waiver rate           | Claims waived / claims run                                                       |
 | Decision change       | PRs where the evidence changed the reviewer's decision or confidence             |
 | Counterfactual        | What would likely have happened without Vouch, judged by the reviewer            |
+| Tests would catch     | PRs with a known issue where existing tests/CI would likely have caught it       |
+| Vouch-added signal    | PRs where the reviewer reports information they did not already have             |
 
-The false positive rate is not optional. If the gate blocks work that reviewers consider correct too often, teams will disable it or route around it.
+The false positive rate is not optional. Count **claim false positives** (a claim fails on a correct change) separately from **policy friction** (a scope or budget check blocks a correct change). Do not collapse them. If the gate blocks work that reviewers consider correct too often, teams will disable it or route around it.
+
+## Result separation
+
+Record three results separately for each PR:
+
+- `claims_result`: pass or fail. A claim failure means the evidence did not satisfy the claim.
+- `calibration_result`: `calibrated`, `uncalibrated`, `unverified`, or `error`. `unverified` means the bad case failed, but not with the expected code.
+- `policy_result`: pass or blocked. Scope, budget, stale evidence, and a dirty worktree are policy results.
+
+The overall `gate_verdict` is the conjunction. A policy block is not a claim failure, and a claim failure is not evidence that the change is wrong until a human confirms it.
 
 ## Pilot setup
 
@@ -48,6 +60,10 @@ The false positive rate is not optional. If the gate blocks work that reviewers 
 6. Publish an anonymized CSV and a short note, including the negative cases.
 
 The pilot fails honestly if the team disables the gate, ignores the review, or routes around it. Record that outcome; it is data.
+
+## Reviewer sheet
+
+Use [`docs/pilot/reviewer-sheet.md`](pilot/reviewer-sheet.md) for every PR. It is one page and should take under five minutes. The reviewer fills the sheet first; the CSV is the structured transcription.
 
 ## The counterfactual
 
@@ -70,13 +86,19 @@ Use [`bench/dogfood-template.csv`](../bench/dogfood-template.csv). One row per P
 Fields:
 
 - `pr`, `repo`, `team`, `date`
+- `vouch_version`, `vouch_commit` — the evaluator version used for this result
 - `change_type` — feature, fix, data, docs, infra, dependency
 - `claims` — comma-separated claim IDs
+- `claims_result` — `pass` or `fail`
+- `calibration_result` — `calibrated`, `uncalibrated`, `unverified`, `error`, or `none`
+- `policy_result` — `pass` or `blocked`
 - `gate_verdict` — `pass` or `block`
 - `gate_reasons` — codes, comma-separated
 - `reviewer_verdict` — `correct`, `incorrect`, or `uncertain`
 - `review_minutes` — active human review time
 - `baseline_review_minutes` — matched control PR
+- `tests_would_catch` — `yes`, `no`, or `unknown`
+- `vouch_added_signal` — `yes`, `no`, or `unknown`
 - `without_vouch_outcome` — `would_have_merged`, `human_would_catch`, `tests_would_catch`, `would_have_escaped`, `unknown`
 - `counterfactual_confidence` — `low`, `medium`, `high`
 - `decision_changed` — `yes`, `no`, `unknown`
