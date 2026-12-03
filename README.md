@@ -199,6 +199,8 @@ If no JSON is produced, Vouch falls back to the exit code: `0` pass, `1` fail, `
 
 Exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle.
 
+See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility.
+
 ---
 
 ## What this is not
