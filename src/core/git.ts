@@ -19,7 +19,23 @@ async function git(
 }
 
 export async function getHead(repoRoot: string): Promise<string> {
-  return git(repoRoot, ["rev-parse", "HEAD"]);
+  try {
+    return await git(repoRoot, ["rev-parse", "HEAD"]);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (
+      /not a git repository|ambiguous argument 'HEAD'|Needed a single revision|unknown revision/i.test(
+        message,
+      )
+    ) {
+      throw new VouchError(
+        "Vouch requires a git repository with at least one commit. Run `git init` and commit before `vouch run`.",
+        2,
+        [message],
+      );
+    }
+    throw error;
+  }
 }
 
 export async function getBranch(repoRoot: string): Promise<string> {

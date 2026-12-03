@@ -84,7 +84,7 @@ calibration:
 
 The legacy form `bad: path` is still accepted; `bad: [path1, path2]` is also accepted.
 
-Vouch runs the check once with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`, which must return `pass`, and once per bad case with `VOUCH_MODE=calibration_bad`, each of which must return `fail`.
+Vouch runs the check once per configured run (`calibration.runs`, default `1`) with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`, which must return `pass`, and once per bad case with `VOUCH_MODE=calibration_bad`, each of which must return `fail`. If runs disagree on status or code, the case is marked `error` with code `CALIBRATION_FLAKY`; calibration fails closed.
 
 If any bad case passes, the check is `uncalibrated`. If a bad case fails but the observed `code` does not match `expect.code`, the check is `unverified`. Both fail the gate by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
 

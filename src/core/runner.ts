@@ -114,7 +114,7 @@ export async function runCheck(
     };
   }
 
-  const parsed = readResult(resultFile, stdout, exitCode);
+  const parsed = readResult(resultFile, stdout, stderr, exitCode);
   const statusMismatch =
     parsed.fromJson &&
     exitCode !== null &&
@@ -165,6 +165,7 @@ export async function runCheck(
 function readResult(
   resultFile: string,
   stdout: string,
+  stderr: string,
   exitCode: number | null,
 ): ParsedResult & { fromJson: boolean } {
   const candidates: string[] = [];
@@ -209,14 +210,34 @@ function readResult(
 
   const status =
     exitCode === null ? "error" : (STATUS_BY_EXIT[exitCode] ?? "error");
+  const base =
+    status === "pass"
+      ? "exit 0"
+      : `exit ${exitCode ?? "unknown"}${status === "error" ? " (unrecognized result)" : ""}`;
+  const excerpt =
+    status === "pass"
+      ? undefined
+      : (firstUsefulLine(stderr) ?? firstUsefulLine(stdout));
   return {
     status,
-    summary:
-      status === "pass"
-        ? "exit 0"
-        : `exit ${exitCode ?? "unknown"}${status === "error" ? " (unrecognized result)" : ""}`,
+    summary: excerpt ? `${base}: ${excerpt}` : base,
     fromJson: false,
   };
+}
+
+function firstUsefulLine(text: string, maxLength = 240): string | undefined {
+  const lines = text
+    .split(/\r?\n/)
+    .map((item) => item.replace(/\u001b\[[0-9;]*m/g, "").trim())
+    .filter((item) => item.length > 0);
+  const line =
+    lines.find((item) =>
+      /^(?:[A-Za-z]*Error|error|fatal|Cannot|Failed|FAIL)\b/.test(item),
+    ) ??
+    lines.find((item) => !/^(?:node:internal\/|throw err;|\^+$)/.test(item)) ??
+    lines[0];
+  if (!line) return undefined;
+  return line.length > maxLength ? `${line.slice(0, maxLength - 3)}...` : line;
 }
 
 function isNumberRecord(value: unknown): value is Record<string, number> {

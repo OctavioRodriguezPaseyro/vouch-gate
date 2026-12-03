@@ -66,6 +66,7 @@ Rules:
 - `always_run: true` means the claim runs on every PR, even if not selected. This is the regression set.
 - `check` is a shell command or executable path, run from the repository root.
 - `calibration` is optional in the schema but required by default policy for blockers.
+- `calibration.runs` repeats each calibration case. If runs disagree on status or code, the case is an error (`CALIBRATION_FLAKY`) and calibration fails closed.
 - `artifacts` are paths produced by the check, relative to `VOUCH_ARTIFACT_DIR` or the repository root.
 
 ## 4. Change selection

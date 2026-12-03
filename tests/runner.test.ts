@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -218,6 +218,49 @@ describe("check runner", () => {
     expect(calibration?.cases[0]?.reason_verified).toBe(false);
   });
 
+  it("honors calibration.runs", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const base = config.claimsFile.claims[0]!;
+    writeFileSync(
+      join(dir, ".vouch", "checks", "count-runs.mjs"),
+      `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.VOUCH_REPO_ROOT + "/.vouch/counter", process.env.VOUCH_MODE + "\\n");\nprocess.exit(process.env.VOUCH_MODE === "calibration_bad" ? 1 : 0);\n`,
+    );
+    const claim = {
+      ...base,
+      check: "node .vouch/checks/count-runs.mjs",
+      calibration: { ...base.calibration!, runs: 2 },
+    };
+
+    const calibration = await runCalibration(claim, context);
+    expect(calibration?.status).toBe("calibrated");
+    const lines = readFileSync(join(dir, ".vouch", "counter"), "utf8")
+      .trim()
+      .split("\n");
+    expect(lines.filter((line) => line === "calibration_good")).toHaveLength(2);
+    expect(lines.filter((line) => line === "calibration_bad")).toHaveLength(2);
+  });
+
+  it("detects flaky calibration runs", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const base = config.claimsFile.claims[0]!;
+    writeFileSync(
+      join(dir, ".vouch", "checks", "flaky.mjs"),
+      `import { readFileSync, writeFileSync } from "node:fs";\nconst file = process.env.VOUCH_REPO_ROOT + "/.vouch/flaky-counter";\nlet count = 0;\ntry { count = Number(readFileSync(file, "utf8")); } catch {}\nwriteFileSync(file, String(count + 1));\nprocess.exit(count % 2 === 0 ? 0 : 1);\n`,
+    );
+    const claim = {
+      ...base,
+      check: "node .vouch/checks/flaky.mjs",
+      calibration: { ...base.calibration!, runs: 2 },
+    };
+
+    const calibration = await runCalibration(claim, context);
+    expect(calibration?.status).toBe("error");
+    expect(calibration?.good).toBe("error");
+    expect(calibration?.good_summary).toContain("flaky across 2 runs");
+  });
+
   it("reports a missing declared artifact", async () => {
     const { dir, context } = tempRepo();
     const config = loadConfig({ cwd: dir });
@@ -228,5 +271,91 @@ describe("check runner", () => {
 
     const result = await runCheck(claim, context);
     expect(result.missing_artifacts).toEqual(["does-not-exist.json"]);
+  });
+
+  it("reads a JSON result from stdout", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: `node -e "console.log(JSON.stringify({ status: 'pass', summary: 'from stdout' }))"`,
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("pass");
+    expect(result.summary).toBe("from stdout");
+  });
+
+  it("includes stderr when a check fails without a result", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: `node -e "console.error('boom'); process.exit(1)"`,
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("fail");
+    expect(result.summary).toContain("boom");
+  });
+
+  it("prefers the error line from stderr", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: `node -e "require('./does-not-exist')"`,
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("fail");
+    expect(result.summary).toContain("Cannot find module");
+  });
+
+  it("treats a result/exit mismatch as an error", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "mismatch.mjs"),
+      `import { writeFileSync } from "node:fs";\nwriteFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify({ status: "pass", summary: "ok" }));\nprocess.exit(1);\n`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/mismatch.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_RESULT_MISMATCH");
+    expect(result.summary).toContain('reported "pass" but exited 1');
+  });
+
+  it("reports a timeout as an error", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: `node -e "setTimeout(() => {}, 5000)"`,
+      timeout_seconds: 1,
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_LAUNCH_ERROR");
+    expect(result.summary).toContain("timed out after 1s");
+  });
+
+  it("reports a check that cannot start", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const claim = config.claimsFile.claims[0]!;
+
+    const result = await runCheck(claim, {
+      ...context,
+      repoRoot: join(dir, "does-not-exist"),
+    });
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_LAUNCH_ERROR");
+    expect(result.summary).toContain("check failed to run");
   });
 });

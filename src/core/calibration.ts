@@ -6,8 +6,9 @@ import type {
   CalibrationResult,
   CalibrationStatus,
   Claim,
+  EvidenceClaim,
 } from "../schema/index.js";
-import { runCheck, type RunContext } from "./runner.js";
+import { runCheck, type RunCheckOptions, type RunContext } from "./runner.js";
 
 export interface NormalizedCalibrationCase {
   name: string;
@@ -56,11 +57,20 @@ export async function runCalibration(
     context.artifactRoot,
     `calibration-${safeName(claim.id)}`,
   );
-  const good = await runCheck(claim, context, {
-    mode: "calibration_good",
-    fixture: resolve(context.repoRoot, claim.calibration.good),
-    artifactDir: resolve(baseDir, "good"),
-  });
+  const runs = claim.calibration.runs;
+  const good = aggregateRuns(
+    await runRepeated(
+      claim,
+      context,
+      {
+        mode: "calibration_good",
+        fixture: resolve(context.repoRoot, claim.calibration.good),
+        artifactDir: resolve(baseDir, "good"),
+      },
+      runs,
+    ),
+    runs,
+  );
 
   const cases: CalibrationCaseResult[] = [];
   for (const [index, item] of calibrationCases(claim.calibration).entries()) {
@@ -77,11 +87,22 @@ export async function runCalibration(
       continue;
     }
 
-    const result = await runCheck(claim, context, {
-      mode: "calibration_bad",
-      fixture,
-      artifactDir: resolve(baseDir, `bad-${index + 1}-${safeName(item.name)}`),
-    });
+    const result = aggregateRuns(
+      await runRepeated(
+        claim,
+        context,
+        {
+          mode: "calibration_bad",
+          fixture,
+          artifactDir: resolve(
+            baseDir,
+            `bad-${index + 1}-${safeName(item.name)}`,
+          ),
+        },
+        runs,
+      ),
+      runs,
+    );
 
     const reasonVerified = checkExpectedReason(result, item);
     cases.push({
@@ -137,6 +158,80 @@ function checkExpectedReason(
     return false;
   }
   return true;
+}
+
+async function runRepeated(
+  claim: Claim,
+  context: RunContext,
+  options: RunCheckOptions,
+  runs: number,
+): Promise<EvidenceClaim[]> {
+  const baseArtifactDir = options.artifactDir;
+  if (!baseArtifactDir) {
+    throw new Error("calibration runs require an artifact directory");
+  }
+
+  const results: EvidenceClaim[] = [];
+  for (let index = 0; index < runs; index++) {
+    const artifactDir =
+      index === 0 ? baseArtifactDir : `${baseArtifactDir}-run-${index + 1}`;
+    results.push(await runCheck(claim, context, { ...options, artifactDir }));
+  }
+  return results;
+}
+
+function aggregateRuns(results: EvidenceClaim[], runs: number): EvidenceClaim {
+  const first = results[0];
+  if (!first) {
+    throw new Error("calibration produced no runs");
+  }
+  if (results.length === 1) return first;
+
+  const signatures = results.map(
+    (result) => `${result.status}\u0000${result.code ?? ""}`,
+  );
+  const artifacts = dedupeArtifacts(
+    results.flatMap((result) => result.artifacts),
+  );
+  const missing = [
+    ...new Set(results.flatMap((result) => result.missing_artifacts)),
+  ];
+  const duration = results.reduce((sum, result) => sum + result.duration_ms, 0);
+
+  if (new Set(signatures).size > 1) {
+    const observed = results
+      .map(
+        (result) => `${result.status}${result.code ? `/${result.code}` : ""}`,
+      )
+      .join(", ");
+    return {
+      ...first,
+      status: "error",
+      code: "CALIBRATION_FLAKY",
+      summary: `flaky across ${runs} runs: ${observed}`,
+      duration_ms: duration,
+      artifacts,
+      missing_artifacts: missing,
+    };
+  }
+
+  return {
+    ...first,
+    duration_ms: duration,
+    artifacts,
+    missing_artifacts: missing,
+  };
+}
+
+function dedupeArtifacts(
+  artifacts: EvidenceClaim["artifacts"],
+): EvidenceClaim["artifacts"] {
+  const seen = new Set<string>();
+  return artifacts.filter((artifact) => {
+    if (seen.has(artifact.path)) return false;
+    seen.add(artifact.path);
+    return true;
+  });
 }
 
 function safeName(id: string): string {
