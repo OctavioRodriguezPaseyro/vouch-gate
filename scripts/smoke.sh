@@ -26,4 +26,7 @@ vouch run --base HEAD
 vouch gate
 vouch review --out .vouch/REVIEW.md
 
+vouch run --base HEAD --json >"$TMP/bundle.json"
+node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$TMP/bundle.json"
+
 echo "smoke: ok"
