@@ -76,8 +76,8 @@
           "type": "boolean"
         },
         "require_label": {
-          "default": "vouch/allow-claim-change",
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         }
       }
     },

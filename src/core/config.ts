@@ -109,6 +109,12 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     return { issues };
   }
 
+  if (config.policy.claim_changes.require_label !== undefined) {
+    issues.push(
+      "policy.claim_changes.require_label is declared but not enforced by Vouch; the CLI does not read GitHub labels. Remove it and enforce approval outside the gate, or implement approver metadata before enabling it.",
+    );
+  }
+
   for (const issue of checkClaimSources(
     config.claimsFile.claims,
     config.repoRoot,

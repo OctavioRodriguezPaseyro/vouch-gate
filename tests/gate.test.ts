@@ -22,7 +22,6 @@ const policy: Policy = {
     allow_remove: false,
     allow_downgrade: false,
     allow_change_file: false,
-    require_label: "vouch/allow-claim-change",
   },
   waivers: {
     enabled: true,

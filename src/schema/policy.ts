@@ -22,7 +22,9 @@ export const PolicySchema = z.object({
       allow_remove: z.boolean().default(false),
       allow_downgrade: z.boolean().default(false),
       allow_change_file: z.boolean().default(false),
-      require_label: z.string().default("vouch/allow-claim-change"),
+      // Not enforced: the CLI does not read GitHub labels. Kept optional so
+      // `vouch validate` can reject it explicitly instead of silently ignoring it.
+      require_label: z.string().min(1).optional(),
     })
     .prefault({}),
   waivers: z

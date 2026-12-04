@@ -18,7 +18,6 @@ claim_changes:
   allow_remove: false
   allow_downgrade: false
   allow_change_file: false
-  require_label: "vouch/allow-claim-change"
 waivers:
   enabled: true
   max_days: 7
@@ -83,6 +82,10 @@ The gate compares the base catalog to the head catalog:
 | Remove calibration             | `CALIBRATION_REMOVED` |
 
 This is the rule that stops an agent from “fixing” a red gate by deleting the red claim.
+
+### Approval metadata
+
+Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced; if it is present, `vouch validate` fails explicitly. Approval must be enforced outside the gate: branch protection, `CODEOWNERS`, or a one-time audited admin bypass for a trust-base change. Do not treat a declared label as an active control until approver metadata is implemented.
 
 ### Claim sources
 

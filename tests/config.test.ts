@@ -69,4 +69,29 @@ describe("init + validate", () => {
     expect(config.policy.require.severities).toEqual(["blocker"]);
     expect(config.policy.limits.max_files).toBe(20);
   });
+
+  it("does not scaffold require_label", () => {
+    const dir = tempRepo();
+    initCommand({ cwd: dir });
+    const policyPath = join(dir, ".vouch", "policy.yaml");
+    expect(readFileSync(policyPath, "utf8")).not.toContain("require_label");
+  });
+
+  it("rejects require_label because it is not enforced", () => {
+    const dir = tempRepo();
+    initCommand({ cwd: dir });
+    const policyPath = join(dir, ".vouch", "policy.yaml");
+    writeFileSync(
+      policyPath,
+      `version: 1
+claim_changes:
+  require_label: "vouch/allow-claim-change"
+`,
+    );
+
+    const { issues } = validateConfig({ cwd: dir });
+    expect(issues.join("\n")).toContain(
+      "require_label is declared but not enforced",
+    );
+  });
 });

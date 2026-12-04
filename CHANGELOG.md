@@ -25,6 +25,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+
+### Changed
+
+- `claim_changes.require_label` is no longer a silent no-op. The field is optional, `vouch validate` rejects it explicitly, and the scaffold/docs no longer advertise it until approver metadata is implemented.
+
 ### Fixed
 
 - `vouch validate` reports calibration as configured, not executed. A claim with a calibration block was being called "calibrated" before any check ran; only `vouch run` knows the result.

@@ -221,7 +221,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.3.0` aligns the release identity and includes the reliability work. It also carries the 0.2.3 compiled claims: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
+`v0.3.1` is the policy-honesty patch: the unsupported `claim_changes.require_label` is no longer scaffolded, and `vouch validate` rejects it explicitly. It also carries the 0.3.0 release identity and reliability work, plus the 0.2.3 compiled claims: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

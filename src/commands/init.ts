@@ -61,7 +61,6 @@ claim_changes:
   allow_remove: false
   allow_downgrade: false
   allow_change_file: false
-  require_label: "vouch/allow-claim-change"
 waivers:
   enabled: true
   max_days: 7
@@ -146,7 +145,7 @@ const WORKFLOW_YAML = [
   "      - uses: actions/setup-node@v4",
   "        with:",
   "          node-version: 22",
-  "      - run: npm install -g vouch-gate@0.3.0",
+  "      - run: npm install -g vouch-gate@0.3.1",
   "      - run: vouch claims check --selected",
   "      - run: vouch run",
   "      - run: vouch gate",
