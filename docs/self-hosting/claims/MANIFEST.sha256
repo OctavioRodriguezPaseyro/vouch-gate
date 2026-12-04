@@ -12,7 +12,7 @@ acc4e3de7f6729f4121206fc7ce521f745a61a6e811c090215a632c66ac4d5ba  docs/self-host
 1da41abaccd49dbcf5cb695775ef26d0f899c147cf0abb83bc5e7ead1f4fb699  docs/self-hosting/claims/claim-change-control/README.md
 42ed89dee892f22776bece5948c6946e3eaa522f967ff960d7daeb85c16921bc  docs/self-hosting/claims/claim-change-control/result-bad.json
 a0b431403c3b4352d0c8ae2233b9d566489ba58b22851b9005ecfd2f5d1e2d94  docs/self-hosting/claims/claim-change-control/result-good.json
-383860b4d521474eb164d2ad0d58824168ea896a10f1d044ded9bcc54dd60331  docs/self-hosting/claims/README.md
+e54ca35fb33802c27c44c58ba3b03f35daa1e339b2d733a191d23491f7c4f446  docs/self-hosting/claims/README.md
 34b48b0f84ec190bbc33b927e5c9d6b013aac275124f1ee1976f269dcb3e8679  docs/self-hosting/claims/release-identity/check.mjs
 9c69e0b8b08ecce186eb593a33dbcbcaa159d5ff3d4a79230488c6caa1e9ecb5  docs/self-hosting/claims/release-identity/claim.yaml
 f982a9fd901c4b3a09245777b16ab1e30154f9e6e8f27eef1754063127ea1bd8  docs/self-hosting/claims/release-identity/fixtures/bad.json

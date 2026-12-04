@@ -1,5 +1,7 @@
 # Self-hosting claims — Phase 1
 
+> **Archived documentation.** This directory documents the self-hosting claim pack for historical review. The operational trust base is `.vouch/**`; nothing here overrides `.vouch/claims.yaml`, `.vouch/change.yaml`, or `.vouch/policy.yaml`.
+
 **Status:** active in `.vouch` since `04e3d98`. The four first-wave checks are merged locally; the catalog is still a draft until the owner freezes it.
 
 ## Implemented proposals
