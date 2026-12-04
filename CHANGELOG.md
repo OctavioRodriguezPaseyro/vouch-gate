@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- Release identity manifest: `release.json` records the version, tag, CLI SHA-256, and Node version.
+- Actionable check-failure summaries: when a check fails without a JSON result, the summary includes the most useful stderr/stdout line.
+- `calibration.runs` repeats a calibration case and reports `CALIBRATION_FLAKY` when runs disagree.
+- The smoke test verifies that `vouch run --json` emits JSON-only stdout.
+- A clearer error when Vouch runs outside a git repository or in a repository without commits.
+
+### Changed
+
+- Evidence and review artifacts are excluded from Prettier so byte-stable hashes do not drift.
+- `action.yml`, `src/version.ts`, `package.json`, `package-lock.json`, and the install docs now agree on `0.3.0`.
+
+### Fixed
+
+- Release identity drift between the npm package, tag, CLI, and Action default.
+
 ## [Unreleased]
 
 ### Fixed
