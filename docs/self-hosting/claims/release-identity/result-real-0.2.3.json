@@ -1,0 +1,31 @@
+{
+  "status": "fail",
+  "code": "RELEASE_IDENTITY_MISMATCH",
+  "summary": "release identity has 3 issue(s)",
+  "details": {
+    "issues": [
+      {
+        "code": "ACTION_VERSION_MISMATCH",
+        "message": "action.yml default 0.2.0 != package 0.2.3"
+      },
+      { "code": "TAG_MISMATCH", "message": "tag (none) != v0.2.3" },
+      {
+        "code": "RELEASE_MANIFEST_MISSING",
+        "message": "release.json is missing; CLI hash is not recorded"
+      }
+    ],
+    "identity": {
+      "package_version": "0.2.3",
+      "lock_version": "0.2.3",
+      "source_version": "0.2.3",
+      "action_version": "0.2.0",
+      "tag": null,
+      "head": "55817bff31e9508a1b187796adee42fd1bd53f55",
+      "tag_commit": null,
+      "described": "v0.2.3-21-g55817bf",
+      "cli_sha256": "sha256:c88292b3423db11445a9f0c72fdae6a45804f7149f1d3e2258edf8cfbf398ada",
+      "recorded_cli_sha256": null,
+      "release_manifest": false
+    }
+  }
+}

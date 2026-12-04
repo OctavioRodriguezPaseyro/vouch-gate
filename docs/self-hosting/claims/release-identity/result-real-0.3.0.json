@@ -1,0 +1,20 @@
+{
+  "status": "pass",
+  "code": "OK",
+  "summary": "release identity is consistent",
+  "details": {
+    "identity": {
+      "package_version": "0.3.0",
+      "lock_version": "0.3.0",
+      "source_version": "0.3.0",
+      "action_version": "0.3.0",
+      "tag": "v0.3.0",
+      "head": "7ace507c8ebd0effd4812dcf35fa73a088c0e777",
+      "tag_commit": "7ace507c8ebd0effd4812dcf35fa73a088c0e777",
+      "described": "v0.3.0",
+      "cli_sha256": "sha256:f25515403dc8e311b15072ac0533cb3952fde3924fb0601134526c591e91929a",
+      "recorded_cli_sha256": "sha256:f25515403dc8e311b15072ac0533cb3952fde3924fb0601134526c591e91929a",
+      "release_manifest": true
+    }
+  }
+}

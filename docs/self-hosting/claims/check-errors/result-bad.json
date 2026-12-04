@@ -1,0 +1,54 @@
+{
+  "status": "fail",
+  "code": "CHECK_ERROR_HANDLING_VIOLATION",
+  "summary": "check error handling failed: skipped=[timeout] mismatched=[]",
+  "details": {
+    "records": [
+      { "id": "timeout", "skipped": true, "ok": false },
+      {
+        "id": "unrunnable-command",
+        "skipped": false,
+        "ok": true,
+        "runStatus": 0,
+        "claim": {
+          "status": "error",
+          "code": "CHECK_ERROR",
+          "summary": "exit 127 (unrecognized result): /bin/sh: 1: ./definitely-not-a-command-xyz: not found"
+        },
+        "expected": { "status": "error", "code": "CHECK_ERROR" }
+      },
+      {
+        "id": "result-mismatch",
+        "skipped": false,
+        "ok": true,
+        "runStatus": 0,
+        "claim": {
+          "status": "error",
+          "code": "CHECK_RESULT_MISMATCH",
+          "summary": "check reported \"pass\" but exited 1; treat as error"
+        },
+        "expected": { "status": "error", "code": "CHECK_RESULT_MISMATCH" }
+      },
+      {
+        "id": "unknown-exit",
+        "skipped": false,
+        "ok": true,
+        "runStatus": 0,
+        "claim": {
+          "status": "error",
+          "code": "CHECK_ERROR",
+          "summary": "exit 42 (unrecognized result)"
+        },
+        "expected": { "status": "error", "code": "CHECK_ERROR" }
+      },
+      {
+        "id": "stderr-fail",
+        "skipped": false,
+        "ok": true,
+        "runStatus": 0,
+        "claim": { "status": "fail", "summary": "exit 1: boom" },
+        "expected": { "status": "fail", "summaryIncludes": "boom" }
+      }
+    ]
+  }
+}

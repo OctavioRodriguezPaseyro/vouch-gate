@@ -43,13 +43,13 @@ node self-hosting/claims/claim-change-control/check.mjs
 
 # Release identity
 VOUCH_REPO_ROOT="$PWD" \
-VOUCH_FIXTURE="$PWD/self-hosting/claims/release-identity/fixtures/good.json" \
-node self-hosting/claims/release-identity/check.mjs
+VOUCH_FIXTURE="$PWD/docs/self-hosting/claims/release-identity/fixtures/good.json" \
+node docs/self-hosting/claims/release-identity/check.mjs
 
 # Check errors
 VOUCH_REPO_ROOT="$PWD" \
-VOUCH_FIXTURE="$PWD/self-hosting/claims/check-errors/fixtures/good.json" \
-node self-hosting/claims/check-errors/check.mjs
+VOUCH_FIXTURE="$PWD/docs/self-hosting/claims/check-errors/fixtures/good.json" \
+node docs/self-hosting/claims/check-errors/check.mjs
 
 # Reproducibility
 VOUCH_REPO_ROOT="$PWD" \

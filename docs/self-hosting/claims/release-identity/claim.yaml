@@ -1,0 +1,15 @@
+- id: RELEASE-IDENTITY
+  statement: "The declared version, source commit, CLI SHA-256, Action default, npm package identity, and bundle identity are consistent and recorded."
+  severity: blocker
+  owner: human
+  always_run: true
+  check: "node .vouch/checks/release-identity.mjs"
+  timeout_seconds: 60
+  calibration:
+    good: .vouch/fixtures/release-identity/good.json
+    cases:
+      - name: action-and-tag-mismatch
+        bad: .vouch/fixtures/release-identity/bad.json
+        expect:
+          code: RELEASE_IDENTITY_MISMATCH
+  tags: [meta, release]

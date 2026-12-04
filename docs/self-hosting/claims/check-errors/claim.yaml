@@ -1,0 +1,15 @@
+- id: CHECK-ERRORS
+  statement: "A check that times out, cannot run, reports a status inconsistent with its exit code, or exits with an unknown code is an error, never a pass."
+  severity: blocker
+  owner: human
+  always_run: true
+  check: "node .vouch/checks/check-errors.mjs"
+  timeout_seconds: 120
+  calibration:
+    good: .vouch/fixtures/check-errors/good.json
+    cases:
+      - name: skipped-timeout
+        bad: .vouch/fixtures/check-errors/bad.json
+        expect:
+          code: CHECK_ERROR_HANDLING_VIOLATION
+  tags: [meta, runner]

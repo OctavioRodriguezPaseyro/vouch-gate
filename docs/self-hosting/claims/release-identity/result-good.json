@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "code": "OK",
+  "summary": "release identity is consistent",
+  "details": {
+    "identity": {
+      "package_version": "0.2.4",
+      "lock_version": "0.2.4",
+      "source_version": "0.2.4",
+      "action_version": "0.2.4",
+      "tag": "v0.2.4",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tag_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cli_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "recorded_cli_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "release_manifest": true
+    }
+  }
+}

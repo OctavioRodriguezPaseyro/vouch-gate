@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "code": "OK",
+  "summary": "release identity is consistent",
+  "details": {
+    "identity": {
+      "package_version": "0.3.1",
+      "lock_version": "0.3.1",
+      "source_version": "0.3.1",
+      "action_version": "0.3.1",
+      "tag": "v0.3.1",
+      "head": "23368e80693900afd1d8ae35b609554a303dbafa",
+      "tag_commit": "23368e80693900afd1d8ae35b609554a303dbafa",
+      "tag_is_ancestor": true,
+      "described": "v0.3.1",
+      "cli_sha256": "sha256:8667691f2b7b2a0458213831dee3a75a544c9f6e96bdd5de49cec07da2ad2954",
+      "recorded_cli_sha256": "sha256:8667691f2b7b2a0458213831dee3a75a544c9f6e96bdd5de49cec07da2ad2954",
+      "release_manifest": true
+    }
+  }
+}
