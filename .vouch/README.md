@@ -9,6 +9,13 @@ meaningless if they broke:
 - `VALIDATE-HONESTY`: `vouch validate` reports calibration as configured, not executed.
 - `BUNDLE-INTEGRITY`: `vouch verify` rejects a tampered bundle.
 
+Four first-wave claims cover the release and runner behavior:
+
+- `CLAIM-CHANGE-CONTROL`: a feature PR cannot silently change the trust base.
+- `RELEASE-IDENTITY`: version, tag, Action default, and CLI hash agree.
+- `CHECK-ERRORS`: timeout, launch error, result mismatch, and unknown exit are errors.
+- `REPRODUCIBILITY`: two runs on a deterministic claim produce the same substantive evidence.
+
 The checks are black-box: they create a temporary repository, run the built CLI,
 and inspect the JSON output. They do not import the functions they verify.
 

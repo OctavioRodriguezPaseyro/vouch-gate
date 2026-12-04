@@ -47,3 +47,67 @@ claims:
           expect:
             code: BUNDLE_TAMPER_REJECTED
     tags: [meta, evidence]
+
+  - id: CLAIM-CHANGE-CONTROL
+    statement: "In a feature PR, a blocker claim cannot be removed, downgraded, or silently changed; its check, fixture, or policy cannot be changed without a separate human approval."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/claim-change-control.mjs"
+    timeout_seconds: 300
+    calibration:
+      good: .vouch/fixtures/claim-change-control/good.json
+      cases:
+        - name: skipped-delete-claim
+          bad: .vouch/fixtures/claim-change-control/bad.json
+          expect:
+            code: CLAIM_CHANGE_CONTROL_VIOLATION
+    tags: [meta, trust-base]
+
+  - id: RELEASE-IDENTITY
+    statement: "The declared version, source commit, CLI SHA-256, Action default, npm package identity, and bundle identity are consistent and recorded."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/release-identity.mjs"
+    timeout_seconds: 60
+    calibration:
+      good: .vouch/fixtures/release-identity/good.json
+      cases:
+        - name: action-and-tag-mismatch
+          bad: .vouch/fixtures/release-identity/bad.json
+          expect:
+            code: RELEASE_IDENTITY_MISMATCH
+    tags: [meta, release]
+
+  - id: CHECK-ERRORS
+    statement: "A check that times out, cannot run, reports a status inconsistent with its exit code, or exits with an unknown code is an error, never a pass."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/check-errors.mjs"
+    timeout_seconds: 120
+    calibration:
+      good: .vouch/fixtures/check-errors/good.json
+      cases:
+        - name: skipped-timeout
+          bad: .vouch/fixtures/check-errors/bad.json
+          expect:
+            code: CHECK_ERROR_HANDLING_VIOLATION
+    tags: [meta, runner]
+
+  - id: REPRODUCIBILITY
+    statement: "For a deterministic check, two runs on the same commit produce the same substantive claim evidence; volatile bundle fields are documented."
+    severity: high
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/reproducibility.mjs"
+    timeout_seconds: 120
+    calibration:
+      good: .vouch/fixtures/reproducibility/good.json
+      cases:
+        - name: flaky-check
+          bad: .vouch/fixtures/reproducibility/bad.json
+          expect:
+            code: REPRODUCIBILITY_VIOLATION
+    tags: [meta, evidence]

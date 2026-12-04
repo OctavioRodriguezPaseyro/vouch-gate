@@ -1,6 +1,6 @@
 version: 1
 task: VOUCH-SELF
-title: "Vouch self-check: gate, calibration honesty, bundle integrity"
+title: "Vouch self-check: trust base, release identity, and runner behavior"
 scope:
   allow:
     - "src/**"
@@ -36,6 +36,10 @@ claims:
   - GATE-FAIL-CLOSED
   - VALIDATE-HONESTY
   - BUNDLE-INTEGRITY
+  - CLAIM-CHANGE-CONTROL
+  - RELEASE-IDENTITY
+  - CHECK-ERRORS
+  - REPRODUCIBILITY
 assumptions:
   - "The checks exercise the built CLI; the workflow builds before running."
   - "The first self-check commit is reviewed by the human owner; after that, the gate runs on PRs."
