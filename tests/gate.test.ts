@@ -115,6 +115,39 @@ function gate(overrides: Partial<GateInput> = {}) {
   });
 }
 
+const highClaim: Claim = {
+  ...claim,
+  id: "H1",
+  statement: "The optional quality threshold holds.",
+  severity: "high",
+  always_run: false,
+};
+
+function highBundle(status: "pass" | "fail"): EvidenceBundle {
+  const b = bundle();
+  b.claims = [
+    {
+      id: highClaim.id,
+      statement: highClaim.statement,
+      severity: highClaim.severity,
+      owner: "human",
+      status,
+      summary: status === "pass" ? "within threshold" : "above threshold",
+      duration_ms: 1,
+      artifacts: [],
+      missing_artifacts: [],
+      calibration: {
+        good: "pass",
+        bad: "fail",
+        status: "calibrated",
+        cases: [],
+      },
+    },
+  ];
+  b.verdict = status === "pass" ? "pass" : "fail";
+  return b;
+}
+
 describe("evaluateGate", () => {
   it("passes a clean bundle", () => {
     expect(gate().verdict).toBe("pass");
@@ -124,6 +157,36 @@ describe("evaluateGate", () => {
     const b = bundle();
     b.claims[0]!.status = "fail";
     expect(gate({ bundle: b }).verdict).toBe("fail");
+  });
+
+  it("passes a failed high claim when the policy requires only blockers", () => {
+    const result = gate({
+      bundle: highBundle("fail"),
+      currentClaims: [highClaim],
+      baseClaims: [highClaim],
+    });
+    expect(result.verdict).toBe("pass");
+    expect(result.reasons.some((r) => r.code === "BLOCKER_FAILED")).toBe(false);
+  });
+
+  it("fails a failed high claim when the policy requires high", () => {
+    const highPolicy: Policy = {
+      ...policy,
+      require: { ...policy.require, severities: ["blocker", "high"] },
+    };
+    const result = gate({
+      bundle: highBundle("fail"),
+      policy: highPolicy,
+      currentClaims: [highClaim],
+      baseClaims: [highClaim],
+    });
+    expect(result.verdict).toBe("fail");
+    expect(
+      result.reasons.some(
+        (reason) =>
+          reason.code === "BLOCKER_FAILED" && reason.claim_id === "H1",
+      ),
+    ).toBe(true);
   });
 
   it("fails stale evidence", () => {

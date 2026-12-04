@@ -30,6 +30,10 @@ waivers:
 
 Every claim whose severity is in `require.severities` must have `status: pass`. A `fail`, `error`, or `not_applicable` blocks.
 
+### Severity and required severities
+
+`severity` is a property of the claim; `require.severities` is the policy. A `high` claim can fail while the gate passes if the policy requires only blockers. Use `blocker` for a specific requirement that must block, or add `high` to `require.severities` for a global rule. The review table must still show failed non-required claims, so a policy pass is not read as an all-green result.
+
 ### Regression set
 
 Every `always_run: true` claim must be present in the bundle. An agent cannot deselect it: `change.yaml` is human-owned, and the gate reads the scope and selection from that file.
