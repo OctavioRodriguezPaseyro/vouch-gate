@@ -1,6 +1,6 @@
 # Trust-base approval procedure — bootstrap
 
-**Status:** proposed procedure for owner review. No exception has been executed.
+**Status:** approved and used for the 0.3.1 bootstrap promotion. No standing exception; each future trust-base change needs a new record.
 
 ## Purpose
 
