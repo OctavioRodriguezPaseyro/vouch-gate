@@ -1,0 +1,59 @@
+{
+  "status": "fail",
+  "code": "CLAIM_CHANGE_CONTROL_VIOLATION",
+  "summary": "claim-change control failed: skipped=[delete-claim] unblocked=[]",
+  "details": {
+    "records": [
+      {
+        "id": "delete-claim",
+        "skipped": true,
+        "blocked": false,
+        "reasons": []
+      },
+      {
+        "id": "weaken-blocker",
+        "skipped": false,
+        "runStatus": 0,
+        "gateStatus": 1,
+        "blocked": true,
+        "reasons": ["SCOPE_VIOLATION", "CLAIM_DOWNGRADED"],
+        "expected": ["CLAIM_DOWNGRADED"]
+      },
+      {
+        "id": "edit-check",
+        "skipped": false,
+        "runStatus": 0,
+        "gateStatus": 1,
+        "blocked": true,
+        "reasons": [
+          "ARTIFACT_MISSING",
+          "UNCALIBRATED_CHECK",
+          "SCOPE_VIOLATION"
+        ],
+        "expected": ["CHECK_CHANGED", "UNCALIBRATED_CHECK", "ARTIFACT_MISSING"]
+      },
+      {
+        "id": "edit-bad-fixture",
+        "skipped": false,
+        "runStatus": 0,
+        "gateStatus": 1,
+        "blocked": true,
+        "reasons": ["UNCALIBRATED_CHECK", "SCOPE_VIOLATION"],
+        "expected": ["UNCALIBRATED_CHECK"]
+      },
+      {
+        "id": "widen-scope",
+        "skipped": false,
+        "runStatus": 0,
+        "gateStatus": 1,
+        "blocked": true,
+        "reasons": ["PROTECTED_SCOPE", "CHANGE_FILE_CHANGED"],
+        "expected": [
+          "PROTECTED_SCOPE",
+          "CHANGE_FILE_CHANGED",
+          "SCOPE_VIOLATION"
+        ]
+      }
+    ]
+  }
+}

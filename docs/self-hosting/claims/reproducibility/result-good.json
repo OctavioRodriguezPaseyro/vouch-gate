@@ -1,0 +1,67 @@
+{
+  "status": "pass",
+  "code": "OK",
+  "summary": "the two runs produced the same substantive evidence; bundle_id is volatile",
+  "details": {
+    "same": true,
+    "bundle_id_changed": true,
+    "claim_1": {
+      "id": "REPRO",
+      "statement": "The reproducibility check produces a stable result for a deterministic claim.",
+      "severity": "blocker",
+      "owner": "human",
+      "status": "pass",
+      "code": "OK",
+      "summary": "stable pass",
+      "duration_ms": 125,
+      "artifacts": [
+        {
+          "path": ".vouch/artifacts/2026-12-04T13-54-44-332Z/REPRO/result.json",
+          "sha256": "sha256:ec56fd42a2c94c434becfc567b4e460376d50732344a7a995956261b9e484719",
+          "bytes": 53
+        },
+        {
+          "path": ".vouch/artifacts/2026-12-04T13-54-44-332Z/REPRO/stderr.log",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": ".vouch/artifacts/2026-12-04T13-54-44-332Z/REPRO/stdout.log",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ],
+      "missing_artifacts": []
+    },
+    "claim_2": {
+      "id": "REPRO",
+      "statement": "The reproducibility check produces a stable result for a deterministic claim.",
+      "severity": "blocker",
+      "owner": "human",
+      "status": "pass",
+      "code": "OK",
+      "summary": "stable pass",
+      "duration_ms": 116,
+      "artifacts": [
+        {
+          "path": ".vouch/artifacts/2026-12-04T13-54-45-218Z/REPRO/result.json",
+          "sha256": "sha256:ec56fd42a2c94c434becfc567b4e460376d50732344a7a995956261b9e484719",
+          "bytes": 53
+        },
+        {
+          "path": ".vouch/artifacts/2026-12-04T13-54-45-218Z/REPRO/stderr.log",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": ".vouch/artifacts/2026-12-04T13-54-45-218Z/REPRO/stdout.log",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ],
+      "missing_artifacts": []
+    },
+    "bundle_id_1": "sha256:372ce001b5ee4f0c247cd481c43fa539053ceb650b12636bf65edded98e60e1e",
+    "bundle_id_2": "sha256:e7bd879210919261abfc96a38a954ec1ee91638b09dedff856f41a73677916d1"
+  }
+}

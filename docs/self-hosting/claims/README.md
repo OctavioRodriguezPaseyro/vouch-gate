@@ -38,8 +38,8 @@ The dry run found and fixed a fixture-path bug: checks promoted to `.vouch/check
 ```sh
 # Claim-change control
 VOUCH_REPO_ROOT="$PWD" \
-VOUCH_FIXTURE="$PWD/self-hosting/claims/claim-change-control/fixtures/good.json" \
-node self-hosting/claims/claim-change-control/check.mjs
+VOUCH_FIXTURE="$PWD/docs/self-hosting/claims/claim-change-control/fixtures/good.json" \
+node docs/self-hosting/claims/claim-change-control/check.mjs
 
 # Release identity
 VOUCH_REPO_ROOT="$PWD" \
@@ -53,8 +53,8 @@ node docs/self-hosting/claims/check-errors/check.mjs
 
 # Reproducibility
 VOUCH_REPO_ROOT="$PWD" \
-VOUCH_FIXTURE="$PWD/self-hosting/claims/reproducibility/fixtures/good.json" \
-node self-hosting/claims/reproducibility/check.mjs
+VOUCH_FIXTURE="$PWD/docs/self-hosting/claims/reproducibility/fixtures/good.json" \
+node docs/self-hosting/claims/reproducibility/check.mjs
 ```
 
 Replace `good.json` with `bad.json` to verify the calibration failure path.

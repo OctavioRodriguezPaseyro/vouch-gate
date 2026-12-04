@@ -1,0 +1,15 @@
+- id: REPRODUCIBILITY
+  statement: "For a deterministic check, two runs on the same commit produce the same substantive claim evidence; volatile bundle fields are documented."
+  severity: high
+  owner: human
+  always_run: true
+  check: "node .vouch/checks/reproducibility.mjs"
+  timeout_seconds: 120
+  calibration:
+    good: .vouch/fixtures/reproducibility/good.json
+    cases:
+      - name: flaky-check
+        bad: .vouch/fixtures/reproducibility/bad.json
+        expect:
+          code: REPRODUCIBILITY_VIOLATION
+  tags: [meta, evidence]
