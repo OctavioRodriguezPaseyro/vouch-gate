@@ -4,6 +4,12 @@ import pc from "picocolors";
 import { importClaims, renderClaims, type Runner } from "../claims/importer.js";
 import { checkClaimSources } from "../core/sources.js";
 import { loadConfig } from "../core/config.js";
+import { diagnoseClaims, type DoctorReport } from "../core/claim-doctor.js";
+import {
+  buildClaimGraph,
+  renderClaimGraphDot,
+  type ClaimGraph,
+} from "../core/claim-graph.js";
 import { VouchError } from "../core/errors.js";
 import { resolveVouchDir } from "../core/paths.js";
 import {
@@ -23,6 +29,23 @@ export interface ClaimsOptions {
   out?: string;
   runner?: Runner;
   selected?: boolean;
+}
+
+export interface ClaimsDoctorOptions {
+  cwd?: string;
+  vouchDir?: string;
+  repo?: string;
+  json?: boolean;
+  strict?: boolean;
+}
+
+export interface ClaimsGraphOptions {
+  cwd?: string;
+  vouchDir?: string;
+  repo?: string;
+  json?: boolean;
+  dot?: boolean;
+  markdown?: boolean;
 }
 
 export function claimsImportCommand(options: ClaimsOptions): number {
@@ -170,6 +193,139 @@ export function claimsCheckCommand(options: ClaimsOptions): number {
     pc.green(`Claims lock is current (${claimsFile.claims.length} claims).`),
   );
   return 0;
+}
+
+export function claimsDoctorCommand(options: ClaimsDoctorOptions = {}): number {
+  const { repoRoot } = resolveRoot(options);
+  const config = loadConfig({
+    cwd: options.repo ?? options.cwd,
+    vouchDir: options.vouchDir,
+  });
+  const report = diagnoseClaims(config.claimsFile.claims, repoRoot);
+
+  if (options.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    printDoctor(report);
+  }
+
+  if (!options.strict) return 0;
+
+  const hasFindings =
+    report.counts.fresh !== report.counts.claims ||
+    report.diagnostics.some((diagnostic) => diagnostic.severity !== "info");
+  return hasFindings ? 1 : 0;
+}
+
+export function claimsGraphCommand(options: ClaimsGraphOptions = {}): number {
+  const { repoRoot } = resolveRoot(options);
+  const config = loadConfig({
+    cwd: options.repo ?? options.cwd,
+    vouchDir: options.vouchDir,
+  });
+  const graph = buildClaimGraph(config.claimsFile.claims);
+
+  if (options.json) {
+    console.log(JSON.stringify(graph, null, 2));
+  } else if (options.dot) {
+    process.stdout.write(renderClaimGraphDot(graph));
+  } else if (options.markdown) {
+    console.log(renderClaimGraphMarkdown(graph));
+  } else {
+    printGraphSummary(graph);
+  }
+
+  return 0;
+}
+
+function printDoctor(report: DoctorReport): void {
+  console.log(pc.bold("Claim doctor"));
+  console.log(`  claims:       ${report.counts.claims}`);
+  console.log(`  fresh:        ${report.counts.fresh}`);
+  console.log(`  needs-review: ${report.counts.needs_review}`);
+  console.log(`  unsupported:  ${report.counts.unsupported}`);
+  console.log(`  superseded:   ${report.counts.superseded}`);
+  console.log(`  pending:      ${report.counts.pending}`);
+  console.log(`  diagnostics:  ${report.counts.diagnostics}`);
+
+  const header = [
+    "CLAIM".padEnd(28),
+    "SOURCE".padEnd(13),
+    "CALIBRATION".padEnd(12),
+    "LIFECYCLE".padEnd(11),
+    "APPROVAL".padEnd(10),
+    "SUMMARY",
+  ].join("  ");
+  console.log(`\n${header}`);
+  for (const claim of report.claims) {
+    console.log(
+      [
+        claim.claim_id.padEnd(28),
+        claim.source.padEnd(13),
+        claim.calibration.padEnd(12),
+        claim.lifecycle.padEnd(11),
+        claim.approval.padEnd(10),
+        claim.summary,
+      ].join("  "),
+    );
+  }
+
+  if (report.diagnostics.length > 0) {
+    console.log("\nDiagnostics");
+    for (const diagnostic of report.diagnostics) {
+      const label =
+        diagnostic.severity === "blocker"
+          ? pc.red("BLOCKER")
+          : diagnostic.severity === "warning"
+            ? pc.yellow("WARN")
+            : pc.dim("INFO");
+      console.log(
+        `  ${label} ${diagnostic.code}${diagnostic.claim_id ? ` [${diagnostic.claim_id}]` : ""}: ${diagnostic.message}`,
+      );
+    }
+  }
+}
+
+function printGraphSummary(graph: ClaimGraph): void {
+  const declared = graph.edges.filter((edge) => edge.declared).length;
+  const derived = graph.edges.length - declared;
+  console.log(pc.bold("Claim graph"));
+  console.log(`  nodes:    ${graph.nodes.length}`);
+  console.log(`  edges:    ${graph.edges.length}`);
+  console.log(`  declared: ${declared}`);
+  console.log(`  derived:  ${derived}`);
+  console.log("\nRelations");
+  for (const edge of graph.edges) {
+    const marker = edge.declared ? "" : pc.dim(" (derived)");
+    console.log(`  ${edge.from} --${edge.relation}--> ${edge.to}${marker}`);
+  }
+}
+
+function renderClaimGraphMarkdown(graph: ClaimGraph): string {
+  const lines = [
+    "# Claim graph",
+    "",
+    "## Nodes",
+    "",
+    "| ID | Type | Label |",
+    "|---|---|---|",
+  ];
+  for (const node of graph.nodes) {
+    lines.push(`| \`${node.id}\` | ${node.type} | ${node.label} |`);
+  }
+  lines.push(
+    "",
+    "## Edges",
+    "",
+    "| From | Relation | To | Declared |",
+    "|---|---|---|---|",
+  );
+  for (const edge of graph.edges) {
+    lines.push(
+      `| \`${edge.from}\` | ${edge.relation} | \`${edge.to}\` | ${edge.declared ? "yes" : "no"} |`,
+    );
+  }
+  return `${lines.join("\n")}\n`;
 }
 
 function resolveRoot(options: ClaimsOptions): {

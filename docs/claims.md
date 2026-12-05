@@ -77,6 +77,26 @@ vouch claims check \
 
 `import` writes `.vouch/claims.yaml` (the lock). `check` verifies the lock and its source hashes. Add `--selected` to check only the claims selected by `.vouch/change.yaml`; the GitHub Action uses that mode.
 
+## Inspect and maintain
+
+```bash
+vouch claims doctor
+vouch claims doctor --json
+vouch claims doctor --strict
+vouch claims graph --json
+```
+
+`doctor` is read-only. It reports four independent dimensions per claim:
+
+- source: resolved, changed, missing, ambiguous, or not declared;
+- calibration: current, uncalibrated, stale, or error;
+- lifecycle: active or superseded;
+- approval: approved or pending.
+
+`--strict` exits non-zero when maintenance diagnostics are present. Invalid configuration, such as malformed YAML, still exits with a configuration error regardless of `--strict`.
+
+`graph` is derived from the claim lock and its references. It does not create or update an index. Use `--dot` or `--markdown` for other output formats.
+
 ## Manual claims
 
 Claims in the lock without a `source` or `statement_source` are treated as manual. `vouch claims import` preserves them instead of overwriting them. Use this for the rare invariant that has no existing test or ADR yet.

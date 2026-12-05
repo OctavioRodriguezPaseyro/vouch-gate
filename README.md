@@ -191,6 +191,8 @@ If no JSON is produced, Vouch falls back to the exit code: `0` pass, `1` fail, `
 | `vouch init`          | Scaffold `.vouch/` and a GitHub Actions workflow        |
 | `vouch claims import` | Compile a claim lock from a catalog, ADRs, and tests    |
 | `vouch claims check`  | Verify the lock and its source hashes                   |
+| `vouch claims doctor` | Diagnose sources, calibration, lifecycle, and approval  |
+| `vouch claims graph`  | Inspect the derived claim graph                         |
 | `vouch validate`      | Validate claims, change selection, policy, and fixtures |
 | `vouch run`           | Run selected claims and write `.vouch/evidence.json`    |
 | `vouch gate`          | Evaluate policy; exit 1 if the evidence is insufficient |

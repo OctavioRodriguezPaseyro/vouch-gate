@@ -1,7 +1,12 @@
 import { Command } from "commander";
 import pc from "picocolors";
 import { initCommand } from "./commands/init.js";
-import { claimsCheckCommand, claimsImportCommand } from "./commands/claims.js";
+import {
+  claimsCheckCommand,
+  claimsDoctorCommand,
+  claimsGraphCommand,
+  claimsImportCommand,
+} from "./commands/claims.js";
 import type { Runner } from "./claims/importer.js";
 import { validateCommand } from "./commands/validate.js";
 import { runCommand } from "./commands/run.js";
@@ -99,6 +104,36 @@ claims
         ...options,
         runner: options.runner as Runner | undefined,
       });
+    },
+  );
+
+claims
+  .command("doctor")
+  .description("diagnose claim sources, calibration, lifecycle, and approval")
+  .option("--json", "print the doctor report as JSON")
+  .option("--strict", "exit non-zero when maintenance diagnostics are present")
+  .option("--repo <path>", "repository root")
+  .action((options: { json?: boolean; strict?: boolean; repo?: string }) => {
+    const global = program.opts<{ cwd?: string; vouchDir?: string }>();
+    process.exitCode = claimsDoctorCommand({ ...global, ...options });
+  });
+
+claims
+  .command("graph")
+  .description("inspect the derived claim graph")
+  .option("--json", "print the graph as JSON")
+  .option("--dot", "print the graph as Graphviz DOT")
+  .option("--markdown", "print the graph as Markdown tables")
+  .option("--repo <path>", "repository root")
+  .action(
+    (options: {
+      json?: boolean;
+      dot?: boolean;
+      markdown?: boolean;
+      repo?: string;
+    }) => {
+      const global = program.opts<{ cwd?: string; vouchDir?: string }>();
+      process.exitCode = claimsGraphCommand({ ...global, ...options });
     },
   );
 
