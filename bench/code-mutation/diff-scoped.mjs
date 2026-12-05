@@ -413,7 +413,7 @@ const selection = {
   total_tests: totalTests,
   selected_tests: selectedTestIds.size,
   unnecessary_tests: Math.max(0, totalTests - selectedTestIds.size),
-  mutants_with_coverage: headMutants.filter(
+  mutants_with_coverage: mutants.filter(
     (mutant) => (mutant.coveredBy ?? []).length > 0,
   ).length,
   mutants_without_coverage: counts.no_coverage,
