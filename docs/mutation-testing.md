@@ -168,9 +168,11 @@ Validated on real diffs:
 
 Baseline fingerprint matching was validated by running `compare.ts` twice: all 86 mutants matched as `same`. The comparator matches on source, mutator, replacement, and original line, not on percentages.
 
-The prototype reports `NoCoverage` and `Timeout` separately. Neither can become a pass. Unadjudicated survivors fail the run; adjudications require a status and reason.
+The prototype reports `NoCoverage` and `Timeout` separately. Neither can become a pass. Unadjudicated survivors fail the run. Adjudications use only `equivalent` (a reviewer determined the behavior does not change) or `waived` (the owner accepts the risk, with owner and reason); `accepted` is rejected as ambiguous. Execution results (`mutation_execution`) and human resolution (`adjudication`) are separate fields, and adjudicated survivors remain in the report.
 
-This is still a benchmark prototype. It has no claim-graph integration and no CI gate. The next experiment is to attach mutation evidence to a specific claim and its backing tests.
+Each run also writes a manifest with the diff hash, config hash, Stryker report hash, evidence hash, adjudication hash, and Node/Stryker/Vitest versions. Fingerprint identity is tested for shifted lines, renamed files, formatting changes, duplicate identities, and added/removed mutations.
+
+This is still a benchmark prototype. It has no claim-graph integration and no CI gate. The next experiment is an external repository with a stable baseline, followed by automatic test selection and a holdout mutation set.
 
 ## What this does not prove
 

@@ -36,7 +36,7 @@ node bench/code-mutation/diff-scoped.mjs \
 - `importer.ts`: the first run found a survivor where `renderClaims` could emit an empty object. The test only checked for the generated header. Adding a structural assertion changed the result from 1 survivor to 0.
 - `compare.ts`: the full new file was 86/86 killed in 37 seconds.
 - `args.ts`: 80 unadjudicated survivors, 15 no-coverage mutants, and 6 timeouts. The run fails, correctly. This is the strongest evidence that a mutation score cannot be used as a pass/fail gate without adjudication and no-coverage handling.
-- `glob.ts`: the four survivors are marked `accepted` in the demo adjudication file. This is a prototype decision, not proof of equivalence; a real review must confirm each one.
+- `glob.ts`: the four survivors are marked `waived` with owner `prototype` in the demo adjudication file. This is a prototype risk-acceptance demo, not proof of equivalence; a real owner decision is required.
 - Baseline comparison: the second `compare.ts` run matched all 86 mutants by fingerprint (`source`, `mutator`, `replacement`, original line) and classified them `same`. The comparator does not compare percentages.
 
 ## Limits

@@ -60,22 +60,28 @@ Output is written to `diff-reports/<timestamp>/`: the Stryker config, the raw St
 
 Components:
 
-| Component            | Prototype behaviour                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| Diff resolver        | Parses `git diff --unified=0` added-line ranges                                         |
-| Mutation selector    | Passes those ranges to Stryker (`file:start-end`)                                       |
-| Coverage mapper      | Vitest runner with `coverageAnalysis: "perTest"` and `testFiles`                        |
-| Base/head comparator | Matches mutations by fingerprint: source, mutator, replacement, original line           |
-| Survivor adjudicator | Optional JSON keyed by fingerprint; `equivalent`, `accepted`, or `waived` with a reason |
-| Evidence reporter    | Commit, base, ranges, tool version, config, mutants, totals, no coverage, timeouts      |
+| Component            | Prototype behaviour                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Diff resolver        | Parses `git diff --unified=0` added-line ranges                                                                      |
+| Mutation selector    | Passes those ranges to Stryker (`file:start-end`)                                                                    |
+| Coverage mapper      | Vitest runner with `coverageAnalysis: "perTest"` and `testFiles`                                                     |
+| Base/head comparator | Matches mutations by fingerprint: source, mutator, replacement, original line                                        |
+| Survivor adjudicator | Optional JSON keyed by fingerprint; `equivalent` or `waived`, with a reason; `accepted` is intentionally unsupported |
+| Evidence reporter    | Commit, base, ranges, tool version, config, mutants, totals, no coverage, timeouts                                   |
 
 Rules enforced by the prototype:
 
-- `NoCoverage` is never a pass. It makes the evidence incomplete and produces `MUTATION_NO_COVERAGE`.
-- Timeouts are a separate category and produce `MUTATION_TIMEOUT` if unresolved.
+- `NoCoverage` is never a pass. It makes the execution incomplete and produces `MUTATION_NO_COVERAGE`.
+- Timeouts are a separate category and produce `MUTATION_TIMEOUT`.
 - Unadjudicated survivors fail the run with `MUTATION_SURVIVED`.
+- `equivalent` means a reviewer determined the mutation does not change relevant behavior.
+- `waived` means an owner explicitly accepts the risk; it requires `owner` and a reason.
+- `unresolved` is the absence of a decision, not a fourth file value.
+- Survivors stay in the report after adjudication; adjudication does not hide them.
+- Execution (`mutation_execution`) and human resolution (`adjudication`) are separate sections.
 - The worktree must be clean; `--allow-dirty` records `worktree_dirty: true` and is for development only.
-- The baseline comparator uses mutation identity, not percentages. A missing baseline match is reported as `not_compared`.
+- The baseline comparator uses mutation identity, not percentages. A missing match is reported as `not_compared`, never as an approximate match.
+- Each run writes a `manifest.json` with hashes for the diff, config, Stryker report, evidence, and adjudications, plus Node/Stryker/Vitest versions.
 
 Usage additions:
 
@@ -87,7 +93,7 @@ node bench/code-mutation/diff-scoped.mjs ... --baseline-report base/stryker-repo
 node bench/code-mutation/diff-scoped.mjs ... --adjudications adjudications.json
 ```
 
-The prototype was validated on four real diffs: `importer.ts` (small change), `compare.ts` (new file), `args.ts` (new file with no-coverage and timeout cases), and `glob.ts` (survivor adjudication). See [`snapshots/2026-12-05-diff-scoped.md`](snapshots/2026-12-05-diff-scoped.md).
+The prototype was validated on four real diffs: `importer.ts` (small change), `compare.ts` (new file), `args.ts` (new file with no-coverage and timeout cases), and `glob.ts` (survivor adjudication). Fingerprint identity is covered by `node --test bench/code-mutation/fingerprint.test.mjs`. See [`snapshots/2026-12-05-diff-scoped.md`](snapshots/2026-12-05-diff-scoped.md).
 
 ## Limits
 
