@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T19:39:59.375Z",
+  "generated_at": "2026-12-05T19:48:11.595Z",
   "ai_review_freeze": "f3054ae",
   "selection": {
     "method": "all A/B/C collapsed disagreements plus four deterministic agreement cases chosen by SHA-256 of decision key",

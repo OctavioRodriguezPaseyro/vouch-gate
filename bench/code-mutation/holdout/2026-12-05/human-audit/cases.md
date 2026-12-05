@@ -8,6 +8,18 @@ The cases were selected as all A/B/C disagreements plus a deterministic agreemen
 
 `equivalent` means no relevant difference within the analyzed contract and domain, not a mathematical proof over all inputs.
 
+## Contract investigation
+
+For each case, distinguish observable behavior from contractual behavior:
+
+- Is the behavior documented, schema-defined, or explicitly guaranteed by the CLI/interface?
+- Are there consumers or tests that legitimately depend on it?
+- Is it a deliberate decision or an incidental consequence of the implementation?
+- What would be allowed to change without being a regression?
+- If the contract is unclear, use `contract_scope: indeterminate` rather than adding a guarantee retroactively.
+
+Ordering is a useful test of this boundary: an observable array order is not automatically a contractual guarantee.
+
 ## Cases
 
 ### 1. claim-doctor — src/core/claim-doctor.ts:332:22

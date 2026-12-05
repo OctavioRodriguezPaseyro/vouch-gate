@@ -59,6 +59,18 @@ const lines = [
   "",
   "`equivalent` means no relevant difference within the analyzed contract and domain, not a mathematical proof over all inputs.",
   "",
+  "## Contract investigation",
+  "",
+  "For each case, distinguish observable behavior from contractual behavior:",
+  "",
+  "- Is the behavior documented, schema-defined, or explicitly guaranteed by the CLI/interface?",
+  "- Are there consumers or tests that legitimately depend on it?",
+  "- Is it a deliberate decision or an incidental consequence of the implementation?",
+  "- What would be allowed to change without being a regression?",
+  "- If the contract is unclear, use `contract_scope: indeterminate` rather than adding a guarantee retroactively.",
+  "",
+  "Ordering is a useful test of this boundary: an observable array order is not automatically a contractual guarantee.",
+  "",
   "## Cases",
   "",
 ];
@@ -93,6 +105,21 @@ for (const [index, entry] of selectedCases.entries()) {
   );
 }
 writeFileSync(join(here, "cases.md"), `${lines.join("\n")}\n`);
+writeFileSync(
+  join(here, "CONTRACT-EVIDENCE.md"),
+  `# Contract evidence checklist
+
+Use this for every case, not only for a suspected disagreement.
+
+1. Where is the behavior specified? Check \`../ai-review/packet/repo/docs/claims.md\`, source comments, schemas, CLI docs, and the test names.
+2. Is the behavior part of an interface another component consumes, or only an internal implementation detail?
+3. Is the ordering/representation/field deliberate, or incidental to traversal/insertion order?
+4. Is there a documented guarantee, or would a guarantee be invented after the fact?
+5. If an observable difference exists but the contract is unclear, classify it as \`indeterminate\`.
+
+Do not treat A, B, or C as votes. A human may disagree with all of them.
+`,
+);
 
 const template = {
   reviewer: "",
@@ -131,11 +158,11 @@ writeFileSync(
 This is a blind human audit of a subset of the 24 AI-reviewed mutations.
 
 1. Do not read \`../ai-review/report.md\` or any AI response until complete.
-2. Read \`cases.md\`.
+2. Read \`REVIEW-BRIEF.md\`, \`CONTRACT-EVIDENCE.md\`, and \`cases.md\`.
 3. Copy \`responses-template.json\` to \`responses.json\`.
 4. Fill the human fields and attestations.
 5. Run \`node validate-responses.mjs responses.json\` and record the SHA-256 before unblinding.
-6. Only then compare with the AI review.
+6. Only then run \`node compare-human.mjs responses.json\` to produce the comparison table.
 
 The selection is all A/B/C disagreements plus four deterministic agreements. Selection is not a label. The audit is not extrapolated to 122 survivors.
 `,

@@ -16,6 +16,19 @@
 
 All survivors are **unresolved**. No adjudications were recorded, so a false-positive or equivalence rate is not defined. The timeout is reported separately and was not counted as killed or equivalent.
 
+## Independent AI review
+
+Two blind AI reviewers used the sanitized packet with different prompts (contract-first and reproduction-first).
+
+| Collapsed result |   A |   B | Prior C |
+| ---------------- | --: | --: | ------: |
+| equivalent       |   2 |   2 |       2 |
+| non_equivalent   |  21 |  22 |      21 |
+| out_of_scope     |   1 |   0 |       0 |
+| indeterminate    |   0 |   0 |       1 |
+
+A/B agreement: 23/24 collapsed, 24/24 on behavior change, 23/24 on contract scope. The only disagreement is diagnostic ordering (`be5a1a4056ede0bd@314`): A out-of-scope, B in-scope/non-equivalent, prior C indeterminate. A five-case human audit packet is prepared in [`human-audit/`](human-audit/); it is not yet completed. Both reviewers used the same model/provider in independent sessions, so correlated errors remain possible.
+
 ## Metadata repair
 
 The first evidence generation treated Stryker schema locations as 0-based and added one line. The independent review caught it. The adapter was fixed in `befbccd`; the same four targets were regenerated with 1-based locations, and the mutation status counts were unchanged. The original adjudication sample (`2cc3adf`) points one line late and is kept for audit; [`adjudication/sample-v2.json`](adjudication/sample-v2.json) retains the same 24 mutant IDs with corrected spans.

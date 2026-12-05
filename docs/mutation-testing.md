@@ -249,7 +249,7 @@ The 24-case sample was also reviewed by two blind AI reviewers with different pr
 
 A/B agreement was 23/24 collapsed, 24/24 on behavior change, and 23/24 on contract scope. The only disagreement is the diagnostic-ordering mutant: A treats order as outside the contract, B treats it as in-scope and non-equivalent, and the prior AI review called it indeterminate. That disagreement is the reason for the human audit.
 
-A five-case blind human audit packet is prepared in [`human-audit/`](../bench/code-mutation/holdout/2026-12-05/human-audit/): the disagreement plus four deterministic agreements. It is not completed. The AI review is not human review, and its 24-case counts are not extrapolated.
+A five-case blind human audit packet is prepared in [`human-audit/`](../bench/code-mutation/holdout/2026-12-05/human-audit/): the disagreement plus four deterministic agreements. It includes a contract-evidence checklist and a post-unblinding comparator that refuses to read the AI comparison unless the human response hash matches. It is not completed. The AI review is not human review, and its 24-case counts are not extrapolated.
 
 ## Claim graph boundary
 
