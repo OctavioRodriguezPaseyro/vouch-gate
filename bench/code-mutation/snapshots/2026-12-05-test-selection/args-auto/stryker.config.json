@@ -1,0 +1,32 @@
+{
+  "mutate": [
+    "src/core/args.ts:1-357"
+  ],
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "coverageAnalysis": "perTest",
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "reporters": [
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "/tmp/opencode/sel-args-auto/stryker-report.json"
+  },
+  "timeoutMS": 30000,
+  "concurrency": 4,
+  "ignorePatterns": [
+    "/schema",
+    ".vouch",
+    "bench",
+    "examples",
+    "docs",
+    "*.tgz",
+    "dist",
+    "reports",
+    ".stryker-tmp"
+  ]
+}

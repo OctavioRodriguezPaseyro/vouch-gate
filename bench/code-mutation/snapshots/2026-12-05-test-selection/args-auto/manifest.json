@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:39:02.985Z",
+  "node_version": "v24.22.1",
+  "stryker_version": "10.1.1",
+  "vitest_version": "^5.1.2",
+  "adapter_commit": "ca19c34a306877d44a6b5540e37b3691a0dfdee3",
+  "adapter_worktree_dirty": false,
+  "commit": "ca19c34a306877d44a6b5540e37b3691a0dfdee3",
+  "base": "eb0b03f",
+  "source": "src/core/args.ts",
+  "tests": "auto",
+  "diff_sha256": "773a81ee58ebf36287b080010b1216cdf0ee5ccdb1340809a0f4353d352b38a1",
+  "config_sha256": "9c2fafc3c78af6319f34169274324e0e621cfba3c31e1ee638e96c52be1351c3",
+  "stryker_report_sha256": "902d1eedb5f704bdb9a0edca847f39a035ab97c1d3f7a57e83b62ad97372738a",
+  "evidence_sha256": "18370e8c9a974561654e34ed853d9288f60c60f24ac54a04af8703c4562fb930",
+  "adjudications_sha256": null
+}

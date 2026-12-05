@@ -186,6 +186,20 @@ The first foreign-repository pilot used `unjs/ufo` PR #335, a security fix that 
 
 This is the strongest evidence so far that mutation testing can expose a missing test in a security-relevant change that ordinary green tests do not reveal.
 
+## Test selection
+
+The adapter can run with `--tests auto` (the default when `--tests` is omitted). Vitest per-test coverage then selects the tests that cover each mutant.
+
+| Target       | Manual reference                            | Auto                                        | Difference                                               |
+| ------------ | ------------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
+| `compare.ts` | 1 file, 3/4 tests, 86/0                     | 1 file, 3/4 tests, 86/0                     | none                                                     |
+| `bundle.ts`  | 1 file, 15/15 tests, 76/2                   | 2 files, 19/19 tests, 76/2                  | auto included `tests/compare.test.ts`; no outcome change |
+| `args.ts`    | 1 file, 13/13 tests, 273/80, 15 no coverage | 1 file, 13/13 tests, 273/80, 15 no coverage | none                                                     |
+
+Automatic selection found four covering tests that the single-file manual reference omitted for `bundle.ts`. It also identified one test on `compare.ts` that covers no mutant on the changed lines. Runtime stayed effectively flat because per-test coverage still selects tests per mutant.
+
+The comparison is preserved in [`snapshots/2026-12-05-test-selection.md`](../bench/code-mutation/snapshots/2026-12-05-test-selection.md).
+
 ## What this does not prove
 
 - One file is not a benchmark. It shows the mechanism, not a product result.

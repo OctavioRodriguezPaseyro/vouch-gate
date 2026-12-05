@@ -70,7 +70,8 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] Broader six-file benchmark: 615 mutants; behavioral tests lifted `canonical` to 100% and `bundle` to 97.4%. Per-test coverage reduced runtime from ~15 minutes to 147 seconds and surfaced 15 no-coverage mutants in `args`.
 - [x] Diff-scoped adapter prototype: added-line ranges, per-test coverage, no-coverage/timeout categories, baseline fingerprints, and fingerprint adjudication. Validated on four real diffs.
 - [x] External pilot on `unjs/ufo` PR #335: found a missing query-string test in a security fix; local test killed the survivor (4/5 → 5/5). No upstream changes.
-- [ ] Automate test selection and compare it with a manual reference.
+- [x] Automatic test selection with Vitest per-test coverage, compared with a manual reference on `compare`, `bundle`, and `args`.
+- [ ] Evaluate test selection on a larger reference set with coverage-derived expectations.
 - [ ] Freeze an independent holdout mutation set before evaluating generalization.
 - [ ] Attach mutation evidence to a claim and its backing tests in the claim graph.
 
