@@ -129,6 +129,28 @@ What the benchmark found:
 - `scope.ts` and `glob.ts` retain a few survivors that look equivalent or near-equivalent (empty deny handling, the dot-prefix constant, validation probe). They need human adjudication, not more assertions.
 - `args.ts` remains the weak spot: 95 survivors, mostly parser edge cases and error-message branches, plus 7 timeouts. Whole-file mutation is too slow to iterate on; per-test coverage and diff scoping are required before this becomes a regular check.
 
+## Test selection
+
+The first benchmark used the Stryker `command` runner, which runs the whole targeted test file for every mutant. Switching to the Vitest runner with `coverageAnalysis: "perTest"` selects only the tests that cover each mutant.
+
+| File           | Command runner | Vitest per-test | Speedup |
+| -------------- | -------------: | --------------: | ------: |
+| `scope.ts`     |          42.2s |            9.4s |    4.5× |
+| `glob.ts`      |          40.0s |           32.7s |    1.2× |
+| `canonical.ts` |          39.9s |           17.2s |    2.3× |
+| `compare.ts`   |         149.1s |           18.6s |    8.0× |
+| `bundle.ts`    |         100.1s |           19.3s |    5.2× |
+| `args.ts`      |         530.6s |           49.8s |   10.7× |
+| **Total**      |       **~15m** |        **147s** | **~6×** |
+
+The Vitest run reports 506 killed, 88 survived, **15 no coverage**, and **6 timeouts**. No coverage is not a pass: those 15 `args.ts` mutants are on changed lines with no related test. The six remaining timeouts are loop-index mutations; they stay in their own category. `args.ts` remains the largest survivor set at 80, but the runtime is now practical.
+
+Snapshots:
+
+- Initial aggregate: [`bench/code-mutation/snapshots/2026-12-05-initial.md`](../bench/code-mutation/snapshots/2026-12-05-initial.md)
+- Command runner, exact results: [`2026-12-05-command.json`](../bench/code-mutation/snapshots/2026-12-05-command.json)
+- Vitest per-test, exact results: [`2026-12-05-vitest.json`](../bench/code-mutation/snapshots/2026-12-05-vitest.json)
+
 The repeatable benchmark lives in [`bench/code-mutation/`](../bench/code-mutation/). It is experimental and not part of CI.
 
 ## What this does not prove

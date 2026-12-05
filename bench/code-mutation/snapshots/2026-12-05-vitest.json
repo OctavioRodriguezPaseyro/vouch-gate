@@ -1,0 +1,643 @@
+{
+  "generated_at": "2026-12-05T16:48:16.281Z",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "concurrency": 4,
+  "targets": [
+    {
+      "source": "src/core/scope.ts",
+      "tests": "tests/scope.test.ts",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 9401,
+      "exit_code": 0,
+      "total": 22,
+      "killed": 20,
+      "survived": 2,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0,
+      "score": 90.9090909090909,
+      "survivors": [
+        {
+          "line": 14,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 14,
+          "column": 10,
+          "mutator": "EqualityOperator",
+          "replacement": "scope.deny.length >= 0"
+        }
+      ]
+    },
+    {
+      "source": "src/core/glob.ts",
+      "tests": "tests/glob.test.ts",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 32742,
+      "exit_code": 0,
+      "total": 16,
+      "killed": 12,
+      "survived": 4,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0,
+      "score": 75,
+      "survivors": [
+        {
+          "line": 11,
+          "column": 50,
+          "mutator": "MethodExpression",
+          "replacement": "segment"
+        },
+        {
+          "line": 29,
+          "column": 57,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
+        },
+        {
+          "line": 30,
+          "column": 16,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 4,
+          "column": 21,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        }
+      ]
+    },
+    {
+      "source": "src/core/canonical.ts",
+      "tests": "tests/canonical.test.ts",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 17191,
+      "exit_code": 1,
+      "total": 39,
+      "killed": 39,
+      "survived": 0,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0,
+      "score": 100,
+      "survivors": []
+    },
+    {
+      "source": "src/core/compare.ts",
+      "tests": "tests/compare.test.ts",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 18565,
+      "exit_code": 0,
+      "total": 86,
+      "killed": 86,
+      "survived": 0,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0,
+      "score": 100,
+      "survivors": []
+    },
+    {
+      "source": "src/core/bundle.ts",
+      "tests": "tests/bundle.test.ts",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 19268,
+      "exit_code": 0,
+      "total": 78,
+      "killed": 76,
+      "survived": 2,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0,
+      "score": 97.43589743589743,
+      "survivors": [
+        {
+          "line": 47,
+          "column": 17,
+          "mutator": "StringLiteral",
+          "replacement": "\"Stryker was here!\""
+        },
+        {
+          "line": 99,
+          "column": 42,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        }
+      ]
+    },
+    {
+      "source": "src/core/args.ts",
+      "tests": "tests/args.test.ts",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 49821,
+      "exit_code": 0,
+      "total": 374,
+      "killed": 273,
+      "survived": 80,
+      "no_coverage": 15,
+      "timeout": 6,
+      "error": 0,
+      "ignored": 0,
+      "score": 76.04456824512535,
+      "survivors": [
+        {
+          "line": 43,
+          "column": 36,
+          "mutator": "ArrayDeclaration",
+          "replacement": "[\"Stryker was here\"]"
+        },
+        {
+          "line": 50,
+          "column": 36,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 50,
+          "column": 46,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 58,
+          "column": 11,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 76,
+          "column": 20,
+          "mutator": "OptionalChaining",
+          "replacement": "current.commands.find"
+        },
+        {
+          "line": 78,
+          "column": 56,
+          "mutator": "ArrayDeclaration",
+          "replacement": "[\"Stryker was here\"]"
+        },
+        {
+          "line": 89,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 89,
+          "column": 10,
+          "mutator": "MethodExpression",
+          "replacement": "name.endsWith(\"-\")"
+        },
+        {
+          "line": 90,
+          "column": 20,
+          "mutator": "OptionalChaining",
+          "replacement": "current.commands.find"
+        },
+        {
+          "line": 90,
+          "column": 56,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 90,
+          "column": 56,
+          "mutator": "EqualityOperator",
+          "replacement": "command.name !== name"
+        },
+        {
+          "line": 91,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 106,
+          "column": 15,
+          "mutator": "BooleanLiteral",
+          "replacement": "true"
+        },
+        {
+          "line": 107,
+          "column": 18,
+          "mutator": "BooleanLiteral",
+          "replacement": "true"
+        },
+        {
+          "line": 111,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 111,
+          "column": 20,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 111,
+          "column": 26,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
+        },
+        {
+          "line": 112,
+          "column": 21,
+          "mutator": "MethodExpression",
+          "replacement": "argv"
+        },
+        {
+          "line": 125,
+          "column": 12,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 162,
+          "column": 32,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 162,
+          "column": 32,
+          "mutator": "EqualityOperator",
+          "replacement": "current.commands.length >= 0"
+        },
+        {
+          "line": 199,
+          "column": 6,
+          "mutator": "MethodExpression",
+          "replacement": "specs"
+        },
+        {
+          "line": 209,
+          "column": 41,
+          "mutator": "ArithmeticOperator",
+          "replacement": "index - 1"
+        },
+        {
+          "line": 225,
+          "column": 21,
+          "mutator": "MethodExpression",
+          "replacement": "token"
+        },
+        {
+          "line": 227,
+          "column": 12,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 255,
+          "column": 12,
+          "mutator": "AssignmentOperator",
+          "replacement": "consumed -= 1"
+        },
+        {
+          "line": 270,
+          "column": 9,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 270,
+          "column": 9,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 270,
+          "column": 9,
+          "mutator": "EqualityOperator",
+          "replacement": "inline !== undefined"
+        },
+        {
+          "line": 276,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 287,
+          "column": 10,
+          "mutator": "StringLiteral",
+          "replacement": "``"
+        },
+        {
+          "line": 288,
+          "column": 8,
+          "mutator": "StringLiteral",
+          "replacement": "\"Stryker was here!\""
+        },
+        {
+          "line": 292,
+          "column": 69,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
+        },
+        {
+          "line": 293,
+          "column": 29,
+          "mutator": "Regex",
+          "replacement": "/\\s/"
+        },
+        {
+          "line": 293,
+          "column": 29,
+          "mutator": "Regex",
+          "replacement": "/\\S+/"
+        },
+        {
+          "line": 294,
+          "column": 28,
+          "mutator": "ArrayDeclaration",
+          "replacement": "[\"Stryker was here\"]"
+        },
+        {
+          "line": 295,
+          "column": 15,
+          "mutator": "StringLiteral",
+          "replacement": "\"Stryker was here!\""
+        },
+        {
+          "line": 296,
+          "column": 30,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
+        },
+        {
+          "line": 297,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 297,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 297,
+          "column": 10,
+          "mutator": "EqualityOperator",
+          "replacement": "line.length !== 0"
+        },
+        {
+          "line": 297,
+          "column": 29,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
+        },
+        {
+          "line": 299,
+          "column": 17,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 299,
+          "column": 17,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 299,
+          "column": 17,
+          "mutator": "EqualityOperator",
+          "replacement": "line.length + 1 + word.length < width"
+        },
+        {
+          "line": 299,
+          "column": 17,
+          "mutator": "EqualityOperator",
+          "replacement": "line.length + 1 + word.length > width"
+        },
+        {
+          "line": 299,
+          "column": 17,
+          "mutator": "ArithmeticOperator",
+          "replacement": "line.length + 1 - word.length"
+        },
+        {
+          "line": 299,
+          "column": 17,
+          "mutator": "ArithmeticOperator",
+          "replacement": "line.length - 1"
+        },
+        {
+          "line": 299,
+          "column": 57,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
+        },
+        {
+          "line": 300,
+          "column": 16,
+          "mutator": "StringLiteral",
+          "replacement": "``"
+        },
+        {
+          "line": 306,
+          "column": 8,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 306,
+          "column": 8,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 306,
+          "column": 8,
+          "mutator": "EqualityOperator",
+          "replacement": "line.length >= 0"
+        },
+        {
+          "line": 306,
+          "column": 8,
+          "mutator": "EqualityOperator",
+          "replacement": "line.length <= 0"
+        },
+        {
+          "line": 306,
+          "column": 25,
+          "mutator": "CallExpression",
+          "replacement": ";"
+        },
+        {
+          "line": 307,
+          "column": 22,
+          "mutator": "StringLiteral",
+          "replacement": "``"
+        },
+        {
+          "line": 319,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 319,
+          "column": 10,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 319,
+          "column": 75,
+          "mutator": "StringLiteral",
+          "replacement": "\"Stryker was here!\""
+        },
+        {
+          "line": 323,
+          "column": 8,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 323,
+          "column": 8,
+          "mutator": "ConditionalExpression",
+          "replacement": "false"
+        },
+        {
+          "line": 323,
+          "column": 16,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
+        },
+        {
+          "line": 325,
+          "column": 14,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 326,
+          "column": 21,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 332,
+          "column": 52,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 334,
+          "column": 24,
+          "mutator": "MethodExpression",
+          "replacement": "Math.min(...options.map(option => option.flag.length))"
+        },
+        {
+          "line": 334,
+          "column": 48,
+          "mutator": "ArrowFunction",
+          "replacement": "() => undefined"
+        },
+        {
+          "line": 337,
+          "column": 54,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 341,
+          "column": 48,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 343,
+          "column": 28,
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
+        },
+        {
+          "line": 343,
+          "column": 28,
+          "mutator": "EqualityOperator",
+          "replacement": "command.commands.length >= 0"
+        },
+        {
+          "line": 344,
+          "column": 24,
+          "mutator": "MethodExpression",
+          "replacement": "Math.min(...command.commands.map(child => child.name.length))"
+        },
+        {
+          "line": 345,
+          "column": 32,
+          "mutator": "ArrowFunction",
+          "replacement": "() => undefined"
+        },
+        {
+          "line": 348,
+          "column": 23,
+          "mutator": "StringLiteral",
+          "replacement": "``"
+        },
+        {
+          "line": 352,
+          "column": 8,
+          "mutator": "StringLiteral",
+          "replacement": "``"
+        },
+        {
+          "line": 349,
+          "column": 55,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 352,
+          "column": 11,
+          "mutator": "StringLiteral",
+          "replacement": "``"
+        },
+        {
+          "line": 352,
+          "column": 16,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 354,
+          "column": 52,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        },
+        {
+          "line": 357,
+          "column": 25,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
+        }
+      ]
+    }
+  ]
+}

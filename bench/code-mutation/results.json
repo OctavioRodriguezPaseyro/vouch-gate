@@ -1,13 +1,16 @@
 {
-  "generated_at": "2026-12-05T06:51:44.593Z",
+  "generated_at": "2026-12-05T16:48:16.281Z",
   "tool": "stryker",
   "tool_version": "10.1.1",
+  "runner": "vitest",
   "concurrency": 4,
   "targets": [
     {
       "source": "src/core/scope.ts",
       "tests": "tests/scope.test.ts",
-      "duration_ms": 42216,
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 9401,
       "exit_code": 0,
       "total": 22,
       "killed": 20,
@@ -21,21 +24,23 @@
         {
           "line": 14,
           "column": 10,
-          "mutator": "EqualityOperator",
-          "replacement": "scope.deny.length >= 0"
+          "mutator": "ConditionalExpression",
+          "replacement": "true"
         },
         {
           "line": 14,
           "column": 10,
-          "mutator": "ConditionalExpression",
-          "replacement": "true"
+          "mutator": "EqualityOperator",
+          "replacement": "scope.deny.length >= 0"
         }
       ]
     },
     {
       "source": "src/core/glob.ts",
       "tests": "tests/glob.test.ts",
-      "duration_ms": 39975,
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 32742,
       "exit_code": 0,
       "total": 16,
       "killed": 12,
@@ -46,12 +51,6 @@
       "ignored": 0,
       "score": 75,
       "survivors": [
-        {
-          "line": 4,
-          "column": 21,
-          "mutator": "StringLiteral",
-          "replacement": "\"\""
-        },
         {
           "line": 11,
           "column": 50,
@@ -69,13 +68,21 @@
           "column": 16,
           "mutator": "StringLiteral",
           "replacement": "\"\""
+        },
+        {
+          "line": 4,
+          "column": 21,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
         }
       ]
     },
     {
       "source": "src/core/canonical.ts",
       "tests": "tests/canonical.test.ts",
-      "duration_ms": 39907,
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 17191,
       "exit_code": 1,
       "total": 39,
       "killed": 39,
@@ -90,7 +97,9 @@
     {
       "source": "src/core/compare.ts",
       "tests": "tests/compare.test.ts",
-      "duration_ms": 149130,
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 18565,
       "exit_code": 0,
       "total": 86,
       "killed": 86,
@@ -105,7 +114,9 @@
     {
       "source": "src/core/bundle.ts",
       "tests": "tests/bundle.test.ts",
-      "duration_ms": 100117,
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 19268,
       "exit_code": 0,
       "total": 78,
       "killed": 76,
@@ -133,16 +144,18 @@
     {
       "source": "src/core/args.ts",
       "tests": "tests/args.test.ts",
-      "duration_ms": 530564,
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "duration_ms": 49821,
       "exit_code": 0,
       "total": 374,
-      "killed": 272,
-      "survived": 95,
-      "no_coverage": 0,
-      "timeout": 7,
+      "killed": 273,
+      "survived": 80,
+      "no_coverage": 15,
+      "timeout": 6,
       "error": 0,
       "ignored": 0,
-      "score": 72.72727272727273,
+      "score": 76.04456824512535,
       "survivors": [
         {
           "line": 43,
@@ -212,21 +225,9 @@
         },
         {
           "line": 91,
-          "column": 18,
-          "mutator": "BlockStatement",
-          "replacement": "{}"
-        },
-        {
-          "line": 91,
           "column": 10,
           "mutator": "ConditionalExpression",
           "replacement": "false"
-        },
-        {
-          "line": 92,
-          "column": 27,
-          "mutator": "StringLiteral",
-          "replacement": "``"
         },
         {
           "line": 106,
@@ -248,15 +249,15 @@
         },
         {
           "line": 111,
-          "column": 26,
-          "mutator": "BlockStatement",
-          "replacement": "{}"
-        },
-        {
-          "line": 111,
           "column": 20,
           "mutator": "StringLiteral",
           "replacement": "\"\""
+        },
+        {
+          "line": 111,
+          "column": 26,
+          "mutator": "BlockStatement",
+          "replacement": "{}"
         },
         {
           "line": 112,
@@ -269,18 +270,6 @@
           "column": 12,
           "mutator": "ConditionalExpression",
           "replacement": "false"
-        },
-        {
-          "line": 125,
-          "column": 33,
-          "mutator": "BlockStatement",
-          "replacement": "{}"
-        },
-        {
-          "line": 126,
-          "column": 29,
-          "mutator": "StringLiteral",
-          "replacement": "``"
         },
         {
           "line": 162,
@@ -319,18 +308,6 @@
           "replacement": "false"
         },
         {
-          "line": 227,
-          "column": 30,
-          "mutator": "BlockStatement",
-          "replacement": "{}"
-        },
-        {
-          "line": 228,
-          "column": 29,
-          "mutator": "StringLiteral",
-          "replacement": "``"
-        },
-        {
           "line": 255,
           "column": 12,
           "mutator": "AssignmentOperator",
@@ -353,24 +330,6 @@
           "column": 9,
           "mutator": "EqualityOperator",
           "replacement": "inline !== undefined"
-        },
-        {
-          "line": 270,
-          "column": 57,
-          "mutator": "ConditionalExpression",
-          "replacement": "true"
-        },
-        {
-          "line": 270,
-          "column": 57,
-          "mutator": "EqualityOperator",
-          "replacement": "value === \"-\""
-        },
-        {
-          "line": 270,
-          "column": 67,
-          "mutator": "StringLiteral",
-          "replacement": "\"\""
         },
         {
           "line": 276,
@@ -493,22 +452,10 @@
           "replacement": "{}"
         },
         {
-          "line": 301,
-          "column": 13,
-          "mutator": "BlockStatement",
-          "replacement": "{}"
-        },
-        {
           "line": 300,
           "column": 16,
           "mutator": "StringLiteral",
           "replacement": "``"
-        },
-        {
-          "line": 302,
-          "column": 8,
-          "mutator": "CallExpression",
-          "replacement": ";"
         },
         {
           "line": 306,
@@ -530,15 +477,15 @@
         },
         {
           "line": 306,
-          "column": 25,
-          "mutator": "CallExpression",
-          "replacement": ";"
-        },
-        {
-          "line": 306,
           "column": 8,
           "mutator": "EqualityOperator",
           "replacement": "line.length <= 0"
+        },
+        {
+          "line": 306,
+          "column": 25,
+          "mutator": "CallExpression",
+          "replacement": ";"
         },
         {
           "line": 307,
@@ -557,30 +504,6 @@
           "column": 10,
           "mutator": "ConditionalExpression",
           "replacement": "false"
-        },
-        {
-          "line": 319,
-          "column": 30,
-          "mutator": "ConditionalExpression",
-          "replacement": "true"
-        },
-        {
-          "line": 319,
-          "column": 30,
-          "mutator": "EqualityOperator",
-          "replacement": "command.commands.length >= 0"
-        },
-        {
-          "line": 319,
-          "column": 30,
-          "mutator": "EqualityOperator",
-          "replacement": "command.commands.length <= 0"
-        },
-        {
-          "line": 319,
-          "column": 60,
-          "mutator": "StringLiteral",
-          "replacement": "\"\""
         },
         {
           "line": 319,
@@ -679,16 +602,16 @@
           "replacement": "``"
         },
         {
-          "line": 349,
-          "column": 55,
-          "mutator": "StringLiteral",
-          "replacement": "\"\""
-        },
-        {
           "line": 352,
           "column": 8,
           "mutator": "StringLiteral",
           "replacement": "``"
+        },
+        {
+          "line": 349,
+          "column": 55,
+          "mutator": "StringLiteral",
+          "replacement": "\"\""
         },
         {
           "line": 352,

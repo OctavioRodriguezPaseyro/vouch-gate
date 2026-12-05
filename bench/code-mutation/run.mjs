@@ -20,6 +20,7 @@ const targets = [
 const stryker =
   process.env.STRYKER_BIN ?? join(root, "node_modules", ".bin", "stryker");
 const concurrency = process.env.MUTATION_CONCURRENCY ?? "4";
+const runner = process.env.MUTATION_RUNNER ?? "vitest";
 
 function slug(source) {
   return source.replace(/^src\//, "").replace(/[^a-zA-Z0-9]+/g, "-");
@@ -31,11 +32,18 @@ function runTarget(target) {
   const reportPath = join(reports, `${name}.report.json`);
   const config = {
     mutate: [target.source],
-    testRunner: "command",
-    commandRunner: {
-      command: `npx vitest run ${target.tests} --reporter=dot`,
-    },
-    coverageAnalysis: "off",
+    testRunner: runner,
+    ...(runner === "vitest"
+      ? {
+          coverageAnalysis: "perTest",
+          vitest: { configFile: "vitest.config.ts" },
+        }
+      : {
+          coverageAnalysis: "off",
+          commandRunner: {
+            command: `npx vitest run ${target.tests} --reporter=dot`,
+          },
+        }),
     reporters: ["json"],
     jsonReporter: { fileName: reportPath },
     timeoutMS: 30000,
@@ -130,6 +138,8 @@ function runTarget(target) {
   return {
     source: target.source,
     tests: target.tests,
+    runner,
+    coverage_analysis: runner === "vitest" ? "perTest" : "off",
     duration_ms,
     exit_code: result.status,
     total: mutants.length,
@@ -192,6 +202,7 @@ const payload = {
       return null;
     }
   })(),
+  runner,
   concurrency: Number(concurrency),
   targets: mergedResults,
 };
@@ -201,21 +212,21 @@ writeFileSync(resultsPath, `${JSON.stringify(payload, null, 2)}\n`);
 const lines = [
   "# Code mutation results",
   "",
-  `Generated at ${payload.generated_at} with StrykerJS ${payload.tool_version ?? "unknown"} (concurrency ${payload.concurrency}).`,
+  `Generated at ${payload.generated_at} with StrykerJS ${payload.tool_version ?? "unknown"}, ${payload.runner} runner (concurrency ${payload.concurrency}).`,
   "",
-  "| File | Tests | Mutants | Killed | Survived | No coverage | Timeout/error | Score | Time |",
-  "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  "| File | Tests | Runner | Mutants | Killed | Survived | No coverage | Timeout/error | Score | Time |",
+  "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 ];
 for (const result of mergedResults) {
   if (result.error) {
     lines.push(
-      `| \`${result.source}\` | \`${result.tests}\` | — | — | — | — | error | — | ${(result.duration_ms / 1000).toFixed(1)}s |`,
+      `| \`${result.source}\` | \`${result.tests}\` | ${result.runner} | — | — | — | — | error | — | ${(result.duration_ms / 1000).toFixed(1)}s |`,
     );
     continue;
   }
   const score = result.score === null ? "—" : `${result.score.toFixed(1)}%`;
   lines.push(
-    `| \`${result.source}\` | \`${result.tests}\` | ${result.total} | ${result.killed} | ${result.survived} | ${result.no_coverage} | ${result.timeout + result.error} | ${score} | ${(result.duration_ms / 1000).toFixed(1)}s |`,
+    `| \`${result.source}\` | \`${result.tests}\` | ${result.runner} | ${result.total} | ${result.killed} | ${result.survived} | ${result.no_coverage} | ${result.timeout + result.error} | ${score} | ${(result.duration_ms / 1000).toFixed(1)}s |`,
   );
 }
 lines.push("");
