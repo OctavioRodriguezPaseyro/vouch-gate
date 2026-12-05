@@ -105,6 +105,32 @@ The prototype configuration:
 }
 ```
 
+## Broader benchmark
+
+The same harness then ran six core files. The “before” column is the first run with the existing tests; the “after” column is the current branch after adding behavioral tests.
+
+| File                    | Before | After | Mutants |     Time |
+| ----------------------- | -----: | ----: | ------: | -------: |
+| `src/core/scope.ts`     |  81.8% | 90.9% |      22 |    42.2s |
+| `src/core/glob.ts`      |  56.3% | 75.0% |      16 |    40.0s |
+| `src/core/canonical.ts` |  64.1% |  100% |      39 |    39.9s |
+| `src/core/compare.ts`   |   100% |  100% |      86 |   149.1s |
+| `src/core/bundle.ts`    |  30.8% | 97.4% |      78 |   100.1s |
+| `src/core/args.ts`      |  58.6% | 72.7% |     374 |   530.6s |
+| **Total**               |        |       | **615** | **~15m** |
+
+Totals after the test additions: 505 killed, 103 survived, 0 no coverage, 7 timeout. `args.ts` alone is 59% of the runtime.
+
+What the benchmark found:
+
+- `bundle.ts` had the weakest tests. The additions cover failed and error claims, a mixed pass/fail bundle, the default `waivers` list, write/read round-trips, missing/invalid/schema-mismatched bundles, artifact hash mismatch, and absolute artifact paths. Score: 30.8% → 97.4%.
+- `canonical.ts` reached 100% after adding primitive, nested, empty, and invalid-value tests.
+- `compare.ts` stayed at 100% after the earlier fixes.
+- `scope.ts` and `glob.ts` retain a few survivors that look equivalent or near-equivalent (empty deny handling, the dot-prefix constant, validation probe). They need human adjudication, not more assertions.
+- `args.ts` remains the weak spot: 95 survivors, mostly parser edge cases and error-message branches, plus 7 timeouts. Whole-file mutation is too slow to iterate on; per-test coverage and diff scoping are required before this becomes a regular check.
+
+The repeatable benchmark lives in [`bench/code-mutation/`](../bench/code-mutation/). It is experimental and not part of CI.
+
 ## What this does not prove
 
 - One file is not a benchmark. It shows the mechanism, not a product result.

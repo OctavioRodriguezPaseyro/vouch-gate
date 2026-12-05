@@ -30,7 +30,8 @@
     "format:check": "prettier --check .",
     "smoke": "bash scripts/smoke.sh",
     "red-team": "node bench/red-team/run.mjs",
-    "mutations": "node bench/mutations/run.mjs"
+    "mutations": "node bench/mutations/run.mjs",
+    "bench:code-mutation": "node bench/code-mutation/run.mjs"
   },
   "keywords": [
     "agents",

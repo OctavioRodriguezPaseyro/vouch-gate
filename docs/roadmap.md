@@ -67,6 +67,7 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 ## Experiments
 
 - [x] Mutation-testing voucher prototype on `vouch compare`: 6 survivors found, including 2 real test gaps; after fixes, 86/86 mutants killed in under two minutes. See [`mutation-testing.md`](mutation-testing.md).
+- [x] Broader six-file benchmark: 615 mutants, 103 survivors before triage; behavioral tests lifted `canonical` to 100% and `bundle` to 97.4%; `args` remains 72.7% and dominates runtime.
 - [ ] Run mutation testing on one real repository with a stable baseline and measure runtime, survivors, and false positives.
 
 ## v0.4 — data and reports

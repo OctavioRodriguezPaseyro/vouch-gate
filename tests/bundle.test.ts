@@ -5,8 +5,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   buildBundle,
   computeBundleId,
+  readBundle,
   verifyBundle,
+  writeBundle,
+  type BuildBundleInput,
 } from "../src/core/bundle.js";
+import type { CheckStatus, EvidenceClaim } from "../src/schema/index.js";
 
 const dirs: string[] = [];
 
@@ -16,7 +20,31 @@ afterEach(() => {
   }
 });
 
-function makeBundle() {
+function tempDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "vouch-bundle-"));
+  dirs.push(dir);
+  return dir;
+}
+
+function makeClaim(
+  status: CheckStatus = "pass",
+  overrides: Partial<EvidenceClaim> = {},
+): EvidenceClaim {
+  return {
+    id: "C1",
+    statement: "Every row has an id.",
+    severity: "blocker",
+    owner: "human",
+    status,
+    summary: "1 row checked",
+    duration_ms: 1,
+    artifacts: [],
+    missing_artifacts: [],
+    ...overrides,
+  };
+}
+
+function makeBundle(overrides: Partial<BuildBundleInput> = {}) {
   return buildBundle({
     commit: "head",
     base: "base",
@@ -24,19 +52,7 @@ function makeBundle() {
     task: "T1",
     catalogHash: "sha256:catalog",
     changeHash: "sha256:change",
-    claims: [
-      {
-        id: "C1",
-        statement: "Every row has an id.",
-        severity: "blocker",
-        owner: "human",
-        status: "pass",
-        summary: "1 row checked",
-        duration_ms: 1,
-        artifacts: [],
-        missing_artifacts: [],
-      },
-    ],
+    claims: [makeClaim()],
     scope: { allowed: ["src/**"], actual: [], violations: [] },
     budget: {
       max_files: 20,
@@ -49,15 +65,108 @@ function makeBundle() {
     assumptions: [],
     notCovered: [],
     worktreeDirty: false,
-    startedAt: new Date().toISOString(),
-    finishedAt: new Date().toISOString(),
+    startedAt: "2026-12-05T00:00:00.000Z",
+    finishedAt: "2026-12-05T00:00:01.000Z",
+    ...overrides,
   });
 }
 
-describe("evidence bundle", () => {
-  it("computes a stable bundle id", () => {
+describe("buildBundle", () => {
+  it("passes a clean bundle", () => {
+    expect(makeBundle().verdict).toBe("pass");
+  });
+
+  it.each(["fail", "error"] as const)("fails on a %s claim", (status) => {
+    expect(makeBundle({ claims: [makeClaim(status)] }).verdict).toBe("fail");
+  });
+
+  it("fails when any claim fails even if another passes", () => {
+    const result = makeBundle({
+      claims: [
+        makeClaim("pass"),
+        makeClaim("fail", { id: "C2", summary: "failed" }),
+      ],
+    });
+    expect(result.verdict).toBe("fail");
+  });
+
+  it("defaults waivers to an empty list", () => {
+    expect(makeBundle().waivers).toEqual([]);
+  });
+
+  it("fails when a claim has missing artifacts", () => {
+    expect(
+      makeBundle({
+        claims: [makeClaim("pass", { missing_artifacts: ["report.json"] })],
+      }).verdict,
+    ).toBe("fail");
+  });
+
+  it("fails on scope violations", () => {
+    expect(
+      makeBundle({
+        scope: {
+          allowed: ["src/**"],
+          actual: ["README.md"],
+          violations: [
+            { path: "README.md", reason: "outside the allowed scope" },
+          ],
+        },
+      }).verdict,
+    ).toBe("fail");
+  });
+
+  it("fails when the budget is exceeded", () => {
+    expect(
+      makeBundle({
+        budget: {
+          max_files: 1,
+          files: 2,
+          max_changed_lines: 10,
+          changed_lines: 20,
+          ok: false,
+        },
+      }).verdict,
+    ).toBe("fail");
+  });
+
+  it("includes optional fields only when provided", () => {
+    const without = makeBundle();
+    expect(without).not.toHaveProperty("title");
+    expect(without).not.toHaveProperty("rollback");
+
+    const withOptional = makeBundle({
+      title: "A title",
+      rollback: "Revert the commit.",
+    });
+    expect(withOptional.title).toBe("A title");
+    expect(withOptional.rollback).toBe("Revert the commit.");
+  });
+});
+
+describe("bundle persistence and verification", () => {
+  it("round-trips through writeBundle and readBundle", () => {
+    const dir = tempDir();
+    const path = join(dir, "evidence.json");
     const bundle = makeBundle();
-    expect(computeBundleId(bundle)).toBe(bundle.bundle_id);
+    writeBundle(path, bundle);
+
+    const loaded = readBundle(path);
+    expect(loaded.bundle).toEqual(bundle);
+    expect(loaded.raw).toEqual(JSON.parse(JSON.stringify(bundle)));
+  });
+
+  it("reports missing, invalid, and schema-mismatched files", () => {
+    const dir = tempDir();
+    expect(() => readBundle(join(dir, "missing.json"))).toThrow(/not found/);
+
+    const invalid = join(dir, "invalid.json");
+    writeFileSync(invalid, "{");
+    expect(() => readBundle(invalid)).toThrow(/not valid JSON/);
+
+    const mismatched = join(dir, "mismatched.json");
+    writeFileSync(mismatched, "{}\n");
+    expect(() => readBundle(mismatched)).toThrow(/does not match schema v1/);
   });
 
   it("detects a tampered bundle", () => {
@@ -72,8 +181,7 @@ describe("evidence bundle", () => {
   });
 
   it("detects a missing artifact", () => {
-    const dir = mkdtempSync(join(tmpdir(), "vouch-bundle-"));
-    dirs.push(dir);
+    const dir = tempDir();
     const bundle = makeBundle();
     bundle.claims[0]!.artifacts = [
       { path: "missing.json", sha256: "sha256:deadbeef", bytes: 10 },
@@ -87,10 +195,10 @@ describe("evidence bundle", () => {
     ).toBe(true);
   });
 
-  it("verifies an existing artifact", () => {
-    const dir = mkdtempSync(join(tmpdir(), "vouch-bundle-"));
-    dirs.push(dir);
-    writeFileSync(join(dir, "report.json"), "{}\n");
+  it("detects an artifact hash mismatch", () => {
+    const dir = tempDir();
+    const path = join(dir, "report.json");
+    writeFileSync(path, "changed\n");
     const bundle = makeBundle();
     bundle.claims[0]!.artifacts = [
       {
@@ -103,6 +211,49 @@ describe("evidence bundle", () => {
     bundle.bundle_id = computeBundleId(bundle);
     const raw = JSON.parse(JSON.stringify(bundle)) as Record<string, unknown>;
     const result = verifyBundle(bundle, raw, dir);
-    expect(result.ok).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(
+      result.issues.some((issue) => issue.includes("artifact hash mismatch")),
+    ).toBe(true);
+  });
+
+  it("verifies an existing artifact by relative and absolute path", () => {
+    const dir = tempDir();
+    const path = join(dir, "report.json");
+    writeFileSync(path, "{}\n");
+    const bundle = makeBundle();
+    bundle.claims[0]!.artifacts = [
+      {
+        path: "report.json",
+        sha256:
+          "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        bytes: 3,
+      },
+    ];
+    bundle.bundle_id = computeBundleId(bundle);
+
+    const relative = verifyBundle(
+      bundle,
+      JSON.parse(JSON.stringify(bundle)) as Record<string, unknown>,
+      dir,
+    );
+    expect(relative).toEqual({ ok: true, issues: [] });
+
+    const absoluteBundle = makeBundle();
+    absoluteBundle.claims[0]!.artifacts = [
+      {
+        path,
+        sha256:
+          "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        bytes: 3,
+      },
+    ];
+    absoluteBundle.bundle_id = computeBundleId(absoluteBundle);
+    const absolute = verifyBundle(
+      absoluteBundle,
+      JSON.parse(JSON.stringify(absoluteBundle)) as Record<string, unknown>,
+      dir,
+    );
+    expect(absolute).toEqual({ ok: true, issues: [] });
   });
 });

@@ -9,6 +9,9 @@ bench/results.md
 bench/red-team-results.md
 bench/mutation-results.md
 bench/mutation-results.json
+bench/code-mutation/results.json
+bench/code-mutation/results.md
+bench/code-mutation/reports/
 
 # Evidence and review artifacts are byte-stable; formatting them would change hashes.
 /claim-retro/

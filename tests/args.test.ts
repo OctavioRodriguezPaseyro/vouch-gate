@@ -3,8 +3,11 @@ import {
   CliError,
   commandAt,
   formatHelp,
+  optionBool,
+  optionString,
   optionStrings,
   parseInvocation,
+  parseOptions,
   type CommandSpec,
 } from "../src/core/args.js";
 
@@ -44,6 +47,25 @@ const root: CommandSpec = {
       name: "run",
       description: "run",
       options: [],
+    },
+    {
+      name: "cache",
+      description: "cache",
+      options: [
+        {
+          key: "output",
+          long: "output",
+          short: "o",
+          valueName: "path",
+          description: "output path",
+        },
+        {
+          key: "quiet",
+          long: "quiet",
+          short: "q",
+          description: "quiet mode",
+        },
+      ],
     },
   ],
 };
@@ -131,6 +153,76 @@ describe("cli argument parser", () => {
     expect(help).toContain("Commands:");
     expect(help).toContain("claims");
     expect(help).toContain("-h, --help");
+  });
+
+  it("parses version flags and end-of-options markers", () => {
+    expect(parseInvocation(root, ["-v"]).version).toBe(true);
+    expect(parseInvocation(root, ["--version"]).version).toBe(true);
+    expect(parseInvocation(root, ["-h"]).help).toBe(true);
+    expect(() => parseInvocation(root, ["run", "--", "extra"])).toThrow(
+      /too many arguments/,
+    );
+  });
+
+  it("parses short options, booleans, and inline values", () => {
+    const parsed = parseInvocation(root, ["cache", "-o", "out.txt", "-q"]);
+    expect(parsed.options.output).toBe("out.txt");
+    expect(parsed.options.quiet).toBe(true);
+
+    const inline = parseInvocation(root, ["cache", "--output=out.txt"]);
+    expect(inline.options.output).toBe("out.txt");
+    expect(() => parseInvocation(root, ["cache", "--quiet=yes"])).toThrow(
+      /does not take a value/,
+    );
+    expect(() => parseInvocation(root, ["cache", "-x"])).toThrow(
+      /unknown option/,
+    );
+  });
+
+  it("exposes option accessors", () => {
+    expect(optionString({ value: "x" }, "value")).toBe("x");
+    expect(optionString({}, "value")).toBeUndefined();
+    expect(optionStrings({ values: ["a"] }, "values")).toEqual(["a"]);
+    expect(optionStrings({ values: "a" }, "values")).toBeUndefined();
+    expect(optionBool({ flag: true }, "flag")).toBe(true);
+    expect(optionBool({ flag: false }, "flag")).toBe(false);
+    expect(optionBool({}, "flag")).toBe(false);
+  });
+
+  it("parses options directly", () => {
+    const specs = [
+      { key: "flag", long: "flag", description: "flag" },
+      { key: "value", long: "value", valueName: "v", description: "value" },
+      {
+        key: "many",
+        long: "many",
+        valueName: "v",
+        multiple: true,
+        description: "many",
+      },
+    ];
+    expect(parseOptions(["--flag"], specs).options.flag).toBe(true);
+    expect(parseOptions(["--value", "-"], specs).options.value).toBe("-");
+    expect(
+      parseOptions(["--many", "a", "b", "--flag"], specs).options.many,
+    ).toEqual(["a", "b"]);
+    expect(parseOptions(["--", "--flag"], specs).positionals).toEqual([
+      "--flag",
+    ]);
+    expect(() => parseOptions(["--value"], specs)).toThrow(/argument missing/);
+    expect(() => parseOptions(["--flag=1"], specs)).toThrow(
+      /does not take a value/,
+    );
+  });
+
+  it("formats help for a leaf command", () => {
+    const help = formatHelp(root, commandAt(root, ["claims", "import"]), [
+      "claims",
+      "import",
+    ]);
+    expect(help).toContain("Usage: vouch claims import [options]");
+    expect(help).toContain("--catalog <path...>");
+    expect(help).toContain("import claims");
   });
 
   it("exposes commands by path", () => {

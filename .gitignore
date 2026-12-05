@@ -7,3 +7,5 @@ coverage/
 .vouch/evidence.json
 .vouch/gate.json
 *.tgz
+.stryker-tmp/
+bench/code-mutation/reports/
