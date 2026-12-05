@@ -17,6 +17,7 @@ bench/code-mutation/snapshots/**/*.json
 bench/code-mutation/holdout/**/*.json
 bench/code-mutation/holdout/**/mutation-evidence.md
 bench/code-mutation/holdout/2026-12-05/ai-review/prompts/*-sent.md
+bench/code-mutation/holdout/2026-12-05/ai-review/responses/*.json
 bench/code-mutation/snapshots/*/mutation-evidence.md
 bench/code-mutation/snapshots/*/*/mutation-evidence.md
 

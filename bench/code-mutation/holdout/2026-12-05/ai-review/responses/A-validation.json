@@ -1,0 +1,13 @@
+{
+  "label": "A",
+  "validated_at": "2026-12-05T19:39:39.657Z",
+  "reviewer": "ai-reviewer-a",
+  "provider": "opencode-go",
+  "model": "deepseek-v4.1-flash",
+  "prompt_sha256": "1b41758acd5475b7a5802565ab511f2bbdc002b01e7d704ff93f45cc41dc336e",
+  "responses_sha256": "51a54e22691d0ccf65ad722c920b8522b80cd68a2936aa205e454cf093a9a065",
+  "cases": 24,
+  "sample_freeze_commit": "f2a0c85",
+  "corrected_sample_commit": "ead3868",
+  "adapter_commit": "befbccd"
+}

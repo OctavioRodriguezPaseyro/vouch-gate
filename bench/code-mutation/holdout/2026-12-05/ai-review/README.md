@@ -28,6 +28,19 @@ Both are the same model/provider in this run; independent sessions reduce shared
 - Disagreements are preserved; no forced consensus.
 - Counts are exploratory on 24 of 122 survivors and are not extrapolated.
 
+## Result
+
+| Collapsed result |   A |   B | Prior C |
+| ---------------- | --: | --: | ------: |
+| equivalent       |   2 |   2 |       2 |
+| non_equivalent   |  21 |  22 |      21 |
+| out_of_scope     |   1 |   0 |       0 |
+| indeterminate    |   0 |   0 |       1 |
+
+A vs B: 23/24 collapsed, 24/24 on `behavior_change`, 23/24 on `contract_scope`. The only disagreement is the diagnostic-ordering mutant `be5a1a4056ede0bd@314`: A says out-of-scope, B says in-scope/non-equivalent, prior C says indeterminate. The human audit packet contains that case plus four deterministic agreements.
+
+Prompt hashes: A `1b41758a…`, B `cc9e90ff…` (exact sent prompt bytes). Counts are exploratory and not extrapolated.
+
 ## Protocol
 
 1. Freeze prompts and packet.

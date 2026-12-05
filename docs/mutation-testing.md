@@ -236,6 +236,21 @@ A blind packet for human review is in [`human-review/`](../bench/code-mutation/h
 
 This is the first independent sensitivity sample. It shows substantial untested or weakly tested behavior in claim graph, source conflict handling, and claim diagnostics. It does not prove those survivors are defects.
 
+## Independent AI review
+
+The 24-case sample was also reviewed by two blind AI reviewers with different prompts: contract-first (A) and reproduction-first/adversarial (B). Both are the same model/provider in independent sessions.
+
+| Collapsed result |   A |   B | Prior AI C |
+| ---------------- | --: | --: | ---------: |
+| equivalent       |   2 |   2 |          2 |
+| non_equivalent   |  21 |  22 |         21 |
+| out_of_scope     |   1 |   0 |          0 |
+| indeterminate    |   0 |   0 |          1 |
+
+A/B agreement was 23/24 collapsed, 24/24 on behavior change, and 23/24 on contract scope. The only disagreement is the diagnostic-ordering mutant: A treats order as outside the contract, B treats it as in-scope and non-equivalent, and the prior AI review called it indeterminate. That disagreement is the reason for the human audit.
+
+A five-case blind human audit packet is prepared in [`human-audit/`](../bench/code-mutation/holdout/2026-12-05/human-audit/): the disagreement plus four deterministic agreements. It is not completed. The AI review is not human review, and its 24-case counts are not extrapolated.
+
 ## Claim graph boundary
 
 Mutation evidence must not be confused with a claim–test verification edge. [`claim-mutation-relations.md`](claim-mutation-relations.md) separates:

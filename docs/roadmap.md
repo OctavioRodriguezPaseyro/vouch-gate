@@ -76,7 +76,9 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] Adjudicated a 24-case stratified holdout sample: 2 equivalent, 21 non-equivalent, 0 out-of-scope, 1 indeterminate. Not extrapolated.
 - [x] Blind human-review packet, immutable runner outcome, optional detection relevance, and hash-before-unblinding protocol prepared.
 - [x] Separate no-coverage/timeout analysis prepared.
-- [ ] Collect independent human responses for the 24 cases (behavior change, contract scope, detection) and resolve disagreements.
+- [x] Two blind AI reviewers (contract-first and reproduction-first) completed: 23/24 agreement; one diagnostic-ordering disagreement.
+- [x] Five-case human audit packet prepared (the disagreement plus four deterministic agreements).
+- [ ] Collect independent human audit responses and resolve disagreements without erasing prior classifications.
 - [ ] Review the `verified_by` / `exercised_by` / mutation-evidence boundary before any claim-graph or trust-base change.
 - [ ] Attach mutation evidence to a claim and its backing tests in the claim graph.
 
