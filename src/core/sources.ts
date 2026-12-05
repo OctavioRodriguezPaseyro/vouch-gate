@@ -2,9 +2,10 @@ import { existsSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import type { Claim, ClaimSource } from "../schema/index.js";
 import { sha256File } from "./hash.js";
+import { normalizeClaimSources } from "./claim-sources.js";
 
 export interface SourceIssue {
-  code: "CLAIM_SOURCE_MISSING" | "STALE_CLAIM_SOURCE";
+  code: "CLAIM_SOURCE_MISSING" | "STALE_CLAIM_SOURCE" | "CLAIM_SOURCE_CONFLICT";
   claim_id: string;
   path: string;
   message: string;
@@ -18,8 +19,21 @@ export function checkClaimSources(
   const seen = new Set<string>();
 
   for (const claim of claims) {
-    for (const source of [claim.source, claim.statement_source]) {
-      if (!source?.hash) continue;
+    const { sources, conflicts } = normalizeClaimSources(claim);
+    for (const conflict of conflicts) {
+      const key = `${conflict.code}:${claim.id}:${conflict.path ?? ""}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      issues.push({
+        code: "CLAIM_SOURCE_CONFLICT",
+        claim_id: claim.id,
+        path: conflict.path ?? "",
+        message: conflict.message,
+      });
+    }
+
+    for (const source of sources) {
+      if (!source.hash) continue;
       const issue = checkSource(claim.id, source, repoRoot);
       if (!issue) continue;
       const key = `${issue.code}:${issue.claim_id}:${issue.path}`;

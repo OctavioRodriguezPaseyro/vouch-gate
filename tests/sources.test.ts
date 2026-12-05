@@ -56,4 +56,44 @@ describe("claim sources", () => {
     );
     expect(missing[0]?.code).toBe("CLAIM_SOURCE_MISSING");
   });
+
+  it("checks explicit sources[] and reports legacy conflicts", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-source-"));
+    dirs.push(dir);
+    const file = join(dir, "test.js");
+    const adr = join(dir, "adr.md");
+    writeFileSync(file, "// one\n");
+    writeFileSync(adr, "# ADR\n");
+    const hash = `sha256:${sha256File(file)}`;
+
+    const explicit: Claim = {
+      ...claimWithSource("test.js", hash),
+      source: undefined,
+      sources: [
+        { kind: "code", relation: "implemented_in", path: "test.js", hash },
+      ],
+    };
+    expect(checkClaimSources([explicit], dir)).toEqual([]);
+
+    const conflict: Claim = {
+      ...explicit,
+      statement_source: {
+        kind: "adr",
+        path: "adr.md",
+        hash: `sha256:${sha256File(adr)}`,
+      },
+      sources: [
+        {
+          kind: "adr",
+          relation: "derived_from",
+          path: "other.md",
+          hash: `sha256:${sha256File(adr)}`,
+        },
+      ],
+    };
+    const issues = checkClaimSources([conflict], dir);
+    expect(issues.some((issue) => issue.code === "CLAIM_SOURCE_CONFLICT")).toBe(
+      true,
+    );
+  });
 });

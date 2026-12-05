@@ -6,6 +6,27 @@ export type Severity = z.infer<typeof SeveritySchema>;
 export const ClaimOwnerSchema = z.enum(["human", "agent"]);
 export type ClaimOwner = z.infer<typeof ClaimOwnerSchema>;
 
+export const ClaimSourceKindSchema = z.enum([
+  "catalog",
+  "test",
+  "adr",
+  "manual",
+  "code",
+  "schema",
+  "migration",
+  "openapi",
+  "contract",
+  "ci",
+]);
+export type ClaimSourceKind = z.infer<typeof ClaimSourceKindSchema>;
+
+export const ClaimSourceRelationSchema = z.enum([
+  "derived_from",
+  "verified_by",
+  "implemented_in",
+]);
+export type ClaimSourceRelation = z.infer<typeof ClaimSourceRelationSchema>;
+
 export const CalibrationExpectationSchema = z.object({
   code: z.string().min(1).optional(),
   summary_contains: z.string().min(1).optional(),
@@ -43,7 +64,7 @@ export const CalibrationSchema = z
 export type Calibration = z.infer<typeof CalibrationSchema>;
 
 export const ClaimSourceSchema = z.object({
-  kind: z.enum(["catalog", "test", "adr", "manual"]).default("manual"),
+  kind: ClaimSourceKindSchema.default("manual"),
   path: z.string().min(1),
   locator: z.string().optional(),
   hash: z
@@ -53,11 +74,21 @@ export const ClaimSourceSchema = z.object({
 });
 export type ClaimSource = z.infer<typeof ClaimSourceSchema>;
 
+export const ClaimEvidenceSourceSchema = ClaimSourceSchema.extend({
+  relation: ClaimSourceRelationSchema,
+});
+export type ClaimEvidenceSource = z.infer<typeof ClaimEvidenceSourceSchema>;
+
+const CLAIM_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/-]*$/;
+
+export const ClaimIdSchema = z
+  .string()
+  .min(1)
+  .regex(CLAIM_ID_PATTERN, "claim id must be a stable slug");
+export type ClaimId = z.infer<typeof ClaimIdSchema>;
+
 export const ClaimSchema = z.object({
-  id: z
-    .string()
-    .min(1)
-    .regex(/^[A-Za-z0-9][A-Za-z0-9._:/-]*$/, "claim id must be a stable slug"),
+  id: ClaimIdSchema,
   statement: z
     .string()
     .min(10, "statement must be falsifiable and specific (at least 10 characters)"),
@@ -69,6 +100,8 @@ export const ClaimSchema = z.object({
   calibration: CalibrationSchema.optional(),
   source: ClaimSourceSchema.optional(),
   statement_source: ClaimSourceSchema.optional(),
+  sources: z.array(ClaimEvidenceSourceSchema).optional(),
+  supersedes: z.array(ClaimIdSchema).optional(),
   artifacts: z.array(z.string().min(1)).default([]),
   tags: z.array(z.string().min(1)).default([]),
 });

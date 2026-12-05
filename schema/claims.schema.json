@@ -131,7 +131,13 @@
                   "catalog",
                   "test",
                   "adr",
-                  "manual"
+                  "manual",
+                  "code",
+                  "schema",
+                  "migration",
+                  "openapi",
+                  "contract",
+                  "ci"
                 ]
               },
               "path": {
@@ -160,7 +166,13 @@
                   "catalog",
                   "test",
                   "adr",
-                  "manual"
+                  "manual",
+                  "code",
+                  "schema",
+                  "migration",
+                  "openapi",
+                  "contract",
+                  "ci"
                 ]
               },
               "path": {
@@ -178,6 +190,61 @@
             "required": [
               "path"
             ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "default": "manual",
+                  "type": "string",
+                  "enum": [
+                    "catalog",
+                    "test",
+                    "adr",
+                    "manual",
+                    "code",
+                    "schema",
+                    "migration",
+                    "openapi",
+                    "contract",
+                    "ci"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "hash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "derived_from",
+                    "verified_by",
+                    "implemented_in"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "relation"
+              ]
+            }
+          },
+          "supersedes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+            }
           },
           "artifacts": {
             "default": [],

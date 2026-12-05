@@ -220,7 +220,13 @@
                   "catalog",
                   "test",
                   "adr",
-                  "manual"
+                  "manual",
+                  "code",
+                  "schema",
+                  "migration",
+                  "openapi",
+                  "contract",
+                  "ci"
                 ]
               },
               "path": {
@@ -251,7 +257,13 @@
                   "catalog",
                   "test",
                   "adr",
-                  "manual"
+                  "manual",
+                  "code",
+                  "schema",
+                  "migration",
+                  "openapi",
+                  "contract",
+                  "ci"
                 ]
               },
               "path": {
