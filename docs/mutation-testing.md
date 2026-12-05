@@ -69,6 +69,42 @@ src/core/compare.ts:101 ...(base ? { base } : {})
 
 Mutation testing found real test gaps, the fixes were small, and the second run proved the gaps were closed. That is the useful part; the score is incidental.
 
+## Reproduce
+
+Use an isolated worktree. StrykerJS 10 needs TypeScript 5.x for its `tsconfig` preprocessor, while this repository uses TypeScript 7; do not install the prototype versions into the main checkout.
+
+```bash
+npm install --no-save --package-lock=false --ignore-scripts \
+  @stryker-mutator/core@10.1.1 typescript@5.9.3
+./node_modules/.bin/stryker run stryker.config.json
+```
+
+The prototype configuration:
+
+```json
+{
+  "mutate": ["src/core/compare.ts"],
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "npx vitest run tests/compare.test.ts --reporter=dot"
+  },
+  "coverageAnalysis": "off",
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation.json" },
+  "timeoutMS": 30000,
+  "concurrency": 2,
+  "ignorePatterns": [
+    "/schema",
+    ".vouch",
+    "bench",
+    "examples",
+    "docs",
+    "*.tgz",
+    "dist"
+  ]
+}
+```
+
 ## What this does not prove
 
 - One file is not a benchmark. It shows the mechanism, not a product result.
