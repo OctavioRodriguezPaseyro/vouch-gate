@@ -1,7 +1,7 @@
 {
-  "version": "0.3.1",
-  "tag": "v0.3.1",
-  "cli_sha256": "sha256:8667691f2b7b2a0458213831dee3a75a544c9f6e96bdd5de49cec07da2ad2954",
+  "version": "0.4.0",
+  "tag": "v0.4.0",
+  "cli_sha256": "sha256:ae4bbb090bdd93aa0434ab8d2706f3fafb3f50fd15e636d2c3e1866351b657e3",
   "node_version": "v24.22.1",
-  "built_at": "2026-12-04T14:34:34Z"
+  "built_at": "2026-12-05T04:05:08Z"
 }

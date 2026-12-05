@@ -27,16 +27,16 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.3.1
+      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.4.0
         with:
-          version: "0.3.1"
+          version: "0.4.0"
           base: "" # auto-detect origin/HEAD; set explicitly if needed
           install-command: ""
           comment: "true"
           upload-artifact: "true"
 ```
 
-The example uses the `v0.3.1` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release.
+The example uses the `v0.4.0` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release.
 
 `fetch-depth: 0` is required: Vouch computes the base commit and the diff. `ref` checks out the PR head rather than the merge commit, so the evidence binds to the commit you are reviewing.
 

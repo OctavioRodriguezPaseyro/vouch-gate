@@ -23,6 +23,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Release identity drift between the npm package, tag, CLI, and Action default.
 
+## [0.4.0] - 2026-12-05
+
+### Added
+
+- Typed `sources[]` relations: `derived_from`, `verified_by`, and `implemented_in`, with backward-compatible normalization of `source` and `statement_source`.
+- Deterministic derived claim graph with declared and derived edges, including `executed_by`, `calibrated_by`, and `supersedes`.
+- `vouch claims doctor`: read-only diagnostics for source, calibration, lifecycle, and approval, with `--json` and `--strict`.
+- `vouch claims graph`: JSON, DOT, and Markdown inspection of claim relations.
+- Release-identity fixtures for feature branches and release-commit CLI hash mismatches.
+
+### Changed
+
+- `RELEASE-IDENTITY` checks the CLI hash at the release commit; commits after the release tag are allowed. Version and tag in `release.json` are validated.
+- `vouch validate` checks explicit sources and reports legacy/duplicate relation conflicts.
+
+### Fixed
+
+- Feature branches no longer fail `RELEASE-IDENTITY` merely because the CLI changed after the release tag.
+
 ## [Unreleased]
 
 ## [0.3.1] - 2026-12-04

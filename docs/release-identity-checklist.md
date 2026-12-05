@@ -6,15 +6,16 @@
 
 | Element                  | Current state                     |
 | ------------------------ | --------------------------------- |
-| `action.yml` default     | `0.3.1`                           |
-| Documentation references | `0.3.1` / tag `v0.3.1`            |
-| npm `latest`             | `0.2.3`; `0.3.1` is not published |
+| `action.yml` default     | `0.4.0`                           |
+| Documentation references | `0.4.0` / tag `v0.4.0`            |
+| npm `latest`             | `0.3.1`; `0.4.0` is not published |
 | Frozen pilot build       | `35c0d43`, CLI `ddc6a404…`        |
-| Local `main`             | `3118d49`, version `0.3.1`        |
+| Release base             | `8fe3434`, version `0.4.0`        |
 | Tag `v0.3.0`             | `7ace507`, CLI `f2551540…`        |
 | Tag `v0.3.1`             | `23368e8`, CLI `8667691f…`        |
+| Tag `v0.4.0`             | pending release commit            |
 
-The local `0.3.1` release identity is aligned and recorded in `release.json`, but it is not pushed or published. A user installing the Action from npm today would still run a different CLI. Publishing now would preserve the ambiguity; the release must stay deferred until the owner explicitly authorizes it.
+The `0.4.0` release identity is prepared but not published. `vouch-gate@0.3.1` is the current npm release; publishing `0.4.0` requires its release commit, `release.json`, tag, and explicit owner authorization.
 
 ## Required release identity
 
@@ -58,4 +59,4 @@ Do not start the release until:
 - a release is explicitly authorized;
 - the npm publication freeze is lifted for that release.
 
-Until then, the frozen pilot remains on `35c0d43` / `ddc6a404…`; the local `0.3.1` identity stays local; the tracker remains operational separately; Marketplace remains deferred.
+Until then, the frozen pilot remains on `35c0d43` / `ddc6a404…`; `0.4.0` stays local until released; the tracker remains operational separately; Marketplace remains deferred.
