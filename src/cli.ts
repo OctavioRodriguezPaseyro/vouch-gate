@@ -13,6 +13,7 @@ import { runCommand } from "./commands/run.js";
 import { gateCommand } from "./commands/gate.js";
 import { reviewCommand } from "./commands/review.js";
 import { verifyCommand } from "./commands/verify.js";
+import { compareCommand } from "./commands/compare.js";
 import { VouchError } from "./core/errors.js";
 import { VERSION } from "./version.js";
 import {
@@ -329,6 +330,43 @@ const root: CommandSpec = {
           cwd: context.cwd,
           vouchDir: context.vouchDir,
           bundle: optionString(options, "bundle"),
+        });
+      },
+    },
+    {
+      name: "compare",
+      description: "compare two evidence bundles and classify failures",
+      options: [
+        {
+          key: "base",
+          long: "base",
+          valueName: "path",
+          description: "base evidence bundle",
+        },
+        {
+          key: "head",
+          long: "head",
+          valueName: "path",
+          description: "head evidence bundle",
+        },
+        {
+          key: "json",
+          long: "json",
+          description: "print the comparison as JSON",
+        },
+        {
+          key: "strict",
+          long: "strict",
+          description: "exit non-zero on new or changed failures",
+        },
+      ],
+      action: (options, context) => {
+        process.exitCode = compareCommand({
+          cwd: context.cwd,
+          base: optionString(options, "base"),
+          head: optionString(options, "head"),
+          json: optionBool(options, "json"),
+          strict: optionBool(options, "strict"),
         });
       },
     },

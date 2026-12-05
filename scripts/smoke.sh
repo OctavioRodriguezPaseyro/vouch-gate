@@ -28,5 +28,6 @@ vouch review --out .vouch/REVIEW.md
 
 vouch run --base HEAD --json >"$TMP/bundle.json"
 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$TMP/bundle.json"
+vouch compare --base .vouch/evidence.json --head .vouch/evidence.json --strict
 
 echo "smoke: ok"

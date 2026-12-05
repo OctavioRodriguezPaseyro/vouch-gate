@@ -55,7 +55,7 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [ ] P2 assisted maintenance: source drift, renames, superseded decisions.
 - [ ] `vouch doctor` for repository-wide health.
 - [ ] Shadow-mode observation on real PRs, with friction and false-positive metrics.
-- [ ] Baseline comparison for pre-existing failures, distinct from new regressions.
+- [x] Baseline comparison via `vouch compare`: classify new, changed, fixed, and pre-existing failures across two bundles.
 
 ## v0.5 — zero runtime dependencies (done)
 
