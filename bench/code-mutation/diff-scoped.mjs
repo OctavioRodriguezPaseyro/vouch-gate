@@ -671,8 +671,12 @@ lines.push(
 );
 lines.push("");
 
-writeEvidence(
-  evidence,
-  lines.join("\n"),
-  verdict === "pass" ? 0 : verdict === "incomplete" ? 3 : 2,
-);
+const exitCode =
+  verdict === "pass"
+    ? 0
+    : verdict === "fail"
+      ? 1
+      : verdict === "incomplete"
+        ? 3
+        : 2;
+writeEvidence(evidence, lines.join("\n"), exitCode);
