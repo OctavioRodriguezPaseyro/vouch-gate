@@ -66,9 +66,12 @@ function realIdentity() {
     head,
     tag_commit: tagCommit,
     tag_is_ancestor: tagIsAncestor,
+    head_is_release_commit: head === tagCommit,
     described,
     cli_sha256: cliSha,
     recorded_cli_sha256: release?.cli_sha256 ?? null,
+    recorded_version: release?.version ?? null,
+    recorded_tag: release?.tag ?? null,
     release_manifest: release !== null,
   };
 }
@@ -109,11 +112,30 @@ if (!identity.release_manifest) {
     "RELEASE_MANIFEST_MISSING",
     "release.json is missing; CLI hash is not recorded",
   );
-} else if (identity.cli_sha256 !== identity.recorded_cli_sha256) {
-  add(
-    "CLI_HASH_MISMATCH",
-    `CLI hash ${identity.cli_sha256} != recorded ${identity.recorded_cli_sha256}`,
-  );
+} else {
+  if (identity.recorded_version !== identity.package_version) {
+    add(
+      "RELEASE_MANIFEST_VERSION_MISMATCH",
+      `release.json version ${identity.recorded_version} != package ${identity.package_version}`,
+    );
+  }
+  if (identity.recorded_tag !== expectedTag) {
+    add(
+      "RELEASE_MANIFEST_TAG_MISMATCH",
+      `release.json tag ${identity.recorded_tag} != ${expectedTag}`,
+    );
+  }
+  // A feature branch after the release may change the CLI without changing
+  // the released artifact. Only the release commit must match release.json.
+  if (
+    identity.head === identity.tag_commit &&
+    identity.cli_sha256 !== identity.recorded_cli_sha256
+  ) {
+    add(
+      "CLI_HASH_MISMATCH",
+      `CLI hash ${identity.cli_sha256} != recorded ${identity.recorded_cli_sha256}`,
+    );
+  }
 }
 
 if (issues.length > 0) {

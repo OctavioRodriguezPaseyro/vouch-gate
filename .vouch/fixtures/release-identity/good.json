@@ -8,5 +8,8 @@
   "tag_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "cli_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
   "recorded_cli_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-  "release_manifest": true
+  "release_manifest": true,
+  "recorded_version": "0.2.4",
+  "recorded_tag": "v0.2.4",
+  "head_is_release_commit": true
 }

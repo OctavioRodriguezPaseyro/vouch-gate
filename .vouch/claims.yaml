@@ -65,7 +65,7 @@ claims:
     tags: [meta, trust-base]
 
   - id: RELEASE-IDENTITY
-    statement: "The declared version, source commit, CLI SHA-256, Action default, npm package identity, and bundle identity are consistent and recorded."
+    statement: "The declared release tag, version, Action default, release manifest, and CLI SHA-256 at the release commit are consistent; commits after the release tag are allowed."
     severity: blocker
     owner: human
     always_run: true
@@ -76,6 +76,10 @@ claims:
       cases:
         - name: action-and-tag-mismatch
           bad: .vouch/fixtures/release-identity/bad.json
+          expect:
+            code: RELEASE_IDENTITY_MISMATCH
+        - name: release-cli-hash-mismatch
+          bad: .vouch/fixtures/release-identity/bad-cli-hash.json
           expect:
             code: RELEASE_IDENTITY_MISMATCH
     tags: [meta, release]

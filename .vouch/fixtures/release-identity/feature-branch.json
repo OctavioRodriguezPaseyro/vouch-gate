@@ -1,0 +1,16 @@
+{
+  "package_version": "0.3.1",
+  "lock_version": "0.3.1",
+  "source_version": "0.3.1",
+  "action_version": "0.3.1",
+  "tag": "v0.3.1",
+  "head": "cccccccccccccccccccccccccccccccccccccccc",
+  "tag_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tag_is_ancestor": true,
+  "head_is_release_commit": false,
+  "cli_sha256": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+  "recorded_cli_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "recorded_version": "0.3.1",
+  "recorded_tag": "v0.3.1",
+  "release_manifest": true
+}
