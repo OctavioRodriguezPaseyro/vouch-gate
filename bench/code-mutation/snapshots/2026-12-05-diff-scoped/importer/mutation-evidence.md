@@ -1,9 +1,10 @@
 # Mutation evidence — changed lines
 
 - Base: `84f4d14`
-- Head: `def04f0d646770c5f47a2081e9c5825f7c65c5c1`
+- Head: `79f13167a33277d944e1aa776df2b9b5f1e21315`
 - Source: `src/claims/importer.ts`
 - Tests: `tests/importer.test.ts`
+- Selection: manual; executed 1 file(s), covering 1; 4/5 tests did not cover a mutant
 - Changed ranges: `6`, `216`
 - Runner: Vitest, per-test coverage
 - Tool: StrykerJS 10.1.1

@@ -1,16 +1,18 @@
 {
   "schema_version": "0.2",
-  "generated_at": "2026-12-05T17:27:24.980Z",
+  "generated_at": "2026-12-05T18:21:43.339Z",
   "node_version": "v24.22.1",
   "stryker_version": "10.1.1",
   "vitest_version": "^5.1.2",
-  "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+  "adapter_commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
+  "adapter_worktree_dirty": false,
+  "commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
   "base": "f2e6ef9",
   "source": "src/core/compare.ts",
   "tests": "tests/compare.test.ts",
   "diff_sha256": "412b144b3580d8a1c16e28a7066b87d10a83b7ae2aeb701677d1c410bab59c05",
-  "config_sha256": "61cf35f6d04afe38e7fbef67271fa842c32f6427f0932bd6c1ff23c90b212010",
-  "stryker_report_sha256": "36aef38978fcd20abfab84597d1d0bd77673d26b156ce11129d0d6f19766ff1e",
-  "evidence_sha256": "2ca6c653612102e013c969c14251b2ffd7c14890df964895d22244ab878cd0ab",
+  "config_sha256": "a281ca74b5c321b179cf8153f734836856e55736bbd622bcafa5461094fac48e",
+  "stryker_report_sha256": "084b612bfcf574a72009f88993a6584884845a61449463f0973b0ceaebb8020e",
+  "evidence_sha256": "9d6b2742a89075f8c3c517550724d6f13d4875d37d99ca1abc4b6a4d84221ae6",
   "adjudications_sha256": null
 }

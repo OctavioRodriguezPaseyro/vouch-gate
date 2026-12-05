@@ -1,22 +1,6 @@
 {
-  "3a85731a506ce045": {
-    "status": "waived",
-    "reason": "prototype risk acceptance demo; not a real owner decision",
-    "owner": "prototype"
-  },
-  "33f7705a05f6d856": {
-    "status": "waived",
-    "reason": "prototype risk acceptance demo; not a real owner decision",
-    "owner": "prototype"
-  },
-  "10bdce0e44baffe0": {
-    "status": "waived",
-    "reason": "prototype risk acceptance demo; not a real owner decision",
-    "owner": "prototype"
-  },
-  "93416b34216df6b4": {
-    "status": "waived",
-    "reason": "prototype risk acceptance demo; not a real owner decision",
-    "owner": "prototype"
-  }
+  "5b3080584d5c1d23@10": { "status": "waived", "reason": "prototype risk acceptance demo; not a real owner decision", "owner": "prototype" },
+  "2a8333b8e8eb17a7@29": { "status": "waived", "reason": "prototype risk acceptance demo; not a real owner decision", "owner": "prototype" },
+  "9c9a8d89dd803d88@28": { "status": "waived", "reason": "prototype risk acceptance demo; not a real owner decision", "owner": "prototype" },
+  "9e57227d4a296e05@3": { "status": "waived", "reason": "prototype risk acceptance demo; not a real owner decision", "owner": "prototype" }
 }

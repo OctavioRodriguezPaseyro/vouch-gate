@@ -4,20 +4,20 @@ Sample: 24 of 122 survivors. Original sample freeze `2cc3adf`; corrected spans u
 Independent reviewer: independent-agent-v2.
 Validation: second-pass-validation.
 
-| Count | Independent | Final |
-| --- | ---: | ---: |
-| equivalent | 2 | 2 |
-| non_equivalent | 21 | 21 |
-| out_of_scope | 1 | 0 |
-| indeterminate | 0 | 1 |
-| reviewed | 24 | 24 |
+| Count          | Independent | Final |
+| -------------- | ----------: | ----: |
+| equivalent     |           2 |     2 |
+| non_equivalent |          21 |    21 |
+| out_of_scope   |           1 |     0 |
+| indeterminate  |           0 |     1 |
+| reviewed       |          24 |    24 |
 
-| Target | Reviewed | Equivalent | Non-equivalent | Out of scope | Indeterminate |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| claim-graph | 6 | 2 | 4 | 0 | 0 |
-| claim-sources | 5 | 0 | 5 | 0 | 0 |
-| sources | 5 | 0 | 5 | 0 | 0 |
-| claim-doctor | 8 | 0 | 7 | 0 | 1 |
+| Target        | Reviewed | Equivalent | Non-equivalent | Out of scope | Indeterminate |
+| ------------- | -------: | ---------: | -------------: | -----------: | ------------: |
+| claim-graph   |        6 |          2 |              4 |            0 |             0 |
+| claim-sources |        5 |          0 |              5 |            0 |             0 |
+| sources       |        5 |          0 |              5 |            0 |             0 |
+| claim-doctor  |        8 |          0 |              7 |            0 |             1 |
 
 Not extrapolated to the 122 total survivors. This is a 24-case exploratory sample.
 
@@ -189,4 +189,3 @@ Not extrapolated to the 122 total survivors. This is a 24-case exploratory sampl
 - Justification: Exact-span check: the replaced span starts line 314 at the sort callback `(a, b) => ...` and becomes `() => undefined`; sample line 315 is the template line inside that callback. The only change is ordering of report.diagnostics: the comparator always returns undefined (treated as 0 by Array.sort), so diagnostics stay in insertion order instead of claim_id/code/message order. Counts and contents are unchanged. The doctor suite asserts claim state and diagnostic presence with .some() and never asserts order; diagnostic ordering is CLI presentation, not a property this unit suite is meant to guarantee.
 - Reproduction: Claims A (owner agent, APPROVAL_PENDING) and B (supersedes MISSING): baseline order [A:APPROVAL_PENDING, B:SUPERSEDES_TARGET_MISSING]; mutant order [B:SUPERSEDES_TARGET_MISSING, A:APPROVAL_PENDING].
 - Validation note: Disabling the diagnostic sort changes CLI presentation order. The unit suite does not assert order, and the product contract does not state whether deterministic ordering is guaranteed. Treat as indeterminate, not out of scope.
-

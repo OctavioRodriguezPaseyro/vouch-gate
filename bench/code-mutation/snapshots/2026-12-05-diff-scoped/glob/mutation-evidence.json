@@ -1,14 +1,16 @@
 {
   "schema_version": "0.2",
-  "generated_at": "2026-12-05T17:28:10.174Z",
+  "generated_at": "2026-12-05T18:22:39.957Z",
   "tool": "stryker",
   "tool_version": "10.1.1",
   "runner": "vitest",
   "coverage_analysis": "perTest",
-  "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+  "commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
   "base": "5736be9",
   "source": "src/core/glob.ts",
   "tests": "tests/glob.test.ts",
+  "adapter_commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
+  "adapter_worktree_dirty": false,
   "worktree_dirty": false,
   "changed_ranges": [
     [
@@ -25,6 +27,9 @@
       "tests/glob.test.ts"
     ],
     "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
     "coverageAnalysis": "perTest",
     "vitest": {
       "configFile": "vitest.config.ts"
@@ -33,7 +38,7 @@
       "json"
     ],
     "jsonReporter": {
-      "fileName": "/tmp/opencode/vouch-mutation/bench/code-mutation/diff-reports/2026-12-05T17-28-10-174Z/stryker-report.json"
+      "fileName": "/tmp/opencode/diff-fixed/glob/stryker-report.json"
     },
     "timeoutMS": 30000,
     "concurrency": 4,
@@ -49,8 +54,25 @@
       ".stryker-tmp"
     ]
   },
-  "duration_ms": 6403,
+  "duration_ms": 5513,
   "verdict": "pass",
+  "selection": {
+    "mode": "manual",
+    "requested_test_files": [
+      "tests/glob.test.ts"
+    ],
+    "executed_test_files": [
+      "tests/glob.test.ts"
+    ],
+    "covered_test_files": [
+      "tests/glob.test.ts"
+    ],
+    "total_tests": 8,
+    "selected_tests": 8,
+    "unnecessary_tests": 0,
+    "mutants_with_coverage": 15,
+    "mutants_without_coverage": 0
+  },
   "mutation_execution": {
     "status": "complete",
     "totals": {
@@ -65,12 +87,12 @@
     "mutants": [
       {
         "id": "1",
-        "fingerprint": "7cbd9870de3c8454",
-        "line": 6,
-        "column": 42,
+        "fingerprint": "c6a94c12d043eacb",
+        "line": 5,
+        "column": 41,
         "mutator": "BlockStatement",
         "replacement": "{}",
-        "source_line": "return value",
+        "source_line": "function dotSafe(value: string): string {",
         "status": "Killed",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -78,9 +100,35 @@
       },
       {
         "id": "2",
+        "fingerprint": "9db8a4274937b012",
+        "line": 7,
+        "column": 21,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ".replace(/\\\\/g, \"/\")",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "5",
+        "fingerprint": "86166137ee7bcab0",
+        "line": 10,
+        "column": 7,
+        "mutator": "MethodExpression",
+        "replacement": "segment.endsWith(\".\")",
+        "source_line": "segment.startsWith(\".\") ? `${DOT_PREFIX}${segment.slice(1)}` : segment,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
         "fingerprint": "bd8c9386a8da2b70",
         "line": 8,
-        "column": 22,
+        "column": 12,
         "mutator": "StringLiteral",
         "replacement": "\"\"",
         "source_line": ".split(\"/\")",
@@ -90,25 +138,12 @@
         "adjudication": null
       },
       {
-        "id": "5",
-        "fingerprint": "7059807ac16d2758",
-        "line": 11,
-        "column": 8,
-        "mutator": "MethodExpression",
-        "replacement": "segment.endsWith(\".\")",
-        "source_line": ")",
-        "status": "Killed",
-        "baseline_status": null,
-        "baseline_class": "not_compared",
-        "adjudication": null
-      },
-      {
-        "id": "3",
-        "fingerprint": "d9313db9f54f3415",
+        "id": "4",
+        "fingerprint": "375956726b2be70a",
         "line": 9,
-        "column": 13,
-        "mutator": "StringLiteral",
-        "replacement": "\"\"",
+        "column": 10,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
         "source_line": ".map((segment) =>",
         "status": "Killed",
         "baseline_status": null,
@@ -116,12 +151,12 @@
         "adjudication": null
       },
       {
-        "id": "4",
-        "fingerprint": "5a37f0d89f576bb6",
+        "id": "6",
+        "fingerprint": "bd4e704cb421087a",
         "line": 10,
-        "column": 11,
-        "mutator": "ArrowFunction",
-        "replacement": "() => undefined",
+        "column": 26,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
         "source_line": "segment.startsWith(\".\") ? `${DOT_PREFIX}${segment.slice(1)}` : segment,",
         "status": "Killed",
         "baseline_status": null,
@@ -129,26 +164,13 @@
         "adjudication": null
       },
       {
-        "id": "6",
-        "fingerprint": "0359377943406aa2",
-        "line": 11,
-        "column": 27,
-        "mutator": "StringLiteral",
-        "replacement": "\"\"",
-        "source_line": ")",
-        "status": "Killed",
-        "baseline_status": null,
-        "baseline_class": "not_compared",
-        "adjudication": null
-      },
-      {
         "id": "7",
-        "fingerprint": "c22f35a1fe9ff276",
-        "line": 11,
-        "column": 34,
+        "fingerprint": "c069293ab32ec936",
+        "line": 10,
+        "column": 33,
         "mutator": "StringLiteral",
         "replacement": "``",
-        "source_line": ")",
+        "source_line": "segment.startsWith(\".\") ? `${DOT_PREFIX}${segment.slice(1)}` : segment,",
         "status": "Killed",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -156,12 +178,12 @@
       },
       {
         "id": "8",
-        "fingerprint": "3a85731a506ce045",
-        "line": 11,
-        "column": 50,
+        "fingerprint": "5b3080584d5c1d23",
+        "line": 10,
+        "column": 49,
         "mutator": "MethodExpression",
         "replacement": "segment",
-        "source_line": ")",
+        "source_line": "segment.startsWith(\".\") ? `${DOT_PREFIX}${segment.slice(1)}` : segment,",
         "status": "Survived",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -173,29 +195,25 @@
       },
       {
         "id": "9",
-        "fingerprint": "33f7705a05f6d856",
-        "line": 13,
-        "column": 12,
+        "fingerprint": "09c81ad22dfa3258",
+        "line": 12,
+        "column": 11,
         "mutator": "StringLiteral",
         "replacement": "\"\"",
-        "source_line": "}",
+        "source_line": ".join(\"/\");",
         "status": "Killed",
         "baseline_status": null,
         "baseline_class": "not_compared",
-        "adjudication": {
-          "status": "waived",
-          "reason": "prototype risk acceptance demo; not a real owner decision",
-          "owner": "prototype"
-        }
+        "adjudication": null
       },
       {
         "id": "10",
-        "fingerprint": "4c572af7d8baf7a0",
-        "line": 21,
-        "column": 66,
+        "fingerprint": "8ca7a2a2918bf4d1",
+        "line": 20,
+        "column": 65,
         "mutator": "BlockStatement",
         "replacement": "{}",
-        "source_line": "return matchesGlob(dotSafe(path), dotSafe(pattern));",
+        "source_line": "export function isMatch(path: string, pattern: string): boolean {",
         "status": "Killed",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -203,11 +221,24 @@
       },
       {
         "id": "11",
-        "fingerprint": "091b9e699269e30e",
-        "line": 25,
-        "column": 72,
+        "fingerprint": "8152300eea925247",
+        "line": 24,
+        "column": 71,
         "mutator": "BlockStatement",
         "replacement": "{}",
+        "source_line": "export function matchesAny(path: string, patterns: string[]): boolean {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "12",
+        "fingerprint": "d9825abfb7ffb69b",
+        "line": 25,
+        "column": 10,
+        "mutator": "MethodExpression",
+        "replacement": "patterns.every(pattern => isMatch(path, pattern))",
         "source_line": "return patterns.some((pattern) => isMatch(path, pattern));",
         "status": "Killed",
         "baseline_status": null,
@@ -215,26 +246,13 @@
         "adjudication": null
       },
       {
-        "id": "13",
-        "fingerprint": "8012f17a75c17711",
-        "line": 26,
-        "column": 25,
-        "mutator": "ArrowFunction",
-        "replacement": "() => undefined",
-        "source_line": "}",
-        "status": "Killed",
-        "baseline_status": null,
-        "baseline_class": "not_compared",
-        "adjudication": null
-      },
-      {
         "id": "14",
-        "fingerprint": "10bdce0e44baffe0",
-        "line": 29,
-        "column": 57,
+        "fingerprint": "9c9a8d89dd803d88",
+        "line": 28,
+        "column": 56,
         "mutator": "BlockStatement",
         "replacement": "{}",
-        "source_line": "matchesGlob(\"__vouch_probe__\", dotSafe(pattern));",
+        "source_line": "export function validatePattern(pattern: string): void {",
         "status": "Survived",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -246,12 +264,12 @@
       },
       {
         "id": "16",
-        "fingerprint": "33f7705a05f6d856",
-        "line": 30,
-        "column": 16,
+        "fingerprint": "2a8333b8e8eb17a7",
+        "line": 29,
+        "column": 15,
         "mutator": "StringLiteral",
         "replacement": "\"\"",
-        "source_line": "}",
+        "source_line": "matchesGlob(\"__vouch_probe__\", dotSafe(pattern));",
         "status": "Survived",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -262,13 +280,13 @@
         }
       },
       {
-        "id": "12",
-        "fingerprint": "7726ed18ec4d8e1d",
-        "line": 26,
-        "column": 11,
-        "mutator": "MethodExpression",
-        "replacement": "patterns.every(pattern => isMatch(path, pattern))",
-        "source_line": "}",
+        "id": "13",
+        "fingerprint": "e05dff97040babbb",
+        "line": 25,
+        "column": 24,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "source_line": "return patterns.some((pattern) => isMatch(path, pattern));",
         "status": "Killed",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -276,12 +294,12 @@
       },
       {
         "id": "0",
-        "fingerprint": "93416b34216df6b4",
-        "line": 4,
-        "column": 21,
+        "fingerprint": "9e57227d4a296e05",
+        "line": 3,
+        "column": 20,
         "mutator": "StringLiteral",
         "replacement": "\"\"",
-        "source_line": "",
+        "source_line": "const DOT_PREFIX = \"__vouch_dot__\";",
         "status": "Survived",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -302,22 +320,22 @@
   "adjudication": {
     "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
     "decisions": {
-      "3a85731a506ce045": {
+      "5b3080584d5c1d23@10": {
         "status": "waived",
         "reason": "prototype risk acceptance demo; not a real owner decision",
         "owner": "prototype"
       },
-      "33f7705a05f6d856": {
+      "2a8333b8e8eb17a7@29": {
         "status": "waived",
         "reason": "prototype risk acceptance demo; not a real owner decision",
         "owner": "prototype"
       },
-      "10bdce0e44baffe0": {
+      "9c9a8d89dd803d88@28": {
         "status": "waived",
         "reason": "prototype risk acceptance demo; not a real owner decision",
         "owner": "prototype"
       },
-      "93416b34216df6b4": {
+      "9e57227d4a296e05@3": {
         "status": "waived",
         "reason": "prototype risk acceptance demo; not a real owner decision",
         "owner": "prototype"
@@ -336,7 +354,7 @@
     "details": {
       "source": "src/core/glob.ts",
       "base": "5736be9",
-      "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+      "commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
       "changed_ranges": [
         [
           1,

@@ -6,6 +6,9 @@
     "tests/args.test.ts"
   ],
   "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
   "coverageAnalysis": "perTest",
   "vitest": {
     "configFile": "vitest.config.ts"
@@ -14,7 +17,7 @@
     "json"
   ],
   "jsonReporter": {
-    "fileName": "/tmp/opencode/vouch-mutation/bench/code-mutation/diff-reports/2026-12-05T17-27-36-498Z/stryker-report.json"
+    "fileName": "/tmp/opencode/diff-fixed/args/stryker-report.json"
   },
   "timeoutMS": 30000,
   "concurrency": 4,

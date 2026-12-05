@@ -1,9 +1,10 @@
 # Mutation evidence — changed lines
 
 - Base: `eb0b03f`
-- Head: `def04f0d646770c5f47a2081e9c5825f7c65c5c1`
+- Head: `79f13167a33277d944e1aa776df2b9b5f1e21315`
 - Source: `src/core/args.ts`
 - Tests: `tests/args.test.ts`
+- Selection: manual; executed 1 file(s), covering 1; 0/13 tests did not cover a mutant
 - Changed ranges: `1-357`
 - Runner: Vitest, per-test coverage
 - Tool: StrykerJS 10.1.1
@@ -15,113 +16,113 @@ Totals: 374 mutants, 273 killed, 80 survived, 15 no coverage, 6 timeout, 0 error
 
 ## Survivors
 
-- line 43:36 — ArrayDeclaration → `["Stryker was here"]` — **unresolved** — fingerprint `003fae265815227d`
-- line 50:36 — ConditionalExpression → `true` — **unresolved** — fingerprint `05f13d6edfc7fe47`
-- line 50:46 — StringLiteral → `""` — **unresolved** — fingerprint `5e0382c55bb77fd3`
-- line 58:11 — ConditionalExpression → `true` — **unresolved** — fingerprint `05f13d6edfc7fe47`
-- line 76:20 — OptionalChaining → `current.commands.find` — **unresolved** — fingerprint `494c86c9b23f51f0`
-- line 78:56 — ArrayDeclaration → `["Stryker was here"]` — **unresolved** — fingerprint `d0cf73e3e28fbce0`
-- line 89:10 — ConditionalExpression → `false` — **unresolved** — fingerprint `5ce847a3a33b628b`
-- line 89:10 — MethodExpression → `name.endsWith("-")` — **unresolved** — fingerprint `fede3eab3015b8c5`
-- line 90:20 — OptionalChaining → `current.commands.find` — **unresolved** — fingerprint `494c86c9b23f51f0`
-- line 90:56 — ConditionalExpression → `true` — **unresolved** — fingerprint `91de0b6432318718`
-- line 90:56 — EqualityOperator → `command.name !== name` — **unresolved** — fingerprint `ee6fe2c6995c29b3`
-- line 91:10 — ConditionalExpression → `false` — **unresolved** — fingerprint `91fb5f596d8b7cf0`
-- line 106:15 — BooleanLiteral → `true` — **unresolved** — fingerprint `d95ef3448d7b0c38`
-- line 107:18 — BooleanLiteral → `true` — **unresolved** — fingerprint `c412eb556634c122`
-- line 111:10 — ConditionalExpression → `false` — **unresolved** — fingerprint `3c8839572cc85e18`
-- line 111:20 — StringLiteral → `""` — **unresolved** — fingerprint `22ab3b0bfe48c6d9`
-- line 111:26 — BlockStatement → `{}` — **unresolved** — fingerprint `c7ac106a3e430c51`
-- line 112:21 — MethodExpression → `argv` — **unresolved** — fingerprint `4a24fda5ae67ff2e`
-- line 125:12 — ConditionalExpression → `false` — **unresolved** — fingerprint `9bdd30227e09c3d0`
-- line 162:32 — ConditionalExpression → `true` — **unresolved** — fingerprint `4ca5bd1cea4ed1b2`
-- line 162:32 — EqualityOperator → `current.commands.length >= 0` — **unresolved** — fingerprint `d616a694493239b3`
-- line 199:6 — MethodExpression → `specs` — **unresolved** — fingerprint `d5e5631fd5993c08`
-- line 209:41 — ArithmeticOperator → `index - 1` — **unresolved** — fingerprint `05595b06411bcf06`
-- line 225:21 — MethodExpression → `token` — **unresolved** — fingerprint `e16fc570b74e222c`
-- line 227:12 — ConditionalExpression → `false` — **unresolved** — fingerprint `3a54d6a7178031fa`
-- line 255:12 — AssignmentOperator → `consumed -= 1` — **unresolved** — fingerprint `0e61f15c09687388`
-- line 270:9 — ConditionalExpression → `false` — **unresolved** — fingerprint `8383b738ed03f596`
-- line 270:9 — ConditionalExpression → `true` — **unresolved** — fingerprint `91fb32095f2eb69d`
-- line 270:9 — EqualityOperator → `inline !== undefined` — **unresolved** — fingerprint `c8091ac0321df26b`
-- line 276:10 — ConditionalExpression → `true` — **unresolved** — fingerprint `12e5f4cbd3d8ff73`
-- line 287:10 — StringLiteral → ```` — **unresolved** — fingerprint `2da792d138b187aa`
-- line 288:8 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `82a4380bbb8be24a`
-- line 292:69 — BlockStatement → `{}` — **unresolved** — fingerprint `0e3cc26bc5260478`
-- line 293:29 — Regex → `/\s/` — **unresolved** — fingerprint `55a928b8d2173cd1`
-- line 293:29 — Regex → `/\S+/` — **unresolved** — fingerprint `036dc078dd3df97b`
-- line 295:15 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `553ebc748a1965b0`
-- line 294:28 — ArrayDeclaration → `["Stryker was here"]` — **unresolved** — fingerprint `29225b6739b9a10f`
-- line 296:30 — BlockStatement → `{}` — **unresolved** — fingerprint `332d2e5354b82532`
-- line 297:10 — ConditionalExpression → `true` — **unresolved** — fingerprint `48b34be75edd43b4`
-- line 297:10 — ConditionalExpression → `false` — **unresolved** — fingerprint `187ad1ff9528d889`
-- line 297:10 — EqualityOperator → `line.length !== 0` — **unresolved** — fingerprint `d0a92834cd26a27a`
-- line 297:29 — BlockStatement → `{}` — **unresolved** — fingerprint `6f16295eff40ef76`
-- line 299:17 — ConditionalExpression → `true` — **unresolved** — fingerprint `90295792ac2d9f9a`
-- line 299:17 — ConditionalExpression → `false` — **unresolved** — fingerprint `d7f1d5fb5ca7493f`
-- line 299:17 — EqualityOperator → `line.length + 1 + word.length < width` — **unresolved** — fingerprint `3f685b7d10e5bd15`
-- line 299:17 — EqualityOperator → `line.length + 1 + word.length > width` — **unresolved** — fingerprint `f568398740bbdbae`
-- line 299:17 — ArithmeticOperator → `line.length + 1 - word.length` — **unresolved** — fingerprint `71da0246a67359fc`
-- line 299:57 — BlockStatement → `{}` — **unresolved** — fingerprint `4858c5f251259309`
-- line 299:17 — ArithmeticOperator → `line.length - 1` — **unresolved** — fingerprint `e3dc0d8657afc012`
-- line 306:8 — ConditionalExpression → `true` — **unresolved** — fingerprint `499e69463c64561f`
-- line 300:16 — StringLiteral → ```` — **unresolved** — fingerprint `e4ef6a9960b493ac`
-- line 306:8 — ConditionalExpression → `false` — **unresolved** — fingerprint `6509820e94c85659`
-- line 306:8 — EqualityOperator → `line.length >= 0` — **unresolved** — fingerprint `952da5d7671671e1`
-- line 306:8 — EqualityOperator → `line.length <= 0` — **unresolved** — fingerprint `3bb3104202458784`
-- line 306:25 — CallExpression → `;` — **unresolved** — fingerprint `db06714cabd84e26`
-- line 307:22 — StringLiteral → ```` — **unresolved** — fingerprint `c307d79a7948d534`
-- line 319:10 — ConditionalExpression → `true` — **unresolved** — fingerprint `9bd2c4972dc197dc`
-- line 319:10 — ConditionalExpression → `false` — **unresolved** — fingerprint `89104a111df1bf60`
-- line 319:75 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `1b8e2f934a393135`
-- line 323:8 — ConditionalExpression → `true` — **unresolved** — fingerprint `245494418bcba0fd`
-- line 323:8 — ConditionalExpression → `false` — **unresolved** — fingerprint `bfa1ee056b041d91`
-- line 323:16 — BlockStatement → `{}` — **unresolved** — fingerprint `1ae9822f28a4cb02`
-- line 325:14 — StringLiteral → `""` — **unresolved** — fingerprint `2eb59fe25b91b194`
-- line 326:21 — StringLiteral → `""` — **unresolved** — fingerprint `f4f49f6b66b965a2`
-- line 332:52 — StringLiteral → `""` — **unresolved** — fingerprint `c574981853b55be2`
-- line 334:48 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `ca290ce37e2a9f46`
-- line 334:24 — MethodExpression → `Math.min(...options.map(option => option.flag.length))` — **unresolved** — fingerprint `40e3bacc194bb611`
-- line 337:54 — StringLiteral → `""` — **unresolved** — fingerprint `f4f49f6b66b965a2`
-- line 341:48 — StringLiteral → `""` — **unresolved** — fingerprint `c574981853b55be2`
-- line 343:28 — ConditionalExpression → `true` — **unresolved** — fingerprint `f13e4494f40fce9c`
-- line 343:28 — EqualityOperator → `command.commands.length >= 0` — **unresolved** — fingerprint `faac0b58d27765de`
-- line 344:24 — MethodExpression → `Math.min(...command.commands.map(child => child.name.length))` — **unresolved** — fingerprint `0d61fd7eed4ac219`
-- line 345:32 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `1f668e0481963022`
-- line 348:23 — StringLiteral → ```` — **unresolved** — fingerprint `8b4d1e19d7977044`
-- line 349:55 — StringLiteral → `""` — **unresolved** — fingerprint `f4f49f6b66b965a2`
-- line 352:8 — StringLiteral → ```` — **unresolved** — fingerprint `a3df0d68ba9aa202`
-- line 352:11 — StringLiteral → ```` — **unresolved** — fingerprint `a3df0d68ba9aa202`
-- line 352:16 — StringLiteral → `""` — **unresolved** — fingerprint `ef43db25cb893c18`
-- line 354:52 — StringLiteral → `""` — **unresolved** — fingerprint `5e0382c55bb77fd3`
-- line 357:25 — StringLiteral → `""` — **unresolved** — fingerprint `5e0382c55bb77fd3`
+- line 42:35 — ArrayDeclaration → `["Stryker was here"]` — **unresolved** — fingerprint `9af426b63ed28779`
+- line 49:35 — ConditionalExpression → `true` — **unresolved** — fingerprint `a22b2fb4dd5a0f2e`
+- line 49:45 — StringLiteral → `""` — **unresolved** — fingerprint `85083fd8c2e1a65b`
+- line 57:10 — ConditionalExpression → `true` — **unresolved** — fingerprint `c11b52ebed2d3010`
+- line 75:19 — OptionalChaining → `current.commands.find` — **unresolved** — fingerprint `dff1cd42b3bce545`
+- line 77:55 — ArrayDeclaration → `["Stryker was here"]` — **unresolved** — fingerprint `782a2c77ef8f9837`
+- line 88:9 — ConditionalExpression → `false` — **unresolved** — fingerprint `6b5b29bff22dad04`
+- line 88:9 — MethodExpression → `name.endsWith("-")` — **unresolved** — fingerprint `068202bffc4daf13`
+- line 89:19 — OptionalChaining → `current.commands.find` — **unresolved** — fingerprint `dff1cd42b3bce545`
+- line 89:55 — ConditionalExpression → `true` — **unresolved** — fingerprint `3dc82a6d78beb9be`
+- line 89:55 — EqualityOperator → `command.name !== name` — **unresolved** — fingerprint `e664db0146751328`
+- line 90:9 — ConditionalExpression → `false` — **unresolved** — fingerprint `14be5206f88af97e`
+- line 105:14 — BooleanLiteral → `true` — **unresolved** — fingerprint `d6949e90552528b2`
+- line 106:17 — BooleanLiteral → `true` — **unresolved** — fingerprint `d95ef3448d7b0c38`
+- line 110:9 — ConditionalExpression → `false` — **unresolved** — fingerprint `6918a98bca56ecbf`
+- line 110:19 — StringLiteral → `""` — **unresolved** — fingerprint `66ae649c6ea5de08`
+- line 110:25 — BlockStatement → `{}` — **unresolved** — fingerprint `ea5e67b14fd62814`
+- line 111:20 — MethodExpression → `argv` — **unresolved** — fingerprint `005c9616c6b6c162`
+- line 124:11 — ConditionalExpression → `false` — **unresolved** — fingerprint `433dfbfa5b2f372d`
+- line 161:31 — ConditionalExpression → `true` — **unresolved** — fingerprint `8ba49f1906f9ca10`
+- line 161:31 — EqualityOperator → `current.commands.length >= 0` — **unresolved** — fingerprint `c07078d0859a98a2`
+- line 198:5 — MethodExpression → `specs` — **unresolved** — fingerprint `60a21de59d0b453e`
+- line 208:40 — ArithmeticOperator → `index - 1` — **unresolved** — fingerprint `84e7bc30bc020492`
+- line 224:20 — MethodExpression → `token` — **unresolved** — fingerprint `13325e1599ba940d`
+- line 226:11 — ConditionalExpression → `false` — **unresolved** — fingerprint `d3d0c09a90be1775`
+- line 254:11 — AssignmentOperator → `consumed -= 1` — **unresolved** — fingerprint `955c044384f46bc4`
+- line 269:8 — ConditionalExpression → `false` — **unresolved** — fingerprint `26952868abeed98c`
+- line 269:8 — ConditionalExpression → `true` — **unresolved** — fingerprint `4fc2f1114187e65f`
+- line 269:8 — EqualityOperator → `inline !== undefined` — **unresolved** — fingerprint `250e9ccd0c919490`
+- line 275:9 — ConditionalExpression → `true` — **unresolved** — fingerprint `bd665b064e1b8b7c`
+- line 286:9 — StringLiteral → ```` — **unresolved** — fingerprint `8fa403ec0a029438`
+- line 287:7 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `4cf8061afc2f047a`
+- line 291:68 — BlockStatement → `{}` — **unresolved** — fingerprint `f33c26678643a2f0`
+- line 292:28 — Regex → `/\s/` — **unresolved** — fingerprint `8d8ac67f99da17e6`
+- line 292:28 — Regex → `/\S+/` — **unresolved** — fingerprint `ca244345e18e78a7`
+- line 293:27 — ArrayDeclaration → `["Stryker was here"]` — **unresolved** — fingerprint `ea935e3477a84896`
+- line 294:14 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `8f2683a7bd2a70d1`
+- line 295:29 — BlockStatement → `{}` — **unresolved** — fingerprint `1dafac2772f37f9d`
+- line 296:9 — ConditionalExpression → `true` — **unresolved** — fingerprint `829c49628cfd0f66`
+- line 296:9 — ConditionalExpression → `false` — **unresolved** — fingerprint `c9c0552186718267`
+- line 296:9 — EqualityOperator → `line.length !== 0` — **unresolved** — fingerprint `6ce1fb4f42905d79`
+- line 296:28 — BlockStatement → `{}` — **unresolved** — fingerprint `332d2e5354b82532`
+- line 298:16 — ConditionalExpression → `true` — **unresolved** — fingerprint `4fc4d0cd86df874b`
+- line 298:16 — ConditionalExpression → `false` — **unresolved** — fingerprint `bb6f48f4517ce9b9`
+- line 298:16 — EqualityOperator → `line.length + 1 + word.length < width` — **unresolved** — fingerprint `d358132056a42580`
+- line 298:16 — ArithmeticOperator → `line.length + 1 - word.length` — **unresolved** — fingerprint `fdfd74766fc9c613`
+- line 298:16 — EqualityOperator → `line.length + 1 + word.length > width` — **unresolved** — fingerprint `54d96423a0bdbf43`
+- line 298:16 — ArithmeticOperator → `line.length - 1` — **unresolved** — fingerprint `721915707b4118cd`
+- line 298:56 — BlockStatement → `{}` — **unresolved** — fingerprint `0c3d6f5eb87c4504`
+- line 299:15 — StringLiteral → ```` — **unresolved** — fingerprint `0119b0bcdf844934`
+- line 305:7 — ConditionalExpression → `true` — **unresolved** — fingerprint `21a85cc0adc7a739`
+- line 305:7 — ConditionalExpression → `false` — **unresolved** — fingerprint `3c10af2904c0e7f0`
+- line 305:7 — EqualityOperator → `line.length >= 0` — **unresolved** — fingerprint `985ed833cb4ff6ba`
+- line 305:7 — EqualityOperator → `line.length <= 0` — **unresolved** — fingerprint `a3c991efe3aee5bd`
+- line 305:24 — CallExpression → `;` — **unresolved** — fingerprint `1b57126ecb03e173`
+- line 306:21 — StringLiteral → ```` — **unresolved** — fingerprint `024d84b0e84e40d4`
+- line 318:9 — ConditionalExpression → `true` — **unresolved** — fingerprint `d9e4801edaa2c129`
+- line 318:9 — ConditionalExpression → `false` — **unresolved** — fingerprint `ceeff32c8384bff7`
+- line 318:74 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `812e461c2861a2c2`
+- line 322:7 — ConditionalExpression → `true` — **unresolved** — fingerprint `373f8c3c41974b86`
+- line 322:7 — ConditionalExpression → `false` — **unresolved** — fingerprint `7d4f680813d9c2e5`
+- line 322:15 — BlockStatement → `{}` — **unresolved** — fingerprint `dc7fbe912eac4887`
+- line 324:13 — StringLiteral → `""` — **unresolved** — fingerprint `ad4d8bbf8cc49295`
+- line 325:20 — StringLiteral → `""` — **unresolved** — fingerprint `2eb59fe25b91b194`
+- line 331:51 — StringLiteral → `""` — **unresolved** — fingerprint `4ab3b132322ef3bd`
+- line 333:23 — MethodExpression → `Math.min(...options.map(option => option.flag.length))` — **unresolved** — fingerprint `ee8e67e06a37c251`
+- line 333:47 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `95d7a64a117ee486`
+- line 336:53 — StringLiteral → `""` — **unresolved** — fingerprint `df547e954d9af6cb`
+- line 340:47 — StringLiteral → `""` — **unresolved** — fingerprint `52023647221bdb28`
+- line 342:27 — ConditionalExpression → `true` — **unresolved** — fingerprint `4381118bdc77f34b`
+- line 342:27 — EqualityOperator → `command.commands.length >= 0` — **unresolved** — fingerprint `fb80afcddbd0e038`
+- line 343:23 — MethodExpression → `Math.min(...command.commands.map(child => child.name.length))` — **unresolved** — fingerprint `6a0a867dfc76e589`
+- line 344:31 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `03739a9609617435`
+- line 347:22 — StringLiteral → ```` — **unresolved** — fingerprint `a1d63d069b88cf37`
+- line 348:54 — StringLiteral → `""` — **unresolved** — fingerprint `f8e5ad03bf46978a`
+- line 351:7 — StringLiteral → ```` — **unresolved** — fingerprint `87d1c26cff0a2beb`
+- line 351:10 — StringLiteral → ```` — **unresolved** — fingerprint `87d1c26cff0a2beb`
+- line 351:15 — StringLiteral → `""` — **unresolved** — fingerprint `85003dc099624a75`
+- line 353:51 — StringLiteral → `""` — **unresolved** — fingerprint `00ee31c11ead3c40`
+- line 356:24 — StringLiteral → `""` — **unresolved** — fingerprint `fae546d9f6230e28`
 
 ## No coverage
 
-- line 91:18 — BlockStatement — **unresolved** — fingerprint `3478546875c6fe97`
-- line 92:27 — StringLiteral — **unresolved** — fingerprint `c307d79a7948d534`
-- line 125:33 — BlockStatement — **unresolved** — fingerprint `c5711ce7b300150f`
-- line 126:29 — StringLiteral — **unresolved** — fingerprint `c307d79a7948d534`
-- line 227:30 — BlockStatement — **unresolved** — fingerprint `1b2fa01d638f2ba5`
-- line 228:29 — StringLiteral — **unresolved** — fingerprint `c307d79a7948d534`
-- line 270:57 — ConditionalExpression — **unresolved** — fingerprint `91fb32095f2eb69d`
-- line 270:57 — EqualityOperator — **unresolved** — fingerprint `dc07b310b42c55dd`
-- line 270:67 — StringLiteral — **unresolved** — fingerprint `3e2f9c7fb096f4f0`
-- line 301:13 — BlockStatement — **unresolved** — fingerprint `d43d5c861f917a7f`
-- line 302:8 — CallExpression — **unresolved** — fingerprint `174be0da1a32ab2f`
-- line 319:30 — ConditionalExpression — **unresolved** — fingerprint `9bd2c4972dc197dc`
-- line 319:30 — EqualityOperator — **unresolved** — fingerprint `68d53f557bb1f977`
-- line 319:30 — EqualityOperator — **unresolved** — fingerprint `f209c738e17b9b5d`
-- line 319:60 — StringLiteral — **unresolved** — fingerprint `a12a4a63f2684454`
+- line 90:17 — BlockStatement — **unresolved** — fingerprint `bc3344899d37ce08`
+- line 91:26 — StringLiteral — **unresolved** — fingerprint `3833943e4e684a2a`
+- line 124:32 — BlockStatement — **unresolved** — fingerprint `0a09ef6ef8d462ff`
+- line 125:28 — StringLiteral — **unresolved** — fingerprint `648065210a1e5e48`
+- line 226:29 — BlockStatement — **unresolved** — fingerprint `da3850cfcecfbd6a`
+- line 227:28 — StringLiteral — **unresolved** — fingerprint `ff809e0a71cf62f1`
+- line 269:56 — ConditionalExpression — **unresolved** — fingerprint `4fc2f1114187e65f`
+- line 269:56 — EqualityOperator — **unresolved** — fingerprint `e784ca53c78dbe27`
+- line 269:66 — StringLiteral — **unresolved** — fingerprint `f3e2ad60a00a80bb`
+- line 300:12 — BlockStatement — **unresolved** — fingerprint `ef5ba3e51b2313bf`
+- line 301:7 — CallExpression — **unresolved** — fingerprint `c8baeefbf2a7b41d`
+- line 318:29 — ConditionalExpression — **unresolved** — fingerprint `d9e4801edaa2c129`
+- line 318:29 — EqualityOperator — **unresolved** — fingerprint `67fe118fa4aa4489`
+- line 318:29 — EqualityOperator — **unresolved** — fingerprint `596f7120a44f7c24`
+- line 318:59 — StringLiteral — **unresolved** — fingerprint `b3f8f859175b51d7`
 
 ## Timeouts
 
-- line 129:8 — AssignmentOperator — **unresolved** — fingerprint `6ce463480a5b97d4`
-- line 158:63 — BlockStatement — **unresolved** — fingerprint `76cbf00322c9984d`
-- line 206:47 — AssignmentOperator — **unresolved** — fingerprint `7bb32c792eabf69e`
-- line 252:81 — BlockStatement — **unresolved** — fingerprint `5b46fe13be16c456`
-- line 254:12 — AssignmentOperator — **unresolved** — fingerprint `24e668d179e94650`
-- line 276:32 — AssignmentOperator — **unresolved** — fingerprint `4e0b6e68388517ad`
+- line 128:7 — AssignmentOperator — **unresolved** — fingerprint `f066be6a3d69e065`
+- line 157:62 — BlockStatement — **unresolved** — fingerprint `8b3269e643ee3004`
+- line 205:46 — AssignmentOperator — **unresolved** — fingerprint `f014ab741df206a0`
+- line 251:80 — BlockStatement — **unresolved** — fingerprint `03ed83f902c18162`
+- line 253:11 — AssignmentOperator — **unresolved** — fingerprint `f066be6a3d69e065`
+- line 275:31 — AssignmentOperator — **unresolved** — fingerprint `5465ba5ac743e741`
 
 ## Adjudication
 

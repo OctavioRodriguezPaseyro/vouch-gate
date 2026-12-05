@@ -1,6 +1,6 @@
 # Diff-scoped prototype snapshot — 2026-12-05
 
-Adapter commit: `def04f0`. All runs used a clean worktree. Each subdirectory contains the raw Stryker report, the exact config, `mutation-evidence.json`, and `manifest.json` with SHA-256 hashes for the diff, config, report, evidence, and adjudications.
+Adapter commit: `79f1316` (after the 1-based location fix in `befbccd`). All runs used a clean worktree. Each subdirectory contains the raw Stryker report, the exact config, `mutation-evidence.json`, and `manifest.json` with SHA-256 hashes for the diff, config, report, evidence, and adjudications. This snapshot was regenerated after the 1-based location fix; earlier line/fingerprint labels were one line late.
 
 | Diff                           | Base      | Mutants | Killed | Survived | No coverage | Timeouts | Verdict                     | Time |
 | ------------------------------ | --------- | ------: | -----: | -------: | ----------: | -------: | --------------------------- | ---: |

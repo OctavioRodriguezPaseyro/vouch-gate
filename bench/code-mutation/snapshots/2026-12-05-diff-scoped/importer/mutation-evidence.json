@@ -1,14 +1,16 @@
 {
   "schema_version": "0.2",
-  "generated_at": "2026-12-05T17:27:19.935Z",
+  "generated_at": "2026-12-05T18:21:38.675Z",
   "tool": "stryker",
   "tool_version": "10.1.1",
   "runner": "vitest",
   "coverage_analysis": "perTest",
-  "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+  "commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
   "base": "84f4d14",
   "source": "src/claims/importer.ts",
   "tests": "tests/importer.test.ts",
+  "adapter_commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
+  "adapter_worktree_dirty": false,
   "worktree_dirty": false,
   "changed_ranges": [
     [
@@ -30,6 +32,9 @@
       "tests/importer.test.ts"
     ],
     "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
     "coverageAnalysis": "perTest",
     "vitest": {
       "configFile": "vitest.config.ts"
@@ -38,7 +43,7 @@
       "json"
     ],
     "jsonReporter": {
-      "fileName": "/tmp/opencode/vouch-mutation/bench/code-mutation/diff-reports/2026-12-05T17-27-19-935Z/stryker-report.json"
+      "fileName": "/tmp/opencode/diff-fixed/importer/stryker-report.json"
     },
     "timeoutMS": 30000,
     "concurrency": 4,
@@ -54,8 +59,25 @@
       ".stryker-tmp"
     ]
   },
-  "duration_ms": 4963,
+  "duration_ms": 4574,
   "verdict": "pass",
+  "selection": {
+    "mode": "manual",
+    "requested_test_files": [
+      "tests/importer.test.ts"
+    ],
+    "executed_test_files": [
+      "tests/importer.test.ts"
+    ],
+    "covered_test_files": [
+      "tests/importer.test.ts"
+    ],
+    "total_tests": 5,
+    "selected_tests": 1,
+    "unnecessary_tests": 4,
+    "mutants_with_coverage": 2,
+    "mutants_without_coverage": 0
+  },
   "mutation_execution": {
     "status": "complete",
     "totals": {
@@ -70,12 +92,12 @@
     "mutants": [
       {
         "id": "0",
-        "fingerprint": "9bc12477febc967c",
-        "line": 217,
-        "column": 11,
+        "fingerprint": "c977e39a8007317a",
+        "line": 216,
+        "column": 10,
         "mutator": "ArithmeticOperator",
         "replacement": "header - stringifyYaml({\n  version: 1,\n  claims\n})",
-        "source_line": "}",
+        "source_line": "return header + stringifyYaml({ version: 1, claims });",
         "status": "Killed",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -83,12 +105,12 @@
       },
       {
         "id": "1",
-        "fingerprint": "503051e59affdb4c",
-        "line": 217,
-        "column": 34,
+        "fingerprint": "7f5b0dddb68b67c9",
+        "line": 216,
+        "column": 33,
         "mutator": "ObjectLiteral",
         "replacement": "{}",
-        "source_line": "}",
+        "source_line": "return header + stringifyYaml({ version: 1, claims });",
         "status": "Killed",
         "baseline_status": null,
         "baseline_class": "not_compared",
@@ -118,7 +140,7 @@
     "details": {
       "source": "src/claims/importer.ts",
       "base": "84f4d14",
-      "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+      "commit": "79f13167a33277d944e1aa776df2b9b5f1e21315",
       "changed_ranges": [
         [
           6,
