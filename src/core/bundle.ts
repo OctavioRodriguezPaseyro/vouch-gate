@@ -9,7 +9,7 @@ import {
 } from "../schema/index.js";
 import { VouchError } from "./errors.js";
 import { hashObject, sha256File } from "./hash.js";
-import { formatZodIssues } from "./yaml.js";
+import { formatSchemaIssues } from "./yaml.js";
 
 export interface BuildBundleInput {
   commit: string;
@@ -107,7 +107,7 @@ export function readBundle(path: string): LoadedBundle {
     throw new VouchError(
       "Evidence bundle does not match schema v1.",
       2,
-      formatZodIssues(parsed.error),
+      formatSchemaIssues(parsed.error),
     );
   }
 

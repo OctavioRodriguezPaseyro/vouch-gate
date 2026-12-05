@@ -5,7 +5,7 @@ import { loadConfig, type ConfigOptions } from "../core/config.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { renderReview } from "../core/review.js";
 import { VouchError } from "../core/errors.js";
-import { formatZodIssues } from "../core/yaml.js";
+import { formatSchemaIssues } from "../core/yaml.js";
 import { GateResultSchema, type GateResult } from "../schema/index.js";
 
 export interface ReviewOptions extends ConfigOptions {
@@ -73,7 +73,7 @@ function parseGateResult(text: string): GateResult {
     throw new VouchError(
       "Gate result does not match schema v1.",
       2,
-      formatZodIssues(parsed.error),
+      formatSchemaIssues(parsed.error),
     );
   }
   return parsed.data;

@@ -6,15 +6,14 @@
 
 These are shipped with `vouch-gate`. The target is to remove all of them.
 
-| Dependency  | Current use                       | Removal path                                                     | Status         |
-| ----------- | --------------------------------- | ---------------------------------------------------------------- | -------------- |
-| `picomatch` | Scope globs                       | Node `path.matchesGlob` plus a dotfile fallback                  | Planned        |
-| `zod`       | Schema validation                 | Hand-written validators for claims, change, policy, and evidence | Planned        |
-| `yaml`      | Config and evidence serialization | Internal subset parser or JSON-first migration                   | Hardest; later |
+| Dependency  | Current use                       | Removal path                                    | Status         |
+| ----------- | --------------------------------- | ----------------------------------------------- | -------------- |
+| `picomatch` | Scope globs                       | Node `path.matchesGlob` plus a dotfile fallback | Planned        |
+| `yaml`      | Config and evidence serialization | Internal subset parser or JSON-first migration  | Hardest; later |
 
 Until the table is empty, do not claim “zero dependencies.” Claim “zero-runtime-dependency target.”
 
-Removed: `picocolors` (replaced by `src/core/colors.ts`), `picomatch` (replaced by `src/core/glob.ts` on Node `path.matchesGlob`), and `commander` (replaced by the small parser in `src/core/args.ts`). `tsup` was removed from the development build in favor of `tsc`.
+Removed: `picocolors` (replaced by `src/core/colors.ts`), `picomatch` (replaced by `src/core/glob.ts` on Node `path.matchesGlob`), `commander` (replaced by the small parser in `src/core/args.ts`), and `zod` (replaced by the internal validators in `src/schema/validate.ts`). `tsup` was removed from the development build in favor of `tsc`.
 
 ## Development dependencies
 
@@ -28,6 +27,10 @@ Development tooling is not shipped to consumers, but it is still kept small and 
 | `tsx`        | Script runner for schema generation and local commands | Candidate for compiled scripts later                                       |
 
 `tsup` was removed because it is deprecated. `tsdown` was not adopted because it would replace one wrapper with another.
+
+## JSON Schemas
+
+The files in `schema/` are the frozen v1 wire contracts. They are checked in and reviewed like code. `npm run schema` validates that each file is a draft 2020-12 object schema; it does not regenerate them from a library. Runtime validation lives in `src/schema/validate.ts` and the per-format validators, so the package does not need a schema library at runtime.
 
 ## Rules
 

@@ -1,38 +1,267 @@
-import { z } from "zod";
-import { SeveritySchema } from "./claims.js";
+import type { Severity } from "./claims.js";
+import {
+  defineSchema,
+  expectArray,
+  expectBoolean,
+  expectEnum,
+  expectLiteral,
+  expectNumber,
+  expectRecord,
+  expectString,
+  INVALID,
+  optionalField,
+  optionalValue,
+  withDefault,
+  type Parser,
+} from "./validate.js";
 
-export const PolicySchema = z.object({
-  version: z.literal(1),
-  require: z
-    .object({
-      severities: z.array(SeveritySchema).default(["blocker"]),
-      human_owned_blockers: z.boolean().default(true),
-      calibration: z.boolean().default(true),
-    })
-    .prefault({}),
-  limits: z
-    .object({
-      max_files: z.number().int().min(1).default(20),
-      max_changed_lines: z.number().int().min(1).default(600),
-      max_bundle_age_hours: z.number().int().min(1).default(24),
-    })
-    .prefault({}),
-  claim_changes: z
-    .object({
-      allow_remove: z.boolean().default(false),
-      allow_downgrade: z.boolean().default(false),
-      allow_change_file: z.boolean().default(false),
-      // Not enforced: the CLI does not read GitHub labels. Kept optional so
-      // `vouch validate` can reject it explicitly instead of silently ignoring it.
-      require_label: z.string().min(1).optional(),
-    })
-    .prefault({}),
-  waivers: z
-    .object({
-      enabled: z.boolean().default(true),
-      max_days: z.number().int().min(1).default(7),
-      require_approver: z.boolean().default(true),
-    })
-    .prefault({}),
+const SEVERITIES = ["blocker", "high", "medium", "low"] as const;
+
+const parseSeverity: Parser<Severity> = (value, path, context) =>
+  expectEnum(value, path, context, SEVERITIES);
+
+const parseSeverityArray: Parser<Severity[]> = (value, path, context) =>
+  expectArray(value, path, context, parseSeverity);
+
+export interface PolicyRequire {
+  severities: Severity[];
+  human_owned_blockers: boolean;
+  calibration: boolean;
+}
+
+export interface PolicyLimits {
+  max_files: number;
+  max_changed_lines: number;
+  max_bundle_age_hours: number;
+}
+
+export interface PolicyClaimChanges {
+  allow_remove: boolean;
+  allow_downgrade: boolean;
+  allow_change_file: boolean;
+  require_label?: string;
+}
+
+export interface PolicyWaivers {
+  enabled: boolean;
+  max_days: number;
+  require_approver: boolean;
+}
+
+export interface Policy {
+  version: 1;
+  require: PolicyRequire;
+  limits: PolicyLimits;
+  claim_changes: PolicyClaimChanges;
+  waivers: PolicyWaivers;
+}
+
+export const PolicySchema = defineSchema<Policy>((value, path, context) => {
+  const record = expectRecord(value, path, context);
+  if (record === INVALID) return INVALID;
+
+  const version = expectLiteral(
+    record.version,
+    [...path, "version"],
+    context,
+    1,
+  );
+
+  const requireRecord = withDefault<Record<string, unknown>>(
+    record.require,
+    [...path, "require"],
+    context,
+    expectRecord,
+    () => ({}),
+  );
+  let requireSection: PolicyRequire | typeof INVALID = INVALID;
+  if (requireRecord !== INVALID) {
+    const severities = withDefault(
+      requireRecord.severities,
+      [...path, "require", "severities"],
+      context,
+      parseSeverityArray,
+      () => ["blocker"] as Severity[],
+    );
+    const humanOwned = withDefault(
+      requireRecord.human_owned_blockers,
+      [...path, "require", "human_owned_blockers"],
+      context,
+      expectBoolean,
+      true,
+    );
+    const calibration = withDefault(
+      requireRecord.calibration,
+      [...path, "require", "calibration"],
+      context,
+      expectBoolean,
+      true,
+    );
+    if (
+      severities !== INVALID &&
+      humanOwned !== INVALID &&
+      calibration !== INVALID
+    ) {
+      requireSection = {
+        severities,
+        human_owned_blockers: humanOwned,
+        calibration,
+      };
+    }
+  }
+
+  const limitsRecord = withDefault<Record<string, unknown>>(
+    record.limits,
+    [...path, "limits"],
+    context,
+    expectRecord,
+    () => ({}),
+  );
+  let limitsSection: PolicyLimits | typeof INVALID = INVALID;
+  if (limitsRecord !== INVALID) {
+    const maxFiles = withDefault(
+      limitsRecord.max_files,
+      [...path, "limits", "max_files"],
+      context,
+      parsePositiveInteger,
+      20,
+    );
+    const maxChangedLines = withDefault(
+      limitsRecord.max_changed_lines,
+      [...path, "limits", "max_changed_lines"],
+      context,
+      parsePositiveInteger,
+      600,
+    );
+    const maxBundleAge = withDefault(
+      limitsRecord.max_bundle_age_hours,
+      [...path, "limits", "max_bundle_age_hours"],
+      context,
+      parsePositiveInteger,
+      24,
+    );
+    if (
+      maxFiles !== INVALID &&
+      maxChangedLines !== INVALID &&
+      maxBundleAge !== INVALID
+    ) {
+      limitsSection = {
+        max_files: maxFiles,
+        max_changed_lines: maxChangedLines,
+        max_bundle_age_hours: maxBundleAge,
+      };
+    }
+  }
+
+  const claimChangesRecord = withDefault<Record<string, unknown>>(
+    record.claim_changes,
+    [...path, "claim_changes"],
+    context,
+    expectRecord,
+    () => ({}),
+  );
+  let claimChangesSection: PolicyClaimChanges | typeof INVALID = INVALID;
+  if (claimChangesRecord !== INVALID) {
+    const allowRemove = withDefault(
+      claimChangesRecord.allow_remove,
+      [...path, "claim_changes", "allow_remove"],
+      context,
+      expectBoolean,
+      false,
+    );
+    const allowDowngrade = withDefault(
+      claimChangesRecord.allow_downgrade,
+      [...path, "claim_changes", "allow_downgrade"],
+      context,
+      expectBoolean,
+      false,
+    );
+    const allowChangeFile = withDefault(
+      claimChangesRecord.allow_change_file,
+      [...path, "claim_changes", "allow_change_file"],
+      context,
+      expectBoolean,
+      false,
+    );
+    const requireLabel = optionalValue(
+      claimChangesRecord.require_label,
+      [...path, "claim_changes", "require_label"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, { min: 1 }),
+    );
+    if (
+      allowRemove !== INVALID &&
+      allowDowngrade !== INVALID &&
+      allowChangeFile !== INVALID &&
+      requireLabel !== INVALID
+    ) {
+      claimChangesSection = {
+        allow_remove: allowRemove,
+        allow_downgrade: allowDowngrade,
+        allow_change_file: allowChangeFile,
+        ...optionalField("require_label", requireLabel),
+      };
+    }
+  }
+
+  const waiversRecord = withDefault<Record<string, unknown>>(
+    record.waivers,
+    [...path, "waivers"],
+    context,
+    expectRecord,
+    () => ({}),
+  );
+  let waiversSection: PolicyWaivers | typeof INVALID = INVALID;
+  if (waiversRecord !== INVALID) {
+    const enabled = withDefault(
+      waiversRecord.enabled,
+      [...path, "waivers", "enabled"],
+      context,
+      expectBoolean,
+      true,
+    );
+    const maxDays = withDefault(
+      waiversRecord.max_days,
+      [...path, "waivers", "max_days"],
+      context,
+      parsePositiveInteger,
+      7,
+    );
+    const requireApprover = withDefault(
+      waiversRecord.require_approver,
+      [...path, "waivers", "require_approver"],
+      context,
+      expectBoolean,
+      true,
+    );
+    if (enabled !== INVALID && maxDays !== INVALID && requireApprover !== INVALID) {
+      waiversSection = {
+        enabled,
+        max_days: maxDays,
+        require_approver: requireApprover,
+      };
+    }
+  }
+
+  if (
+    version === INVALID ||
+    requireSection === INVALID ||
+    limitsSection === INVALID ||
+    claimChangesSection === INVALID ||
+    waiversSection === INVALID
+  ) {
+    return INVALID;
+  }
+
+  return {
+    version,
+    require: requireSection,
+    limits: limitsSection,
+    claim_changes: claimChangesSection,
+    waivers: waiversSection,
+  };
 });
-export type Policy = z.infer<typeof PolicySchema>;
+
+const parsePositiveInteger: Parser<number> = (value, path, context) =>
+  expectNumber(value, path, context, { integer: true, min: 1 });

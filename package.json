@@ -21,7 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "schema": "tsx scripts/generate-schemas.ts",
+    "schema": "tsx scripts/check-schemas.ts",
     "bench": "node bench/run.mjs",
     "bench:keep": "node bench/run.mjs --keep",
     "claims:import": "tsx src/cli.ts claims import",
@@ -51,12 +51,10 @@
   },
   "homepage": "https://github.com/OctavioRodriguezPaseyro/vouch-gate#readme",
   "dependencies": {
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "@types/picomatch": "^3.0.2",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

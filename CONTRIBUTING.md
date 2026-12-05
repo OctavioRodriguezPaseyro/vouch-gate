@@ -23,7 +23,7 @@ Useful commands:
 | `npm run build`         | Build `dist/cli.js`              |
 | `npm run typecheck`     | TypeScript strict check          |
 | `npm test`              | Unit and integration tests       |
-| `npm run schema`        | Regenerate JSON Schemas from zod |
+| `npm run schema`        | Validate checked-in JSON Schemas |
 
 ## DCO
 
@@ -58,7 +58,7 @@ The wire format is versioned with `schema_version`. Before changing it:
 
 1. Open an issue describing the change and the migration path.
 2. Add or update an ADR if the change is architectural.
-3. Update the zod schema, the generated JSON Schema, and the tests.
+3. Update the validator in `src/schema`, the checked-in JSON Schema, and the tests.
 4. Keep backward compatibility within a major schema version.
 
 ## Pull requests

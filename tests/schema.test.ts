@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+import {
+  ChangeFileSchema,
+  ClaimsFileSchema,
+  EvidenceBundleSchema,
+  GateResultSchema,
+  PolicySchema,
+} from "../src/schema/index.js";
+
+function issueText(result: {
+  success: boolean;
+  error?: { issues: Array<{ path: Array<string | number>; message: string }> };
+}): string {
+  return (result.error?.issues ?? [])
+    .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+    .join("\n");
+}
+
+describe("schema validators", () => {
+  it("applies claim defaults and strips unknown keys", () => {
+    const parsed = ClaimsFileSchema.safeParse({
+      version: 1,
+      extra: true,
+      claims: [
+        {
+          id: "DEMO-001",
+          statement: "A specific and falsifiable claim.",
+          check: "true",
+          unknown: "ignored",
+        },
+      ],
+    });
+
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    const claim = parsed.data.claims[0];
+    expect(claim?.severity).toBe("high");
+    expect(claim?.owner).toBe("human");
+    expect(claim?.timeout_seconds).toBe(120);
+    expect(claim?.artifacts).toEqual([]);
+    expect(claim?.tags).toEqual([]);
+    expect(claim).not.toHaveProperty("unknown");
+    expect(parsed.data).not.toHaveProperty("extra");
+  });
+
+  it("rejects duplicate claim ids and invalid calibration", () => {
+    const duplicate = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "DEMO-001",
+          statement: "A specific and falsifiable claim.",
+          check: "true",
+        },
+        {
+          id: "DEMO-001",
+          statement: "Another specific and falsifiable claim.",
+          check: "true",
+        },
+      ],
+    });
+    expect(duplicate.success).toBe(false);
+    expect(issueText(duplicate)).toContain("duplicate claim id: DEMO-001");
+
+    const calibration = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "DEMO-001",
+          statement: "A specific and falsifiable claim.",
+          check: "true",
+          calibration: { good: "fixture.json" },
+        },
+      ],
+    });
+    expect(calibration.success).toBe(false);
+    expect(issueText(calibration)).toContain(
+      "calibration.bad or calibration.cases is required",
+    );
+  });
+
+  it("applies change and policy defaults", () => {
+    const change = ChangeFileSchema.safeParse({
+      version: 1,
+      task: "demo",
+      scope: { allow: ["src/**"] },
+    });
+    expect(change.success).toBe(true);
+    if (change.success) {
+      expect(change.data.scope.deny).toEqual([]);
+      expect(change.data.claims).toEqual([]);
+    }
+
+    const policy = PolicySchema.safeParse({ version: 1 });
+    expect(policy.success).toBe(true);
+    if (policy.success) {
+      expect(policy.data.require.severities).toEqual(["blocker"]);
+      expect(policy.data.limits.max_files).toBe(20);
+      expect(policy.data.waivers.max_days).toBe(7);
+    }
+  });
+
+  it("rejects a scope with no allowed globs", () => {
+    const result = ChangeFileSchema.safeParse({
+      version: 1,
+      task: "demo",
+      scope: { allow: [] },
+    });
+    expect(result.success).toBe(false);
+    expect(issueText(result)).toContain(
+      "scope.allow must contain at least one glob",
+    );
+  });
+
+  it("parses a minimal evidence bundle and gate result", () => {
+    const bundle = EvidenceBundleSchema.safeParse({
+      schema_version: "1",
+      bundle_id: "sha256:demo",
+      commit: "abc",
+      base: "abc",
+      branch: "main",
+      task: "demo",
+      catalog_hash: "sha256:demo",
+      change_hash: "sha256:demo",
+      claims: [],
+      scope: { allowed: [], actual: [], violations: [] },
+      budget: {
+        max_files: 1,
+        files: 0,
+        max_changed_lines: 1,
+        changed_lines: 0,
+        ok: true,
+      },
+      verdict: "pass",
+      started_at: "2026-12-05T00:00:00.000Z",
+      finished_at: "2026-12-05T00:00:01.000Z",
+    });
+
+    expect(bundle.success).toBe(true);
+    if (bundle.success) {
+      expect(bundle.data.trusted_base).toEqual([]);
+      expect(bundle.data.waivers).toEqual([]);
+      expect(bundle.data.worktree_dirty).toBe(false);
+    }
+
+    const gate = GateResultSchema.safeParse({
+      verdict: "pass",
+      reasons: [],
+      checked_at: "2026-12-05T00:00:00.000Z",
+      bundle_id: "sha256:demo",
+    });
+    expect(gate.success).toBe(true);
+  });
+
+  it("rejects missing required fields with a path", () => {
+    const result = EvidenceBundleSchema.safeParse({
+      schema_version: "1",
+    });
+    expect(result.success).toBe(false);
+    expect(issueText(result)).toContain("commit");
+  });
+});
