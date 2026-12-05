@@ -1,0 +1,123 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-12-05T17:00:23.896Z",
+  "tool": "stryker",
+  "tool_version": null,
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "commit": "e16fb1dc45fbd3403ac413d2a367ea28c39f5453",
+  "base": "84f4d14",
+  "source": "src/claims/importer.ts",
+  "tests": "tests/importer.test.ts",
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      6,
+      6
+    ],
+    [
+      216,
+      216
+    ]
+  ],
+  "duration_ms": 16445,
+  "verdict": "pass",
+  "config": {
+    "mutate": [
+      "src/claims/importer.ts:6-6",
+      "src/claims/importer.ts:216-216"
+    ],
+    "testFiles": [
+      "tests/importer.test.ts"
+    ],
+    "testRunner": "vitest",
+    "coverageAnalysis": "perTest",
+    "vitest": {
+      "configFile": "vitest.config.ts"
+    },
+    "reporters": [
+      "json"
+    ],
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "totals": {
+    "mutants": 2,
+    "killed": 2,
+    "survived": 0,
+    "no_coverage": 0,
+    "timeout": 0,
+    "error": 0,
+    "ignored": 0
+  },
+  "mutants": [
+    {
+      "id": "0",
+      "fingerprint": "9bc12477febc967c",
+      "line": 217,
+      "column": 11,
+      "mutator": "ArithmeticOperator",
+      "replacement": "header - stringifyYaml({\n  version: 1,\n  claims\n})",
+      "status": "Killed",
+      "baseline_status": null,
+      "baseline_class": "not_compared",
+      "adjudication": null
+    },
+    {
+      "id": "1",
+      "fingerprint": "503051e59affdb4c",
+      "line": 217,
+      "column": 34,
+      "mutator": "ObjectLiteral",
+      "replacement": "{}",
+      "status": "Killed",
+      "baseline_status": null,
+      "baseline_class": "not_compared",
+      "adjudication": null
+    }
+  ],
+  "baseline_compared": false,
+  "result": {
+    "status": "pass",
+    "code": "OK",
+    "summary": "2 mutants on changed lines: 2 killed, 0 survived, 0 no coverage, 0 timeout.",
+    "details": {
+      "source": "src/claims/importer.ts",
+      "base": "84f4d14",
+      "commit": "e16fb1dc45fbd3403ac413d2a367ea28c39f5453",
+      "changed_ranges": [
+        [
+          6,
+          6
+        ],
+        [
+          216,
+          216
+        ]
+      ],
+      "totals": {
+        "mutants": 2,
+        "killed": 2,
+        "survived": 0,
+        "no_coverage": 0,
+        "timeout": 0,
+        "error": 0,
+        "ignored": 0
+      },
+      "unresolved_survivors": [],
+      "unresolved_no_coverage": [],
+      "timeouts": []
+    }
+  }
+}
