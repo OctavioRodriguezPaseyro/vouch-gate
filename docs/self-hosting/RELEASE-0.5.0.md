@@ -34,6 +34,7 @@
 | clean tarball install   | only `vouch-gate`; `dependencies: {}`; `vouch --version` OK |
 | published tarball hash  | `dist/cli.js` matches `release.json` (`aaaff5e4…`)          |
 | `npm view` / `npx`      | `0.5.0`, latest, zero dependencies                          |
+| npm provenance          | registry signature and attestation verified                 |
 | GitHub Actions release  | success, npm provenance published                           |
 
 ## Changed
