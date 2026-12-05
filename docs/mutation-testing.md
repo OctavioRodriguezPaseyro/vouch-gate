@@ -174,6 +174,18 @@ Each run also writes a manifest with the diff hash, config hash, Stryker report 
 
 This is still a benchmark prototype. It has no claim-graph integration and no CI gate. The next experiment is an external repository with a stable baseline, followed by automatic test selection and a holdout mutation set.
 
+## External pilot
+
+The first foreign-repository pilot used `unjs/ufo` PR #335, a security fix that collapses leading slashes in `withoutBase`.
+
+- Base `a7b94e6`, PR head `5ec83b2`, source `src/utils.ts`, tests `test/base.test.ts`.
+- The adapter found one surviving mutant: the anchored `replace(/^\/+/, "")` could become unanchored.
+- The existing tests covered path slashes but not a query string. For `/legacy?next=//evil.com`, the mutant changes `/?next=//evil.com` to `/?next=evil.com`.
+- A local-only test added in the temporary clone killed the survivor: 4/5 → 5/5, verdict fail → pass.
+- No upstream branch or policy was changed. See [`snapshots/2026-12-05-external-ufo.md`](../bench/code-mutation/snapshots/2026-12-05-external-ufo.md).
+
+This is the strongest evidence so far that mutation testing can expose a missing test in a security-relevant change that ordinary green tests do not reveal.
+
 ## What this does not prove
 
 - One file is not a benchmark. It shows the mechanism, not a product result.

@@ -1,0 +1,32 @@
+{
+  "mutate": [
+    "src/utils.ts:331-334"
+  ],
+  "testFiles": [
+    "test/base.test.ts"
+  ],
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "coverageAnalysis": "perTest",
+  "reporters": [
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "/tmp/opencode/ufo-after-final/stryker-report.json"
+  },
+  "timeoutMS": 30000,
+  "concurrency": 4,
+  "ignorePatterns": [
+    "/schema",
+    ".vouch",
+    "bench",
+    "examples",
+    "docs",
+    "*.tgz",
+    "dist",
+    "reports",
+    ".stryker-tmp"
+  ]
+}

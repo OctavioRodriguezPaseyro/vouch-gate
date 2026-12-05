@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `vouch compare`: compare two evidence bundles and classify new, changed, fixed, and pre-existing failures. Report-only; the gate is unchanged.
 - `bench:code-mutation`: an experimental StrykerJS benchmark that mutates core files, measures survivors, and found real test gaps in bundle and comparison logic. Per-test coverage is the default runner.
 - Diff-scoped mutation prototype: added-line ranges, per-test coverage, explicit no-coverage and timeout categories, baseline fingerprints, survivor adjudication, and immutable evidence manifests.
+- External pilot on `unjs/ufo` PR #335 found a missing query-string test in a security fix; a local test killed the survivor.
 
 ## [0.5.0] - 2026-12-05
 

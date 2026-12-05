@@ -1,0 +1,16 @@
+diff --git a/test/base.test.ts b/test/base.test.ts
+index a862ad5..2801ee4 100644
+--- a/test/base.test.ts
++++ b/test/base.test.ts
+@@ -67,6 +67,11 @@ describe("withoutBase", () => {
+     { base: "/legacy/", input: "/legacy//evil.com", out: "/evil.com" },
+     { base: "/legacy", input: "/legacy///evil.com", out: "/evil.com" },
+     { base: "/legacy", input: "/legacy//", out: "/" },
++    {
++      base: "/legacy",
++      input: "/legacy?next=//evil.com",
++      out: "/?next=//evil.com",
++    },
+   ];
+ 
+   for (const t of tests) {

@@ -1,0 +1,184 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:35:22.255Z",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "commit": "f179940a301a9410e38a8c83524555389184f947",
+  "base": "a7b94e6",
+  "source": "src/utils.ts",
+  "tests": "test/base.test.ts",
+  "adapter_commit": "be89219eb8eb3386ef364f00f404a564cfdb5400",
+  "adapter_worktree_dirty": false,
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      331,
+      334
+    ]
+  ],
+  "diff_sha256": "6a8840a7e4207aa3a86da8f2812a916bfbe8a4508b00f0d6ca04d8c99af02074",
+  "config": {
+    "mutate": [
+      "src/utils.ts:331-334"
+    ],
+    "testFiles": [
+      "test/base.test.ts"
+    ],
+    "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
+    "coverageAnalysis": "perTest",
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/ufo-after-final/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 5940,
+  "verdict": "pass",
+  "mutation_execution": {
+    "status": "complete",
+    "totals": {
+      "mutants": 5,
+      "killed": 5,
+      "survived": 0,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "0",
+        "fingerprint": "083272cae0aaa6ac",
+        "line": 334,
+        "column": 20,
+        "mutator": "MethodExpression",
+        "replacement": "input",
+        "source_line": "return \"/\" + trimmed;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
+        "fingerprint": "13abfd06d9b8a911",
+        "line": 334,
+        "column": 62,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "source_line": "return \"/\" + trimmed;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "2",
+        "fingerprint": "1419320761f7dae6",
+        "line": 334,
+        "column": 54,
+        "mutator": "Regex",
+        "replacement": "/^\\//",
+        "source_line": "return \"/\" + trimmed;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "1",
+        "fingerprint": "4855474010d5335e",
+        "line": 334,
+        "column": 54,
+        "mutator": "Regex",
+        "replacement": "/\\/+/",
+        "source_line": "return \"/\" + trimmed;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "4",
+        "fingerprint": "ec5d9decdcf16a3b",
+        "line": 335,
+        "column": 11,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {},
+    "unresolved_survivors": [],
+    "unresolved_no_coverage": [],
+    "unresolved_timeouts": [],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "pass",
+    "code": "OK",
+    "summary": "5 mutants on changed lines: 5 killed, 0 survived, 0 no coverage, 0 timeout.",
+    "details": {
+      "source": "src/utils.ts",
+      "base": "a7b94e6",
+      "commit": "f179940a301a9410e38a8c83524555389184f947",
+      "changed_ranges": [
+        [
+          331,
+          334
+        ]
+      ],
+      "totals": {
+        "mutants": 5,
+        "killed": 5,
+        "survived": 0,
+        "no_coverage": 0,
+        "timeout": 0,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [],
+      "unresolved_no_coverage": [],
+      "timeouts": []
+    }
+  }
+}

@@ -69,7 +69,9 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] Mutation-testing voucher prototype on `vouch compare`: 6 survivors found, including 2 real test gaps; after fixes, 86/86 mutants killed in under two minutes. See [`mutation-testing.md`](mutation-testing.md).
 - [x] Broader six-file benchmark: 615 mutants; behavioral tests lifted `canonical` to 100% and `bundle` to 97.4%. Per-test coverage reduced runtime from ~15 minutes to 147 seconds and surfaced 15 no-coverage mutants in `args`.
 - [x] Diff-scoped adapter prototype: added-line ranges, per-test coverage, no-coverage/timeout categories, baseline fingerprints, and fingerprint adjudication. Validated on four real diffs.
-- [ ] Run mutation testing on one real repository with a stable baseline and measure runtime, survivors, and false positives.
+- [x] External pilot on `unjs/ufo` PR #335: found a missing query-string test in a security fix; local test killed the survivor (4/5 → 5/5). No upstream changes.
+- [ ] Automate test selection and compare it with a manual reference.
+- [ ] Freeze an independent holdout mutation set before evaluating generalization.
 - [ ] Attach mutation evidence to a claim and its backing tests in the claim graph.
 
 ## v0.4 — data and reports
