@@ -1,6 +1,6 @@
 # Diff-scoped prototype snapshot — 2026-12-05
 
-Adapter commit: `e16fb1d`. All runs used a clean worktree. Evidence files are in [`2026-12-05-diff-scoped/`](2026-12-05-diff-scoped/); generated Stryker reports are local and ignored.
+Adapter commit: `def04f0`. All runs used a clean worktree. Each subdirectory contains the raw Stryker report, the exact config, `mutation-evidence.json`, and `manifest.json` with SHA-256 hashes for the diff, config, report, evidence, and adjudications.
 
 | Diff                           | Base      | Mutants | Killed | Survived | No coverage | Timeouts | Verdict                     | Time |
 | ------------------------------ | --------- | ------: | -----: | -------: | ----------: | -------: | --------------------------- | ---: |
@@ -9,6 +9,14 @@ Adapter commit: `e16fb1d`. All runs used a clean worktree. Evidence files are in
 | `src/core/args.ts`             | `eb0b03f` |     374 |    273 |       80 |          15 |        6 | fail                        |  95s |
 | `src/core/glob.ts`             | `5736be9` |      16 |     12 |        4 |           0 |        0 | pass after adjudication     |  10s |
 | `src/core/compare.ts` baseline | `f2e6ef9` |      86 |     86 |        0 |           0 |        0 | pass; 86/86 baseline `same` |  18s |
+
+## Evidence directories
+
+- [`importer/`](2026-12-05-diff-scoped/importer/)
+- [`compare/`](2026-12-05-diff-scoped/compare/)
+- [`args/`](2026-12-05-diff-scoped/args/)
+- [`glob/`](2026-12-05-diff-scoped/glob/)
+- [`baseline-compare/`](2026-12-05-diff-scoped/baseline-compare/)
 
 ## Commands
 
@@ -35,8 +43,8 @@ node bench/code-mutation/diff-scoped.mjs \
 
 - `importer.ts`: the first run found a survivor where `renderClaims` could emit an empty object. The test only checked for the generated header. Adding a structural assertion changed the result from 1 survivor to 0.
 - `compare.ts`: the full new file was 86/86 killed in 37 seconds.
-- `args.ts`: 80 unadjudicated survivors, 15 no-coverage mutants, and 6 timeouts. The run fails, correctly. This is the strongest evidence that a mutation score cannot be used as a pass/fail gate without adjudication and no-coverage handling.
-- `glob.ts`: the four survivors are marked `waived` with owner `prototype` in the demo adjudication file. This is a prototype risk-acceptance demo, not proof of equivalence; a real owner decision is required.
+- `args.ts`: 80 unadjudicated survivors, 15 no-coverage mutants, and 6 timeouts. The execution is incomplete, the adjudication is unresolved, and the run fails with `MUTATION_SURVIVED`. This is the strongest evidence that a mutation score cannot be a pass/fail gate without adjudication and no-coverage handling.
+- `glob.ts`: the four survivors are marked `waived` with owner `prototype` in the demo adjudication file. This is a prototype risk-acceptance demo, not proof of equivalence; a real owner decision is required. The survivors remain in the report.
 - Baseline comparison: the second `compare.ts` run matched all 86 mutants by fingerprint (`source`, `mutator`, `replacement`, original line) and classified them `same`. The comparator does not compare percentages.
 
 ## Limits

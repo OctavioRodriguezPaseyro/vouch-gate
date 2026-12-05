@@ -1,0 +1,32 @@
+{
+  "mutate": [
+    "src/core/compare.ts:1-162"
+  ],
+  "testFiles": [
+    "tests/compare.test.ts"
+  ],
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "reporters": [
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "/tmp/opencode/vouch-mutation/bench/code-mutation/diff-reports/2026-12-05T17-28-16-684Z/stryker-report.json"
+  },
+  "timeoutMS": 30000,
+  "concurrency": 4,
+  "ignorePatterns": [
+    "/schema",
+    ".vouch",
+    "bench",
+    "examples",
+    "docs",
+    "*.tgz",
+    "dist",
+    "reports",
+    ".stryker-tmp"
+  ]
+}

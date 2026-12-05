@@ -1,0 +1,152 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:27:19.935Z",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+  "base": "84f4d14",
+  "source": "src/claims/importer.ts",
+  "tests": "tests/importer.test.ts",
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      6,
+      6
+    ],
+    [
+      216,
+      216
+    ]
+  ],
+  "diff_sha256": "81026735d2d95929e99b80a17736251c4de6e0cceb1e5c0f20b2582531786faa",
+  "config": {
+    "mutate": [
+      "src/claims/importer.ts:6-6",
+      "src/claims/importer.ts:216-216"
+    ],
+    "testFiles": [
+      "tests/importer.test.ts"
+    ],
+    "testRunner": "vitest",
+    "coverageAnalysis": "perTest",
+    "vitest": {
+      "configFile": "vitest.config.ts"
+    },
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/vouch-mutation/bench/code-mutation/diff-reports/2026-12-05T17-27-19-935Z/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 4963,
+  "verdict": "pass",
+  "mutation_execution": {
+    "status": "complete",
+    "totals": {
+      "mutants": 2,
+      "killed": 2,
+      "survived": 0,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "0",
+        "fingerprint": "9bc12477febc967c",
+        "line": 217,
+        "column": 11,
+        "mutator": "ArithmeticOperator",
+        "replacement": "header - stringifyYaml({\n  version: 1,\n  claims\n})",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "1",
+        "fingerprint": "503051e59affdb4c",
+        "line": 217,
+        "column": 34,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {},
+    "unresolved_survivors": [],
+    "unresolved_no_coverage": [],
+    "unresolved_timeouts": [],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "pass",
+    "code": "OK",
+    "summary": "2 mutants on changed lines: 2 killed, 0 survived, 0 no coverage, 0 timeout.",
+    "details": {
+      "source": "src/claims/importer.ts",
+      "base": "84f4d14",
+      "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+      "changed_ranges": [
+        [
+          6,
+          6
+        ],
+        [
+          216,
+          216
+        ]
+      ],
+      "totals": {
+        "mutants": 2,
+        "killed": 2,
+        "survived": 0,
+        "no_coverage": 0,
+        "timeout": 0,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [],
+      "unresolved_no_coverage": [],
+      "timeouts": []
+    }
+  }
+}

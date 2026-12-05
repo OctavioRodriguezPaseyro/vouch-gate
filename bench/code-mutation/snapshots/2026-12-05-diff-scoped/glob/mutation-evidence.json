@@ -1,0 +1,366 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:28:10.174Z",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+  "base": "5736be9",
+  "source": "src/core/glob.ts",
+  "tests": "tests/glob.test.ts",
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      1,
+      30
+    ]
+  ],
+  "diff_sha256": "c6ecee406126e74c4a53dfa2b00f04b1df4bd265f5ee4413ed29db166325fb7a",
+  "config": {
+    "mutate": [
+      "src/core/glob.ts:1-30"
+    ],
+    "testFiles": [
+      "tests/glob.test.ts"
+    ],
+    "testRunner": "vitest",
+    "coverageAnalysis": "perTest",
+    "vitest": {
+      "configFile": "vitest.config.ts"
+    },
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/vouch-mutation/bench/code-mutation/diff-reports/2026-12-05T17-28-10-174Z/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 6403,
+  "verdict": "pass",
+  "mutation_execution": {
+    "status": "complete",
+    "totals": {
+      "mutants": 16,
+      "killed": 12,
+      "survived": 4,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "1",
+        "fingerprint": "7cbd9870de3c8454",
+        "line": 6,
+        "column": 42,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "return value",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "2",
+        "fingerprint": "bd8c9386a8da2b70",
+        "line": 8,
+        "column": 22,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ".split(\"/\")",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "5",
+        "fingerprint": "7059807ac16d2758",
+        "line": 11,
+        "column": 8,
+        "mutator": "MethodExpression",
+        "replacement": "segment.endsWith(\".\")",
+        "source_line": ")",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
+        "fingerprint": "d9313db9f54f3415",
+        "line": 9,
+        "column": 13,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ".map((segment) =>",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "4",
+        "fingerprint": "5a37f0d89f576bb6",
+        "line": 10,
+        "column": 11,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "source_line": "segment.startsWith(\".\") ? `${DOT_PREFIX}${segment.slice(1)}` : segment,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "6",
+        "fingerprint": "0359377943406aa2",
+        "line": 11,
+        "column": 27,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ")",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "7",
+        "fingerprint": "c22f35a1fe9ff276",
+        "line": 11,
+        "column": 34,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": ")",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "8",
+        "fingerprint": "3a85731a506ce045",
+        "line": 11,
+        "column": 50,
+        "mutator": "MethodExpression",
+        "replacement": "segment",
+        "source_line": ")",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": {
+          "status": "waived",
+          "reason": "prototype risk acceptance demo; not a real owner decision",
+          "owner": "prototype"
+        }
+      },
+      {
+        "id": "9",
+        "fingerprint": "33f7705a05f6d856",
+        "line": 13,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": {
+          "status": "waived",
+          "reason": "prototype risk acceptance demo; not a real owner decision",
+          "owner": "prototype"
+        }
+      },
+      {
+        "id": "10",
+        "fingerprint": "4c572af7d8baf7a0",
+        "line": 21,
+        "column": 66,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "return matchesGlob(dotSafe(path), dotSafe(pattern));",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "11",
+        "fingerprint": "091b9e699269e30e",
+        "line": 25,
+        "column": 72,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "return patterns.some((pattern) => isMatch(path, pattern));",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "13",
+        "fingerprint": "8012f17a75c17711",
+        "line": 26,
+        "column": 25,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "14",
+        "fingerprint": "10bdce0e44baffe0",
+        "line": 29,
+        "column": 57,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "matchesGlob(\"__vouch_probe__\", dotSafe(pattern));",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": {
+          "status": "waived",
+          "reason": "prototype risk acceptance demo; not a real owner decision",
+          "owner": "prototype"
+        }
+      },
+      {
+        "id": "16",
+        "fingerprint": "33f7705a05f6d856",
+        "line": 30,
+        "column": 16,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "}",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": {
+          "status": "waived",
+          "reason": "prototype risk acceptance demo; not a real owner decision",
+          "owner": "prototype"
+        }
+      },
+      {
+        "id": "12",
+        "fingerprint": "7726ed18ec4d8e1d",
+        "line": 26,
+        "column": 11,
+        "mutator": "MethodExpression",
+        "replacement": "patterns.every(pattern => isMatch(path, pattern))",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "0",
+        "fingerprint": "93416b34216df6b4",
+        "line": 4,
+        "column": 21,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": {
+          "status": "waived",
+          "reason": "prototype risk acceptance demo; not a real owner decision",
+          "owner": "prototype"
+        }
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {
+      "3a85731a506ce045": {
+        "status": "waived",
+        "reason": "prototype risk acceptance demo; not a real owner decision",
+        "owner": "prototype"
+      },
+      "33f7705a05f6d856": {
+        "status": "waived",
+        "reason": "prototype risk acceptance demo; not a real owner decision",
+        "owner": "prototype"
+      },
+      "10bdce0e44baffe0": {
+        "status": "waived",
+        "reason": "prototype risk acceptance demo; not a real owner decision",
+        "owner": "prototype"
+      },
+      "93416b34216df6b4": {
+        "status": "waived",
+        "reason": "prototype risk acceptance demo; not a real owner decision",
+        "owner": "prototype"
+      }
+    },
+    "unresolved_survivors": [],
+    "unresolved_no_coverage": [],
+    "unresolved_timeouts": [],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "pass",
+    "code": "OK",
+    "summary": "16 mutants on changed lines: 12 killed, 4 survived, 0 no coverage, 0 timeout.",
+    "details": {
+      "source": "src/core/glob.ts",
+      "base": "5736be9",
+      "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+      "changed_ranges": [
+        [
+          1,
+          30
+        ]
+      ],
+      "totals": {
+        "mutants": 16,
+        "killed": 12,
+        "survived": 4,
+        "no_coverage": 0,
+        "timeout": 0,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [],
+      "unresolved_no_coverage": [],
+      "timeouts": []
+    }
+  }
+}

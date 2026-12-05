@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:28:10.174Z",
+  "node_version": "v24.22.1",
+  "stryker_version": "10.1.1",
+  "vitest_version": "^5.1.2",
+  "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+  "base": "5736be9",
+  "source": "src/core/glob.ts",
+  "tests": "tests/glob.test.ts",
+  "diff_sha256": "c6ecee406126e74c4a53dfa2b00f04b1df4bd265f5ee4413ed29db166325fb7a",
+  "config_sha256": "6d2b75072a217fb002c7153313ed44ccf08f5499af29264c06fe2d82a1ab1b2b",
+  "stryker_report_sha256": "cdf5a27618ae4d29bd4c16d81014113894bfb131ee31bc760f2cd46154405d27",
+  "evidence_sha256": "f71e86429f17d1f459f6f1fdcadd6b2ebe2a59bdd02cdd8780018ca964fe69aa",
+  "adjudications_sha256": "312e30c938563218ffefae1e40852527ccd4f07ba1c7c4e9167fde0805d7da19"
+}

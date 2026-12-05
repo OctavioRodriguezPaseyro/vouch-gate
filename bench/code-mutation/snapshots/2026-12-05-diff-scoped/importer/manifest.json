@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:27:19.935Z",
+  "node_version": "v24.22.1",
+  "stryker_version": "10.1.1",
+  "vitest_version": "^5.1.2",
+  "commit": "def04f0d646770c5f47a2081e9c5825f7c65c5c1",
+  "base": "84f4d14",
+  "source": "src/claims/importer.ts",
+  "tests": "tests/importer.test.ts",
+  "diff_sha256": "81026735d2d95929e99b80a17736251c4de6e0cceb1e5c0f20b2582531786faa",
+  "config_sha256": "3f047254f4a18616c3e8474d5fd2aa7a64cd4e21e61707c2990e25879121f54e",
+  "stryker_report_sha256": "7e71e3288d26cea5cafd866e025a21961628556943fd49a421303e9b31f64718",
+  "evidence_sha256": "35366b02fee2b54fe250855ea0bb36ff83954c64e9a5d5578629733d07a516ef",
+  "adjudications_sha256": null
+}
