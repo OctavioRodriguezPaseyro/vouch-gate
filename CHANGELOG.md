@@ -4,13 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-05
 
 ### Changed
 
-- Replaced the deprecated `tsup` build with `tsc`.
 - Removed all runtime dependencies: `picocolors`, `picomatch`, `commander`, `zod`, and `yaml` now have internal replacements. A clean install contains only `vouch-gate`.
+- Replaced the deprecated `tsup` build with `tsc`.
 - `npm run schema` validates the checked-in JSON Schemas instead of regenerating them from `zod`.
+
+### Notes
+
+- The internal YAML parser covers Vouch's configuration subset: block and flow collections, plain and quoted scalars, comments, and literal or folded block scalars. Anchors, aliases, tags, and multiple documents are not supported.
 
 ## [0.3.0] - 2026-12-04
 

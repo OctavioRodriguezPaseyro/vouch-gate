@@ -223,7 +223,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.4.0` adds the derived claim graph and maintenance commands: typed `sources[]`, `vouch claims doctor`, and `vouch claims graph`. It also makes release identity check the CLI hash at the release commit, so feature branches after a release are allowed. It carries the 0.3.1 policy-honesty fix and the compiled claims work: `vouch claims import`, ADR blocks, test annotations, source hashes, and stale-source gating. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
+`v0.5.0` removes every runtime dependency. `picocolors`, `picomatch`, `commander`, `zod`, and `yaml` now have internal replacements, and a clean install contains only `vouch-gate`. It carries the 0.4.0 claim graph and maintenance commands (`sources[]`, `vouch claims doctor`, `vouch claims graph`), the release-identity fix, and the compiled-claims work. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

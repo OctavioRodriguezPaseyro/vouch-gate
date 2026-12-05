@@ -38,7 +38,9 @@ describe("internal YAML subset", () => {
       inputs: { version: { default: string } };
       runs: { steps: Array<{ name: string; run?: string }> };
     };
-    expect(action.inputs.version.default).toBe("0.4.0");
+    expect(action.inputs.version.default).toBe(
+      JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version,
+    );
     const run = action.runs.steps.find((step) => step.name === "Run claims");
     expect(run?.run).toContain("vouch run --base");
     expect(run?.run).toContain("else");
