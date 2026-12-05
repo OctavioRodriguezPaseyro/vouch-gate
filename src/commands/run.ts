@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import pc from "picocolors";
+import pc from "../core/colors.js";
 import { runCalibration } from "../core/calibration.js";
 import { buildBundle, writeBundle } from "../core/bundle.js";
 import { loadConfig, type ConfigOptions } from "../core/config.js";

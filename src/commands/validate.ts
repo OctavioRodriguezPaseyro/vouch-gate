@@ -1,4 +1,4 @@
-import pc from "picocolors";
+import pc from "../core/colors.js";
 import { validateConfig, type ConfigOptions } from "../core/config.js";
 
 export function validateCommand(options: ConfigOptions = {}): number {

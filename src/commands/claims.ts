@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import pc from "picocolors";
+import pc from "../core/colors.js";
 import { importClaims, renderClaims, type Runner } from "../claims/importer.js";
 import { checkClaimSources } from "../core/sources.js";
 import { loadConfig } from "../core/config.js";

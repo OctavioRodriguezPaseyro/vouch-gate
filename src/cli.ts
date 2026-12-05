@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import pc from "picocolors";
+import pc from "./core/colors.js";
 import { initCommand } from "./commands/init.js";
 import {
   claimsCheckCommand,

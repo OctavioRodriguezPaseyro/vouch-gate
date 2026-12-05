@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import pc from "picocolors";
+import pc from "../core/colors.js";
 import { VouchError } from "../core/errors.js";
 import { VOUCH_DIR_NAME } from "../core/paths.js";
 

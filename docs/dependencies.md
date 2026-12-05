@@ -6,15 +6,16 @@
 
 These are shipped with `vouch-gate`. The target is to remove all of them.
 
-| Dependency   | Current use                       | Removal path                                                     | Status         |
-| ------------ | --------------------------------- | ---------------------------------------------------------------- | -------------- |
-| `picocolors` | Terminal color                    | Internal ANSI helper                                             | Planned        |
-| `commander`  | CLI parsing                       | Node `util.parseArgs` or a small internal parser                 | Planned        |
-| `picomatch`  | Scope globs                       | Node `path.matchesGlob` plus a dotfile fallback                  | Planned        |
-| `zod`        | Schema validation                 | Hand-written validators for claims, change, policy, and evidence | Planned        |
-| `yaml`       | Config and evidence serialization | Internal subset parser or JSON-first migration                   | Hardest; later |
+| Dependency  | Current use                       | Removal path                                                     | Status         |
+| ----------- | --------------------------------- | ---------------------------------------------------------------- | -------------- |
+| `commander` | CLI parsing                       | Node `util.parseArgs` or a small internal parser                 | Planned        |
+| `picomatch` | Scope globs                       | Node `path.matchesGlob` plus a dotfile fallback                  | Planned        |
+| `zod`       | Schema validation                 | Hand-written validators for claims, change, policy, and evidence | Planned        |
+| `yaml`      | Config and evidence serialization | Internal subset parser or JSON-first migration                   | Hardest; later |
 
 Until the table is empty, do not claim “zero dependencies.” Claim “zero-runtime-dependency target.”
+
+Removed: `picocolors` (replaced by `src/core/colors.ts`). `tsup` was removed from the development build in favor of `tsc`.
 
 ## Development dependencies
 
