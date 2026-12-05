@@ -1,5 +1,15 @@
 # Roadmap
 
+## Current status — 2026-12-05
+
+- **v0.3.1 is published** on npm and GitHub with provenance.
+- **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
+- **`require_label` was retired**: the CLI rejects it explicitly until approver metadata exists.
+- **Self-hosting evidence is archived**: 7/7 claims pass, gate and review pass, bundle verified.
+- **Shadow mode is documented but not active**: `docs/shadow-mode/PROTOCOL.md`; activation requires owner authorization and a real PR stream.
+- **RFC 0002 is accepted**: derived claim graph, typed `sources[]`, read-only `claims doctor`, and `claims graph`. P0 is in progress on a separate branch, not merged.
+- **No trust-base change** was made to enable this work.
+
 ## v0.1 — local MVP (done)
 
 - [x] Claim catalog, per-PR change selection, policy.
@@ -11,29 +21,41 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [ ] Published npm package with provenance.
+- [x] Published npm package with provenance (`vouch-gate@0.3.1`).
 
-## v0.2 — compiled claims and CI (current)
+## v0.2 — compiled claims and CI (done)
 
 - [x] `vouch claims import` / `claims check`: Markdown tables, ADR blocks, test annotations.
 - [x] Source hashes and `STALE_CLAIM_SOURCE` gating.
 - [x] Lean example and measured compiled-pack comparison.
 - [x] Red-team suite: 9/9 attacks blocked; trust-boundary document.
 - [x] Multiple calibration cases; every bad case must fail.
-- [ ] Expected failure reason per calibration case (`expect.code`).
-- [ ] Input mutation testing, reported per defect class.
-- [ ] Code mutation testing of the checks themselves.
-- [ ] Dogfood 10–25 real PRs using [`dogfood-protocol.md`](dogfood-protocol.md).
+- [x] Expected failure reason per calibration case (`expect.code`).
+- [x] Input mutation testing, reported per defect class.
 - [x] GitHub Action with PR comment and artifact upload.
+- [ ] Dogfood 10–25 real PRs using [`dogfood-protocol.md`](dogfood-protocol.md).
 - [ ] Waivers with approver, reason, expiry, and audit trail.
 - [ ] Sigstore signing and `vouch verify --signature`.
 - [ ] in-toto statement export.
 - [ ] Adapters: dbt, HTTP, SQL reconciliation (Jest/Vitest/node-test/pytest command inference is in).
 - [ ] Better flaky-check handling: retries, quarantine, N-of-M.
-- [ ] `vouch doctor`.
-- [ ] Dogfood 10 PRs on two repositories.
 
-## v0.3 — data and reports
+## v0.3 — claim graph and maintenance (current)
+
+Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap to maintain as it was to write.
+
+- [ ] P0.1 typed `sources[]` and backward-compatible normalization.
+- [ ] P0.2 deterministic derived claim graph.
+- [ ] P0.3 read-only `vouch claims doctor` for source, calibration, lifecycle, and approval.
+- [ ] P0.4 `vouch claims graph` inspection.
+- [ ] P1 `vouch claims discover`: ADR/test candidates with declared, suggested, and gap status.
+- [ ] P1 `vouch claim create`: drafts from discovered artifacts, never auto-approved.
+- [ ] P2 assisted maintenance: source drift, renames, superseded decisions.
+- [ ] `vouch doctor` for repository-wide health.
+- [ ] Shadow-mode observation on real PRs, with friction and false-positive metrics.
+- [ ] Baseline comparison for pre-existing failures, distinct from new regressions.
+
+## v0.4 — data and reports
 
 - [ ] Reconciliation adapter with tolerances and expected-delta declarations.
 - [ ] Playwright screenshot evidence and visual diff.
@@ -50,6 +72,7 @@ Criteria:
 - Schema v1 frozen; migration policy documented.
 - No open P0 security issues.
 - Reviewer time reduced by at least 30% with no increase in escaped defects.
+- Claim maintenance cost measured and acceptable.
 
 ## Explicit non-goals
 
@@ -66,3 +89,4 @@ Criteria:
 - Write an adapter for a check engine you use.
 - Improve the claim-writing guide with a domain example.
 - Attack the gate: find a way an agent can weaken or bypass a claim. Open an issue with a reproduction.
+- Contribute to the claim graph and maintenance work described in [RFC 0002](../rfcs/0002-claim-graph-and-maintenance.md).
