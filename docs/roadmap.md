@@ -7,8 +7,10 @@
 - **`require_label` was retired**: the CLI rejects it explicitly until approver metadata exists.
 - **Self-hosting evidence is archived**: 7/7 claims pass, gate and review pass, bundle verified.
 - **Shadow mode is documented but not active**: `docs/shadow-mode/PROTOCOL.md`; activation requires owner authorization and a real PR stream.
-- **RFC 0002 is accepted**: derived claim graph, typed `sources[]`, read-only `claims doctor`, and `claims graph`. P0 is in progress on a separate branch, not merged.
-- **No trust-base change** was made to enable this work.
+- **RFC 0002 P0 is merged locally**: typed `sources[]`, deterministic claim graph, read-only `claims doctor`, and `claims graph`.
+- **Release identity scope is fixed**: the CLI hash is checked at the release commit; feature branches after the tag are allowed. This trust-base change was owner-approved.
+- **No `scope.allow` change** was made to enable this work.
+- **0.4.0 is not released yet**: the current npm artifact is still `vouch-gate@0.3.1`.
 
 ## v0.1 — local MVP (done)
 
@@ -44,10 +46,10 @@
 
 Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap to maintain as it was to write.
 
-- [ ] P0.1 typed `sources[]` and backward-compatible normalization.
-- [ ] P0.2 deterministic derived claim graph.
-- [ ] P0.3 read-only `vouch claims doctor` for source, calibration, lifecycle, and approval.
-- [ ] P0.4 `vouch claims graph` inspection.
+- [x] P0.1 typed `sources[]` and backward-compatible normalization.
+- [x] P0.2 deterministic derived claim graph.
+- [x] P0.3 read-only `vouch claims doctor` for source, calibration, lifecycle, and approval.
+- [x] P0.4 `vouch claims graph` inspection.
 - [ ] P1 `vouch claims discover`: ADR/test candidates with declared, suggested, and gap status.
 - [ ] P1 `vouch claim create`: drafts from discovered artifacts, never auto-approved.
 - [ ] P2 assisted maintenance: source drift, renames, superseded decisions.

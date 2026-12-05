@@ -88,11 +88,11 @@ These protect the trust base and the evidence chain. They are the minimum before
 
 ### RELEASE-IDENTITY
 
-**Statement.** The declared version, source commit, CLI SHA-256, Action default, npm package identity, and bundle identity are consistent and recorded.
+**Statement.** The declared release tag, version, Action default, release manifest, and CLI SHA-256 at the release commit are consistent; commits after the release tag are allowed.
 
-**Check.** A release-identity verifier reads `package.json`, `src/version.ts`, `action.yml`, the tag/commit, the built `dist/cli.js` hash, and the bundle metadata. It fails on mismatch.
+**Check.** A release-identity verifier reads `package.json`, `src/version.ts`, `action.yml`, the release tag/commit, `release.json`, the built `dist/cli.js` hash, and the bundle metadata. It fails on mismatch at the release commit. Feature branches after the tag are allowed.
 
-**Calibration.** Good: a synthetic aligned release. Bad: `action.yml` default mismatch, tag/npm mismatch, CLI hash mismatch.
+**Calibration.** Good: an aligned release and a feature branch after the tag. Bad: `action.yml` default mismatch, tag/version mismatch, and release-commit CLI hash mismatch.
 
 **Evidence level.** Integration; provenance is a later increment.
 
