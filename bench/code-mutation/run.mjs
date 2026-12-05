@@ -125,8 +125,8 @@ function runTarget(target) {
   const survivors = mutants
     .filter((mutant) => mutant.status === "Survived")
     .map((mutant) => ({
-      line: mutant.location.start.line + 1,
-      column: mutant.location.start.column + 1,
+      line: mutant.location.start.line,
+      column: mutant.location.start.column,
       mutator: mutant.mutatorName,
       replacement: mutant.replacement,
     }));

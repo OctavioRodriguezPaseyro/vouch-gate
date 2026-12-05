@@ -362,7 +362,7 @@ function statusCounts(list) {
 }
 
 function lineOf(mutant) {
-  return sourceLines[mutant.location.start.line] ?? "";
+  return sourceLines[mutant.location.start.line - 1] ?? "";
 }
 
 function headMutant(mutant) {
@@ -375,8 +375,8 @@ function headMutant(mutant) {
       replacement: mutant.replacement,
       line,
     }),
-    line: mutant.location.start.line + 1,
-    column: mutant.location.start.column + 1,
+    line: mutant.location.start.line,
+    column: mutant.location.start.column,
     mutator: mutant.mutatorName,
     replacement: mutant.replacement,
     source_line: line.trim(),
@@ -427,11 +427,11 @@ if (baselineReportPath) {
   const baselineFile = baselineReport.files?.[source];
   const baselineLines = baselineFile?.source?.split("\n") ?? [];
   const baseMutants = (baselineFile?.mutants ?? []).map((mutant) => ({
-    line: baselineLines[mutant.location.start.line] ?? "",
+    line: baselineLines[mutant.location.start.line - 1] ?? "",
     mutatorName: mutant.mutatorName,
     replacement: mutant.replacement,
     status: mutant.status,
-    lineNumber: mutant.location.start.line + 1,
+    lineNumber: mutant.location.start.line,
   }));
   const match = matchMutationSets(
     baseMutants,
