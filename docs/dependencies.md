@@ -8,14 +8,13 @@ These are shipped with `vouch-gate`. The target is to remove all of them.
 
 | Dependency  | Current use                       | Removal path                                                     | Status         |
 | ----------- | --------------------------------- | ---------------------------------------------------------------- | -------------- |
-| `commander` | CLI parsing                       | Node `util.parseArgs` or a small internal parser                 | Planned        |
 | `picomatch` | Scope globs                       | Node `path.matchesGlob` plus a dotfile fallback                  | Planned        |
 | `zod`       | Schema validation                 | Hand-written validators for claims, change, policy, and evidence | Planned        |
 | `yaml`      | Config and evidence serialization | Internal subset parser or JSON-first migration                   | Hardest; later |
 
 Until the table is empty, do not claim “zero dependencies.” Claim “zero-runtime-dependency target.”
 
-Removed: `picocolors` (replaced by `src/core/colors.ts`) and `picomatch` (replaced by `src/core/glob.ts` on Node `path.matchesGlob`). `tsup` was removed from the development build in favor of `tsc`.
+Removed: `picocolors` (replaced by `src/core/colors.ts`), `picomatch` (replaced by `src/core/glob.ts` on Node `path.matchesGlob`), and `commander` (replaced by the small parser in `src/core/args.ts`). `tsup` was removed from the development build in favor of `tsc`.
 
 ## Development dependencies
 

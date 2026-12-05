@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { Command } from "commander";
 import pc from "./core/colors.js";
 import { initCommand } from "./commands/init.js";
 import {
@@ -16,198 +15,367 @@ import { reviewCommand } from "./commands/review.js";
 import { verifyCommand } from "./commands/verify.js";
 import { VouchError } from "./core/errors.js";
 import { VERSION } from "./version.js";
+import {
+  CliError,
+  commandAt,
+  formatHelp,
+  optionBool,
+  optionString,
+  optionStrings,
+  parseInvocation,
+  type CommandSpec,
+  type ParsedInvocation,
+  type OptionSpec,
+} from "./core/args.js";
 
-const program = new Command();
+const catalogOption: OptionSpec = {
+  key: "catalog",
+  long: "catalog",
+  valueName: "path",
+  multiple: true,
+  description: "Markdown check catalog(s)",
+};
 
-program
-  .name("vouch")
-  .description(
+const adrOption: OptionSpec = {
+  key: "adr",
+  long: "adr",
+  valueName: "path",
+  multiple: true,
+  description: "ADR files or directories with vouch:claim blocks",
+};
+
+const testsOption: OptionSpec = {
+  key: "tests",
+  long: "tests",
+  valueName: "path",
+  multiple: true,
+  description: "test directories to scan for @vouch annotations",
+};
+
+const repoOption: OptionSpec = {
+  key: "repo",
+  long: "repo",
+  valueName: "path",
+  description: "repository root",
+};
+
+const outOption: OptionSpec = {
+  key: "out",
+  long: "out",
+  valueName: "path",
+  description: "output path",
+};
+
+const runnerOption: OptionSpec = {
+  key: "runner",
+  long: "runner",
+  valueName: "runner",
+  description: "jest, vitest, node-test, pytest, or auto",
+};
+
+const bundleOption: OptionSpec = {
+  key: "bundle",
+  long: "bundle",
+  valueName: "path",
+  description: "path to an evidence bundle",
+};
+
+const root: CommandSpec = {
+  name: "vouch",
+  description:
     "Proof-carrying pull requests: claims, evidence, and gates for agent-written changes.",
-  )
-  .version(VERSION, "-v, --version")
-  .option("--cwd <path>", "run as if Vouch was started in <path>")
-  .option("--vouch-dir <path>", "path to the .vouch directory")
-  .showHelpAfterError();
-
-program
-  .command("init")
-  .description("create a .vouch scaffold and a GitHub Actions workflow")
-  .option("--force", "overwrite an existing .vouch scaffold")
-  .action((options: { force?: boolean }) => {
-    const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-    initCommand({ cwd: global.cwd, force: options.force });
-  });
-
-const claims = program
-  .command("claims")
-  .description(
-    "compile and check the claim lock from catalogs, ADRs, and test annotations",
-  );
-
-claims
-  .command("import")
-  .description(
-    "generate .vouch/claims.yaml from catalogs, ADRs, and @vouch annotations",
-  )
-  .option("--catalog <path...>", "Markdown check catalog(s)")
-  .option("--adr <path...>", "ADR files or directories with vouch:claim blocks")
-  .option(
-    "--tests <path...>",
-    "test directories to scan for @vouch annotations",
-  )
-  .option("--out <path>", "output lock path")
-  .option("--repo <path>", "repository root")
-  .option("--runner <runner>", "jest, vitest, node-test, pytest, or auto")
-  .action(
-    (options: {
-      catalog?: string[];
-      adr?: string[];
-      tests?: string[];
-      out?: string;
-      repo?: string;
-      runner?: string;
-    }) => {
-      const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-      process.exitCode = claimsImportCommand({
-        ...global,
-        ...options,
-        runner: options.runner as Runner | undefined,
-      });
+  options: [
+    {
+      key: "cwd",
+      long: "cwd",
+      valueName: "path",
+      description: "run as if Vouch was started in <path>",
     },
-  );
-
-claims
-  .command("check")
-  .description("verify the claim lock and its source hashes")
-  .option("--catalog <path...>", "Markdown check catalog(s)")
-  .option("--adr <path...>", "ADR files or directories with vouch:claim blocks")
-  .option(
-    "--tests <path...>",
-    "test directories to scan for @vouch annotations",
-  )
-  .option("--out <path>", "lock path")
-  .option("--repo <path>", "repository root")
-  .option("--runner <runner>", "jest, vitest, node-test, pytest, or auto")
-  .option("--selected", "only check claims selected by change.yaml")
-  .action(
-    (options: {
-      catalog?: string[];
-      adr?: string[];
-      tests?: string[];
-      out?: string;
-      repo?: string;
-      runner?: string;
-      selected?: boolean;
-    }) => {
-      const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-      process.exitCode = claimsCheckCommand({
-        ...global,
-        ...options,
-        runner: options.runner as Runner | undefined,
-      });
+    {
+      key: "vouchDir",
+      long: "vouch-dir",
+      valueName: "path",
+      description: "path to the .vouch directory",
     },
-  );
-
-claims
-  .command("doctor")
-  .description("diagnose claim sources, calibration, lifecycle, and approval")
-  .option("--json", "print the doctor report as JSON")
-  .option("--strict", "exit non-zero when maintenance diagnostics are present")
-  .option("--repo <path>", "repository root")
-  .action((options: { json?: boolean; strict?: boolean; repo?: string }) => {
-    const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-    process.exitCode = claimsDoctorCommand({ ...global, ...options });
-  });
-
-claims
-  .command("graph")
-  .description("inspect the derived claim graph")
-  .option("--json", "print the graph as JSON")
-  .option("--dot", "print the graph as Graphviz DOT")
-  .option("--markdown", "print the graph as Markdown tables")
-  .option("--repo <path>", "repository root")
-  .action(
-    (options: {
-      json?: boolean;
-      dot?: boolean;
-      markdown?: boolean;
-      repo?: string;
-    }) => {
-      const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-      process.exitCode = claimsGraphCommand({ ...global, ...options });
+  ],
+  commands: [
+    {
+      name: "init",
+      description: "create a .vouch scaffold and a GitHub Actions workflow",
+      options: [
+        {
+          key: "force",
+          long: "force",
+          description: "overwrite an existing .vouch scaffold",
+        },
+      ],
+      action: (options, context) => {
+        initCommand({ cwd: context.cwd, force: optionBool(options, "force") });
+      },
     },
-  );
-
-program
-  .command("validate")
-  .description("validate claims, change selection, policy, and fixture paths")
-  .action(() => {
-    const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-    process.exitCode = validateCommand(global);
-  });
-
-program
-  .command("run")
-  .description("run the selected claims and write an evidence bundle")
-  .option("--all", "run every claim in the catalog")
-  .option("--claim <id...>", "run specific claim ids")
-  .option("--base <ref>", "base commit or ref for the diff")
-  .option("--json", "print the evidence bundle as JSON")
-  .action(
-    async (options: {
-      all?: boolean;
-      claim?: string[];
-      base?: string;
-      json?: boolean;
-    }) => {
-      const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-      await runCommand({
-        ...global,
-        all: options.all,
-        claims: options.claim,
-        base: options.base,
-        json: options.json,
-      });
+    {
+      name: "claims",
+      description:
+        "compile and check the claim lock from catalogs, ADRs, and test annotations",
+      options: [],
+      commands: [
+        {
+          name: "import",
+          description:
+            "generate .vouch/claims.yaml from catalogs, ADRs, and @vouch annotations",
+          options: [
+            catalogOption,
+            adrOption,
+            testsOption,
+            { ...outOption, description: "output lock path" },
+            repoOption,
+            runnerOption,
+          ],
+          action: (options, context) => {
+            process.exitCode = claimsImportCommand({
+              cwd: context.cwd,
+              vouchDir: context.vouchDir,
+              catalog: optionStrings(options, "catalog"),
+              adr: optionStrings(options, "adr"),
+              tests: optionStrings(options, "tests"),
+              out: optionString(options, "out"),
+              repo: optionString(options, "repo"),
+              runner: optionString(options, "runner") as Runner | undefined,
+            });
+          },
+        },
+        {
+          name: "check",
+          description: "verify the claim lock and its source hashes",
+          options: [
+            catalogOption,
+            adrOption,
+            testsOption,
+            { ...outOption, description: "lock path" },
+            repoOption,
+            runnerOption,
+            {
+              key: "selected",
+              long: "selected",
+              description: "only check claims selected by change.yaml",
+            },
+          ],
+          action: (options, context) => {
+            process.exitCode = claimsCheckCommand({
+              cwd: context.cwd,
+              vouchDir: context.vouchDir,
+              catalog: optionStrings(options, "catalog"),
+              adr: optionStrings(options, "adr"),
+              tests: optionStrings(options, "tests"),
+              out: optionString(options, "out"),
+              repo: optionString(options, "repo"),
+              runner: optionString(options, "runner") as Runner | undefined,
+              selected: optionBool(options, "selected"),
+            });
+          },
+        },
+        {
+          name: "doctor",
+          description:
+            "diagnose claim sources, calibration, lifecycle, and approval",
+          options: [
+            {
+              key: "json",
+              long: "json",
+              description: "print the doctor report as JSON",
+            },
+            {
+              key: "strict",
+              long: "strict",
+              description:
+                "exit non-zero when maintenance diagnostics are present",
+            },
+            repoOption,
+          ],
+          action: (options, context) => {
+            process.exitCode = claimsDoctorCommand({
+              cwd: context.cwd,
+              vouchDir: context.vouchDir,
+              json: optionBool(options, "json"),
+              strict: optionBool(options, "strict"),
+              repo: optionString(options, "repo"),
+            });
+          },
+        },
+        {
+          name: "graph",
+          description: "inspect the derived claim graph",
+          options: [
+            {
+              key: "json",
+              long: "json",
+              description: "print the graph as JSON",
+            },
+            {
+              key: "dot",
+              long: "dot",
+              description: "print the graph as Graphviz DOT",
+            },
+            {
+              key: "markdown",
+              long: "markdown",
+              description: "print the graph as Markdown tables",
+            },
+            repoOption,
+          ],
+          action: (options, context) => {
+            process.exitCode = claimsGraphCommand({
+              cwd: context.cwd,
+              vouchDir: context.vouchDir,
+              json: optionBool(options, "json"),
+              dot: optionBool(options, "dot"),
+              markdown: optionBool(options, "markdown"),
+              repo: optionString(options, "repo"),
+            });
+          },
+        },
+      ],
     },
-  );
+    {
+      name: "validate",
+      description:
+        "validate claims, change selection, policy, and fixture paths",
+      options: [],
+      action: (_options, context) => {
+        process.exitCode = validateCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+        });
+      },
+    },
+    {
+      name: "run",
+      description: "run the selected claims and write an evidence bundle",
+      options: [
+        {
+          key: "all",
+          long: "all",
+          description: "run every claim in the catalog",
+        },
+        {
+          key: "claim",
+          long: "claim",
+          valueName: "id",
+          multiple: true,
+          description: "run specific claim ids",
+        },
+        {
+          key: "base",
+          long: "base",
+          valueName: "ref",
+          description: "base commit or ref for the diff",
+        },
+        {
+          key: "json",
+          long: "json",
+          description: "print the evidence bundle as JSON",
+        },
+      ],
+      action: async (options, context) => {
+        await runCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          all: optionBool(options, "all"),
+          claims: optionStrings(options, "claim"),
+          base: optionString(options, "base"),
+          json: optionBool(options, "json"),
+        });
+      },
+    },
+    {
+      name: "gate",
+      description: "evaluate the policy against the latest evidence bundle",
+      options: [bundleOption],
+      action: async (options, context) => {
+        process.exitCode = await gateCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          bundle: optionString(options, "bundle"),
+        });
+      },
+    },
+    {
+      name: "review",
+      description: "render a human review from the bundle and gate result",
+      options: [
+        bundleOption,
+        {
+          key: "out",
+          long: "out",
+          valueName: "path",
+          description: "write the review to a file instead of stdout",
+        },
+      ],
+      action: (options, context) => {
+        process.exitCode = reviewCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          bundle: optionString(options, "bundle"),
+          out: optionString(options, "out"),
+        });
+      },
+    },
+    {
+      name: "verify",
+      description: "verify bundle hashes, artifacts, and commit binding",
+      options: [bundleOption],
+      action: async (options, context) => {
+        process.exitCode = await verifyCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          bundle: optionString(options, "bundle"),
+        });
+      },
+    },
+  ],
+};
 
-program
-  .command("gate")
-  .description("evaluate the policy against the latest evidence bundle")
-  .option("--bundle <path>", "path to an evidence bundle")
-  .action(async (options: { bundle?: string }) => {
-    const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-    process.exitCode = await gateCommand({ ...global, bundle: options.bundle });
-  });
-
-program
-  .command("review")
-  .description("render a human review from the bundle and gate result")
-  .option("--bundle <path>", "path to an evidence bundle")
-  .option("--out <path>", "write the review to a file instead of stdout")
-  .action((options: { bundle?: string; out?: string }) => {
-    const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-    process.exitCode = reviewCommand({
-      ...global,
-      bundle: options.bundle,
-      out: options.out,
-    });
-  });
-
-program
-  .command("verify")
-  .description("verify bundle hashes, artifacts, and commit binding")
-  .option("--bundle <path>", "path to an evidence bundle")
-  .action(async (options: { bundle?: string }) => {
-    const global = program.opts<{ cwd?: string; vouchDir?: string }>();
-    process.exitCode = await verifyCommand({
-      ...global,
-      bundle: options.bundle,
-    });
-  });
+function fail(message: string, helpPath: string[]): void {
+  console.error(pc.red(`error: ${message}`));
+  console.error();
+  console.error(formatHelp(root, commandAt(root, helpPath), helpPath));
+  process.exitCode = 1;
+}
 
 async function main(): Promise<void> {
-  await program.parseAsync(process.argv);
+  let invocation: ParsedInvocation;
+  try {
+    invocation = parseInvocation(root, process.argv.slice(2));
+  } catch (error) {
+    if (error instanceof CliError) {
+      fail(error.message, error.helpPath);
+      return;
+    }
+    throw error;
+  }
+
+  if (invocation.version) {
+    console.log(VERSION);
+    return;
+  }
+
+  if (invocation.help) {
+    console.log(formatHelp(root, invocation.command ?? root, invocation.path));
+    return;
+  }
+
+  if (!invocation.command || !invocation.command.action) {
+    console.error(
+      formatHelp(root, invocation.command ?? root, invocation.path),
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  await invocation.command.action(invocation.options, {
+    ...invocation.globals,
+    path: invocation.path,
+  });
 }
 
 main().catch((error: unknown) => {
