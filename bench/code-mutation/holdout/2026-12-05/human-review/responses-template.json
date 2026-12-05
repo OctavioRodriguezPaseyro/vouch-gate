@@ -1,174 +1,202 @@
 {
   "reviewer": "",
   "reviewed_at": "",
+  "independent_of_adapter_and_prior_review": false,
+  "completed_before_unblinding": false,
+  "attestation": "I completed this review before consulting the prior adjudication labels.",
   "sample_freeze_commit": "f2a0c85",
   "corrected_sample_commit": "ead3868",
+  "adapter_commit": "befbccd",
   "responses": {
     "9da330d54c4ba4bb@46": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "599b49f0a88457a8@89": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "77f550f3278ca7a8@101": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "b78413578c1a1daa@86": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "760aa9d840feab4b@153": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "814d1133411f8ce1@66": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "a622a47c03d9e151@90": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "d56f510845e4815a@28": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "e8db11cd104b6544@91": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "6eb2201345eb7341@112": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "7d998894d8fa9fa9@96": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "802705c4e8d31745@30": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "5d329d1de5eae141@24": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "de4f2b767ccc9f4e@41": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "c778b1f2df5d5262@25": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "a218668d37e985be@39": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "81370d890733c05f@181": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "410e578a4cced311@267": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "6ea88d9266f7d652@177": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "e39c76da9ab16414@158": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "11e8fd1741c6bf20@332": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "c153ee14b659b7a4@151": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "6d09c6c29f3031a2@248": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     },
     "be5a1a4056ede0bd@314": {
+      "runner_outcome": "survived",
       "behavior_change": "",
       "contract_scope": "",
-      "tests_detected": "survived",
+      "detection_relevance": "not_applicable",
       "justification": "",
       "reproduction": ""
     }

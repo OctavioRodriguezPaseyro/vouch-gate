@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic mutation test selection via Vitest per-test coverage, with executed/covering test files and unnecessary-test counts.
 - Frozen mutation holdout on untuned files: 504 mutants, 122 survivors, 52 no coverage, and 1 timeout. A 24-case stratified sample was adjudicated: 2 equivalent, 21 non-equivalent, 0 out-of-scope, 1 indeterminate.
 - Fixed the mutation adapter to use Stryker's 1-based schema locations; corrected evidence and fingerprints without changing mutation status counts.
-- Preserved pre-fix and corrected holdout evidence separately; added a blind 24-case human-review packet and a separate 52 no-coverage + 1 timeout analysis.
+- Preserved pre-fix and corrected holdout evidence separately; added a blind 24-case human-review packet with immutable runner outcome and response hashing, plus a separate 52 no-coverage + 1 timeout analysis.
 
 ## [0.5.0] - 2026-12-05
 

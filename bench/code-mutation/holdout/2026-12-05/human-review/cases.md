@@ -1,16 +1,29 @@
 # Blind human review packet — mutation holdout
 
-Do **not** read `../adjudication/review-summary-v2.md`, `../adjudication/independent-review-v2.json`, or any label file until you have completed `responses.json`.
+Do **not** read `../adjudication/review-summary-v2.md`, `../adjudication/independent-review-v2.json`, or any label file until you have completed, signed, and hashed `responses.json`.
 
-All 24 cases are surviving mutants from the corrected evidence. Line numbers are 1-based. For each case, answer three separate questions:
+All 24 cases are surviving mutants from the corrected evidence. Line numbers are 1-based.
+
+## What is experimental and what is adjudicated
+
+| Field                 | Determined by            | Mutable?                |
+| --------------------- | ------------------------ | ----------------------- |
+| `runner_outcome`      | Stryker execution        | **No**                  |
+| `behavior_change`     | Human reviewer           | Yes                     |
+| `contract_scope`      | Human reviewer           | Yes                     |
+| `detection_relevance` | Human reviewer, optional | Only for killed mutants |
+
+`runner_outcome` is already `survived` for every case. Do not edit it.
+
+`equivalent` means equivalent within the relevant behavior and domain examined, not a mathematical proof for all possible inputs.
+
+## Questions
 
 1. `behavior_change`: does the mutation change observable behavior? `equivalent`, `non_equivalent`, or `indeterminate`.
 2. `contract_scope`: is that behavior part of the contract this suite is meant to protect? `in_scope`, `out_of_scope`, or `indeterminate`.
-3. `tests_detected`: the known result is `survived`; record it explicitly.
+3. `detection_relevance`: optional; for killed mutants only. `relevant`, `incidental`, `indeterminate`, or `not_applicable`.
 
 A `non_equivalent` mutation is not automatically a missing test or a defect. Explain the observable difference and the contract boundary.
-
-Fill `responses.json` from `responses-template.json`. Do not modify source, tests, or the repository.
 
 ## Contract questions
 
@@ -26,7 +39,7 @@ Fill `responses.json` from `responses-template.json`. Do not modify source, test
 - Decision key: `9da330d54c4ba4bb@46`
 - Mutator: ConditionalExpression
 - Replacement: `false`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?
 - References: `src/core/claim-graph.ts`, `tests/claim-graph.test.ts`, `docs/claims.md`
 
@@ -49,14 +62,14 @@ Covered by tests:
 - `tests/claim-graph.test.ts` — buildClaimGraph > builds declared and derived relations
 - `tests/claim-graph.test.ts` — buildClaimGraph > is deterministic and sorted
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 2. claim-graph — src/core/claim-graph.ts:89:13
 
 - Decision key: `599b49f0a88457a8@89`
 - Mutator: StringLiteral
 - Replacement: `""`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?
 - References: `src/core/claim-graph.ts`, `tests/claim-graph.test.ts`, `docs/claims.md`
 
@@ -81,14 +94,14 @@ Covered by tests:
 - `tests/claim-graph.test.ts` — buildClaimGraph > marks a missing supersedes target as a node
 - `tests/claim-graph.test.ts` — buildClaimGraph > is deterministic and sorted
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 3. claim-graph — src/core/claim-graph.ts:101:7
 
 - Decision key: `77f550f3278ca7a8@101`
 - Mutator: CallExpression
 - Replacement: `;`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?
 - References: `src/core/claim-graph.ts`, `tests/claim-graph.test.ts`, `docs/claims.md`
 
@@ -112,14 +125,14 @@ Covered by tests:
 - `tests/claim-graph.test.ts` — buildClaimGraph > normalizes legacy sources into graph edges
 - `tests/claim-graph.test.ts` — buildClaimGraph > is deterministic and sorted
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 4. claim-graph — src/core/claim-graph.ts:86:31
 
 - Decision key: `b78413578c1a1daa@86`
 - Mutator: BlockStatement
 - Replacement: `{}`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?
 - References: `src/core/claim-graph.ts`, `tests/claim-graph.test.ts`, `docs/claims.md`
 
@@ -144,14 +157,14 @@ Covered by tests:
 - `tests/claim-graph.test.ts` — buildClaimGraph > marks a missing supersedes target as a node
 - `tests/claim-graph.test.ts` — buildClaimGraph > is deterministic and sorted
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 5. claim-graph — src/core/claim-graph.ts:153:41
 
 - Decision key: `760aa9d840feab4b@153`
 - Mutator: ConditionalExpression
 - Replacement: `false`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?
 - References: `src/core/claim-graph.ts`, `tests/claim-graph.test.ts`, `docs/claims.md`
 
@@ -175,14 +188,14 @@ Covered by tests:
 - `tests/claim-graph.test.ts` — buildClaimGraph > marks a missing supersedes target as a node
 - `tests/claim-graph.test.ts` — buildClaimGraph > is deterministic and sorted
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 6. claim-graph — src/core/claim-graph.ts:66:11
 
 - Decision key: `814d1133411f8ce1@66`
 - Mutator: StringLiteral
 - Replacement: `""`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?
 - References: `src/core/claim-graph.ts`, `tests/claim-graph.test.ts`, `docs/claims.md`
 
@@ -206,14 +219,14 @@ Covered by tests:
 - `tests/claim-graph.test.ts` — buildClaimGraph > normalizes legacy sources into graph edges
 - `tests/claim-graph.test.ts` — buildClaimGraph > is deterministic and sorted
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 7. claim-sources — src/core/claim-sources.ts:90:21
 
 - Decision key: `a622a47c03d9e151@90`
 - Mutator: MethodExpression
 - Replacement: `[...byKey.values()]`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?
 - References: `src/core/claim-sources.ts`, `tests/claim-sources.test.ts`, `docs/claims.md`
 
@@ -236,14 +249,14 @@ Covered by tests:
 - `tests/claim-sources.test.ts` — normalizeClaimSources > normalizes legacy source and statement_source
 - `tests/claim-sources.test.ts` — normalizeClaimSources > reports a legacy statement conflict instead of silently choosing
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 8. claim-sources — src/core/claim-sources.ts:28:72
 
 - Decision key: `d56f510845e4815a@28`
 - Mutator: StringLiteral
 - Replacement: `"Stryker was here!"`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?
 - References: `src/core/claim-sources.ts`, `tests/claim-sources.test.ts`, `docs/claims.md`
 
@@ -266,14 +279,14 @@ Covered by tests:
 - `tests/claim-sources.test.ts` — normalizeClaimSources > reports a legacy statement conflict instead of silently choosing
 - `tests/claim-sources.test.ts` — normalizeClaimSources > reports duplicate explicit sources with conflicting hashes
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 9. claim-sources — src/core/claim-sources.ts:91:19
 
 - Decision key: `e8db11cd104b6544@91`
 - Mutator: ConditionalExpression
 - Replacement: `true`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?
 - References: `src/core/claim-sources.ts`, `tests/claim-sources.test.ts`, `docs/claims.md`
 
@@ -295,14 +308,14 @@ Covered by tests:
 
 - `tests/claim-sources.test.ts` — normalizeClaimSources > reports a legacy statement conflict instead of silently choosing
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 10. claim-sources — src/core/claim-sources.ts:112:3
 
 - Decision key: `6eb2201345eb7341@112`
 - Mutator: MethodExpression
 - Replacement: `conflicts`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?
 - References: `src/core/claim-sources.ts`, `tests/claim-sources.test.ts`, `docs/claims.md`
 
@@ -328,14 +341,14 @@ Covered by tests:
 - `tests/claim-sources.test.ts` — normalizeClaimSources > keeps a legacy source with a different locator as an additional relation
 - `tests/claim-sources.test.ts` — normalizeClaimSources > reports duplicate explicit sources with conflicting hashes
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 11. claim-sources — src/core/claim-sources.ts:96:18
 
 - Decision key: `7d998894d8fa9fa9@96`
 - Mutator: StringLiteral
 - Replacement: ````
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?
 - References: `src/core/claim-sources.ts`, `tests/claim-sources.test.ts`, `docs/claims.md`
 
@@ -357,14 +370,14 @@ Covered by tests:
 
 - `tests/claim-sources.test.ts` — normalizeClaimSources > reports a legacy statement conflict instead of silently choosing
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 12. sources — src/core/sources.ts:30:15
 
 - Decision key: `802705c4e8d31745@30`
 - Mutator: LogicalOperator
 - Replacement: `conflict.path && ""`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?
 - References: `src/core/sources.ts`, `tests/sources.test.ts`, `docs/claims.md`
 
@@ -386,14 +399,14 @@ Covered by tests:
 
 - `tests/sources.test.ts` — claim sources > checks explicit sources[] and reports legacy conflicts
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 13. sources — src/core/sources.ts:24:19
 
 - Decision key: `5d329d1de5eae141@24`
 - Mutator: StringLiteral
 - Replacement: ````
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?
 - References: `src/core/sources.ts`, `tests/sources.test.ts`, `docs/claims.md`
 
@@ -415,14 +428,14 @@ Covered by tests:
 
 - `tests/sources.test.ts` — claim sources > checks explicit sources[] and reports legacy conflicts
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 14. sources — src/core/sources.ts:41:7
 
 - Decision key: `de4f2b767ccc9f4e@41`
 - Mutator: CallExpression
 - Replacement: `;`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?
 - References: `src/core/sources.ts`, `tests/sources.test.ts`, `docs/claims.md`
 
@@ -445,14 +458,14 @@ Covered by tests:
 - `tests/sources.test.ts` — claim sources > flags a changed source and a missing source
 - `tests/sources.test.ts` — claim sources > checks explicit sources[] and reports legacy conflicts
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 15. sources — src/core/sources.ts:25:11
 
 - Decision key: `c778b1f2df5d5262@25`
 - Mutator: ConditionalExpression
 - Replacement: `false`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?
 - References: `src/core/sources.ts`, `tests/sources.test.ts`, `docs/claims.md`
 
@@ -474,14 +487,14 @@ Covered by tests:
 
 - `tests/sources.test.ts` — claim sources > checks explicit sources[] and reports legacy conflicts
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 16. sources — src/core/sources.ts:39:19
 
 - Decision key: `a218668d37e985be@39`
 - Mutator: StringLiteral
 - Replacement: ````
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?
 - References: `src/core/sources.ts`, `tests/sources.test.ts`, `docs/claims.md`
 
@@ -504,14 +517,14 @@ Covered by tests:
 - `tests/sources.test.ts` — claim sources > flags a changed source and a missing source
 - `tests/sources.test.ts` — claim sources > checks explicit sources[] and reports legacy conflicts
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 17. claim-doctor — src/core/claim-doctor.ts:181:21
 
 - Decision key: `81370d890733c05f@181`
 - Mutator: StringLiteral
 - Replacement: `""`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -533,14 +546,14 @@ Covered by tests:
 
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports a missing supersedes target
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 18. claim-doctor — src/core/claim-doctor.ts:267:7
 
 - Decision key: `410e578a4cced311@267`
 - Mutator: ConditionalExpression
 - Replacement: `true`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -570,14 +583,14 @@ Covered by tests:
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports lifecycle and supersedes cycles separately
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports a missing supersedes target
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 19. claim-doctor — src/core/claim-doctor.ts:177:46
 
 - Decision key: `6ea88d9266f7d652@177`
 - Mutator: ArrayDeclaration
 - Replacement: `["Stryker was here"]`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -606,14 +619,14 @@ Covered by tests:
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports an uncalibrated claim as needing review
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports lifecycle and supersedes cycles separately
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 20. claim-doctor — src/core/claim-doctor.ts:158:5
 
 - Decision key: `e39c76da9ab16414@158`
 - Mutator: CallExpression
 - Replacement: `;`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -643,14 +656,14 @@ Covered by tests:
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports lifecycle and supersedes cycles separately
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports a missing supersedes target
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 21. claim-doctor — src/core/claim-doctor.ts:332:22
 
 - Decision key: `11e8fd1741c6bf20@332`
 - Mutator: StringLiteral
 - Replacement: `""`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -680,14 +693,14 @@ Covered by tests:
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports lifecycle and supersedes cycles separately
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports a missing supersedes target
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 22. claim-doctor — src/core/claim-doctor.ts:151:11
 
 - Decision key: `c153ee14b659b7a4@151`
 - Mutator: ConditionalExpression
 - Replacement: `true`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -709,14 +722,14 @@ Covered by tests:
 
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports lifecycle and supersedes cycles separately
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 23. claim-doctor — src/core/claim-doctor.ts:248:49
 
 - Decision key: `6d09c6c29f3031a2@248`
 - Mutator: BlockStatement
 - Replacement: `{}`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -738,14 +751,14 @@ Covered by tests:
 
 - `tests/claim-doctor.test.ts` — diagnoseClaims > distinguishes an ambiguous source from a missing one
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.
 
 ### 24. claim-doctor — src/core/claim-doctor.ts:314:10
 
 - Decision key: `be5a1a4056ede0bd@314`
 - Mutator: ArrowFunction
 - Replacement: `() => undefined`
-- Observed status: Survived
+- Runner outcome (frozen): **survived**
 - Contract question: Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?
 - References: `src/core/claim-doctor.ts`, `tests/claim-doctor.test.ts`, `docs/claims.md`
 
@@ -775,4 +788,4 @@ Covered by tests:
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports lifecycle and supersedes cycles separately
 - `tests/claim-doctor.test.ts` — diagnoseClaims > reports a missing supersedes target
 
-Response fields: `behavior_change`, `contract_scope`, `tests_detected`, `justification`, `reproduction`.
+Human response fields: `behavior_change`, `contract_scope`, `detection_relevance` (optional), `justification`, `reproduction`.

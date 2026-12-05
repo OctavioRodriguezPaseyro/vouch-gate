@@ -225,7 +225,14 @@ The independent review classified the ordering-only diagnostic case as out of sc
 
 The review exposed a tooling bug: Stryker's JSON schema locations are 1-based, and the adapter had treated them as 0-based. Adapter fix `befbccd` corrected lines, source excerpts, columns, and fingerprints. The same 24 mutant IDs were retained; mutation status counts did not change. Pre-fix and corrected evidence are preserved as separate identities in [`PROVENANCE.md`](../bench/code-mutation/holdout/2026-12-05/PROVENANCE.md).
 
-A blind packet for human review is in [`human-review/`](../bench/code-mutation/holdout/2026-12-05/human-review/). It separates behavior change, contract scope, and test detection, and does not reveal prior labels. The 52 no-coverage cases and the timeout are analyzed separately in [`no-coverage-and-timeouts.md`](../bench/code-mutation/holdout/2026-12-05/no-coverage-and-timeouts.md); they are not equivalent mutants and not passes.
+A blind packet for human review is in [`human-review/`](../bench/code-mutation/holdout/2026-12-05/human-review/). It separates:
+
+- `runner_outcome`: frozen Stryker result (`killed`/`survived`), immutable;
+- `behavior_change`: human adjudication;
+- `contract_scope`: human adjudication;
+- `detection_relevance`: optional human judgment for killed mutants (incidental vs relevant).
+
+`equivalent` means no relevant difference within the behavior and domain examined, not a mathematical proof over all inputs. The reviewer must be independent, complete and sign the response before unblinding, and record the `responses.json` SHA-256 before opening prior labels. See [`REVIEW-PROTOCOL.md`](../bench/code-mutation/holdout/2026-12-05/human-review/REVIEW-PROTOCOL.md). The 52 no-coverage cases and the timeout are analyzed separately in [`no-coverage-and-timeouts.md`](../bench/code-mutation/holdout/2026-12-05/no-coverage-and-timeouts.md); they are not equivalent mutants and not passes.
 
 This is the first independent sensitivity sample. It shows substantial untested or weakly tested behavior in claim graph, source conflict handling, and claim diagnostics. It does not prove those survivors are defects.
 

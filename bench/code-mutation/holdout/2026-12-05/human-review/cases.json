@@ -2,13 +2,12 @@
   "sample_freeze_commit": "f2a0c85",
   "corrected_sample_commit": "ead3868",
   "adapter_commit": "befbccd",
-  "note": "Blind review packet. Do not consult adjudication/review-summary-v2.md or independent-review-v2.json before completing responses.",
+  "note": "Blind review packet. Do not consult adjudication/review-summary-v2.md or independent-review-v2.json before completing and hashing responses.json.",
   "cases": [
     {
       "decision_key": "9da330d54c4ba4bb@46",
       "target": "claim-graph",
       "source": "src/core/claim-graph.ts",
-      "test_files": null,
       "line": 46,
       "column": 7,
       "mutator": "ConditionalExpression",
@@ -77,13 +76,12 @@
         "tests/claim-graph.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "599b49f0a88457a8@89",
       "target": "claim-graph",
       "source": "src/core/claim-graph.ts",
-      "test_files": null,
       "line": 89,
       "column": 13,
       "mutator": "StringLiteral",
@@ -160,13 +158,12 @@
         "tests/claim-graph.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "77f550f3278ca7a8@101",
       "target": "claim-graph",
       "source": "src/core/claim-graph.ts",
-      "test_files": null,
       "line": 101,
       "column": 7,
       "mutator": "CallExpression",
@@ -239,13 +236,12 @@
         "tests/claim-graph.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "b78413578c1a1daa@86",
       "target": "claim-graph",
       "source": "src/core/claim-graph.ts",
-      "test_files": null,
       "line": 86,
       "column": 31,
       "mutator": "BlockStatement",
@@ -322,13 +318,12 @@
         "tests/claim-graph.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "760aa9d840feab4b@153",
       "target": "claim-graph",
       "source": "src/core/claim-graph.ts",
-      "test_files": null,
       "line": 153,
       "column": 41,
       "mutator": "ConditionalExpression",
@@ -401,13 +396,12 @@
         "tests/claim-graph.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "814d1133411f8ce1@66",
       "target": "claim-graph",
       "source": "src/core/claim-graph.ts",
-      "test_files": null,
       "line": 66,
       "column": 11,
       "mutator": "StringLiteral",
@@ -480,13 +474,12 @@
         "tests/claim-graph.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "a622a47c03d9e151@90",
       "target": "claim-sources",
       "source": "src/core/claim-sources.ts",
-      "test_files": null,
       "line": 90,
       "column": 21,
       "mutator": "MethodExpression",
@@ -555,13 +548,12 @@
         "tests/claim-sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "d56f510845e4815a@28",
       "target": "claim-sources",
       "source": "src/core/claim-sources.ts",
-      "test_files": null,
       "line": 28,
       "column": 72,
       "mutator": "StringLiteral",
@@ -630,13 +622,12 @@
         "tests/claim-sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "e8db11cd104b6544@91",
       "target": "claim-sources",
       "source": "src/core/claim-sources.ts",
-      "test_files": null,
       "line": 91,
       "column": 19,
       "mutator": "ConditionalExpression",
@@ -701,13 +692,12 @@
         "tests/claim-sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "6eb2201345eb7341@112",
       "target": "claim-sources",
       "source": "src/core/claim-sources.ts",
-      "test_files": null,
       "line": 112,
       "column": 3,
       "mutator": "MethodExpression",
@@ -788,13 +778,12 @@
         "tests/claim-sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "7d998894d8fa9fa9@96",
       "target": "claim-sources",
       "source": "src/core/claim-sources.ts",
-      "test_files": null,
       "line": 96,
       "column": 18,
       "mutator": "StringLiteral",
@@ -859,13 +848,12 @@
         "tests/claim-sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "802705c4e8d31745@30",
       "target": "sources",
       "source": "src/core/sources.ts",
-      "test_files": null,
       "line": 30,
       "column": 15,
       "mutator": "LogicalOperator",
@@ -930,13 +918,12 @@
         "tests/sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "5d329d1de5eae141@24",
       "target": "sources",
       "source": "src/core/sources.ts",
-      "test_files": null,
       "line": 24,
       "column": 19,
       "mutator": "StringLiteral",
@@ -1001,13 +988,12 @@
         "tests/sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "de4f2b767ccc9f4e@41",
       "target": "sources",
       "source": "src/core/sources.ts",
-      "test_files": null,
       "line": 41,
       "column": 7,
       "mutator": "CallExpression",
@@ -1076,13 +1062,12 @@
         "tests/sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "c778b1f2df5d5262@25",
       "target": "sources",
       "source": "src/core/sources.ts",
-      "test_files": null,
       "line": 25,
       "column": 11,
       "mutator": "ConditionalExpression",
@@ -1147,13 +1132,12 @@
         "tests/sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "a218668d37e985be@39",
       "target": "sources",
       "source": "src/core/sources.ts",
-      "test_files": null,
       "line": 39,
       "column": 19,
       "mutator": "StringLiteral",
@@ -1222,13 +1206,12 @@
         "tests/sources.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "81370d890733c05f@181",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 181,
       "column": 21,
       "mutator": "StringLiteral",
@@ -1293,13 +1276,12 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "410e578a4cced311@267",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 267,
       "column": 7,
       "mutator": "ConditionalExpression",
@@ -1396,13 +1378,12 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "6ea88d9266f7d652@177",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 177,
       "column": 46,
       "mutator": "ArrayDeclaration",
@@ -1495,13 +1476,12 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "e39c76da9ab16414@158",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 158,
       "column": 5,
       "mutator": "CallExpression",
@@ -1598,13 +1578,12 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "11e8fd1741c6bf20@332",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 332,
       "column": 22,
       "mutator": "StringLiteral",
@@ -1701,13 +1680,12 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "c153ee14b659b7a4@151",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 151,
       "column": 11,
       "mutator": "ConditionalExpression",
@@ -1772,13 +1750,12 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "6d09c6c29f3031a2@248",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 248,
       "column": 49,
       "mutator": "BlockStatement",
@@ -1843,13 +1820,12 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     },
     {
       "decision_key": "be5a1a4056ede0bd@314",
       "target": "claim-doctor",
       "source": "src/core/claim-doctor.ts",
-      "test_files": null,
       "line": 314,
       "column": 10,
       "mutator": "ArrowFunction",
@@ -1946,7 +1922,7 @@
         "tests/claim-doctor.test.ts",
         "docs/claims.md"
       ],
-      "observed_status": "Survived"
+      "runner_outcome": "survived"
     }
   ]
 }
