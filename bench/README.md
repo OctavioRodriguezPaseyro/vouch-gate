@@ -62,6 +62,10 @@ The [`red-team`](red-team/) suite attacks the gate: claim deletion, blocker weak
 
 The [`mutations`](mutations/) harness generates defective fixtures and records whether the check rejects them **for the expected reason**. The first run found two real escapes (`blank-id`, `impossible-calendar-date`) and one unverified rejection; after fixing the sandbox check, all business and structural mutations are detected for the expected reason, while syntactic errors are reported separately. See [`mutation-results.md`](mutation-results.md).
 
+## Code mutation benchmark
+
+The [`code-mutation`](code-mutation/) harness runs StrykerJS on selected core files and writes survivor counts and runtime. Current snapshot: 615 mutants across six files, 505 killed, 103 survived, 7 timeouts; `compare` and `canonical` are at 100%, `bundle` at 97.4%, and `args` at 72.7% with most of the runtime. The benchmark is experimental and not part of CI. See [`docs/mutation-testing.md`](../docs/mutation-testing.md).
+
 ## Private-backend case study
 
 A private backend compiled three invariants from an existing check table and its tests. The measured comparison and the ten-open-PR sample are summarized in [`private-backend-case-study.md`](private-backend-case-study.md), without project identifiers or data. The lean pack was 199 lines vs 524, with no new check scripts or fixtures, but code-level coverage only. The semantic-drift problem and the required statement overrides are the main lesson.
