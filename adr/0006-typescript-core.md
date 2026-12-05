@@ -9,7 +9,7 @@ The core is an orchestrator: YAML parsing, JSON Schema validation, git commands,
 
 ## Decision
 
-Use TypeScript on Node 22+, ESM, strict mode. Package as `vouch-gate` with a `vouch` binary. Build with `tsup`. Checks remain language-agnostic subprocesses.
+Use TypeScript on Node 22+, ESM, strict mode. Package as `vouch-gate` with a `vouch` binary. Build with the TypeScript compiler; `tsup` was removed because it is deprecated. See ADR 0012. Checks remain language-agnostic subprocesses.
 
 ## Consequences
 
