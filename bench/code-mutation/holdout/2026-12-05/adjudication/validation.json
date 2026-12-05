@@ -1,0 +1,16 @@
+{
+  "reviewer": "second-pass-validation",
+  "reviewed_against": "independent-review-v2.json",
+  "check": "Actual source spans were checked against the raw Stryker reports. The ordering-only diagnostic sort mutant is reclassified because the unit suite does not define diagnostic ordering as a guaranteed property; the contract is ambiguous.",
+  "overrides": {
+    "3ac67f3074bba0e7@315": {
+      "from": "out_of_scope",
+      "to": "indeterminate",
+      "reason": "Disabling the diagnostic sort changes CLI presentation order. The unit suite does not assert order, and the product contract does not state whether deterministic ordering is guaranteed. Treat as indeterminate, not out of scope."
+    }
+  },
+  "accepted": {
+    "5fac740a199f44f6@47": "Confirmed equivalent: the guarded replacement branch is unreachable because all non-missing claim nodes are inserted before supersedes targets, prefixes are disjoint, and only absent targets carry missing:true.",
+    "8df293adba035c19@154": "Confirmed equivalent: the missing predicate change is discarded by addNode for existing non-missing claim nodes; for absent targets both branches compute missing:true."
+  }
+}

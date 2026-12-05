@@ -5,27 +5,27 @@
   "rows": [
     {
       "target": "claim-graph",
-      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_commit": "befbccd5808ec28e487a06a51bc79efad1172585",
       "adapter_dirty": false,
       "ok": true,
       "checks": [
         {
           "name": "evidence_sha256",
           "ok": true,
-          "actual": "677c0db87e601bb8dfb38ee93755a480b2117574cbfdce86afa6d548d32266d7",
-          "recorded": "677c0db87e601bb8dfb38ee93755a480b2117574cbfdce86afa6d548d32266d7"
+          "actual": "d2eaaee82efa7a0757af8ea312e7c96c85bc1039cd74094dde90e29a989ad423",
+          "recorded": "d2eaaee82efa7a0757af8ea312e7c96c85bc1039cd74094dde90e29a989ad423"
         },
         {
           "name": "config_sha256",
           "ok": true,
-          "actual": "113421e4543aa1f8b03007a3f75d2fb512c8b6662411dc6ea96c958a4c29179c",
-          "recorded": "113421e4543aa1f8b03007a3f75d2fb512c8b6662411dc6ea96c958a4c29179c"
+          "actual": "d1c37c57dfe42ea0ac345579a439b15b8df8061dec17f0fc938d7ccee5ad13c8",
+          "recorded": "d1c37c57dfe42ea0ac345579a439b15b8df8061dec17f0fc938d7ccee5ad13c8"
         },
         {
           "name": "stryker_report_sha256",
           "ok": true,
-          "actual": "1c0d7855e19d2759ef05ded23664106834987c281844f112c52403d4f24eb2d9",
-          "recorded": "1c0d7855e19d2759ef05ded23664106834987c281844f112c52403d4f24eb2d9"
+          "actual": "e5463478e4f885d927765038e945f89f49c10df0482cd6950d671027eb939264",
+          "recorded": "e5463478e4f885d927765038e945f89f49c10df0482cd6950d671027eb939264"
         },
         {
           "name": "diff_sha256",
@@ -37,27 +37,27 @@
     },
     {
       "target": "claim-sources",
-      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_commit": "befbccd5808ec28e487a06a51bc79efad1172585",
       "adapter_dirty": false,
       "ok": true,
       "checks": [
         {
           "name": "evidence_sha256",
           "ok": true,
-          "actual": "5b8a6cfab0bee670c40e8634199f146cb99efe8b54914a125ad26b3c6f1a76f9",
-          "recorded": "5b8a6cfab0bee670c40e8634199f146cb99efe8b54914a125ad26b3c6f1a76f9"
+          "actual": "6b77b9fc3ac6e7377c561cadef0f21e375bc99f0ff09fa1758d88b72627baf4e",
+          "recorded": "6b77b9fc3ac6e7377c561cadef0f21e375bc99f0ff09fa1758d88b72627baf4e"
         },
         {
           "name": "config_sha256",
           "ok": true,
-          "actual": "10a6ec42af5494586ff06312af7d1cd9db351ed6437947638c1b3e4f966817e4",
-          "recorded": "10a6ec42af5494586ff06312af7d1cd9db351ed6437947638c1b3e4f966817e4"
+          "actual": "1b1056c51214dd206d6552bc814b185a351148179c9502981b37d3346a08b8b1",
+          "recorded": "1b1056c51214dd206d6552bc814b185a351148179c9502981b37d3346a08b8b1"
         },
         {
           "name": "stryker_report_sha256",
           "ok": true,
-          "actual": "15f47ccf5639d8407953bea3aab676e7be60eabe188dc67f6db8100b57850d9e",
-          "recorded": "15f47ccf5639d8407953bea3aab676e7be60eabe188dc67f6db8100b57850d9e"
+          "actual": "d089f454b63f01fc8206f5e262d70e15dc987d0a2a7819c095d1de5dc27f9516",
+          "recorded": "d089f454b63f01fc8206f5e262d70e15dc987d0a2a7819c095d1de5dc27f9516"
         },
         {
           "name": "diff_sha256",
@@ -69,27 +69,27 @@
     },
     {
       "target": "sources",
-      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_commit": "befbccd5808ec28e487a06a51bc79efad1172585",
       "adapter_dirty": false,
       "ok": true,
       "checks": [
         {
           "name": "evidence_sha256",
           "ok": true,
-          "actual": "bea75c11c4a594fa2dfdf11df19799b77b4b09dff99b393dcb9d2a9349268fac",
-          "recorded": "bea75c11c4a594fa2dfdf11df19799b77b4b09dff99b393dcb9d2a9349268fac"
+          "actual": "694c12f24419c8cc983cc426531f9ff075d68346f08d89d5f32bc5afd4b87f22",
+          "recorded": "694c12f24419c8cc983cc426531f9ff075d68346f08d89d5f32bc5afd4b87f22"
         },
         {
           "name": "config_sha256",
           "ok": true,
-          "actual": "0cc323d3872fcbc3f5a17649a1faa4178a73b489c48fa55e07abe6d318618096",
-          "recorded": "0cc323d3872fcbc3f5a17649a1faa4178a73b489c48fa55e07abe6d318618096"
+          "actual": "7e98ce67b916d60eed2f9c429aadf39f98e482bcc1ee6fc363c77fc4335530fc",
+          "recorded": "7e98ce67b916d60eed2f9c429aadf39f98e482bcc1ee6fc363c77fc4335530fc"
         },
         {
           "name": "stryker_report_sha256",
           "ok": true,
-          "actual": "ed561d6332748ad614a11ef538d25ab25ec4f2a634a735c21430f59c36cc6642",
-          "recorded": "ed561d6332748ad614a11ef538d25ab25ec4f2a634a735c21430f59c36cc6642"
+          "actual": "ac2596aa9ffb0dd97e4653eb1f7362fb4c0f53104f86ed904f95fa9ce5e12787",
+          "recorded": "ac2596aa9ffb0dd97e4653eb1f7362fb4c0f53104f86ed904f95fa9ce5e12787"
         },
         {
           "name": "diff_sha256",
@@ -101,27 +101,27 @@
     },
     {
       "target": "claim-doctor",
-      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_commit": "befbccd5808ec28e487a06a51bc79efad1172585",
       "adapter_dirty": false,
       "ok": true,
       "checks": [
         {
           "name": "evidence_sha256",
           "ok": true,
-          "actual": "8dc87f3250c4844f7e2e9b8467203452a3a543db4ef106f3b49e39a4d7f486b7",
-          "recorded": "8dc87f3250c4844f7e2e9b8467203452a3a543db4ef106f3b49e39a4d7f486b7"
+          "actual": "1792ee742cfad90f5ef43a37c9a66b594ec0f741fc9219af9e99c675f569456c",
+          "recorded": "1792ee742cfad90f5ef43a37c9a66b594ec0f741fc9219af9e99c675f569456c"
         },
         {
           "name": "config_sha256",
           "ok": true,
-          "actual": "aca0ba4276131d17132b8e5620e5fa20a3420a310755ba68883fd65e64a6cfe1",
-          "recorded": "aca0ba4276131d17132b8e5620e5fa20a3420a310755ba68883fd65e64a6cfe1"
+          "actual": "1ea7db22abe5fbf2f35aa43464dad66f26d08980d5a402844eb597fd1493aa40",
+          "recorded": "1ea7db22abe5fbf2f35aa43464dad66f26d08980d5a402844eb597fd1493aa40"
         },
         {
           "name": "stryker_report_sha256",
           "ok": true,
-          "actual": "b475f59fce1dc4cfb5a50d2a58c81636d6aba09c244e828efd67b4e0e6190ebc",
-          "recorded": "b475f59fce1dc4cfb5a50d2a58c81636d6aba09c244e828efd67b4e0e6190ebc"
+          "actual": "264fd664c8ee4e44407aa085d03ba780a3d049ee3a185b6ab6defa9c66425cd3",
+          "recorded": "264fd664c8ee4e44407aa085d03ba780a3d049ee3a185b6ab6defa9c66425cd3"
         },
         {
           "name": "diff_sha256",

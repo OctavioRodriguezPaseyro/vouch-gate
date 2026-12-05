@@ -1,13 +1,12 @@
 # Holdout manifest verification
 
-Freeze commit: `f2a0c85`. Evidence data: `80e8f99`. Adjudication sample: `2cc3adf`.
+Freeze commit: `f2a0c85`. Evidence data is the current committed evidence tree. Adjudication sample: `2cc3adf` (metadata repaired in sample-v2).
 
-| Target | Adapter | Dirty | Evidence | Config | Report | Diff |
-| --- | --- | --- | --- | --- | --- | --- |
-| claim-graph | `f2a0c85` | no | ok | ok | ok | ok |
-| claim-sources | `f2a0c85` | no | ok | ok | ok | ok |
-| sources | `f2a0c85` | no | ok | ok | ok | ok |
-| claim-doctor | `f2a0c85` | no | ok | ok | ok | ok |
+| Target        | Adapter   | Dirty | Evidence | Config | Report | Diff |
+| ------------- | --------- | ----- | -------- | ------ | ------ | ---- |
+| claim-graph   | `befbccd` | no    | ok       | ok     | ok     | ok   |
+| claim-sources | `befbccd` | no    | ok       | ok     | ok     | ok   |
+| sources       | `befbccd` | no    | ok       | ok     | ok     | ok   |
+| claim-doctor  | `befbccd` | no    | ok       | ok     | ok     | ok   |
 
 All manifests verified.
-

@@ -1,7 +1,7 @@
 # Mutation holdout results — 2026-12-05
 
 **Frozen targets:** `f2a0c85` (`targets.json`)  
-**Adapter code:** `f2a0c85` (freeze commit; identical adapter code to `20f066e`, plus `targets.json` and ignore rules)  
+**Adapter code:** `befbccd` (after the 1-based location fix; original run at `f2a0c85`)  
 **Base:** empty tree `4b825dc642cb6eb9a060e54bf8d69288fbee4904` (full-file holdout)  
 **Runner:** Vitest, per-test coverage  
 **Rule:** no test, source, or adjudication changes for these targets after the freeze.
@@ -15,6 +15,23 @@
 | **Total**                   | **504** | **329** |  **122** |      **52** |    **1** | **fail** | **66s** |
 
 All survivors are **unresolved**. No adjudications were recorded, so a false-positive or equivalence rate is not defined. The timeout is reported separately and was not counted as killed or equivalent.
+
+## Metadata repair
+
+The first evidence generation treated Stryker schema locations as 0-based and added one line. The independent review caught it. The adapter was fixed in `befbccd`; the same four targets were regenerated with 1-based locations, and the mutation status counts were unchanged. The original adjudication sample (`2cc3adf`) points one line late and is kept for audit; [`adjudication/sample-v2.json`](adjudication/sample-v2.json) retains the same 24 mutant IDs with corrected spans.
+
+## Adjudication sample
+
+A stratified sample of 24 of the 122 survivors was frozen before review. An independent reviewer and a second validation pass produced:
+
+| Classification | Count |
+| -------------- | ----: |
+| equivalent     |     2 |
+| non-equivalent |    21 |
+| out of scope   |     0 |
+| indeterminate  |     1 |
+
+The independent review classified the ordering-only diagnostic case as out of scope; the validation pass reclassified it as indeterminate because the CLI ordering contract is not defined. Counts are not extrapolated to all 122 survivors. See [`adjudication/review-summary-v2.md`](adjudication/review-summary-v2.md).
 
 ## What the holdout shows
 

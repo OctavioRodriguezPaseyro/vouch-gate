@@ -67,7 +67,7 @@ for (const [slug, source] of targets) {
 const lines = [
   "# Holdout manifest verification",
   "",
-  `Freeze commit: \`${freezeCommit}\`. Evidence data: \`80e8f99\`. Adjudication sample: \`2cc3adf\`.`,
+  `Freeze commit: \`${freezeCommit}\`. Evidence data is the current committed evidence tree. Adjudication sample: \`2cc3adf\` (metadata repaired in sample-v2).`,
   "",
   "| Target | Adapter | Dirty | Evidence | Config | Report | Diff |",
   "| --- | --- | --- | --- | --- | --- | --- |",

@@ -1,7 +1,7 @@
 # Mutation evidence — changed lines
 
 - Base: `4b825dc642cb6eb9a060e54bf8d69288fbee4904`
-- Head: `f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8`
+- Head: `befbccd5808ec28e487a06a51bc79efad1172585`
 - Source: `src/core/claim-sources.ts`
 - Tests: `tests/claim-sources.test.ts`
 - Selection: manual; executed 1 file(s), covering 1; 0/5 tests did not cover a mutant
@@ -16,16 +16,16 @@ Totals: 62 mutants, 52 killed, 10 survived, 0 no coverage, 0 timeout, 0 error.
 
 ## Survivors
 
-- line 30:6 — StringLiteral → `""` — **unresolved** — fingerprint `f329db1d77de98f3`
-- line 29:73 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `4401150696d80297`
-- line 61:17 — StringLiteral → ```` — **unresolved** — fingerprint `bb5fb5d607c78a84`
-- line 91:22 — MethodExpression → `[...byKey.values()]` — **unresolved** — fingerprint `1146671a0c4bfe28`
-- line 92:20 — ConditionalExpression → `true` — **unresolved** — fingerprint `00a07c8bd84dea87`
-- line 97:19 — StringLiteral → ```` — **unresolved** — fingerprint `51f63df84dbadffe`
-- line 110:20 — MethodExpression → `[...byKey.values()]` — **unresolved** — fingerprint `fed4420c32198c84`
-- line 113:19 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `757ccb6197adafb6`
-- line 110:45 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `7093441a7a773219`
-- line 113:4 — MethodExpression → `conflicts` — **unresolved** — fingerprint `44f850a534390775`
+- line 28:72 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `d56f510845e4815a`
+- line 29:5 — StringLiteral → `""` — **unresolved** — fingerprint `6550a5e50e2dfddb`
+- line 60:16 — StringLiteral → ```` — **unresolved** — fingerprint `586a67467aa8f270`
+- line 90:21 — MethodExpression → `[...byKey.values()]` — **unresolved** — fingerprint `a622a47c03d9e151`
+- line 91:19 — ConditionalExpression → `true` — **unresolved** — fingerprint `e8db11cd104b6544`
+- line 96:18 — StringLiteral → ```` — **unresolved** — fingerprint `7d998894d8fa9fa9`
+- line 109:19 — MethodExpression → `[...byKey.values()]` — **unresolved** — fingerprint `d82ad58be68afb1e`
+- line 109:44 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `b72ae9967d7c8254`
+- line 112:3 — MethodExpression → `conflicts` — **unresolved** — fingerprint `6eb2201345eb7341`
+- line 112:18 — ArrowFunction → `() => undefined` — **unresolved** — fingerprint `8a38a179f1f697b5`
 
 ## Adjudication
 

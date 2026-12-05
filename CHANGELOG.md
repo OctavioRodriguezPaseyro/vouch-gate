@@ -13,7 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Diff-scoped mutation prototype: added-line ranges, per-test coverage, explicit no-coverage and timeout categories, baseline fingerprints, survivor adjudication, and immutable evidence manifests.
 - External pilot on `unjs/ufo` PR #335 found a missing query-string test in a security fix; a local test killed the survivor.
 - Automatic mutation test selection via Vitest per-test coverage, with executed/covering test files and unnecessary-test counts.
-- Frozen mutation holdout on untuned files: 504 mutants, 122 unresolved survivors, 52 no coverage, and 1 timeout, reported without test tuning.
+- Frozen mutation holdout on untuned files: 504 mutants, 122 survivors, 52 no coverage, and 1 timeout. A 24-case stratified sample was adjudicated: 2 equivalent, 21 non-equivalent, 0 out-of-scope, 1 indeterminate.
+- Fixed the mutation adapter to use Stryker's 1-based schema locations; corrected evidence and fingerprints without changing mutation status counts.
 
 ## [0.5.0] - 2026-12-05
 
