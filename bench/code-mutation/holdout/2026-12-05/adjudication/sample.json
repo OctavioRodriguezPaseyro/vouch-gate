@@ -1,0 +1,347 @@
+{
+  "frozen_at": "2026-12-05T17:55:54.521Z",
+  "holdout_freeze_commit": "f2a0c85",
+  "method": "stratified by target and mutator category; deterministic order by fingerprint; one per category round-robin, then continue until per-target cap; excludes NoCoverage and Timeout",
+  "caps": {
+    "claim-graph": 6,
+    "claim-sources": 5,
+    "sources": 5,
+    "claim-doctor": 8
+  },
+  "review_criteria": {
+    "equivalent": "mutation does not change any behaviour relevant within the analysed contract",
+    "non_equivalent": "observable behaviour changes and the tests do not detect it",
+    "out_of_scope": "behaviour changes, but not a property this suite intends to protect",
+    "indeterminate": "insufficient evidence to decide"
+  },
+  "summary": {
+    "claim-graph": {
+      "survivors": 19,
+      "by_category": {
+        "logic": 6,
+        "strings": 5,
+        "structure": 3,
+        "calls": 5
+      },
+      "sampled": 6
+    },
+    "claim-sources": {
+      "survivors": 10,
+      "by_category": {
+        "strings": 4,
+        "calls": 5,
+        "logic": 1
+      },
+      "sampled": 5
+    },
+    "sources": {
+      "survivors": 11,
+      "by_category": {
+        "strings": 4,
+        "logic": 5,
+        "calls": 2
+      },
+      "sampled": 5
+    },
+    "claim-doctor": {
+      "survivors": 82,
+      "by_category": {
+        "strings": 35,
+        "structure": 10,
+        "logic": 29,
+        "calls": 8
+      },
+      "sampled": 8
+    }
+  },
+  "selected": [
+    {
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "fingerprint": "5fac740a199f44f6",
+      "decision_key": "5fac740a199f44f6@47",
+      "line": 47,
+      "column": 8,
+      "mutator": "ConditionalExpression",
+      "category": "logic",
+      "replacement": "false",
+      "source_line": "nodes.set(node.id, node);"
+    },
+    {
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "fingerprint": "05d0f117b5380247",
+      "decision_key": "05d0f117b5380247@90",
+      "line": 90,
+      "column": 14,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "\"\"",
+      "source_line": "label: claim.id,"
+    },
+    {
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "fingerprint": "9697a7e6005cb87e",
+      "decision_key": "9697a7e6005cb87e@102",
+      "line": 102,
+      "column": 8,
+      "mutator": "CallExpression",
+      "category": "calls",
+      "replacement": ";",
+      "source_line": "addEdge(edges, {"
+    },
+    {
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "fingerprint": "28857c089dbb5ef4",
+      "decision_key": "28857c089dbb5ef4@87",
+      "line": 87,
+      "column": 32,
+      "mutator": "BlockStatement",
+      "category": "structure",
+      "replacement": "{}",
+      "source_line": "addNode(nodes, {"
+    },
+    {
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "fingerprint": "8df293adba035c19",
+      "decision_key": "8df293adba035c19@154",
+      "line": 154,
+      "column": 42,
+      "mutator": "ConditionalExpression",
+      "category": "logic",
+      "replacement": "false",
+      "source_line": "});"
+    },
+    {
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "fingerprint": "156f4e6f5c8eefa8",
+      "decision_key": "156f4e6f5c8eefa8@67",
+      "line": 67,
+      "column": 12,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "\"\"",
+      "source_line": "label: `${source.kind}:${source.path}${suffix}`,"
+    },
+    {
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "fingerprint": "1146671a0c4bfe28",
+      "decision_key": "1146671a0c4bfe28@91",
+      "line": 91,
+      "column": 22,
+      "mutator": "MethodExpression",
+      "category": "calls",
+      "replacement": "[...byKey.values()]",
+      "source_line": "(source) => source.relation === \"derived_from\","
+    },
+    {
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "fingerprint": "4401150696d80297",
+      "decision_key": "4401150696d80297@29",
+      "line": 29,
+      "column": 73,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "\"Stryker was here!\"",
+      "source_line": "\"\\u0000\","
+    },
+    {
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "fingerprint": "00a07c8bd84dea87",
+      "decision_key": "00a07c8bd84dea87@92",
+      "line": 92,
+      "column": 20,
+      "mutator": "ConditionalExpression",
+      "category": "logic",
+      "replacement": "true",
+      "source_line": ");"
+    },
+    {
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "fingerprint": "44f850a534390775",
+      "decision_key": "44f850a534390775@113",
+      "line": 113,
+      "column": 4,
+      "mutator": "MethodExpression",
+      "category": "calls",
+      "replacement": "conflicts",
+      "source_line": ""
+    },
+    {
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "fingerprint": "51f63df84dbadffe",
+      "decision_key": "51f63df84dbadffe@97",
+      "line": 97,
+      "column": 19,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "``",
+      "source_line": "path: legacy.path,"
+    },
+    {
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "fingerprint": "1310c3b39bf2b04e",
+      "decision_key": "1310c3b39bf2b04e@31",
+      "line": 31,
+      "column": 16,
+      "mutator": "LogicalOperator",
+      "category": "logic",
+      "replacement": "conflict.path && \"\"",
+      "source_line": "message: conflict.message,"
+    },
+    {
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "fingerprint": "3bdfffaef40e9378",
+      "decision_key": "3bdfffaef40e9378@25",
+      "line": 25,
+      "column": 20,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "``",
+      "source_line": "if (seen.has(key)) continue;"
+    },
+    {
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "fingerprint": "8269ccf193e85e67",
+      "decision_key": "8269ccf193e85e67@42",
+      "line": 42,
+      "column": 8,
+      "mutator": "CallExpression",
+      "category": "calls",
+      "replacement": ";",
+      "source_line": "issues.push(issue);"
+    },
+    {
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "fingerprint": "1da9e95b44a38e4d",
+      "decision_key": "1da9e95b44a38e4d@26",
+      "line": 26,
+      "column": 12,
+      "mutator": "ConditionalExpression",
+      "category": "logic",
+      "replacement": "false",
+      "source_line": "seen.add(key);"
+    },
+    {
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "fingerprint": "3bdfffaef40e9378",
+      "decision_key": "3bdfffaef40e9378@40",
+      "line": 40,
+      "column": 20,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "``",
+      "source_line": "if (seen.has(key)) continue;"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "05a2d35f734df457",
+      "decision_key": "05a2d35f734df457@182",
+      "line": 182,
+      "column": 22,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "\"\"",
+      "source_line": "message: `${claim.id}: supersedes unknown claim ${target}`,"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "07fda111c1996513",
+      "decision_key": "07fda111c1996513@268",
+      "line": 268,
+      "column": 8,
+      "mutator": "ConditionalExpression",
+      "category": "logic",
+      "replacement": "true",
+      "source_line": "if (approval === \"pending\") {"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "09957dbb47d01e9a",
+      "decision_key": "09957dbb47d01e9a@178",
+      "line": 178,
+      "column": 47,
+      "mutator": "ArrayDeclaration",
+      "category": "structure",
+      "replacement": "[\"Stryker was here\"]",
+      "source_line": "if (!claims.some((item) => item.id === target)) {"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "134ac9a6111cfb4d",
+      "decision_key": "134ac9a6111cfb4d@159",
+      "line": 159,
+      "column": 6,
+      "mutator": "CallExpression",
+      "category": "calls",
+      "replacement": ";",
+      "source_line": "state.set(id, 2);"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "0c8771757fb20618",
+      "decision_key": "0c8771757fb20618@333",
+      "line": 333,
+      "column": 23,
+      "mutator": "StringLiteral",
+      "category": "strings",
+      "replacement": "\"\"",
+      "source_line": "diagnostics: allDiagnostics.length,"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "1022353c02b16c0d",
+      "decision_key": "1022353c02b16c0d@152",
+      "line": 152,
+      "column": 12,
+      "mutator": "ConditionalExpression",
+      "category": "logic",
+      "replacement": "true",
+      "source_line": "const start = stack.indexOf(target);"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "216f678941aab610",
+      "decision_key": "216f678941aab610@249",
+      "line": 249,
+      "column": 50,
+      "mutator": "BlockStatement",
+      "category": "structure",
+      "replacement": "{}",
+      "source_line": "claimDiagnostics.push({"
+    },
+    {
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "fingerprint": "3ac67f3074bba0e7",
+      "decision_key": "3ac67f3074bba0e7@315",
+      "line": 315,
+      "column": 11,
+      "mutator": "ArrowFunction",
+      "category": "calls",
+      "replacement": "() => undefined",
+      "source_line": "`${a.claim_id ?? \"\"}\\u0000${a.code}\\u0000${a.message}`.localeCompare("
+    }
+  ]
+}

@@ -517,10 +517,22 @@ if (invalidDecisions.length > 0) {
 
 const usedDecisionKeys = new Set();
 const resolved = headMutants.map((mutant) => {
-  const key = mutant.fingerprint;
+  const exactKey = `${mutant.fingerprint}@${mutant.line}`;
   const legacyKey = `${source}:${mutant.line}:${mutant.mutator}`;
-  const decision = adjudications[key] ?? adjudications[legacyKey] ?? null;
-  if (decision) usedDecisionKeys.add(adjudications[key] ? key : legacyKey);
+  const decision =
+    adjudications[exactKey] ??
+    adjudications[mutant.fingerprint] ??
+    adjudications[legacyKey] ??
+    null;
+  if (decision) {
+    usedDecisionKeys.add(
+      adjudications[exactKey]
+        ? exactKey
+        : adjudications[mutant.fingerprint]
+          ? mutant.fingerprint
+          : legacyKey,
+    );
+  }
   const baseline = baselineByHeadFingerprint.get(mutant.fingerprint) ?? null;
   return {
     ...mutant,
