@@ -1,7 +1,7 @@
 # Mutation evidence — changed lines
 
 - Base: `4b825dc642cb6eb9a060e54bf8d69288fbee4904`
-- Head: `ca19c34a306877d44a6b5540e37b3691a0dfdee3`
+- Head: `8a8c0ef9ac6b2bde1791b7356d06cb7e7d95dd70`
 - Source: `src/core/bundle.ts`
 - Tests: `auto`
 - Selection: auto; executed 2 file(s), covering 2; 0/19 tests did not cover a mutant
@@ -16,8 +16,8 @@ Totals: 78 mutants, 76 killed, 2 survived, 0 no coverage, 0 timeout, 0 error.
 
 ## Survivors
 
-- line 47:17 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `199562303527c40f`
-- line 99:42 — StringLiteral → `""` — **unresolved** — fingerprint `eab54bf120257bb0`
+- line 46:16 — StringLiteral → `"Stryker was here!"` — **unresolved** — fingerprint `47544fd921f9b5ba`
+- line 98:41 — StringLiteral → `""` — **unresolved** — fingerprint `5ac64d8dcba56957`
 
 ## Adjudication
 

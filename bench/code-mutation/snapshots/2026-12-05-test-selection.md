@@ -1,6 +1,6 @@
 # Test selection comparison — 2026-12-05
 
-Adapter commit: `ca19c34`. All runs used a clean worktree.
+Adapter commit: `8a8c0ef` (after the 1-based location fix). All runs used a clean worktree.
 
 The manual reference passes one test file. The automatic mode omits `testFiles` and lets Vitest per-test coverage select the tests that cover each mutant.
 

@@ -14,7 +14,7 @@
     "json"
   ],
   "jsonReporter": {
-    "fileName": "/tmp/opencode/sel-bundle4-auto/stryker-report.json"
+    "fileName": "/tmp/opencode/sel-fixed/bundle-auto/stryker-report.json"
   },
   "timeoutMS": 30000,
   "concurrency": 4,

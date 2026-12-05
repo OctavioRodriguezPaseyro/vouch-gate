@@ -1,7 +1,7 @@
 # Mutation evidence — changed lines
 
 - Base: `f2e6ef9`
-- Head: `ca19c34a306877d44a6b5540e37b3691a0dfdee3`
+- Head: `8a8c0ef9ac6b2bde1791b7356d06cb7e7d95dd70`
 - Source: `src/core/compare.ts`
 - Tests: `auto`
 - Selection: auto; executed 1 file(s), covering 1; 1/4 tests did not cover a mutant

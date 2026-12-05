@@ -17,7 +17,7 @@
     "json"
   ],
   "jsonReporter": {
-    "fileName": "/tmp/opencode/sel-compare-manual/stryker-report.json"
+    "fileName": "/tmp/opencode/sel-fixed/compare-manual/stryker-report.json"
   },
   "timeoutMS": 30000,
   "concurrency": 4,
