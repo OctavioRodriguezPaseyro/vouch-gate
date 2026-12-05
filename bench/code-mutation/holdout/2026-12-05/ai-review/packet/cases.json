@@ -1,0 +1,1928 @@
+{
+  "sample_freeze_commit": "f2a0c85",
+  "corrected_sample_commit": "ead3868",
+  "adapter_commit": "befbccd",
+  "note": "Blind review packet. Do not consult adjudication/review-summary-v2.md or independent-review-v2.json before completing and hashing responses.json.",
+  "cases": [
+    {
+      "decision_key": "9da330d54c4ba4bb@46",
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "line": 46,
+      "column": 7,
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "source_line": "if (existing.missing && !node.missing) {",
+      "context": [
+        {
+          "line": 42,
+          "text": "  if (!existing) {",
+          "mutated": false
+        },
+        {
+          "line": 43,
+          "text": "    nodes.set(node.id, node);",
+          "mutated": false
+        },
+        {
+          "line": 44,
+          "text": "    return;",
+          "mutated": false
+        },
+        {
+          "line": 45,
+          "text": "  }",
+          "mutated": false
+        },
+        {
+          "line": 46,
+          "text": "  if (existing.missing && !node.missing) {",
+          "mutated": true
+        },
+        {
+          "line": 47,
+          "text": "    nodes.set(node.id, node);",
+          "mutated": false
+        },
+        {
+          "line": 48,
+          "text": "  }",
+          "mutated": false
+        },
+        {
+          "line": 49,
+          "text": "}",
+          "mutated": false
+        },
+        {
+          "line": 50,
+          "text": "",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > builds declared and derived relations"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > is deterministic and sorted"
+        }
+      ],
+      "contract_question": "Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?",
+      "contract_refs": [
+        "src/core/claim-graph.ts",
+        "tests/claim-graph.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "599b49f0a88457a8@89",
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "line": 89,
+      "column": 13,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "type: \"claim\",",
+      "context": [
+        {
+          "line": 85,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 86,
+          "text": "  for (const claim of claims) {",
+          "mutated": false
+        },
+        {
+          "line": 87,
+          "text": "    addNode(nodes, {",
+          "mutated": false
+        },
+        {
+          "line": 88,
+          "text": "      id: `claim:${claim.id}`,",
+          "mutated": false
+        },
+        {
+          "line": 89,
+          "text": "      type: \"claim\",",
+          "mutated": true
+        },
+        {
+          "line": 90,
+          "text": "      label: claim.id,",
+          "mutated": false
+        },
+        {
+          "line": 91,
+          "text": "      claim_id: claim.id,",
+          "mutated": false
+        },
+        {
+          "line": 92,
+          "text": "    });",
+          "mutated": false
+        },
+        {
+          "line": 93,
+          "text": "  }",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > builds declared and derived relations"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > normalizes legacy sources into graph edges"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > marks a missing supersedes target as a node"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > is deterministic and sorted"
+        }
+      ],
+      "contract_question": "Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?",
+      "contract_refs": [
+        "src/core/claim-graph.ts",
+        "tests/claim-graph.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "77f550f3278ca7a8@101",
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "line": 101,
+      "column": 7,
+      "mutator": "CallExpression",
+      "replacement": ";",
+      "source_line": "addNode(nodes, node);",
+      "context": [
+        {
+          "line": 97,
+          "text": "    const { sources } = normalizeClaimSources(claim);",
+          "mutated": false
+        },
+        {
+          "line": 98,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 99,
+          "text": "    for (const source of sources) {",
+          "mutated": false
+        },
+        {
+          "line": 100,
+          "text": "      const node = sourceNode(source);",
+          "mutated": false
+        },
+        {
+          "line": 101,
+          "text": "      addNode(nodes, node);",
+          "mutated": true
+        },
+        {
+          "line": 102,
+          "text": "      addEdge(edges, {",
+          "mutated": false
+        },
+        {
+          "line": 103,
+          "text": "        from: claimNode,",
+          "mutated": false
+        },
+        {
+          "line": 104,
+          "text": "        to: node.id,",
+          "mutated": false
+        },
+        {
+          "line": 105,
+          "text": "        relation: source.relation,",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > builds declared and derived relations"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > normalizes legacy sources into graph edges"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > is deterministic and sorted"
+        }
+      ],
+      "contract_question": "Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?",
+      "contract_refs": [
+        "src/core/claim-graph.ts",
+        "tests/claim-graph.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "b78413578c1a1daa@86",
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "line": 86,
+      "column": 31,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "for (const claim of claims) {",
+      "context": [
+        {
+          "line": 82,
+          "text": "export function buildClaimGraph(claims: Claim[]): ClaimGraph {",
+          "mutated": false
+        },
+        {
+          "line": 83,
+          "text": "  const nodes = new Map<string, ClaimGraphNode>();",
+          "mutated": false
+        },
+        {
+          "line": 84,
+          "text": "  const edges = new Map<string, ClaimGraphEdge>();",
+          "mutated": false
+        },
+        {
+          "line": 85,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 86,
+          "text": "  for (const claim of claims) {",
+          "mutated": true
+        },
+        {
+          "line": 87,
+          "text": "    addNode(nodes, {",
+          "mutated": false
+        },
+        {
+          "line": 88,
+          "text": "      id: `claim:${claim.id}`,",
+          "mutated": false
+        },
+        {
+          "line": 89,
+          "text": "      type: \"claim\",",
+          "mutated": false
+        },
+        {
+          "line": 90,
+          "text": "      label: claim.id,",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > builds declared and derived relations"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > normalizes legacy sources into graph edges"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > marks a missing supersedes target as a node"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > is deterministic and sorted"
+        }
+      ],
+      "contract_question": "Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?",
+      "contract_refs": [
+        "src/core/claim-graph.ts",
+        "tests/claim-graph.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "760aa9d840feab4b@153",
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "line": 153,
+      "column": 41,
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "source_line": "missing: !claims.some((item) => item.id === target),",
+      "context": [
+        {
+          "line": 149,
+          "text": "        id: targetNode,",
+          "mutated": false
+        },
+        {
+          "line": 150,
+          "text": "        type: \"claim\",",
+          "mutated": false
+        },
+        {
+          "line": 151,
+          "text": "        label: target,",
+          "mutated": false
+        },
+        {
+          "line": 152,
+          "text": "        claim_id: target,",
+          "mutated": false
+        },
+        {
+          "line": 153,
+          "text": "        missing: !claims.some((item) => item.id === target),",
+          "mutated": true
+        },
+        {
+          "line": 154,
+          "text": "      });",
+          "mutated": false
+        },
+        {
+          "line": 155,
+          "text": "      addEdge(edges, {",
+          "mutated": false
+        },
+        {
+          "line": 156,
+          "text": "        from: claimNode,",
+          "mutated": false
+        },
+        {
+          "line": 157,
+          "text": "        to: targetNode,",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > builds declared and derived relations"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > marks a missing supersedes target as a node"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > is deterministic and sorted"
+        }
+      ],
+      "contract_question": "Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?",
+      "contract_refs": [
+        "src/core/claim-graph.ts",
+        "tests/claim-graph.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "814d1133411f8ce1@66",
+      "target": "claim-graph",
+      "source": "src/core/claim-graph.ts",
+      "line": 66,
+      "column": 11,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "type: \"source\",",
+      "context": [
+        {
+          "line": 62,
+          "text": "function sourceNode(source: ClaimEvidenceSource): ClaimGraphNode {",
+          "mutated": false
+        },
+        {
+          "line": 63,
+          "text": "  const suffix = source.locator ? `#${source.locator}` : \"\";",
+          "mutated": false
+        },
+        {
+          "line": 64,
+          "text": "  return {",
+          "mutated": false
+        },
+        {
+          "line": 65,
+          "text": "    id: `source:${source.kind}:${source.path}${suffix}`,",
+          "mutated": false
+        },
+        {
+          "line": 66,
+          "text": "    type: \"source\",",
+          "mutated": true
+        },
+        {
+          "line": 67,
+          "text": "    label: `${source.kind}:${source.path}${suffix}`,",
+          "mutated": false
+        },
+        {
+          "line": 68,
+          "text": "    kind: source.kind,",
+          "mutated": false
+        },
+        {
+          "line": 69,
+          "text": "    path: source.path,",
+          "mutated": false
+        },
+        {
+          "line": 70,
+          "text": "  };",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > builds declared and derived relations"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > normalizes legacy sources into graph edges"
+        },
+        {
+          "file": "tests/claim-graph.test.ts",
+          "name": "buildClaimGraph > is deterministic and sorted"
+        }
+      ],
+      "contract_question": "Does the graph contract require node type, label, and source-node presence in the JSON/Markdown/DOT output beyond the edges asserted by the tests?",
+      "contract_refs": [
+        "src/core/claim-graph.ts",
+        "tests/claim-graph.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "a622a47c03d9e151@90",
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "line": 90,
+      "column": 21,
+      "mutator": "MethodExpression",
+      "replacement": "[...byKey.values()]",
+      "source_line": "const derived = [...byKey.values()].filter(",
+      "context": [
+        {
+          "line": 86,
+          "text": "  }",
+          "mutated": false
+        },
+        {
+          "line": 87,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 88,
+          "text": "  if (claim.statement_source) {",
+          "mutated": false
+        },
+        {
+          "line": 89,
+          "text": "    const legacy = asEvidenceSource(claim.statement_source, \"derived_from\");",
+          "mutated": false
+        },
+        {
+          "line": 90,
+          "text": "    const derived = [...byKey.values()].filter(",
+          "mutated": true
+        },
+        {
+          "line": 91,
+          "text": "      (source) => source.relation === \"derived_from\",",
+          "mutated": false
+        },
+        {
+          "line": 92,
+          "text": "    );",
+          "mutated": false
+        },
+        {
+          "line": 93,
+          "text": "    if (derived.length > 0 && !byKey.has(sourceKey(legacy))) {",
+          "mutated": false
+        },
+        {
+          "line": 94,
+          "text": "      conflicts.push({",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > normalizes legacy source and statement_source"
+        },
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > reports a legacy statement conflict instead of silently choosing"
+        }
+      ],
+      "contract_question": "Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-sources.ts",
+        "tests/claim-sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "d56f510845e4815a@28",
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "line": 28,
+      "column": 72,
+      "mutator": "StringLiteral",
+      "replacement": "\"Stryker was here!\"",
+      "source_line": "return [source.relation, source.kind, source.path, source.locator ?? \"\"].join(",
+      "context": [
+        {
+          "line": 24,
+          "text": "  return path.replace(/\\\\/g, \"/\");",
+          "mutated": false
+        },
+        {
+          "line": 25,
+          "text": "}",
+          "mutated": false
+        },
+        {
+          "line": 26,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 27,
+          "text": "function sourceKey(source: ClaimEvidenceSource): string {",
+          "mutated": false
+        },
+        {
+          "line": 28,
+          "text": "  return [source.relation, source.kind, source.path, source.locator ?? \"\"].join(",
+          "mutated": true
+        },
+        {
+          "line": 29,
+          "text": "    \"\\u0000\",",
+          "mutated": false
+        },
+        {
+          "line": 30,
+          "text": "  );",
+          "mutated": false
+        },
+        {
+          "line": 31,
+          "text": "}",
+          "mutated": false
+        },
+        {
+          "line": 32,
+          "text": "",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > reports a legacy statement conflict instead of silently choosing"
+        },
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > reports duplicate explicit sources with conflicting hashes"
+        }
+      ],
+      "contract_question": "Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-sources.ts",
+        "tests/claim-sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "e8db11cd104b6544@91",
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "line": 91,
+      "column": 19,
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "source_line": "(source) => source.relation === \"derived_from\",",
+      "context": [
+        {
+          "line": 87,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 88,
+          "text": "  if (claim.statement_source) {",
+          "mutated": false
+        },
+        {
+          "line": 89,
+          "text": "    const legacy = asEvidenceSource(claim.statement_source, \"derived_from\");",
+          "mutated": false
+        },
+        {
+          "line": 90,
+          "text": "    const derived = [...byKey.values()].filter(",
+          "mutated": false
+        },
+        {
+          "line": 91,
+          "text": "      (source) => source.relation === \"derived_from\",",
+          "mutated": true
+        },
+        {
+          "line": 92,
+          "text": "    );",
+          "mutated": false
+        },
+        {
+          "line": 93,
+          "text": "    if (derived.length > 0 && !byKey.has(sourceKey(legacy))) {",
+          "mutated": false
+        },
+        {
+          "line": 94,
+          "text": "      conflicts.push({",
+          "mutated": false
+        },
+        {
+          "line": 95,
+          "text": "        code: \"LEGACY_STATEMENT_CONFLICT\",",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > reports a legacy statement conflict instead of silently choosing"
+        }
+      ],
+      "contract_question": "Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-sources.ts",
+        "tests/claim-sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "6eb2201345eb7341@112",
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "line": 112,
+      "column": 3,
+      "mutator": "MethodExpression",
+      "replacement": "conflicts",
+      "source_line": "conflicts.sort((a, b) => a.message.localeCompare(b.message));",
+      "context": [
+        {
+          "line": 108,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 109,
+          "text": "  const sources = [...byKey.values()].sort((a, b) =>",
+          "mutated": false
+        },
+        {
+          "line": 110,
+          "text": "    sourceKey(a).localeCompare(sourceKey(b)),",
+          "mutated": false
+        },
+        {
+          "line": 111,
+          "text": "  );",
+          "mutated": false
+        },
+        {
+          "line": 112,
+          "text": "  conflicts.sort((a, b) => a.message.localeCompare(b.message));",
+          "mutated": true
+        },
+        {
+          "line": 113,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 114,
+          "text": "  return { sources, conflicts };",
+          "mutated": false
+        },
+        {
+          "line": 115,
+          "text": "}",
+          "mutated": false
+        },
+        {
+          "line": 116,
+          "text": "",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > normalizes legacy source and statement_source"
+        },
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > deduplicates an explicit source that matches the legacy source"
+        },
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > reports a legacy statement conflict instead of silently choosing"
+        },
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > keeps a legacy source with a different locator as an additional relation"
+        },
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > reports duplicate explicit sources with conflicting hashes"
+        }
+      ],
+      "contract_question": "Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-sources.ts",
+        "tests/claim-sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "7d998894d8fa9fa9@96",
+      "target": "claim-sources",
+      "source": "src/core/claim-sources.ts",
+      "line": 96,
+      "column": 18,
+      "mutator": "StringLiteral",
+      "replacement": "``",
+      "source_line": "message: `${claim.id}: legacy statement_source conflicts with explicit derived_from sources`,",
+      "context": [
+        {
+          "line": 92,
+          "text": "    );",
+          "mutated": false
+        },
+        {
+          "line": 93,
+          "text": "    if (derived.length > 0 && !byKey.has(sourceKey(legacy))) {",
+          "mutated": false
+        },
+        {
+          "line": 94,
+          "text": "      conflicts.push({",
+          "mutated": false
+        },
+        {
+          "line": 95,
+          "text": "        code: \"LEGACY_STATEMENT_CONFLICT\",",
+          "mutated": false
+        },
+        {
+          "line": 96,
+          "text": "        message: `${claim.id}: legacy statement_source conflicts with explicit derived_from sources`,",
+          "mutated": true
+        },
+        {
+          "line": 97,
+          "text": "        path: legacy.path,",
+          "mutated": false
+        },
+        {
+          "line": 98,
+          "text": "        locator: legacy.locator,",
+          "mutated": false
+        },
+        {
+          "line": 99,
+          "text": "      });",
+          "mutated": false
+        },
+        {
+          "line": 100,
+          "text": "    }",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-sources.test.ts",
+          "name": "normalizeClaimSources > reports a legacy statement conflict instead of silently choosing"
+        }
+      ],
+      "contract_question": "Does the source-normalization contract require deduplication keys, relation filtering, conflict ordering, and diagnostic messages beyond the assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-sources.ts",
+        "tests/claim-sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "802705c4e8d31745@30",
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "line": 30,
+      "column": 15,
+      "mutator": "LogicalOperator",
+      "replacement": "conflict.path && \"\"",
+      "source_line": "path: conflict.path ?? \"\",",
+      "context": [
+        {
+          "line": 26,
+          "text": "      seen.add(key);",
+          "mutated": false
+        },
+        {
+          "line": 27,
+          "text": "      issues.push({",
+          "mutated": false
+        },
+        {
+          "line": 28,
+          "text": "        code: \"CLAIM_SOURCE_CONFLICT\",",
+          "mutated": false
+        },
+        {
+          "line": 29,
+          "text": "        claim_id: claim.id,",
+          "mutated": false
+        },
+        {
+          "line": 30,
+          "text": "        path: conflict.path ?? \"\",",
+          "mutated": true
+        },
+        {
+          "line": 31,
+          "text": "        message: conflict.message,",
+          "mutated": false
+        },
+        {
+          "line": 32,
+          "text": "      });",
+          "mutated": false
+        },
+        {
+          "line": 33,
+          "text": "    }",
+          "mutated": false
+        },
+        {
+          "line": 34,
+          "text": "",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/sources.test.ts",
+          "name": "claim sources > checks explicit sources[] and reports legacy conflicts"
+        }
+      ],
+      "contract_question": "Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/sources.ts",
+        "tests/sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "5d329d1de5eae141@24",
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "line": 24,
+      "column": 19,
+      "mutator": "StringLiteral",
+      "replacement": "``",
+      "source_line": "const key = `${conflict.code}:${claim.id}:${conflict.path ?? \"\"}`;",
+      "context": [
+        {
+          "line": 20,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 21,
+          "text": "  for (const claim of claims) {",
+          "mutated": false
+        },
+        {
+          "line": 22,
+          "text": "    const { sources, conflicts } = normalizeClaimSources(claim);",
+          "mutated": false
+        },
+        {
+          "line": 23,
+          "text": "    for (const conflict of conflicts) {",
+          "mutated": false
+        },
+        {
+          "line": 24,
+          "text": "      const key = `${conflict.code}:${claim.id}:${conflict.path ?? \"\"}`;",
+          "mutated": true
+        },
+        {
+          "line": 25,
+          "text": "      if (seen.has(key)) continue;",
+          "mutated": false
+        },
+        {
+          "line": 26,
+          "text": "      seen.add(key);",
+          "mutated": false
+        },
+        {
+          "line": 27,
+          "text": "      issues.push({",
+          "mutated": false
+        },
+        {
+          "line": 28,
+          "text": "        code: \"CLAIM_SOURCE_CONFLICT\",",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/sources.test.ts",
+          "name": "claim sources > checks explicit sources[] and reports legacy conflicts"
+        }
+      ],
+      "contract_question": "Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/sources.ts",
+        "tests/sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "de4f2b767ccc9f4e@41",
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "line": 41,
+      "column": 7,
+      "mutator": "CallExpression",
+      "replacement": ";",
+      "source_line": "seen.add(key);",
+      "context": [
+        {
+          "line": 37,
+          "text": "      const issue = checkSource(claim.id, source, repoRoot);",
+          "mutated": false
+        },
+        {
+          "line": 38,
+          "text": "      if (!issue) continue;",
+          "mutated": false
+        },
+        {
+          "line": 39,
+          "text": "      const key = `${issue.code}:${issue.claim_id}:${issue.path}`;",
+          "mutated": false
+        },
+        {
+          "line": 40,
+          "text": "      if (seen.has(key)) continue;",
+          "mutated": false
+        },
+        {
+          "line": 41,
+          "text": "      seen.add(key);",
+          "mutated": true
+        },
+        {
+          "line": 42,
+          "text": "      issues.push(issue);",
+          "mutated": false
+        },
+        {
+          "line": 43,
+          "text": "    }",
+          "mutated": false
+        },
+        {
+          "line": 44,
+          "text": "  }",
+          "mutated": false
+        },
+        {
+          "line": 45,
+          "text": "",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/sources.test.ts",
+          "name": "claim sources > flags a changed source and a missing source"
+        },
+        {
+          "file": "tests/sources.test.ts",
+          "name": "claim sources > checks explicit sources[] and reports legacy conflicts"
+        }
+      ],
+      "contract_question": "Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/sources.ts",
+        "tests/sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "c778b1f2df5d5262@25",
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "line": 25,
+      "column": 11,
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "source_line": "if (seen.has(key)) continue;",
+      "context": [
+        {
+          "line": 21,
+          "text": "  for (const claim of claims) {",
+          "mutated": false
+        },
+        {
+          "line": 22,
+          "text": "    const { sources, conflicts } = normalizeClaimSources(claim);",
+          "mutated": false
+        },
+        {
+          "line": 23,
+          "text": "    for (const conflict of conflicts) {",
+          "mutated": false
+        },
+        {
+          "line": 24,
+          "text": "      const key = `${conflict.code}:${claim.id}:${conflict.path ?? \"\"}`;",
+          "mutated": false
+        },
+        {
+          "line": 25,
+          "text": "      if (seen.has(key)) continue;",
+          "mutated": true
+        },
+        {
+          "line": 26,
+          "text": "      seen.add(key);",
+          "mutated": false
+        },
+        {
+          "line": 27,
+          "text": "      issues.push({",
+          "mutated": false
+        },
+        {
+          "line": 28,
+          "text": "        code: \"CLAIM_SOURCE_CONFLICT\",",
+          "mutated": false
+        },
+        {
+          "line": 29,
+          "text": "        claim_id: claim.id,",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/sources.test.ts",
+          "name": "claim sources > checks explicit sources[] and reports legacy conflicts"
+        }
+      ],
+      "contract_question": "Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/sources.ts",
+        "tests/sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "a218668d37e985be@39",
+      "target": "sources",
+      "source": "src/core/sources.ts",
+      "line": 39,
+      "column": 19,
+      "mutator": "StringLiteral",
+      "replacement": "``",
+      "source_line": "const key = `${issue.code}:${issue.claim_id}:${issue.path}`;",
+      "context": [
+        {
+          "line": 35,
+          "text": "    for (const source of sources) {",
+          "mutated": false
+        },
+        {
+          "line": 36,
+          "text": "      if (!source.hash) continue;",
+          "mutated": false
+        },
+        {
+          "line": 37,
+          "text": "      const issue = checkSource(claim.id, source, repoRoot);",
+          "mutated": false
+        },
+        {
+          "line": 38,
+          "text": "      if (!issue) continue;",
+          "mutated": false
+        },
+        {
+          "line": 39,
+          "text": "      const key = `${issue.code}:${issue.claim_id}:${issue.path}`;",
+          "mutated": true
+        },
+        {
+          "line": 40,
+          "text": "      if (seen.has(key)) continue;",
+          "mutated": false
+        },
+        {
+          "line": 41,
+          "text": "      seen.add(key);",
+          "mutated": false
+        },
+        {
+          "line": 42,
+          "text": "      issues.push(issue);",
+          "mutated": false
+        },
+        {
+          "line": 43,
+          "text": "    }",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/sources.test.ts",
+          "name": "claim sources > flags a changed source and a missing source"
+        },
+        {
+          "file": "tests/sources.test.ts",
+          "name": "claim sources > checks explicit sources[] and reports legacy conflicts"
+        }
+      ],
+      "contract_question": "Does the source-check contract require issue paths, deduplication keys, and one issue per distinct source beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/sources.ts",
+        "tests/sources.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "81370d890733c05f@181",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 181,
+      "column": 21,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "severity: \"warning\",",
+      "context": [
+        {
+          "line": 177,
+          "text": "    for (const target of claim.supersedes ?? []) {",
+          "mutated": false
+        },
+        {
+          "line": 178,
+          "text": "      if (!claims.some((item) => item.id === target)) {",
+          "mutated": false
+        },
+        {
+          "line": 179,
+          "text": "        diagnostics.push({",
+          "mutated": false
+        },
+        {
+          "line": 180,
+          "text": "          code: \"SUPERSEDES_TARGET_MISSING\",",
+          "mutated": false
+        },
+        {
+          "line": 181,
+          "text": "          severity: \"warning\",",
+          "mutated": true
+        },
+        {
+          "line": 182,
+          "text": "          message: `${claim.id}: supersedes unknown claim ${target}`,",
+          "mutated": false
+        },
+        {
+          "line": 183,
+          "text": "          claim_id: claim.id,",
+          "mutated": false
+        },
+        {
+          "line": 184,
+          "text": "        });",
+          "mutated": false
+        },
+        {
+          "line": 185,
+          "text": "        continue;",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing supersedes target"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "410e578a4cced311@267",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 267,
+      "column": 7,
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "source_line": "claim.owner === \"human\" ? \"approved\" : \"pending\";",
+      "context": [
+        {
+          "line": 263,
+          "text": "    const lifecycle: LifecycleHealth = supersededBy.has(claim.id)",
+          "mutated": false
+        },
+        {
+          "line": 264,
+          "text": "      ? \"superseded\"",
+          "mutated": false
+        },
+        {
+          "line": 265,
+          "text": "      : \"active\";",
+          "mutated": false
+        },
+        {
+          "line": 266,
+          "text": "    const approval: ApprovalHealth =",
+          "mutated": false
+        },
+        {
+          "line": 267,
+          "text": "      claim.owner === \"human\" ? \"approved\" : \"pending\";",
+          "mutated": true
+        },
+        {
+          "line": 268,
+          "text": "    if (approval === \"pending\") {",
+          "mutated": false
+        },
+        {
+          "line": 269,
+          "text": "      claimDiagnostics.push({",
+          "mutated": false
+        },
+        {
+          "line": 270,
+          "text": "        code: \"APPROVAL_PENDING\",",
+          "mutated": false
+        },
+        {
+          "line": 271,
+          "text": "        severity: \"warning\",",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a fresh claim"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a changed source without claiming the guarantee is false"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing source as unsupported"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > distinguishes an ambiguous source from a missing one"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an undeclared source without pretending it is resolved"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing calibration fixture as an error"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an uncalibrated claim as needing review"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports lifecycle and supersedes cycles separately"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing supersedes target"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "6ea88d9266f7d652@177",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 177,
+      "column": 46,
+      "mutator": "ArrayDeclaration",
+      "replacement": "[\"Stryker was here\"]",
+      "source_line": "for (const target of claim.supersedes ?? []) {",
+      "context": [
+        {
+          "line": 173,
+          "text": "  const supersededBy = new Map<string, string>();",
+          "mutated": false
+        },
+        {
+          "line": 174,
+          "text": "  const diagnostics: DoctorDiagnostic[] = [];",
+          "mutated": false
+        },
+        {
+          "line": 175,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 176,
+          "text": "  for (const claim of sortedClaims) {",
+          "mutated": false
+        },
+        {
+          "line": 177,
+          "text": "    for (const target of claim.supersedes ?? []) {",
+          "mutated": true
+        },
+        {
+          "line": 178,
+          "text": "      if (!claims.some((item) => item.id === target)) {",
+          "mutated": false
+        },
+        {
+          "line": 179,
+          "text": "        diagnostics.push({",
+          "mutated": false
+        },
+        {
+          "line": 180,
+          "text": "          code: \"SUPERSEDES_TARGET_MISSING\",",
+          "mutated": false
+        },
+        {
+          "line": 181,
+          "text": "          severity: \"warning\",",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a fresh claim"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a changed source without claiming the guarantee is false"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing source as unsupported"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > distinguishes an ambiguous source from a missing one"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an undeclared source without pretending it is resolved"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing calibration fixture as an error"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an uncalibrated claim as needing review"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports lifecycle and supersedes cycles separately"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "e39c76da9ab16414@158",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 158,
+      "column": 5,
+      "mutator": "CallExpression",
+      "replacement": ";",
+      "source_line": "stack.pop();",
+      "context": [
+        {
+          "line": 154,
+          "text": "      } else if ((state.get(target) ?? 0) === 0) {",
+          "mutated": false
+        },
+        {
+          "line": 155,
+          "text": "        visit(target);",
+          "mutated": false
+        },
+        {
+          "line": 156,
+          "text": "      }",
+          "mutated": false
+        },
+        {
+          "line": 157,
+          "text": "    }",
+          "mutated": false
+        },
+        {
+          "line": 158,
+          "text": "    stack.pop();",
+          "mutated": true
+        },
+        {
+          "line": 159,
+          "text": "    state.set(id, 2);",
+          "mutated": false
+        },
+        {
+          "line": 160,
+          "text": "  };",
+          "mutated": false
+        },
+        {
+          "line": 161,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 162,
+          "text": "  for (const claim of claims) {",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a fresh claim"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a changed source without claiming the guarantee is false"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing source as unsupported"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > distinguishes an ambiguous source from a missing one"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an undeclared source without pretending it is resolved"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing calibration fixture as an error"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an uncalibrated claim as needing review"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports lifecycle and supersedes cycles separately"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing supersedes target"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "11e8fd1741c6bf20@332",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 332,
+      "column": 22,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "pending: count(\"pending\"),",
+      "context": [
+        {
+          "line": 328,
+          "text": "      fresh: count(\"fresh\"),",
+          "mutated": false
+        },
+        {
+          "line": 329,
+          "text": "      needs_review: count(\"needs-review\"),",
+          "mutated": false
+        },
+        {
+          "line": 330,
+          "text": "      unsupported: count(\"unsupported\"),",
+          "mutated": false
+        },
+        {
+          "line": 331,
+          "text": "      superseded: count(\"superseded\"),",
+          "mutated": false
+        },
+        {
+          "line": 332,
+          "text": "      pending: count(\"pending\"),",
+          "mutated": true
+        },
+        {
+          "line": 333,
+          "text": "      diagnostics: allDiagnostics.length,",
+          "mutated": false
+        },
+        {
+          "line": 334,
+          "text": "    },",
+          "mutated": false
+        },
+        {
+          "line": 335,
+          "text": "  };",
+          "mutated": false
+        },
+        {
+          "line": 336,
+          "text": "}",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a fresh claim"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a changed source without claiming the guarantee is false"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing source as unsupported"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > distinguishes an ambiguous source from a missing one"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an undeclared source without pretending it is resolved"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing calibration fixture as an error"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an uncalibrated claim as needing review"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports lifecycle and supersedes cycles separately"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing supersedes target"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "c153ee14b659b7a4@151",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 151,
+      "column": 11,
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "source_line": "if (state.get(target) === 1) {",
+      "context": [
+        {
+          "line": 147,
+          "text": "    stack.push(id);",
+          "mutated": false
+        },
+        {
+          "line": 148,
+          "text": "    const claim = byId.get(id);",
+          "mutated": false
+        },
+        {
+          "line": 149,
+          "text": "    for (const target of claim?.supersedes ?? []) {",
+          "mutated": false
+        },
+        {
+          "line": 150,
+          "text": "      if (!byId.has(target)) continue;",
+          "mutated": false
+        },
+        {
+          "line": 151,
+          "text": "      if (state.get(target) === 1) {",
+          "mutated": true
+        },
+        {
+          "line": 152,
+          "text": "        const start = stack.indexOf(target);",
+          "mutated": false
+        },
+        {
+          "line": 153,
+          "text": "        for (const member of stack.slice(start)) cycles.add(member);",
+          "mutated": false
+        },
+        {
+          "line": 154,
+          "text": "      } else if ((state.get(target) ?? 0) === 0) {",
+          "mutated": false
+        },
+        {
+          "line": 155,
+          "text": "        visit(target);",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports lifecycle and supersedes cycles separately"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "6d09c6c29f3031a2@248",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 248,
+      "column": 49,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "} else if (source.status === \"ambiguous\") {",
+      "context": [
+        {
+          "line": 244,
+          "text": "          message: `${claim.id}: source changed since the lock: ${source.path}`,",
+          "mutated": false
+        },
+        {
+          "line": 245,
+          "text": "          claim_id: claim.id,",
+          "mutated": false
+        },
+        {
+          "line": 246,
+          "text": "          path: source.path,",
+          "mutated": false
+        },
+        {
+          "line": 247,
+          "text": "        });",
+          "mutated": false
+        },
+        {
+          "line": 248,
+          "text": "      } else if (source.status === \"ambiguous\") {",
+          "mutated": true
+        },
+        {
+          "line": 249,
+          "text": "        claimDiagnostics.push({",
+          "mutated": false
+        },
+        {
+          "line": 250,
+          "text": "          code: \"SOURCE_AMBIGUOUS\",",
+          "mutated": false
+        },
+        {
+          "line": 251,
+          "text": "          severity: \"warning\",",
+          "mutated": false
+        },
+        {
+          "line": 252,
+          "text": "          message: `${claim.id}: source has no hash and cannot be verified: ${source.path}`,",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > distinguishes an ambiguous source from a missing one"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    },
+    {
+      "decision_key": "be5a1a4056ede0bd@314",
+      "target": "claim-doctor",
+      "source": "src/core/claim-doctor.ts",
+      "line": 314,
+      "column": 10,
+      "mutator": "ArrowFunction",
+      "replacement": "() => undefined",
+      "source_line": "].sort((a, b) =>",
+      "context": [
+        {
+          "line": 310,
+          "text": "",
+          "mutated": false
+        },
+        {
+          "line": 311,
+          "text": "  const allDiagnostics = [",
+          "mutated": false
+        },
+        {
+          "line": 312,
+          "text": "    ...diagnostics,",
+          "mutated": false
+        },
+        {
+          "line": 313,
+          "text": "    ...reports.flatMap((report) => report.diagnostics),",
+          "mutated": false
+        },
+        {
+          "line": 314,
+          "text": "  ].sort((a, b) =>",
+          "mutated": true
+        },
+        {
+          "line": 315,
+          "text": "    `${a.claim_id ?? \"\"}\\u0000${a.code}\\u0000${a.message}`.localeCompare(",
+          "mutated": false
+        },
+        {
+          "line": 316,
+          "text": "      `${b.claim_id ?? \"\"}\\u0000${b.code}\\u0000${b.message}`,",
+          "mutated": false
+        },
+        {
+          "line": 317,
+          "text": "    ),",
+          "mutated": false
+        },
+        {
+          "line": 318,
+          "text": "  );",
+          "mutated": false
+        }
+      ],
+      "covered_by": [
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a fresh claim"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a changed source without claiming the guarantee is false"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing source as unsupported"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > distinguishes an ambiguous source from a missing one"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an undeclared source without pretending it is resolved"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing calibration fixture as an error"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports an uncalibrated claim as needing review"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports lifecycle and supersedes cycles separately"
+        },
+        {
+          "file": "tests/claim-doctor.test.ts",
+          "name": "diagnoseClaims > reports a missing supersedes target"
+        }
+      ],
+      "contract_question": "Does the doctor contract require diagnostic severity, counts, approval states, cycle detection, and source diagnostics beyond the code assertions in the test suite?",
+      "contract_refs": [
+        "src/core/claim-doctor.ts",
+        "tests/claim-doctor.test.ts",
+        "docs/claims.md"
+      ],
+      "runner_outcome": "survived"
+    }
+  ]
+}
