@@ -74,6 +74,7 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [ ] Evaluate test selection on a larger reference set with coverage-derived expectations.
 - [x] Frozen holdout set at `f2a0c85` on untuned files: 504 mutants, 122 unresolved survivors, 52 no coverage, 1 timeout. No test or adapter tuning after the freeze.
 - [ ] Adjudicate holdout survivors and measure the equivalence/false-positive rate separately.
+- [ ] Review the `verified_by` / `exercised_by` / mutation-evidence boundary before any claim-graph or trust-base change.
 - [ ] Attach mutation evidence to a claim and its backing tests in the claim graph.
 
 ## v0.4 — data and reports

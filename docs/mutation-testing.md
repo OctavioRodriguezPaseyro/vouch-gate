@@ -216,6 +216,16 @@ All 122 survivors are unresolved; no false-positive or equivalence rate is claim
 
 This is the first independent sensitivity sample. It shows substantial untested or weakly tested behavior in claim graph, source conflict handling, and claim diagnostics. It does not prove those survivors are defects.
 
+## Claim graph boundary
+
+Mutation evidence must not be confused with a claim–test verification edge. [`claim-mutation-relations.md`](claim-mutation-relations.md) separates:
+
+- `verified_by`: a human-reviewed semantic relation between a claim and a test or check;
+- `exercised_by`: a coverage-observed relation;
+- mutation evidence: sensitivity of a specific test set to specific generated alterations.
+
+Coverage can select candidate tests, but it cannot create a `verified_by` relation. Mutation evidence can support or weaken that relation, but it does not prove the claim. No `.vouch/**` or trust-base change is included in this design note.
+
 ## What this does not prove
 
 - One file is not a benchmark. It shows the mechanism, not a product result.

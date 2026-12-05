@@ -1,0 +1,135 @@
+{
+  "freezeCommit": "f2a0c85",
+  "emptyTree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "verified": true,
+  "rows": [
+    {
+      "target": "claim-graph",
+      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_dirty": false,
+      "ok": true,
+      "checks": [
+        {
+          "name": "evidence_sha256",
+          "ok": true,
+          "actual": "677c0db87e601bb8dfb38ee93755a480b2117574cbfdce86afa6d548d32266d7",
+          "recorded": "677c0db87e601bb8dfb38ee93755a480b2117574cbfdce86afa6d548d32266d7"
+        },
+        {
+          "name": "config_sha256",
+          "ok": true,
+          "actual": "113421e4543aa1f8b03007a3f75d2fb512c8b6662411dc6ea96c958a4c29179c",
+          "recorded": "113421e4543aa1f8b03007a3f75d2fb512c8b6662411dc6ea96c958a4c29179c"
+        },
+        {
+          "name": "stryker_report_sha256",
+          "ok": true,
+          "actual": "1c0d7855e19d2759ef05ded23664106834987c281844f112c52403d4f24eb2d9",
+          "recorded": "1c0d7855e19d2759ef05ded23664106834987c281844f112c52403d4f24eb2d9"
+        },
+        {
+          "name": "diff_sha256",
+          "ok": true,
+          "actual": "56c9617f89b7cdbb0fa05cde1cbb3002ff69cfcc473695b4d6bdb98b5a5daf81",
+          "recorded": "56c9617f89b7cdbb0fa05cde1cbb3002ff69cfcc473695b4d6bdb98b5a5daf81"
+        }
+      ]
+    },
+    {
+      "target": "claim-sources",
+      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_dirty": false,
+      "ok": true,
+      "checks": [
+        {
+          "name": "evidence_sha256",
+          "ok": true,
+          "actual": "5b8a6cfab0bee670c40e8634199f146cb99efe8b54914a125ad26b3c6f1a76f9",
+          "recorded": "5b8a6cfab0bee670c40e8634199f146cb99efe8b54914a125ad26b3c6f1a76f9"
+        },
+        {
+          "name": "config_sha256",
+          "ok": true,
+          "actual": "10a6ec42af5494586ff06312af7d1cd9db351ed6437947638c1b3e4f966817e4",
+          "recorded": "10a6ec42af5494586ff06312af7d1cd9db351ed6437947638c1b3e4f966817e4"
+        },
+        {
+          "name": "stryker_report_sha256",
+          "ok": true,
+          "actual": "15f47ccf5639d8407953bea3aab676e7be60eabe188dc67f6db8100b57850d9e",
+          "recorded": "15f47ccf5639d8407953bea3aab676e7be60eabe188dc67f6db8100b57850d9e"
+        },
+        {
+          "name": "diff_sha256",
+          "ok": true,
+          "actual": "6c10554384cbf2499f7cbf17949c255f09527baee4642b9b654bad6e12c5280e",
+          "recorded": "6c10554384cbf2499f7cbf17949c255f09527baee4642b9b654bad6e12c5280e"
+        }
+      ]
+    },
+    {
+      "target": "sources",
+      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_dirty": false,
+      "ok": true,
+      "checks": [
+        {
+          "name": "evidence_sha256",
+          "ok": true,
+          "actual": "bea75c11c4a594fa2dfdf11df19799b77b4b09dff99b393dcb9d2a9349268fac",
+          "recorded": "bea75c11c4a594fa2dfdf11df19799b77b4b09dff99b393dcb9d2a9349268fac"
+        },
+        {
+          "name": "config_sha256",
+          "ok": true,
+          "actual": "0cc323d3872fcbc3f5a17649a1faa4178a73b489c48fa55e07abe6d318618096",
+          "recorded": "0cc323d3872fcbc3f5a17649a1faa4178a73b489c48fa55e07abe6d318618096"
+        },
+        {
+          "name": "stryker_report_sha256",
+          "ok": true,
+          "actual": "ed561d6332748ad614a11ef538d25ab25ec4f2a634a735c21430f59c36cc6642",
+          "recorded": "ed561d6332748ad614a11ef538d25ab25ec4f2a634a735c21430f59c36cc6642"
+        },
+        {
+          "name": "diff_sha256",
+          "ok": true,
+          "actual": "3b7f3f05abd669168a4122d04d6cfbed2524d2d89275713131214afb0cd643e2",
+          "recorded": "3b7f3f05abd669168a4122d04d6cfbed2524d2d89275713131214afb0cd643e2"
+        }
+      ]
+    },
+    {
+      "target": "claim-doctor",
+      "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "adapter_dirty": false,
+      "ok": true,
+      "checks": [
+        {
+          "name": "evidence_sha256",
+          "ok": true,
+          "actual": "8dc87f3250c4844f7e2e9b8467203452a3a543db4ef106f3b49e39a4d7f486b7",
+          "recorded": "8dc87f3250c4844f7e2e9b8467203452a3a543db4ef106f3b49e39a4d7f486b7"
+        },
+        {
+          "name": "config_sha256",
+          "ok": true,
+          "actual": "aca0ba4276131d17132b8e5620e5fa20a3420a310755ba68883fd65e64a6cfe1",
+          "recorded": "aca0ba4276131d17132b8e5620e5fa20a3420a310755ba68883fd65e64a6cfe1"
+        },
+        {
+          "name": "stryker_report_sha256",
+          "ok": true,
+          "actual": "b475f59fce1dc4cfb5a50d2a58c81636d6aba09c244e828efd67b4e0e6190ebc",
+          "recorded": "b475f59fce1dc4cfb5a50d2a58c81636d6aba09c244e828efd67b4e0e6190ebc"
+        },
+        {
+          "name": "diff_sha256",
+          "ok": true,
+          "actual": "06cc434b361fe71d5d1e3b827782583da2e3aef88303b5f68581a547d3de00d0",
+          "recorded": "06cc434b361fe71d5d1e3b827782583da2e3aef88303b5f68581a547d3de00d0"
+        }
+      ]
+    }
+  ]
+}
