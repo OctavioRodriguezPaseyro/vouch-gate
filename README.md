@@ -228,7 +228,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 
-The published package has zero runtime dependencies. See [`docs/roadmap.md`](docs/roadmap.md) for the path to v1.0 and [`docs/dependencies.md`](docs/dependencies.md) for the dependency guarantee.
+The published package has zero runtime dependencies. See [`docs/roadmap.md`](docs/roadmap.md) for the path to v1.0 and [`docs/dependencies.md`](docs/dependencies.md) for the dependency guarantee. A mutation-testing prototype is documented in [`docs/mutation-testing.md`](docs/mutation-testing.md).
 
 ---
 
