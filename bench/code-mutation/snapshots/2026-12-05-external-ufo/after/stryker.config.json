@@ -14,7 +14,7 @@
     "json"
   ],
   "jsonReporter": {
-    "fileName": "/tmp/opencode/ufo-after-final/stryker-report.json"
+    "fileName": "/tmp/opencode/ufo-after-fixed/stryker-report.json"
   },
   "timeoutMS": 30000,
   "concurrency": 4,

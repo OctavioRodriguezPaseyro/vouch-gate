@@ -4,6 +4,7 @@
 - Head: `5ec83b29c455431edecc1a524be54905ac79181b`
 - Source: `src/utils.ts`
 - Tests: `test/base.test.ts`
+- Selection: manual; executed 1 file(s), covering 1; 24/36 tests did not cover a mutant
 - Changed ranges: `331-334`
 - Runner: Vitest, per-test coverage
 - Tool: StrykerJS 10.1.1
@@ -15,7 +16,7 @@ Totals: 5 mutants, 4 killed, 1 survived, 0 no coverage, 0 timeout, 0 error.
 
 ## Survivors
 
-- line 334:54 — Regex → `/\/+/` — **unresolved** — fingerprint `4855474010d5335e`
+- line 333:53 — Regex → `/\/+/` — **unresolved** — fingerprint `990f5d21b35da524`
 
 ## Adjudication
 

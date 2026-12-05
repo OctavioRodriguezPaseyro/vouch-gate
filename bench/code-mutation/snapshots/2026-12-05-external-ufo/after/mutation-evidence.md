@@ -4,6 +4,7 @@
 - Head: `f179940a301a9410e38a8c83524555389184f947`
 - Source: `src/utils.ts`
 - Tests: `test/base.test.ts`
+- Selection: manual; executed 1 file(s), covering 1; 24/37 tests did not cover a mutant
 - Changed ranges: `331-334`
 - Runner: Vitest, per-test coverage
 - Tool: StrykerJS 10.1.1

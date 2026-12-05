@@ -23,7 +23,7 @@
 The survivor was the anchored regex on the security fix:
 
 ```text
-src/utils.ts:334  replace(/^\/+/, "")
+src/utils.ts:333  replace(/^\/+/, "")
   -> replace(/\/+/, "")  survived
 ```
 
@@ -53,7 +53,7 @@ was added only to the temporary clone (`f179940`). It raised the test count from
 - [`after/`](2026-12-05-external-ufo/after/) — same after the local test
 - `test-change.patch` — the only local test change
 
-Both manifests record the adapter commit, external base/head, Node/Stryker/Vitest versions, and SHA-256 hashes for the diff, config, raw report, evidence, and adjudications.
+Both manifests record the adapter commit, external base/head, Node/Stryker/Vitest versions, and SHA-256 hashes for the diff, config, raw report, evidence, and adjudications. This snapshot was regenerated after the 1-based location fix; the earlier line was one too high.
 
 ## Reproduce
 
