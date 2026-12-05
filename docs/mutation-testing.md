@@ -200,6 +200,22 @@ Automatic selection found four covering tests that the single-file manual refere
 
 The comparison is preserved in [`snapshots/2026-12-05-test-selection.md`](../bench/code-mutation/snapshots/2026-12-05-test-selection.md).
 
+## Holdout evaluation
+
+A holdout set was frozen at `f2a0c85` before running it: `claim-graph`, `claim-sources`, `sources`, and `claim-doctor`. No tests, source, or adjudications were changed for these targets after the freeze.
+
+| Target             | Mutants |  Killed | Survived | No coverage | Timeouts |
+| ------------------ | ------: | ------: | -------: | ----------: | -------: |
+| `claim-graph.ts`   |     118 |      62 |       19 |          37 |        0 |
+| `claim-sources.ts` |      62 |      52 |       10 |           0 |        0 |
+| `sources.ts`       |      42 |      29 |       11 |           2 |        0 |
+| `claim-doctor.ts`  |     282 |     186 |       82 |          13 |        1 |
+| **Total**          | **504** | **329** |  **122** |      **52** |    **1** |
+
+All 122 survivors are unresolved; no false-positive or equivalence rate is claimed. The timeout stays separate. The holdout was not used to tune the adapter or tests. Results and raw reports are in [`bench/code-mutation/holdout/2026-12-05/`](../bench/code-mutation/holdout/2026-12-05/).
+
+This is the first independent sensitivity sample. It shows substantial untested or weakly tested behavior in claim graph, source conflict handling, and claim diagnostics. It does not prove those survivors are defects.
+
 ## What this does not prove
 
 - One file is not a benchmark. It shows the mechanism, not a product result.

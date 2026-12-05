@@ -72,7 +72,8 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] External pilot on `unjs/ufo` PR #335: found a missing query-string test in a security fix; local test killed the survivor (4/5 → 5/5). No upstream changes.
 - [x] Automatic test selection with Vitest per-test coverage, compared with a manual reference on `compare`, `bundle`, and `args`.
 - [ ] Evaluate test selection on a larger reference set with coverage-derived expectations.
-- [ ] Freeze an independent holdout mutation set before evaluating generalization.
+- [x] Frozen holdout set at `f2a0c85` on untuned files: 504 mutants, 122 unresolved survivors, 52 no coverage, 1 timeout. No test or adapter tuning after the freeze.
+- [ ] Adjudicate holdout survivors and measure the equivalence/false-positive rate separately.
 - [ ] Attach mutation evidence to a claim and its backing tests in the claim graph.
 
 ## v0.4 — data and reports

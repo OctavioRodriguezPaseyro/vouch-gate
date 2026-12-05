@@ -1,0 +1,2051 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:43:34.206Z",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+  "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "source": "src/core/claim-graph.ts",
+  "tests": "tests/claim-graph.test.ts",
+  "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+  "adapter_worktree_dirty": false,
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      1,
+      205
+    ]
+  ],
+  "diff_sha256": "56c9617f89b7cdbb0fa05cde1cbb3002ff69cfcc473695b4d6bdb98b5a5daf81",
+  "config": {
+    "mutate": [
+      "src/core/claim-graph.ts:1-205"
+    ],
+    "testFiles": [
+      "tests/claim-graph.test.ts"
+    ],
+    "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
+    "coverageAnalysis": "perTest",
+    "vitest": {
+      "configFile": "vitest.config.ts"
+    },
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/holdout-evidence/claim-graph/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 15182,
+  "verdict": "fail",
+  "selection": {
+    "mode": "manual",
+    "requested_test_files": [
+      "tests/claim-graph.test.ts"
+    ],
+    "executed_test_files": [
+      "tests/claim-graph.test.ts"
+    ],
+    "covered_test_files": [
+      "tests/claim-graph.test.ts"
+    ],
+    "total_tests": 4,
+    "selected_tests": 4,
+    "unnecessary_tests": 0,
+    "mutants_with_coverage": 81,
+    "mutants_without_coverage": 37
+  },
+  "mutation_execution": {
+    "status": "incomplete",
+    "totals": {
+      "mutants": 118,
+      "killed": 62,
+      "survived": 19,
+      "no_coverage": 37,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "9",
+        "fingerprint": "94a43ff03454806f",
+        "line": 47,
+        "column": 28,
+        "mutator": "BooleanLiteral",
+        "replacement": "node.missing",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "10",
+        "fingerprint": "a27e9d288b979d1e",
+        "line": 47,
+        "column": 43,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "11",
+        "fingerprint": "66dad15b170c83ab",
+        "line": 48,
+        "column": 6,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "}",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "18",
+        "fingerprint": "8e91a6608d1153e0",
+        "line": 58,
+        "column": 22,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "edges.set(key, edge);",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "19",
+        "fingerprint": "27fa7f7da3bbd946",
+        "line": 58,
+        "column": 22,
+        "mutator": "LogicalOperator",
+        "replacement": "!existing.declared || edge.declared",
+        "source_line": "edges.set(key, edge);",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "20",
+        "fingerprint": "d2ddff4e507483d3",
+        "line": 58,
+        "column": 22,
+        "mutator": "BooleanLiteral",
+        "replacement": "existing.declared",
+        "source_line": "edges.set(key, edge);",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "95",
+        "fingerprint": "ddb34af0b2950557",
+        "line": 177,
+        "column": 65,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const lines = [\"digraph claims {\", \"  rankdir=LR;\"];",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "96",
+        "fingerprint": "160775b053079f04",
+        "line": 178,
+        "column": 18,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[]",
+        "source_line": "for (const node of graph.nodes) {",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "97",
+        "fingerprint": "084f1cbddabc0274",
+        "line": 178,
+        "column": 19,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "for (const node of graph.nodes) {",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "98",
+        "fingerprint": "084f1cbddabc0274",
+        "line": 178,
+        "column": 39,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "for (const node of graph.nodes) {",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "99",
+        "fingerprint": "0be5c2d83f78cc7b",
+        "line": 179,
+        "column": 36,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const shape =",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "100",
+        "fingerprint": "b1d3fbb33174ccb4",
+        "line": 181,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "? \"box\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "101",
+        "fingerprint": "1085538eabffc141",
+        "line": 181,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "? \"box\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "102",
+        "fingerprint": "9c6f84c171201c35",
+        "line": 181,
+        "column": 8,
+        "mutator": "EqualityOperator",
+        "replacement": "node.type !== \"claim\"",
+        "source_line": "? \"box\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "103",
+        "fingerprint": "0c42c6ed78e15e06",
+        "line": 181,
+        "column": 22,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "? \"box\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "104",
+        "fingerprint": "42fd49867caa8ff3",
+        "line": 182,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ": node.type === \"check\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "105",
+        "fingerprint": "2e50713a4999be8d",
+        "line": 183,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "? \"ellipse\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "106",
+        "fingerprint": "f30ae04729f28cba",
+        "line": 183,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "? \"ellipse\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "107",
+        "fingerprint": "5550a817ca72295f",
+        "line": 183,
+        "column": 12,
+        "mutator": "EqualityOperator",
+        "replacement": "node.type !== \"check\"",
+        "source_line": "? \"ellipse\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "108",
+        "fingerprint": "25964362121a6aec",
+        "line": 183,
+        "column": 26,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "? \"ellipse\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "109",
+        "fingerprint": "fa4d0b3aeccd99eb",
+        "line": 184,
+        "column": 14,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ": node.type === \"fixture\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "110",
+        "fingerprint": "33d544635f98bda9",
+        "line": 185,
+        "column": 14,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "? \"note\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "111",
+        "fingerprint": "deb07850de45012f",
+        "line": 185,
+        "column": 14,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "? \"note\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "112",
+        "fingerprint": "38c62ae2845fde9d",
+        "line": 185,
+        "column": 14,
+        "mutator": "EqualityOperator",
+        "replacement": "node.type !== \"fixture\"",
+        "source_line": "? \"note\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "113",
+        "fingerprint": "c48b211a9cd965ab",
+        "line": 185,
+        "column": 28,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "? \"note\"",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "114",
+        "fingerprint": "02097626a7053c5f",
+        "line": 186,
+        "column": 16,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ": \"folder\";",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "115",
+        "fingerprint": "8eb45d23eb6c5243",
+        "line": 187,
+        "column": 16,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "lines.push(",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "117",
+        "fingerprint": "99fc8fff58641565",
+        "line": 189,
+        "column": 8,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": ");",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "118",
+        "fingerprint": "002d7c6e602fc12f",
+        "line": 192,
+        "column": 36,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "lines.push(",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "120",
+        "fingerprint": "99fc8fff58641565",
+        "line": 194,
+        "column": 8,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": ");",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "122",
+        "fingerprint": "3cf6daf5987d0230",
+        "line": 197,
+        "column": 15,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "return `${lines.join(\"\\n\")}\\n`;",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "123",
+        "fingerprint": "0779b1ec8e2fad34",
+        "line": 198,
+        "column": 11,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "}",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "124",
+        "fingerprint": "4d1983ed302ac1b4",
+        "line": 198,
+        "column": 25,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "}",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "125",
+        "fingerprint": "f4d15e5c8f6df724",
+        "line": 201,
+        "column": 44,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "return value",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "126",
+        "fingerprint": "9c6da5e21391f9da",
+        "line": 203,
+        "column": 22,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ".replace(/\"/g, '\\\\\"')",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "127",
+        "fingerprint": "f67467f8e083b8ea",
+        "line": 204,
+        "column": 21,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": ".replace(/\\n/g, \"\\\\n\");",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "128",
+        "fingerprint": "4d1983ed302ac1b4",
+        "line": 205,
+        "column": 22,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "}",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "0",
+        "fingerprint": "a27ff54d8ccf516a",
+        "line": 41,
+        "column": 10,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const existing = nodes.get(node.id);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "2",
+        "fingerprint": "c717733f137e6f4f",
+        "line": 43,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "1",
+        "fingerprint": "c8982ba9cf947a68",
+        "line": 43,
+        "column": 8,
+        "mutator": "BooleanLiteral",
+        "replacement": "existing",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
+        "fingerprint": "5fac740a199f44f6",
+        "line": 43,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "4",
+        "fingerprint": "a27e9d288b979d1e",
+        "line": 43,
+        "column": 19,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "5",
+        "fingerprint": "463b610cc045aea9",
+        "line": 44,
+        "column": 6,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "return;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "6",
+        "fingerprint": "c717733f137e6f4f",
+        "line": 47,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "7",
+        "fingerprint": "5fac740a199f44f6",
+        "line": 47,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "8",
+        "fingerprint": "9eef0509eef36560",
+        "line": 47,
+        "column": 8,
+        "mutator": "LogicalOperator",
+        "replacement": "existing.missing || !node.missing",
+        "source_line": "nodes.set(node.id, node);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "12",
+        "fingerprint": "ca63e5fb992e600e",
+        "line": 55,
+        "column": 10,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const key = `${edge.from}\\u0000${edge.to}\\u0000${edge.relation}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "13",
+        "fingerprint": "284779b2d0b5c766",
+        "line": 56,
+        "column": 16,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "const existing = edges.get(key);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "15",
+        "fingerprint": "8e91a6608d1153e0",
+        "line": 58,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "edges.set(key, edge);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "14",
+        "fingerprint": "fdf5e906f3110bed",
+        "line": 58,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "edges.set(key, edge);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "17",
+        "fingerprint": "306e69771542f3d5",
+        "line": 58,
+        "column": 8,
+        "mutator": "BooleanLiteral",
+        "replacement": "existing",
+        "source_line": "edges.set(key, edge);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "16",
+        "fingerprint": "9a70990ec65c78b0",
+        "line": 58,
+        "column": 8,
+        "mutator": "LogicalOperator",
+        "replacement": "!existing && !existing.declared && edge.declared",
+        "source_line": "edges.set(key, edge);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "21",
+        "fingerprint": "a71fe4d32ac4ee38",
+        "line": 58,
+        "column": 60,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "edges.set(key, edge);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "22",
+        "fingerprint": "66dad15b170c83ab",
+        "line": 59,
+        "column": 6,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "23",
+        "fingerprint": "7329d1abdce46f81",
+        "line": 63,
+        "column": 67,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const suffix = source.locator ? `#${source.locator}` : \"\";",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "24",
+        "fingerprint": "e1e17539bb6aca30",
+        "line": 64,
+        "column": 36,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "25",
+        "fingerprint": "51f0a36a0033f899",
+        "line": 64,
+        "column": 59,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "26",
+        "fingerprint": "f76f9ebde1758f09",
+        "line": 65,
+        "column": 11,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "id: `source:${source.kind}:${source.path}${suffix}`,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "27",
+        "fingerprint": "e84e2da37840c90f",
+        "line": 66,
+        "column": 10,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "type: \"source\",",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "28",
+        "fingerprint": "156f4e6f5c8eefa8",
+        "line": 67,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "label: `${source.kind}:${source.path}${suffix}`,",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "29",
+        "fingerprint": "6440eb46cf738d6d",
+        "line": 68,
+        "column": 13,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "kind: source.kind,",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "30",
+        "fingerprint": "aaad68529f008b4c",
+        "line": 74,
+        "column": 53,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "31",
+        "fingerprint": "09067e01d1698de5",
+        "line": 75,
+        "column": 11,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "id: `fixture:${path}`,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "32",
+        "fingerprint": "716e95935e22b810",
+        "line": 76,
+        "column": 10,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "type: \"fixture\",",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "33",
+        "fingerprint": "9d2f771391364857",
+        "line": 77,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "label: path,",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "34",
+        "fingerprint": "c61f54f78233982e",
+        "line": 83,
+        "column": 63,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const nodes = new Map<string, ClaimGraphNode>();",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "35",
+        "fingerprint": "28857c089dbb5ef4",
+        "line": 87,
+        "column": 32,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "addNode(nodes, {",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "37",
+        "fingerprint": "569b67f7cd8240c0",
+        "line": 88,
+        "column": 21,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "id: `claim:${claim.id}`,",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "38",
+        "fingerprint": "8c12faa4592f4595",
+        "line": 89,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "type: \"claim\",",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "39",
+        "fingerprint": "05d0f117b5380247",
+        "line": 90,
+        "column": 14,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "label: claim.id,",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "40",
+        "fingerprint": "de13966be9649160",
+        "line": 96,
+        "column": 32,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const claimNode = `claim:${claim.id}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "41",
+        "fingerprint": "037f8bd695922f85",
+        "line": 97,
+        "column": 24,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "const { sources } = normalizeClaimSources(claim);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "42",
+        "fingerprint": "01e81c934230ccd2",
+        "line": 100,
+        "column": 36,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const node = sourceNode(source);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "43",
+        "fingerprint": "9697a7e6005cb87e",
+        "line": 102,
+        "column": 8,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "addEdge(edges, {",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "45",
+        "fingerprint": "27e972034d1344e8",
+        "line": 103,
+        "column": 23,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "from: claimNode,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "46",
+        "fingerprint": "2be5ad272ed4948c",
+        "line": 107,
+        "column": 20,
+        "mutator": "BooleanLiteral",
+        "replacement": "false",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "47",
+        "fingerprint": "7e2344cd890696b1",
+        "line": 111,
+        "column": 24,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "addNode(nodes, {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "49",
+        "fingerprint": "a66c5b3b0a750a59",
+        "line": 112,
+        "column": 21,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "id: checkNode,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "50",
+        "fingerprint": "d42148a27381175d",
+        "line": 114,
+        "column": 14,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "label: claim.check,",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "52",
+        "fingerprint": "27e972034d1344e8",
+        "line": 118,
+        "column": 21,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "from: claimNode,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "53",
+        "fingerprint": "e9319fcd3034a257",
+        "line": 121,
+        "column": 18,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "declared: false,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "54",
+        "fingerprint": "aa066bd97a282bab",
+        "line": 122,
+        "column": 18,
+        "mutator": "BooleanLiteral",
+        "replacement": "true",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "55",
+        "fingerprint": "7254d07e5d61a024",
+        "line": 125,
+        "column": 10,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "const good = fixtureNode(claim.calibration.good);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "56",
+        "fingerprint": "27dce9fbcf97541e",
+        "line": 125,
+        "column": 10,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "const good = fixtureNode(claim.calibration.good);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "58",
+        "fingerprint": "9697a7e6005cb87e",
+        "line": 127,
+        "column": 8,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "addEdge(edges, {",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "57",
+        "fingerprint": "74a589f715afbf19",
+        "line": 125,
+        "column": 29,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const good = fixtureNode(claim.calibration.good);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "60",
+        "fingerprint": "27e972034d1344e8",
+        "line": 128,
+        "column": 23,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "from: claimNode,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "61",
+        "fingerprint": "e9319fcd3034a257",
+        "line": 131,
+        "column": 20,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "declared: false,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "62",
+        "fingerprint": "aa066bd97a282bab",
+        "line": 132,
+        "column": 20,
+        "mutator": "BooleanLiteral",
+        "replacement": "true",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "63",
+        "fingerprint": "bb4d268a3457bf7f",
+        "line": 135,
+        "column": 64,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const fixture = fixtureNode(item.path);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "64",
+        "fingerprint": "9697a7e6005cb87e",
+        "line": 137,
+        "column": 10,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "addEdge(edges, {",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "66",
+        "fingerprint": "27e972034d1344e8",
+        "line": 138,
+        "column": 25,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "from: claimNode,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "67",
+        "fingerprint": "e9319fcd3034a257",
+        "line": 141,
+        "column": 22,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "declared: false,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "68",
+        "fingerprint": "aa066bd97a282bab",
+        "line": 142,
+        "column": 22,
+        "mutator": "BooleanLiteral",
+        "replacement": "true",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "70",
+        "fingerprint": "8254b56cc4aa4ab3",
+        "line": 147,
+        "column": 47,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[\"Stryker was here\"]",
+        "source_line": "const targetNode = `claim:${target}`;",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "69",
+        "fingerprint": "26f864ca67ed083b",
+        "line": 147,
+        "column": 27,
+        "mutator": "LogicalOperator",
+        "replacement": "claim.supersedes && []",
+        "source_line": "const targetNode = `claim:${target}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "71",
+        "fingerprint": "a850af82de1b3a89",
+        "line": 147,
+        "column": 51,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const targetNode = `claim:${target}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "72",
+        "fingerprint": "7e2344cd890696b1",
+        "line": 148,
+        "column": 27,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "addNode(nodes, {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "74",
+        "fingerprint": "73bec2c87cd7f4ec",
+        "line": 149,
+        "column": 23,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "id: targetNode,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "75",
+        "fingerprint": "4f18fe00a1acdc1d",
+        "line": 151,
+        "column": 16,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "label: target,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "76",
+        "fingerprint": "a34c790c7d2220b0",
+        "line": 154,
+        "column": 19,
+        "mutator": "BooleanLiteral",
+        "replacement": "claims.some(item => item.id === target)",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "77",
+        "fingerprint": "f54aea65a20a46fa",
+        "line": 154,
+        "column": 20,
+        "mutator": "MethodExpression",
+        "replacement": "claims.every(item => item.id === target)",
+        "source_line": "});",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "78",
+        "fingerprint": "e04759f918663384",
+        "line": 154,
+        "column": 32,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "source_line": "});",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "79",
+        "fingerprint": "690760bc374d082c",
+        "line": 154,
+        "column": 42,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "80",
+        "fingerprint": "8df293adba035c19",
+        "line": 154,
+        "column": 42,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "});",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "81",
+        "fingerprint": "2f8d312e137c9345",
+        "line": 154,
+        "column": 42,
+        "mutator": "EqualityOperator",
+        "replacement": "item.id !== target",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "83",
+        "fingerprint": "27e972034d1344e8",
+        "line": 156,
+        "column": 23,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "from: claimNode,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "84",
+        "fingerprint": "7a0e992277cda63f",
+        "line": 159,
+        "column": 20,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "declared: true,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "85",
+        "fingerprint": "2be5ad272ed4948c",
+        "line": 160,
+        "column": 20,
+        "mutator": "BooleanLiteral",
+        "replacement": "false",
+        "source_line": "});",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "86",
+        "fingerprint": "d119d93ab21ffec5",
+        "line": 165,
+        "column": 24,
+        "mutator": "MethodExpression",
+        "replacement": "[...nodes.values()]",
+        "source_line": "a.id.localeCompare(b.id),",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "87",
+        "fingerprint": "6f80b92b6816bbc9",
+        "line": 165,
+        "column": 24,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[]",
+        "source_line": "a.id.localeCompare(b.id),",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "88",
+        "fingerprint": "ee533ecfd3092093",
+        "line": 165,
+        "column": 49,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "source_line": "a.id.localeCompare(b.id),",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "89",
+        "fingerprint": "3fda027478ab8375",
+        "line": 168,
+        "column": 24,
+        "mutator": "MethodExpression",
+        "replacement": "[...edges.values()]",
+        "source_line": "`${a.from}\\u0000${a.to}\\u0000${a.relation}`.localeCompare(",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "90",
+        "fingerprint": "a51553dbf66d382e",
+        "line": 168,
+        "column": 24,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[]",
+        "source_line": "`${a.from}\\u0000${a.to}\\u0000${a.relation}`.localeCompare(",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "91",
+        "fingerprint": "7e63b2da9d9b802f",
+        "line": 168,
+        "column": 49,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "source_line": "`${a.from}\\u0000${a.to}\\u0000${a.relation}`.localeCompare(",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "92",
+        "fingerprint": "3c7454568dbaf059",
+        "line": 169,
+        "column": 6,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "`${b.from}\\u0000${b.to}\\u0000${b.relation}`,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "93",
+        "fingerprint": "fe586705dde3a2eb",
+        "line": 170,
+        "column": 8,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "),",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "94",
+        "fingerprint": "3ebe4ba0362f8446",
+        "line": 174,
+        "column": 11,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {},
+    "unresolved_survivors": [
+      "c717733f137e6f4f",
+      "c717733f137e6f4f",
+      "5fac740a199f44f6",
+      "9eef0509eef36560",
+      "fdf5e906f3110bed",
+      "156f4e6f5c8eefa8",
+      "6440eb46cf738d6d",
+      "9d2f771391364857",
+      "28857c089dbb5ef4",
+      "569b67f7cd8240c0",
+      "05d0f117b5380247",
+      "9697a7e6005cb87e",
+      "d42148a27381175d",
+      "9697a7e6005cb87e",
+      "9697a7e6005cb87e",
+      "8254b56cc4aa4ab3",
+      "f54aea65a20a46fa",
+      "e04759f918663384",
+      "8df293adba035c19"
+    ],
+    "unresolved_no_coverage": [
+      "94a43ff03454806f",
+      "a27e9d288b979d1e",
+      "66dad15b170c83ab",
+      "8e91a6608d1153e0",
+      "27fa7f7da3bbd946",
+      "d2ddff4e507483d3",
+      "ddb34af0b2950557",
+      "160775b053079f04",
+      "084f1cbddabc0274",
+      "084f1cbddabc0274",
+      "0be5c2d83f78cc7b",
+      "b1d3fbb33174ccb4",
+      "1085538eabffc141",
+      "9c6f84c171201c35",
+      "0c42c6ed78e15e06",
+      "42fd49867caa8ff3",
+      "2e50713a4999be8d",
+      "f30ae04729f28cba",
+      "5550a817ca72295f",
+      "25964362121a6aec",
+      "fa4d0b3aeccd99eb",
+      "33d544635f98bda9",
+      "deb07850de45012f",
+      "38c62ae2845fde9d",
+      "c48b211a9cd965ab",
+      "02097626a7053c5f",
+      "8eb45d23eb6c5243",
+      "99fc8fff58641565",
+      "002d7c6e602fc12f",
+      "99fc8fff58641565",
+      "3cf6daf5987d0230",
+      "0779b1ec8e2fad34",
+      "4d1983ed302ac1b4",
+      "f4d15e5c8f6df724",
+      "9c6da5e21391f9da",
+      "f67467f8e083b8ea",
+      "4d1983ed302ac1b4"
+    ],
+    "unresolved_timeouts": [],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "fail",
+    "code": "MUTATION_SURVIVED",
+    "summary": "19 unadjudicated survivor(s) on changed lines; 62 killed.",
+    "details": {
+      "source": "src/core/claim-graph.ts",
+      "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "changed_ranges": [
+        [
+          1,
+          205
+        ]
+      ],
+      "totals": {
+        "mutants": 118,
+        "killed": 62,
+        "survived": 19,
+        "no_coverage": 37,
+        "timeout": 0,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [
+        {
+          "fingerprint": "c717733f137e6f4f",
+          "line": 43,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "c717733f137e6f4f",
+          "line": 47,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "5fac740a199f44f6",
+          "line": 47,
+          "mutator": "ConditionalExpression",
+          "replacement": "false",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "9eef0509eef36560",
+          "line": 47,
+          "mutator": "LogicalOperator",
+          "replacement": "existing.missing || !node.missing",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "fdf5e906f3110bed",
+          "line": 58,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "156f4e6f5c8eefa8",
+          "line": 67,
+          "mutator": "StringLiteral",
+          "replacement": "\"\"",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "6440eb46cf738d6d",
+          "line": 68,
+          "mutator": "StringLiteral",
+          "replacement": "``",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "9d2f771391364857",
+          "line": 77,
+          "mutator": "StringLiteral",
+          "replacement": "\"\"",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "28857c089dbb5ef4",
+          "line": 87,
+          "mutator": "BlockStatement",
+          "replacement": "{}",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "569b67f7cd8240c0",
+          "line": 88,
+          "mutator": "ObjectLiteral",
+          "replacement": "{}",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "05d0f117b5380247",
+          "line": 90,
+          "mutator": "StringLiteral",
+          "replacement": "\"\"",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "9697a7e6005cb87e",
+          "line": 102,
+          "mutator": "CallExpression",
+          "replacement": ";",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "d42148a27381175d",
+          "line": 114,
+          "mutator": "StringLiteral",
+          "replacement": "\"\"",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "9697a7e6005cb87e",
+          "line": 127,
+          "mutator": "CallExpression",
+          "replacement": ";",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "9697a7e6005cb87e",
+          "line": 137,
+          "mutator": "CallExpression",
+          "replacement": ";",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "8254b56cc4aa4ab3",
+          "line": 147,
+          "mutator": "ArrayDeclaration",
+          "replacement": "[\"Stryker was here\"]",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "f54aea65a20a46fa",
+          "line": 154,
+          "mutator": "MethodExpression",
+          "replacement": "claims.every(item => item.id === target)",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "e04759f918663384",
+          "line": 154,
+          "mutator": "ArrowFunction",
+          "replacement": "() => undefined",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "8df293adba035c19",
+          "line": 154,
+          "mutator": "ConditionalExpression",
+          "replacement": "false",
+          "baseline_status": null
+        }
+      ],
+      "unresolved_no_coverage": [
+        {
+          "fingerprint": "94a43ff03454806f",
+          "line": 47,
+          "mutator": "BooleanLiteral"
+        },
+        {
+          "fingerprint": "a27e9d288b979d1e",
+          "line": 47,
+          "mutator": "BlockStatement"
+        },
+        {
+          "fingerprint": "66dad15b170c83ab",
+          "line": 48,
+          "mutator": "CallExpression"
+        },
+        {
+          "fingerprint": "8e91a6608d1153e0",
+          "line": 58,
+          "mutator": "ConditionalExpression"
+        },
+        {
+          "fingerprint": "27fa7f7da3bbd946",
+          "line": 58,
+          "mutator": "LogicalOperator"
+        },
+        {
+          "fingerprint": "d2ddff4e507483d3",
+          "line": 58,
+          "mutator": "BooleanLiteral"
+        },
+        {
+          "fingerprint": "ddb34af0b2950557",
+          "line": 177,
+          "mutator": "BlockStatement"
+        },
+        {
+          "fingerprint": "160775b053079f04",
+          "line": 178,
+          "mutator": "ArrayDeclaration"
+        },
+        {
+          "fingerprint": "084f1cbddabc0274",
+          "line": 178,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "084f1cbddabc0274",
+          "line": 178,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "0be5c2d83f78cc7b",
+          "line": 179,
+          "mutator": "BlockStatement"
+        },
+        {
+          "fingerprint": "b1d3fbb33174ccb4",
+          "line": 181,
+          "mutator": "ConditionalExpression"
+        },
+        {
+          "fingerprint": "1085538eabffc141",
+          "line": 181,
+          "mutator": "ConditionalExpression"
+        },
+        {
+          "fingerprint": "9c6f84c171201c35",
+          "line": 181,
+          "mutator": "EqualityOperator"
+        },
+        {
+          "fingerprint": "0c42c6ed78e15e06",
+          "line": 181,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "42fd49867caa8ff3",
+          "line": 182,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "2e50713a4999be8d",
+          "line": 183,
+          "mutator": "ConditionalExpression"
+        },
+        {
+          "fingerprint": "f30ae04729f28cba",
+          "line": 183,
+          "mutator": "ConditionalExpression"
+        },
+        {
+          "fingerprint": "5550a817ca72295f",
+          "line": 183,
+          "mutator": "EqualityOperator"
+        },
+        {
+          "fingerprint": "25964362121a6aec",
+          "line": 183,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "fa4d0b3aeccd99eb",
+          "line": 184,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "33d544635f98bda9",
+          "line": 185,
+          "mutator": "ConditionalExpression"
+        },
+        {
+          "fingerprint": "deb07850de45012f",
+          "line": 185,
+          "mutator": "ConditionalExpression"
+        },
+        {
+          "fingerprint": "38c62ae2845fde9d",
+          "line": 185,
+          "mutator": "EqualityOperator"
+        },
+        {
+          "fingerprint": "c48b211a9cd965ab",
+          "line": 185,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "02097626a7053c5f",
+          "line": 186,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "8eb45d23eb6c5243",
+          "line": 187,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "99fc8fff58641565",
+          "line": 189,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "002d7c6e602fc12f",
+          "line": 192,
+          "mutator": "BlockStatement"
+        },
+        {
+          "fingerprint": "99fc8fff58641565",
+          "line": 194,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "3cf6daf5987d0230",
+          "line": 197,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "0779b1ec8e2fad34",
+          "line": 198,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "4d1983ed302ac1b4",
+          "line": 198,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "f4d15e5c8f6df724",
+          "line": 201,
+          "mutator": "BlockStatement"
+        },
+        {
+          "fingerprint": "9c6da5e21391f9da",
+          "line": 203,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "f67467f8e083b8ea",
+          "line": 204,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "4d1983ed302ac1b4",
+          "line": 205,
+          "mutator": "StringLiteral"
+        }
+      ],
+      "timeouts": []
+    }
+  }
+}
