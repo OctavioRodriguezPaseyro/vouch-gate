@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import YAML from "yaml";
 import { describe, expect, it } from "vitest";
+import { parseYamlDocument } from "../src/core/yaml.js";
 
 describe("action.yml", () => {
   it("parses and contains the expected steps", () => {
-    const action = YAML.parse(
+    const action = parseYamlDocument(
       readFileSync(join(process.cwd(), "action.yml"), "utf8"),
     ) as {
       runs?: { using?: string; steps?: Array<{ name?: string }> };

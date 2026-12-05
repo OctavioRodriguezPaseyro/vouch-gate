@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
-import YAML from "yaml";
 import type { Claim, ClaimSource, Severity } from "../schema/index.js";
 import { VouchError } from "../core/errors.js";
 import { sha256File } from "../core/hash.js";
+import { stringifyYaml } from "../core/yaml.js";
 
 export type Runner = "auto" | "jest" | "vitest" | "node-test" | "pytest";
 
@@ -213,7 +213,7 @@ export function renderClaims(claims: Claim[]): string {
     "# Review this lock, commit it, and let Vouch gate it. Generated entries are overwritten; manual claims without a source are preserved.",
     "",
   ].join("\n");
-  return header + YAML.stringify({ version: 1, claims }, { lineWidth: 0 });
+  return header + stringifyYaml({ version: 1, claims });
 }
 
 export function parseCatalog(text: string, catalogPath: string): CatalogRow[] {

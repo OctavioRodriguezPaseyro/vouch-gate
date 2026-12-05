@@ -1,25 +1,20 @@
-# ADR 0012 — Build with tsc and target zero runtime dependencies
+# ADR 0012 — Build with tsc and zero runtime dependencies
 
-**Status:** accepted for the build-system change; zero-runtime-dependency target is in progress
+**Status:** accepted; zero runtime dependencies achieved
 **Date:** 2026-12-05
 
 ## Context
 
 `tsup` is deprecated. Depending on it adds a build tool that upstream no longer maintains. The project already requires TypeScript for type checking, so using the TypeScript compiler for the build removes one deprecated dependency without adding `tsdown` or another wrapper.
 
-Separately, the runtime dependency set is larger than the project wants:
-
-- `yaml` for configuration and evidence serialization.
-
-These are shipped to every consumer. The target is **zero mandatory runtime dependencies**. Development tooling is a separate concern: TypeScript, Vitest, Prettier, and `tsx` are not part of the published runtime, but they should still be minimized and kept maintained.
+Separately, the runtime dependency set was larger than the project wants: `commander`, `picocolors`, `picomatch`, `yaml`, and `zod` were shipped to every consumer. The target is **zero mandatory runtime dependencies**. Development tooling is a separate concern: TypeScript, Vitest, Prettier, `tsx`, and the legacy check-script use of `yaml` are not part of the published runtime, but they should still be minimized and kept maintained.
 
 ## Decision
 
 1. Build `src/**` with `tsc -p tsconfig.build.json`; do not use `tsup` or `tsdown`.
 2. Keep the published artifact as ESM with a Node 22+ engine. `dist/cli.js` carries a shebang and is executable.
-3. Treat zero runtime dependencies as the target. Do not add a runtime dependency without an ADR that explains why a Node built-in or a small internal module is insufficient.
-4. Remove runtime dependencies in this order, each as a separately reviewable change:
-   - `yaml`: the hardest; either a tested internal subset parser or a deliberate JSON-first configuration migration.
+3. Keep the published package at zero runtime dependencies. Do not add a runtime dependency without a new ADR that explains why a Node built-in or a small internal module is insufficient.
+4. Runtime dependencies were removed as separately reviewable changes: `picocolors`, `commander`, `picomatch`, `zod`, and `yaml`. The CLI now uses internal ANSI, argument-parsing, glob, schema-validation, and YAML-subset modules.
 5. Keep the JSON Schemas in `schema/` as checked-in wire contracts. `npm run schema` validates them; it does not regenerate them from a schema library.
 6. Keep development-only tooling out of the runtime package. Prefer Node built-ins for tests and scripts where they are sufficient.
 
@@ -27,8 +22,9 @@ These are shipped to every consumer. The target is **zero mandatory runtime depe
 
 - The build no longer depends on a deprecated package.
 - The published tarball contains multiple ESM files instead of one bundled file; this is acceptable because the package includes `dist/**` and Node resolves the relative imports.
-- `picocolors` has been removed and replaced with an internal ANSI helper. `picomatch` has been removed and replaced with Node `path.matchesGlob` plus a dotfile fallback. `commander` has been removed and replaced with the small internal parser in `src/core/args.ts`. `zod` has been removed and replaced with internal validators in `src/schema/validate.ts`. Removing `yaml` is the remaining hard change.
-- Until the removal is complete, the project must not claim “zero dependencies”; it can claim “no deprecated build tool and a zero-runtime-dependency target.”
+- `picocolors` has been removed and replaced with an internal ANSI helper. `picomatch` has been removed and replaced with Node `path.matchesGlob` plus a dotfile fallback. `commander` has been removed and replaced with the small internal parser in `src/core/args.ts`. `zod` has been removed and replaced with internal validators in `src/schema/validate.ts`. `yaml` has been removed from the runtime and replaced with the internal subset parser and emitter in `src/core/yaml.ts`.
+- The published package declares no `dependencies`; a clean install contains only `vouch-gate`.
+- `yaml` remains a development dependency only for existing `.vouch` and docs check scripts that have not been migrated. It is not loaded by the CLI.
 - The next release identity must record the new `dist/cli.js` hash and package contents.
 
 ## Verification
@@ -41,5 +37,4 @@ These are shipped to every consumer. The target is **zero mandatory runtime depe
 ## Unresolved
 
 - Whether to ship a single-file binary later with Node SEA/Bun.
-- Whether `yaml` can be replaced without a configuration-format migration.
 - Whether the test runner should move from Vitest to `node:test`.

@@ -50,14 +50,13 @@
     "url": "https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues"
   },
   "homepage": "https://github.com/OctavioRodriguezPaseyro/vouch-gate#readme",
-  "dependencies": {
-    "yaml": "^2.9.1"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@types/node": "^26.6.11",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }
