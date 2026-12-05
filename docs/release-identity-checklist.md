@@ -1,21 +1,21 @@
 # Release identity checklist — vouch-gate / Marketplace
 
-**Status:** deferred. Do not publish to Marketplace and do not edit `action.yml`, tags, npm metadata, or installation docs until the human review is complete and a release is explicitly authorized.
+**Status:** npm and GitHub releases are published; Marketplace remains deferred. Do not publish to Marketplace.
 
 ## Current state
 
 | Element                  | Current state              |
 | ------------------------ | -------------------------- |
-| `action.yml` default     | `0.4.0`                    |
-| Documentation references | `0.4.0` / tag `v0.4.0`     |
-| npm `latest`             | `0.4.0`                    |
+| `action.yml` default     | `0.5.0`                    |
+| Documentation references | `0.5.0` / tag `v0.5.0`     |
+| npm `latest`             | `0.5.0`                    |
 | Frozen pilot build       | `35c0d43`, CLI `ddc6a404…` |
-| Release base             | `8fe3434`, version `0.4.0` |
+| Release base             | `c0898f0`, version `0.5.0` |
 | Tag `v0.3.0`             | `7ace507`, CLI `f2551540…` |
 | Tag `v0.3.1`             | `23368e8`, CLI `8667691f…` |
-| Tag `v0.4.0`             | `9b4fc22`, CLI `ae4bbb09…` |
+| Tag `v0.5.0`             | `cb24d24`, CLI `aaaff5e4…` |
 
-The `0.4.0` release identity is published on npm and GitHub with provenance. Marketplace remains deferred.
+The `0.5.0` release identity is published on npm and GitHub with provenance. Marketplace remains deferred.
 
 ## Required release identity
 
@@ -59,4 +59,4 @@ Do not start the release until:
 - a release is explicitly authorized;
 - the npm publication freeze is lifted for that release.
 
-Until then, the frozen pilot remains on `35c0d43` / `ddc6a404…`; `0.4.0` stays local until released; the tracker remains operational separately; Marketplace remains deferred.
+The frozen pilot remains on `35c0d43` / `ddc6a404…`; the tracker remains operational separately; Marketplace remains deferred.

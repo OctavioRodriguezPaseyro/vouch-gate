@@ -2,7 +2,8 @@
 
 ## Current status — 2026-12-05
 
-- **v0.4.0 is published** on npm and GitHub with provenance.
+- **v0.5.0 is published** on npm and GitHub with provenance.
+- **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
 - **`require_label` was retired**: the CLI rejects it explicitly until approver metadata exists.
 - **Self-hosting evidence is archived**: 7/7 claims pass, gate and review pass, bundle verified.
@@ -22,7 +23,7 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [x] Published npm package with provenance (`vouch-gate@0.4.0`).
+- [x] Published npm package with provenance (`vouch-gate@0.5.0`).
 
 ## v0.2 — compiled claims and CI (done)
 
@@ -55,6 +56,13 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [ ] `vouch doctor` for repository-wide health.
 - [ ] Shadow-mode observation on real PRs, with friction and false-positive metrics.
 - [ ] Baseline comparison for pre-existing failures, distinct from new regressions.
+
+## v0.5 — zero runtime dependencies (done)
+
+- [x] Replaced the deprecated `tsup` build with `tsc`.
+- [x] Removed `picocolors`, `picomatch`, `commander`, `zod`, and `yaml` from the runtime.
+- [x] Clean install contains only `vouch-gate`.
+- [x] npm and GitHub release with provenance.
 
 ## v0.4 — data and reports
 
