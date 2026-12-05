@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 function usage() {
   console.error(`Usage:
   node bench/code-mutation/diff-scoped.mjs \\
-    --base <git-ref> --source <file> --tests <test-file> \\
+    --base <git-ref> --source <file> [--tests <test-file>|auto] \\
     [--root <repo>] [--out <dir>] [--baseline-report <report.json>] \\
     [--adjudications <adjudications.json>] [--allow-dirty] [--json]
 
@@ -25,7 +25,7 @@ function option(name) {
 
 const base = option("--base");
 const source = option("--source");
-const tests = option("--tests");
+const tests = option("--tests") ?? "auto";
 const root = resolve(option("--root") ?? resolve(here, "..", ".."));
 const outDir = option("--out");
 const baselineReportPath = option("--baseline-report");
@@ -37,12 +37,7 @@ if (!base || !source || !tests) {
   usage();
   process.exit(2);
 }
-if (tests === "auto") {
-  console.error(
-    "Automatic test selection is not implemented yet. Pass a specific test file.",
-  );
-  process.exit(2);
-}
+const automaticTests = tests === "auto";
 
 const stryker =
   process.env.STRYKER_BIN ?? join(root, "node_modules", ".bin", "stryker");
@@ -248,7 +243,7 @@ if (ranges.length === 0) {
 const mutate = ranges.map(([start, end]) => `${source}:${start}-${end}`);
 const config = {
   mutate,
-  testFiles: [tests],
+  ...(automaticTests ? {} : { testFiles: [tests] }),
   testRunner: "vitest",
   plugins: ["@stryker-mutator/vitest-runner"],
   coverageAnalysis: "perTest",
@@ -391,6 +386,38 @@ function headMutant(mutant) {
 
 const headMutants = mutants.map(headMutant);
 const counts = statusCounts(mutants);
+const testFiles = report.testFiles ?? {};
+const testIdToFile = new Map();
+for (const [file, data] of Object.entries(testFiles)) {
+  for (const test of data.tests ?? []) testIdToFile.set(test.id, file);
+}
+const selectedTestIds = new Set();
+const coveredTestFiles = new Set();
+for (const mutant of mutants) {
+  for (const id of mutant.coveredBy ?? []) {
+    selectedTestIds.add(id);
+    const file = testIdToFile.get(id);
+    if (file) coveredTestFiles.add(file);
+  }
+}
+const executedTestFiles = Object.keys(testFiles);
+const totalTests = Object.values(testFiles).reduce(
+  (sum, data) => sum + (data.tests?.length ?? 0),
+  0,
+);
+const selection = {
+  mode: automaticTests ? "auto" : "manual",
+  requested_test_files: automaticTests ? null : [tests],
+  executed_test_files: executedTestFiles,
+  covered_test_files: [...coveredTestFiles].sort(),
+  total_tests: totalTests,
+  selected_tests: selectedTestIds.size,
+  unnecessary_tests: Math.max(0, totalTests - selectedTestIds.size),
+  mutants_with_coverage: headMutants.filter(
+    (mutant) => (mutant.coveredBy ?? []).length > 0,
+  ).length,
+  mutants_without_coverage: counts.no_coverage,
+};
 
 let baselineStatus = "not_compared";
 let baselineSummary = { matched: 0, added: 0, removed: 0 };
@@ -557,6 +584,7 @@ const evidence = {
   config,
   duration_ms,
   verdict,
+  selection,
   mutation_execution: {
     status: executionStatus,
     totals: { mutants: resolved.length, ...counts },
@@ -618,6 +646,7 @@ const lines = [
   `- Head: \`${head}\``,
   `- Source: \`${source}\``,
   `- Tests: \`${tests}\``,
+  `- Selection: ${selection.mode}; executed ${selection.executed_test_files.length} file(s), covering ${selection.covered_test_files.length}; ${selection.unnecessary_tests}/${selection.total_tests} tests did not cover a mutant`,
   `- Changed ranges: ${ranges.map(([a, b]) => (a === b ? `\`${a}\`` : `\`${a}-${b}\``)).join(", ")}`,
   `- Runner: Vitest, per-test coverage`,
   `- Tool: StrykerJS ${strykerVersion ?? "unknown"}`,
