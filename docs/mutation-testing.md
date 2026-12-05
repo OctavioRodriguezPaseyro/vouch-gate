@@ -153,6 +153,25 @@ Snapshots:
 
 The repeatable benchmark lives in [`bench/code-mutation/`](../bench/code-mutation/). It is experimental and not part of CI.
 
+## Diff-scoped prototype
+
+`bench/code-mutation/diff-scoped.mjs` mutates only lines added or modified between a base ref and the current HEAD. It uses the Vitest runner with per-test coverage and restricted test files.
+
+Validated on real diffs:
+
+| Diff                            | Mutants | Result                                                                                                                                                   |
+| ------------------------------- | ------: | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `importer.ts` (`84f4d14..HEAD`) |       2 | One survivor: `renderClaims` could emit an empty object while the test only checked the generated header. Adding an assertion resolved it; rerun passed. |
+| `compare.ts` (`f2e6ef9..HEAD`)  |      86 | 86 killed, 0 survived, about 19s.                                                                                                                        |
+| `args.ts` (`eb0b03f..HEAD`)     |     374 | 273 killed, 80 survived, 15 no coverage, 6 timeouts; about 72s. Fails with `MUTATION_SURVIVED`.                                                          |
+| `glob.ts` (`5736be9..HEAD`)     |      16 | 4 survivors adjudicated for the prototype; rerun passed.                                                                                                 |
+
+Baseline fingerprint matching was validated by running `compare.ts` twice: all 86 mutants matched as `same`. The comparator matches on source, mutator, replacement, and original line, not on percentages.
+
+The prototype reports `NoCoverage` and `Timeout` separately. Neither can become a pass. Unadjudicated survivors fail the run; adjudications require a status and reason.
+
+This is still a benchmark prototype. It has no claim-graph integration and no CI gate. The next experiment is to attach mutation evidence to a specific claim and its backing tests.
+
 ## What this does not prove
 
 - One file is not a benchmark. It shows the mechanism, not a product result.
