@@ -4,18 +4,18 @@
 
 ## Current state
 
-| Element                  | Current state                     |
-| ------------------------ | --------------------------------- |
-| `action.yml` default     | `0.4.0`                           |
-| Documentation references | `0.4.0` / tag `v0.4.0`            |
-| npm `latest`             | `0.3.1`; `0.4.0` is not published |
-| Frozen pilot build       | `35c0d43`, CLI `ddc6a404…`        |
-| Release base             | `8fe3434`, version `0.4.0`        |
-| Tag `v0.3.0`             | `7ace507`, CLI `f2551540…`        |
-| Tag `v0.3.1`             | `23368e8`, CLI `8667691f…`        |
-| Tag `v0.4.0`             | pending release commit            |
+| Element                  | Current state              |
+| ------------------------ | -------------------------- |
+| `action.yml` default     | `0.4.0`                    |
+| Documentation references | `0.4.0` / tag `v0.4.0`     |
+| npm `latest`             | `0.4.0`                    |
+| Frozen pilot build       | `35c0d43`, CLI `ddc6a404…` |
+| Release base             | `8fe3434`, version `0.4.0` |
+| Tag `v0.3.0`             | `7ace507`, CLI `f2551540…` |
+| Tag `v0.3.1`             | `23368e8`, CLI `8667691f…` |
+| Tag `v0.4.0`             | `9b4fc22`, CLI `ae4bbb09…` |
 
-The `0.4.0` release identity is prepared but not published. `vouch-gate@0.3.1` is the current npm release; publishing `0.4.0` requires its release commit, `release.json`, tag, and explicit owner authorization.
+The `0.4.0` release identity is published on npm and GitHub with provenance. Marketplace remains deferred.
 
 ## Required release identity
 

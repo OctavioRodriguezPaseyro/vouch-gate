@@ -2,15 +2,14 @@
 
 ## Current status — 2026-12-05
 
-- **v0.3.1 is published** on npm and GitHub with provenance.
+- **v0.4.0 is published** on npm and GitHub with provenance.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
 - **`require_label` was retired**: the CLI rejects it explicitly until approver metadata exists.
 - **Self-hosting evidence is archived**: 7/7 claims pass, gate and review pass, bundle verified.
 - **Shadow mode is documented but not active**: `docs/shadow-mode/PROTOCOL.md`; activation requires owner authorization and a real PR stream.
-- **RFC 0002 P0 is merged locally**: typed `sources[]`, deterministic claim graph, read-only `claims doctor`, and `claims graph`.
+- **RFC 0002 P0 is merged**: typed `sources[]`, deterministic claim graph, read-only `claims doctor`, and `claims graph`.
 - **Release identity scope is fixed**: the CLI hash is checked at the release commit; feature branches after the tag are allowed. This trust-base change was owner-approved.
 - **No `scope.allow` change** was made to enable this work.
-- **0.4.0 is not released yet**: the current npm artifact is still `vouch-gate@0.3.1`.
 
 ## v0.1 — local MVP (done)
 
@@ -23,7 +22,7 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [x] Published npm package with provenance (`vouch-gate@0.3.1`).
+- [x] Published npm package with provenance (`vouch-gate@0.4.0`).
 
 ## v0.2 — compiled claims and CI (done)
 
