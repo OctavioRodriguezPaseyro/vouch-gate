@@ -1,0 +1,21 @@
+{
+  "frozen_at": "2026-12-05T17:45:00Z",
+  "adapter_commit": "20f066e",
+  "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "base_note": "git empty tree; every line is treated as added for a full-file holdout run",
+  "tool": { "name": "stryker", "version": "10.1.1" },
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "targets": [
+    { "source": "src/core/claim-graph.ts", "tests": "tests/claim-graph.test.ts" },
+    { "source": "src/core/claim-sources.ts", "tests": "tests/claim-sources.test.ts" },
+    { "source": "src/core/sources.ts", "tests": "tests/sources.test.ts" },
+    { "source": "src/core/claim-doctor.ts", "tests": "tests/claim-doctor.test.ts" }
+  ],
+  "rules": [
+    "Do not edit tests, source, or adjudications for these targets until results are recorded.",
+    "Record sensitivity, survivors, no coverage, and timeouts separately.",
+    "Do not call survivors equivalent without a recorded human decision.",
+    "Do not use this holdout to tune the adapter before the results are committed."
+  ]
+}

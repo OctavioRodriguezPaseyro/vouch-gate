@@ -14,6 +14,8 @@ bench/code-mutation/results.md
 bench/code-mutation/reports/
 bench/code-mutation/diff-reports/
 bench/code-mutation/snapshots/**/*.json
+bench/code-mutation/holdout/**/*.json
+bench/code-mutation/holdout/**/mutation-evidence.md
 bench/code-mutation/snapshots/*/mutation-evidence.md
 bench/code-mutation/snapshots/*/*/mutation-evidence.md
 
