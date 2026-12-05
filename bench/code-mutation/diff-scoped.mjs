@@ -54,9 +54,13 @@ if (!existsSync(stryker)) {
   process.exit(2);
 }
 
-function git(args) {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+function gitAt(cwd, args) {
+  const result = spawnSync("git", args, { cwd, encoding: "utf8" });
   return result.status === 0 ? result.stdout : null;
+}
+
+function git(args) {
+  return gitAt(root, args);
 }
 
 function sha256(value) {
@@ -67,6 +71,10 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
+const adapterRoot = resolve(here, "..", "..");
+const adapterCommit = gitAt(adapterRoot, ["rev-parse", "HEAD"])?.trim() ?? null;
+const adapterDirty =
+  (gitAt(adapterRoot, ["status", "--porcelain"]) ?? "").trim() !== "";
 const head = git(["rev-parse", "HEAD"])?.trim();
 if (!head) {
   console.error(`Could not resolve HEAD in ${root}.`);
@@ -152,6 +160,8 @@ const baseEvidence = {
   base,
   source,
   tests,
+  adapter_commit: adapterCommit,
+  adapter_worktree_dirty: adapterDirty,
   worktree_dirty: dirty !== "",
   changed_ranges: ranges,
   diff_sha256: sha256(diff),
@@ -166,6 +176,8 @@ function writeEvidence(evidence, markdown, exitCode) {
     node_version: process.version,
     stryker_version: strykerVersion,
     vitest_version: vitestVersion,
+    adapter_commit: adapterCommit,
+    adapter_worktree_dirty: adapterDirty,
     commit: head,
     base,
     source,
@@ -238,6 +250,7 @@ const config = {
   mutate,
   testFiles: [tests],
   testRunner: "vitest",
+  plugins: ["@stryker-mutator/vitest-runner"],
   coverageAnalysis: "perTest",
   ...(existsSync(join(root, "vitest.config.ts"))
     ? { vitest: { configFile: "vitest.config.ts" } }
