@@ -1,0 +1,789 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:43:59.831Z",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+  "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "source": "src/core/sources.ts",
+  "tests": "tests/sources.test.ts",
+  "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+  "adapter_worktree_dirty": false,
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      1,
+      78
+    ]
+  ],
+  "diff_sha256": "3b7f3f05abd669168a4122d04d6cfbed2524d2d89275713131214afb0cd643e2",
+  "config": {
+    "mutate": [
+      "src/core/sources.ts:1-78"
+    ],
+    "testFiles": [
+      "tests/sources.test.ts"
+    ],
+    "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
+    "coverageAnalysis": "perTest",
+    "vitest": {
+      "configFile": "vitest.config.ts"
+    },
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/holdout-evidence/sources/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 10653,
+  "verdict": "fail",
+  "selection": {
+    "mode": "manual",
+    "requested_test_files": [
+      "tests/sources.test.ts"
+    ],
+    "executed_test_files": [
+      "tests/sources.test.ts"
+    ],
+    "covered_test_files": [
+      "tests/sources.test.ts"
+    ],
+    "total_tests": 3,
+    "selected_tests": 3,
+    "unnecessary_tests": 0,
+    "mutants_with_coverage": 40,
+    "mutants_without_coverage": 2
+  },
+  "mutation_execution": {
+    "status": "incomplete",
+    "totals": {
+      "mutants": 42,
+      "killed": 29,
+      "survived": 11,
+      "no_coverage": 2,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "6",
+        "fingerprint": "99c79c8a8b9b3e96",
+        "line": 25,
+        "column": 69,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "source_line": "if (seen.has(key)) continue;",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "14",
+        "fingerprint": "a0a0e1a36e2afb59",
+        "line": 31,
+        "column": 33,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "source_line": "message: conflict.message,",
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "0",
+        "fingerprint": "75c417e722e87c4c",
+        "line": 18,
+        "column": 19,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const issues: SourceIssue[] = [];",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "1",
+        "fingerprint": "5ed619df8951970f",
+        "line": 19,
+        "column": 34,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[\"Stryker was here\"]",
+        "source_line": "const seen = new Set<string>();",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "4",
+        "fingerprint": "3bdfffaef40e9378",
+        "line": 25,
+        "column": 20,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "if (seen.has(key)) continue;",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "2",
+        "fingerprint": "e7797b2fee2b7f55",
+        "line": 22,
+        "column": 32,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const { sources, conflicts } = normalizeClaimSources(claim);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
+        "fingerprint": "ef0a920a7a1dca7d",
+        "line": 24,
+        "column": 40,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const key = `${conflict.code}:${claim.id}:${conflict.path ?? \"\"}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "5",
+        "fingerprint": "a65b1d3f83637f8a",
+        "line": 25,
+        "column": 52,
+        "mutator": "LogicalOperator",
+        "replacement": "conflict.path && \"\"",
+        "source_line": "if (seen.has(key)) continue;",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "8",
+        "fingerprint": "1da9e95b44a38e4d",
+        "line": 26,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "seen.add(key);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "7",
+        "fingerprint": "ffe733cdd8624b0d",
+        "line": 26,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "seen.add(key);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "9",
+        "fingerprint": "b11f07bb6ee0f53b",
+        "line": 27,
+        "column": 8,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "issues.push({",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "11",
+        "fingerprint": "80abde58bba968ea",
+        "line": 28,
+        "column": 20,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "code: \"CLAIM_SOURCE_CONFLICT\",",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "12",
+        "fingerprint": "13d32927f69dda23",
+        "line": 29,
+        "column": 16,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "claim_id: claim.id,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "15",
+        "fingerprint": "3616ba17291f6142",
+        "line": 36,
+        "column": 36,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "if (!source.hash) continue;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "13",
+        "fingerprint": "1310c3b39bf2b04e",
+        "line": 31,
+        "column": 16,
+        "mutator": "LogicalOperator",
+        "replacement": "conflict.path && \"\"",
+        "source_line": "message: conflict.message,",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "16",
+        "fingerprint": "cba777ad67fc2859",
+        "line": 37,
+        "column": 12,
+        "mutator": "BooleanLiteral",
+        "replacement": "source.hash",
+        "source_line": "const issue = checkSource(claim.id, source, repoRoot);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "17",
+        "fingerprint": "a5e4fd4aecdb5437",
+        "line": 37,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "const issue = checkSource(claim.id, source, repoRoot);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "18",
+        "fingerprint": "30a6b445a3fb75f0",
+        "line": 37,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "const issue = checkSource(claim.id, source, repoRoot);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "19",
+        "fingerprint": "f746888dd782a240",
+        "line": 39,
+        "column": 12,
+        "mutator": "BooleanLiteral",
+        "replacement": "issue",
+        "source_line": "const key = `${issue.code}:${issue.claim_id}:${issue.path}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "20",
+        "fingerprint": "37413df57cf8cc09",
+        "line": 39,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "const key = `${issue.code}:${issue.claim_id}:${issue.path}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "21",
+        "fingerprint": "5a232ea31011121a",
+        "line": 39,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "const key = `${issue.code}:${issue.claim_id}:${issue.path}`;",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "22",
+        "fingerprint": "3bdfffaef40e9378",
+        "line": 40,
+        "column": 20,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "if (seen.has(key)) continue;",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "23",
+        "fingerprint": "ffe733cdd8624b0d",
+        "line": 41,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "seen.add(key);",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "24",
+        "fingerprint": "1da9e95b44a38e4d",
+        "line": 41,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "seen.add(key);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "25",
+        "fingerprint": "8269ccf193e85e67",
+        "line": 42,
+        "column": 8,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "issues.push(issue);",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "27",
+        "fingerprint": "0e6f37c7d1af50f2",
+        "line": 54,
+        "column": 24,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "const path = isAbsolute(source.path)",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "26",
+        "fingerprint": "4493ac0641ae9f34",
+        "line": 43,
+        "column": 8,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "}",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "28",
+        "fingerprint": "928cac8d8039439c",
+        "line": 59,
+        "column": 8,
+        "mutator": "BooleanLiteral",
+        "replacement": "existsSync(path)",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "29",
+        "fingerprint": "af0634cf15af8928",
+        "line": 59,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "30",
+        "fingerprint": "1bde10373a69f9fc",
+        "line": 59,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "31",
+        "fingerprint": "4b07c2ce2f0a4c93",
+        "line": 59,
+        "column": 27,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "32",
+        "fingerprint": "567b337bd014a69f",
+        "line": 60,
+        "column": 13,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "code: \"CLAIM_SOURCE_MISSING\",",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "33",
+        "fingerprint": "5da8c15abf3be552",
+        "line": 61,
+        "column": 14,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "claim_id: claimId,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "34",
+        "fingerprint": "71a58de89b34a603",
+        "line": 64,
+        "column": 17,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "};",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "35",
+        "fingerprint": "7eaa5f6b478aa239",
+        "line": 68,
+        "column": 19,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "if (actual !== source.hash) {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "36",
+        "fingerprint": "af0634cf15af8928",
+        "line": 69,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "37",
+        "fingerprint": "1bde10373a69f9fc",
+        "line": 69,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "38",
+        "fingerprint": "1486e44a555eba5d",
+        "line": 69,
+        "column": 8,
+        "mutator": "EqualityOperator",
+        "replacement": "actual === source.hash",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "39",
+        "fingerprint": "4b07c2ce2f0a4c93",
+        "line": 69,
+        "column": 32,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "return {",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "40",
+        "fingerprint": "149c587813f17086",
+        "line": 70,
+        "column": 13,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "source_line": "code: \"STALE_CLAIM_SOURCE\",",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "41",
+        "fingerprint": "5da8c15abf3be552",
+        "line": 71,
+        "column": 14,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "claim_id: claimId,",
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "42",
+        "fingerprint": "71a58de89b34a603",
+        "line": 74,
+        "column": 17,
+        "mutator": "StringLiteral",
+        "replacement": "``",
+        "source_line": "};",
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {},
+    "unresolved_survivors": [
+      "3bdfffaef40e9378",
+      "a65b1d3f83637f8a",
+      "1da9e95b44a38e4d",
+      "b11f07bb6ee0f53b",
+      "1310c3b39bf2b04e",
+      "30a6b445a3fb75f0",
+      "3bdfffaef40e9378",
+      "1da9e95b44a38e4d",
+      "8269ccf193e85e67",
+      "71a58de89b34a603",
+      "71a58de89b34a603"
+    ],
+    "unresolved_no_coverage": [
+      "99c79c8a8b9b3e96",
+      "a0a0e1a36e2afb59"
+    ],
+    "unresolved_timeouts": [],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "fail",
+    "code": "MUTATION_SURVIVED",
+    "summary": "11 unadjudicated survivor(s) on changed lines; 29 killed.",
+    "details": {
+      "source": "src/core/sources.ts",
+      "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+      "changed_ranges": [
+        [
+          1,
+          78
+        ]
+      ],
+      "totals": {
+        "mutants": 42,
+        "killed": 29,
+        "survived": 11,
+        "no_coverage": 2,
+        "timeout": 0,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [
+        {
+          "fingerprint": "3bdfffaef40e9378",
+          "line": 25,
+          "mutator": "StringLiteral",
+          "replacement": "``",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "a65b1d3f83637f8a",
+          "line": 25,
+          "mutator": "LogicalOperator",
+          "replacement": "conflict.path && \"\"",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "1da9e95b44a38e4d",
+          "line": 26,
+          "mutator": "ConditionalExpression",
+          "replacement": "false",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "b11f07bb6ee0f53b",
+          "line": 27,
+          "mutator": "CallExpression",
+          "replacement": ";",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "1310c3b39bf2b04e",
+          "line": 31,
+          "mutator": "LogicalOperator",
+          "replacement": "conflict.path && \"\"",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "30a6b445a3fb75f0",
+          "line": 37,
+          "mutator": "ConditionalExpression",
+          "replacement": "false",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "3bdfffaef40e9378",
+          "line": 40,
+          "mutator": "StringLiteral",
+          "replacement": "``",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "1da9e95b44a38e4d",
+          "line": 41,
+          "mutator": "ConditionalExpression",
+          "replacement": "false",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "8269ccf193e85e67",
+          "line": 42,
+          "mutator": "CallExpression",
+          "replacement": ";",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "71a58de89b34a603",
+          "line": 64,
+          "mutator": "StringLiteral",
+          "replacement": "``",
+          "baseline_status": null
+        },
+        {
+          "fingerprint": "71a58de89b34a603",
+          "line": 74,
+          "mutator": "StringLiteral",
+          "replacement": "``",
+          "baseline_status": null
+        }
+      ],
+      "unresolved_no_coverage": [
+        {
+          "fingerprint": "99c79c8a8b9b3e96",
+          "line": 25,
+          "mutator": "StringLiteral"
+        },
+        {
+          "fingerprint": "a0a0e1a36e2afb59",
+          "line": 31,
+          "mutator": "StringLiteral"
+        }
+      ],
+      "timeouts": []
+    }
+  }
+}

@@ -1,0 +1,522 @@
+{
+  "generated_at": "2026-12-05T18:51:24.319Z",
+  "adapter_commit": "befbccd",
+  "note": "These cases are outside the 24-case adjudication sample. No coverage is not a pass; timeouts are a separate category.",
+  "summary": {
+    "claim-graph": {
+      "no_coverage": 37,
+      "timeout": 0,
+      "by_mutator": {
+        "BooleanLiteral": 2,
+        "BlockStatement": 5,
+        "CallExpression": 1,
+        "ConditionalExpression": 7,
+        "LogicalOperator": 1,
+        "ArrayDeclaration": 1,
+        "StringLiteral": 17,
+        "EqualityOperator": 3
+      }
+    },
+    "claim-sources": {
+      "no_coverage": 0,
+      "timeout": 0,
+      "by_mutator": {}
+    },
+    "sources": {
+      "no_coverage": 2,
+      "timeout": 0,
+      "by_mutator": {
+        "StringLiteral": 2
+      }
+    },
+    "claim-doctor": {
+      "no_coverage": 13,
+      "timeout": 1,
+      "by_mutator": {
+        "BlockStatement": 3,
+        "ObjectLiteral": 2,
+        "StringLiteral": 8,
+        "CallExpression": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 46,
+      "column": 27,
+      "mutator": "BooleanLiteral",
+      "replacement": "node.missing",
+      "source_line": "if (existing.missing && !node.missing) {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 46,
+      "column": 42,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "if (existing.missing && !node.missing) {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 47,
+      "column": 5,
+      "mutator": "CallExpression",
+      "replacement": ";",
+      "source_line": "nodes.set(node.id, node);"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 57,
+      "column": 21,
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "source_line": "if (!existing || (!existing.declared && edge.declared)) {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 57,
+      "column": 21,
+      "mutator": "LogicalOperator",
+      "replacement": "!existing.declared || edge.declared",
+      "source_line": "if (!existing || (!existing.declared && edge.declared)) {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 57,
+      "column": 21,
+      "mutator": "BooleanLiteral",
+      "replacement": "existing.declared",
+      "source_line": "if (!existing || (!existing.declared && edge.declared)) {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 176,
+      "column": 64,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "export function renderClaimGraphDot(graph: ClaimGraph): string {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 177,
+      "column": 17,
+      "mutator": "ArrayDeclaration",
+      "replacement": "[]",
+      "source_line": "const lines = [\"digraph claims {\", \"  rankdir=LR;\"];"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 177,
+      "column": 18,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "const lines = [\"digraph claims {\", \"  rankdir=LR;\"];"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 177,
+      "column": 38,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "const lines = [\"digraph claims {\", \"  rankdir=LR;\"];"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 178,
+      "column": 35,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "for (const node of graph.nodes) {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 180,
+      "column": 7,
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "source_line": "node.type === \"claim\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 180,
+      "column": 7,
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "source_line": "node.type === \"claim\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 180,
+      "column": 7,
+      "mutator": "EqualityOperator",
+      "replacement": "node.type !== \"claim\"",
+      "source_line": "node.type === \"claim\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 180,
+      "column": 21,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "node.type === \"claim\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 181,
+      "column": 11,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "? \"box\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 182,
+      "column": 11,
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "source_line": ": node.type === \"check\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 182,
+      "column": 11,
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "source_line": ": node.type === \"check\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 182,
+      "column": 11,
+      "mutator": "EqualityOperator",
+      "replacement": "node.type !== \"check\"",
+      "source_line": ": node.type === \"check\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 182,
+      "column": 25,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": ": node.type === \"check\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 183,
+      "column": 13,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "? \"ellipse\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 184,
+      "column": 13,
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "source_line": ": node.type === \"fixture\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 184,
+      "column": 13,
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "source_line": ": node.type === \"fixture\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 184,
+      "column": 13,
+      "mutator": "EqualityOperator",
+      "replacement": "node.type !== \"fixture\"",
+      "source_line": ": node.type === \"fixture\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 184,
+      "column": 27,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": ": node.type === \"fixture\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 185,
+      "column": 15,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "? \"note\""
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 186,
+      "column": 15,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": ": \"folder\";"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 188,
+      "column": 7,
+      "mutator": "StringLiteral",
+      "replacement": "``",
+      "source_line": "`  \"${dotEscape(node.id)}\" [label=\"${dotEscape(node.label)}\", shape=${shape}];`,"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 191,
+      "column": 35,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "for (const edge of graph.edges) {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 193,
+      "column": 7,
+      "mutator": "StringLiteral",
+      "replacement": "``",
+      "source_line": "`  \"${dotEscape(edge.from)}\" -> \"${dotEscape(edge.to)}\" [label=\"${edge.relation}\"];`,"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 196,
+      "column": 14,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "lines.push(\"}\");"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 197,
+      "column": 10,
+      "mutator": "StringLiteral",
+      "replacement": "``",
+      "source_line": "return `${lines.join(\"\\n\")}\\n`;"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 197,
+      "column": 24,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "return `${lines.join(\"\\n\")}\\n`;"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 200,
+      "column": 43,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "function dotEscape(value: string): string {"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 202,
+      "column": 21,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": ".replace(/\\\\/g, \"\\\\\\\\\")"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 203,
+      "column": 20,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": ".replace(/\"/g, '\\\\\"')"
+    },
+    {
+      "target": "claim-graph",
+      "status": "NoCoverage",
+      "line": 204,
+      "column": 21,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": ".replace(/\\n/g, \"\\\\n\");"
+    },
+    {
+      "target": "sources",
+      "status": "NoCoverage",
+      "line": 24,
+      "column": 68,
+      "mutator": "StringLiteral",
+      "replacement": "\"Stryker was here!\"",
+      "source_line": "const key = `${conflict.code}:${claim.id}:${conflict.path ?? \"\"}`;"
+    },
+    {
+      "target": "sources",
+      "status": "NoCoverage",
+      "line": 30,
+      "column": 32,
+      "mutator": "StringLiteral",
+      "replacement": "\"Stryker was here!\"",
+      "source_line": "path: conflict.path ?? \"\","
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 214,
+      "column": 50,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "for (const conflict of normalized.conflicts) {"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 215,
+      "column": 29,
+      "mutator": "ObjectLiteral",
+      "replacement": "{}",
+      "source_line": "claimDiagnostics.push({"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 217,
+      "column": 19,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "severity: \"warning\","
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 267,
+      "column": 46,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "claim.owner === \"human\" ? \"approved\" : \"pending\";"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 268,
+      "column": 33,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "if (approval === \"pending\") {"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 269,
+      "column": 29,
+      "mutator": "ObjectLiteral",
+      "replacement": "{}",
+      "source_line": "claimDiagnostics.push({"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 270,
+      "column": 15,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "code: \"APPROVAL_PENDING\","
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 271,
+      "column": 19,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "severity: \"warning\","
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 272,
+      "column": 18,
+      "mutator": "StringLiteral",
+      "replacement": "``",
+      "source_line": "message: `${claim.id}: claim owner is ${claim.owner}, not human`,"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 280,
+      "column": 40,
+      "mutator": "BlockStatement",
+      "replacement": "{}",
+      "source_line": "} else if (approval === \"pending\") {"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 281,
+      "column": 17,
+      "mutator": "StringLiteral",
+      "replacement": "\"\"",
+      "source_line": "summary = \"pending\";"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 315,
+      "column": 22,
+      "mutator": "StringLiteral",
+      "replacement": "\"Stryker was here!\"",
+      "source_line": "`${a.claim_id ?? \"\"}\\u0000${a.code}\\u0000${a.message}`.localeCompare("
+    },
+    {
+      "target": "claim-doctor",
+      "status": "NoCoverage",
+      "line": 316,
+      "column": 24,
+      "mutator": "StringLiteral",
+      "replacement": "\"Stryker was here!\"",
+      "source_line": "`${b.claim_id ?? \"\"}\\u0000${b.code}\\u0000${b.message}`,"
+    },
+    {
+      "target": "claim-doctor",
+      "status": "Timeout",
+      "line": 146,
+      "column": 5,
+      "mutator": "CallExpression",
+      "replacement": ";",
+      "source_line": "state.set(id, 1);"
+    }
+  ]
+}

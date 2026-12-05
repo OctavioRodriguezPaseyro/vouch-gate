@@ -223,7 +223,9 @@ All 122 survivors started unresolved. A stratified sample of 24 was frozen befor
 
 The independent review classified the ordering-only diagnostic case as out of scope; validation reclassified it as indeterminate because CLI ordering is not defined as a suite property. Counts are not extrapolated to the 122 survivors. See [`adjudication/review-summary-v2.md`](../bench/code-mutation/holdout/2026-12-05/adjudication/review-summary-v2.md).
 
-The review exposed a tooling bug: Stryker's JSON schema locations are 1-based, and the adapter had treated them as 0-based. Adapter fix `befbccd` corrected lines, source excerpts, columns, and fingerprints. The same 24 mutant IDs were retained; mutation status counts did not change. Original evidence is preserved in the audit trail, and the corrected evidence is under [`bench/code-mutation/holdout/2026-12-05/`](../bench/code-mutation/holdout/2026-12-05/).
+The review exposed a tooling bug: Stryker's JSON schema locations are 1-based, and the adapter had treated them as 0-based. Adapter fix `befbccd` corrected lines, source excerpts, columns, and fingerprints. The same 24 mutant IDs were retained; mutation status counts did not change. Pre-fix and corrected evidence are preserved as separate identities in [`PROVENANCE.md`](../bench/code-mutation/holdout/2026-12-05/PROVENANCE.md).
+
+A blind packet for human review is in [`human-review/`](../bench/code-mutation/holdout/2026-12-05/human-review/). It separates behavior change, contract scope, and test detection, and does not reveal prior labels. The 52 no-coverage cases and the timeout are analyzed separately in [`no-coverage-and-timeouts.md`](../bench/code-mutation/holdout/2026-12-05/no-coverage-and-timeouts.md); they are not equivalent mutants and not passes.
 
 This is the first independent sensitivity sample. It shows substantial untested or weakly tested behavior in claim graph, source conflict handling, and claim diagnostics. It does not prove those survivors are defects.
 

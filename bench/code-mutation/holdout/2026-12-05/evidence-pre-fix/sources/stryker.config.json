@@ -1,0 +1,35 @@
+{
+  "mutate": [
+    "src/core/sources.ts:1-78"
+  ],
+  "testFiles": [
+    "tests/sources.test.ts"
+  ],
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "coverageAnalysis": "perTest",
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "reporters": [
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "/tmp/opencode/holdout-evidence/sources/stryker-report.json"
+  },
+  "timeoutMS": 30000,
+  "concurrency": 4,
+  "ignorePatterns": [
+    "/schema",
+    ".vouch",
+    "bench",
+    "examples",
+    "docs",
+    "*.tgz",
+    "dist",
+    "reports",
+    ".stryker-tmp"
+  ]
+}

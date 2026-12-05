@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-05T17:43:49.513Z",
+  "node_version": "v24.22.1",
+  "stryker_version": "10.1.1",
+  "vitest_version": "^5.1.2",
+  "adapter_commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+  "adapter_worktree_dirty": false,
+  "commit": "f2a0c8571a01d3d223f8d9ebbef09eba4045d8e8",
+  "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "source": "src/core/claim-sources.ts",
+  "tests": "tests/claim-sources.test.ts",
+  "diff_sha256": "6c10554384cbf2499f7cbf17949c255f09527baee4642b9b654bad6e12c5280e",
+  "config_sha256": "10a6ec42af5494586ff06312af7d1cd9db351ed6437947638c1b3e4f966817e4",
+  "stryker_report_sha256": "15f47ccf5639d8407953bea3aab676e7be60eabe188dc67f6db8100b57850d9e",
+  "evidence_sha256": "5b8a6cfab0bee670c40e8634199f146cb99efe8b54914a125ad26b3c6f1a76f9",
+  "adjudications_sha256": null
+}

@@ -43,6 +43,10 @@ The independent review classified the ordering-only diagnostic case as out of sc
 
 ## Evidence
 
+- [`PROVENANCE.md`](PROVENANCE.md) — pre-fix vs corrected identities.
+- [`human-review/`](human-review/) — blind packet for the 24 sampled cases.
+- [`no-coverage-and-timeouts.md`](no-coverage-and-timeouts.md) — 52 no-coverage cases and the timeout, analyzed separately.
+
 Each target directory contains `mutation-evidence.json`, `manifest.json`, `stryker.config.json`, and the raw Stryker report:
 
 - [`evidence/claim-graph/`](evidence/claim-graph/)

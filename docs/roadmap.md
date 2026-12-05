@@ -74,7 +74,8 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [ ] Evaluate test selection on a larger reference set with coverage-derived expectations.
 - [x] Frozen holdout set at `f2a0c85` on untuned files: 504 mutants, 122 unresolved survivors, 52 no coverage, 1 timeout. No test or adapter tuning after the freeze.
 - [x] Adjudicated a 24-case stratified holdout sample: 2 equivalent, 21 non-equivalent, 0 out-of-scope, 1 indeterminate. Not extrapolated.
-- [ ] Repeat the holdout adjudication with a human reviewer and measure the equivalence/false-positive rate on a larger sample.
+- [x] Blind human-review packet and separate no-coverage/timeout analysis prepared.
+- [ ] Collect independent human responses for the 24 cases (behavior change, contract scope, detection) and resolve disagreements.
 - [ ] Review the `verified_by` / `exercised_by` / mutation-evidence boundary before any claim-graph or trust-base change.
 - [ ] Attach mutation evidence to a claim and its backing tests in the claim graph.
 
