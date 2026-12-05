@@ -11,7 +11,11 @@ if (!["A", "B"].includes(label)) {
   console.error("Usage: node validate-response.mjs A|B [responses.json]");
   process.exit(2);
 }
-const promptPath = join(here, "prompts", `reviewer-${label.toLowerCase()}.md`);
+const promptPath = join(
+  here,
+  "prompts",
+  `reviewer-${label.toLowerCase()}-sent.md`,
+);
 const cases = JSON.parse(
   readFileSync(join(here, "packet", "cases.json"), "utf8"),
 );

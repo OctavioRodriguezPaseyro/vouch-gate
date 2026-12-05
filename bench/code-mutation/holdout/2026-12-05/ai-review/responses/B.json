@@ -1,0 +1,305 @@
+{
+  "reviewer": "ai-reviewer-b",
+  "reviewer_kind": "ai",
+  "provider": "opencode-go",
+  "model": "deepseek-v4.1-flash",
+  "prompt_sha256": "cc9e90ff648fb7bdcfc9776361c70db2b2b7a7d03e12cf41e005ee44c60ef882",
+  "started_at": "2026-12-05T19:27:18.059Z",
+  "finished_at": "2026-12-05T19:36:03.804Z",
+  "independent_of_adapter_and_prior_review": true,
+  "completed_before_unblinding": true,
+  "attestation": "I completed this review from the blind packet before consulting any prior adjudication.",
+  "sample_freeze_commit": "f2a0c85",
+  "corrected_sample_commit": "ead3868",
+  "adapter_commit": "befbccd",
+  "responses": {
+    "9da330d54c4ba4bb@46": {
+      "runner_outcome": "survived",
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "The guarded promotion (existing.missing && !node.missing) is unreachable inside buildClaimGraph. Every real claim node is inserted in the first pass before supersedes targets are processed, and a node carrying missing:true is only created for a supersedes target that is absent from the claims array; such a target can never later be added with missing:false. Replacing the condition with false therefore leaves nodes, edges, and the missing flag identical for every Claim[] input. The missing-node semantics are part of the graph contract, but this mutation cannot change them.",
+      "reproduction": {
+        "input": "buildClaimGraph([{id:'A',supersedes:['B']},{id:'B'}]) and buildClaimGraph([{id:'A',supersedes:['MISSING']}])",
+        "expected": "claim:B present without missing; claim:MISSING present with missing:true",
+        "observed": "Both outputs are identical to the original: the mutated condition is never reached, so no observable result changes"
+      }
+    },
+    "599b49f0a88457a8@89": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Claim nodes are emitted with type:'' instead of type:'claim'. This is directly visible in the graph JSON (nodes[].type) and changes DOT rendering: renderClaimGraphDot maps any type other than claim/check/fixture to shape=folder, so claim nodes become folders instead of boxes. The tests only inspect edges and the separately created missing supersedes node, so they do not observe claim-node types. ClaimGraphNode.type is an exported field and type:'claim' is the discriminator of the graph contract.",
+      "reproduction": {
+        "input": "buildClaimGraph([claimA]) with claim id 'A' (the test's claimA)",
+        "expected": "nodes entry id 'claim:A' has type:'claim'; DOT line uses shape=box",
+        "observed": "nodes entry id 'claim:A' has type:''; DOT line uses shape=folder"
+      }
+    },
+    "77f550f3278ca7a8@101": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Removing addNode for source nodes leaves the declared-relation edges pointing at source ids that are absent from graph.nodes. JSON consumers see dangling edges, and the DOT output emits implicit unlabeled nodes instead of the source nodes with their label/kind/path. The tests assert only the edge strings. Source-node presence is exactly the graph structure the docs advertise via `claims graph --dot/--markdown/--json`.",
+      "reproduction": {
+        "input": "buildClaimGraph([claimA]) where claimA has sources [{kind:'adr',relation:'derived_from',path:'docs/adr/0012.md',locator:'Decision'}]",
+        "expected": "nodes contains 'source:adr:docs/adr/0012.md#Decision' with type 'source'",
+        "observed": "that source node is absent while edge 'claim:A--derived_from-->source:adr:docs/adr/0012.md#Decision' still exists"
+      }
+    },
+    "b78413578c1a1daa@86": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Emptying the first for-loop body skips insertion of every ordinary claim node. The second loop still emits check/fixture/source nodes and edges to `claim:<id>`, so graph.nodes loses the claim nodes (except where a claim is also someone's supersedes target) while edges keep referencing them. The tests only map edges plus the missing-target node. A graph whose nodes omit the claims is an observable JSON/DOT contract change.",
+      "reproduction": {
+        "input": "buildClaimGraph([claimB]) where claimB = {id:'B',check:'node other.mjs'} with no sources/calibration/supersedes",
+        "expected": "nodes contains 'claim:B' with type 'claim'",
+        "observed": "nodes contains only 'check:B'; edge 'claim:B--executed_by-->check:B' still references the absent claim:B node"
+      }
+    },
+    "760aa9d840feab4b@153": {
+      "runner_outcome": "survived",
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "The mutated conditional expression is the predicate `item.id === target` (replaced with false), so `missing` evaluates to true for every supersedes target. That is still unobservable: any target that is a real claim was already inserted by the first loop without missing and addNode never overwrites a non-missing node, while targets absent from claims were already marked missing:true. Node output is identical for every Claim[] input. The missing flag belongs to the graph contract, but no input reaches a difference.",
+      "reproduction": {
+        "input": "buildClaimGraph([{id:'A',supersedes:['B']},{id:'B'}]) and buildClaimGraph([{id:'A',supersedes:['MISSING']}])",
+        "expected": "claim:B without missing; claim:MISSING with missing:true",
+        "observed": "Identical output: the always-true missing value on claim:B is discarded because claim:B already exists, and claim:MISSING is marked true as before"
+      }
+    },
+    "814d1133411f8ce1@66": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Source nodes are emitted with type:'' instead of type:'source'. The DOT renderer accidentally keeps shape=folder for both values, but the JSON/markdown graph output exposes nodes[].type, and `source` is the exported discriminator that distinguishes source nodes from fixtures/checks. No test inspects source-node type, so the mutant survives. This is an observable change to the graph contract.",
+      "reproduction": {
+        "input": "buildClaimGraph([claimA]) with an adr source",
+        "expected": "node 'source:adr:docs/adr/0012.md#Decision' has type:'source'",
+        "observed": "that node has type:'' (label, kind and path unchanged)"
+      }
+    },
+    "a622a47c03d9e151@90": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Dropping the `.filter(source => source.relation === 'derived_from')` makes every explicit source count as derived. A claim with a statement_source and any non-derived explicit source now gets a spurious LEGACY_STATEMENT_CONFLICT even though no explicit derived_from source exists. This changes normalizeClaimSources().conflicts and, through conflict length, doctor summaries and checkClaimSources issues. Relation filtering is part of the source-normalization contract.",
+      "reproduction": {
+        "input": "normalizeClaimSources({id:'C1', sources:[{kind:'test',relation:'verified_by',path:'src/auth.test.ts',hash:hashA}], statement_source:{kind:'adr',path:'docs/adr/old.md',hash:hashB}})",
+        "expected": "conflicts: [] (no explicit derived_from source)",
+        "observed": "conflicts includes {code:'LEGACY_STATEMENT_CONFLICT', path:'docs/adr/old.md'}"
+      }
+    },
+    "d56f510845e4815a@28": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "The deduplication key uses 'Stryker was here!' where the original used the empty locator placeholder. The key is internal but it defines source identity: a source with locator 'Stryker was here!' now collides with the same relation/kind/path without a locator, so two distinct sources collapse into one and a DUPLICATE_SOURCE_CONFLICT can be reported (original: two sources, no conflict). The replacement also changes the sort position of every locator-less source, reordering result.sources relative to locators that collate before that sentinel (e.g. 'Apple'). Locator is part of source identity (the suite explicitly keeps different locators as separate relations), so this is a dedup-key contract change, not just an internal rename.",
+      "reproduction": {
+        "input": "normalizeClaimSources({id:'C1', sources:[{kind:'code',relation:'implemented_in',path:'a.ts',locator:'Stryker was here!',hash:hashA},{kind:'code',relation:'implemented_in',path:'a.ts',hash:hashB}]})",
+        "expected": "sources has 2 entries (keys differ: locator present vs absent); conflicts: []",
+        "observed": "sources has 1 entry; conflicts includes a DUPLICATE_SOURCE_CONFLICT for a.ts"
+      }
+    },
+    "e8db11cd104b6544@91": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Replacing the filter predicate `source.relation === 'derived_from'` with true keeps every explicit source, exactly like removing the filter. A claim with a non-derived explicit source plus a statement_source now receives a spurious LEGACY_STATEMENT_CONFLICT; the original only reports it when an explicit derived_from source exists. The returned conflicts (and downstream doctor/check output) change, and relation filtering is part of source normalization.",
+      "reproduction": {
+        "input": "normalizeClaimSources({id:'C1', sources:[{kind:'code',relation:'implemented_in',path:'src/auth.ts',hash:hashA}], statement_source:{kind:'adr',path:'docs/adr/old.md',hash:hashB}})",
+        "expected": "conflicts: []",
+        "observed": "conflicts includes LEGACY_STATEMENT_CONFLICT for docs/adr/old.md"
+      }
+    },
+    "6eb2201345eb7341@112": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "The mutation removes the message sort, so conflicts are returned in insertion order (explicit-source input order plus later appended conflicts) instead of the canonical message order. With duplicate conflicts for a.ts and z.ts supplied in z,a order, the result is [z,a] instead of [a,z]. The conflict set is the same but the ordered array exposed by normalizeClaimSources, and the order of conflict-derived check issues, changes. The source normalizer deliberately sorts both sources and conflicts to produce its canonical deterministic view; conflict ordering is part of that normalization contract.",
+      "reproduction": {
+        "input": "normalizeClaimSources with sources [{implemented_in,z.ts,hashA},{implemented_in,z.ts,hashB},{implemented_in,a.ts,hashA},{implemented_in,a.ts,hashB}]",
+        "expected": "conflict paths in message order: ['a.ts','z.ts']",
+        "observed": "conflict paths stay insertion order: ['z.ts','a.ts']"
+      }
+    },
+    "7d998894d8fa9fa9@96": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "The LEGACY_STATEMENT_CONFLICT message becomes the empty string. Doctor and check output then report a conflict with no explanation, and all such conflicts collate together. The tests only assert the code and source count, so they miss it. Diagnostic messages are the user-facing explanation of the conflict and are part of the diagnostic contract the question asks about; an empty message is an observable output regression.",
+      "reproduction": {
+        "input": "normalizeClaimSources({id:'C1', sources:[{kind:'adr',relation:'derived_from',path:'docs/adr/new.md',hash:hashA}], statement_source:{kind:'adr',path:'docs/adr/old.md',hash:hashB}})",
+        "expected": "conflicts[0].message === 'C1: legacy statement_source conflicts with explicit derived_from sources'",
+        "observed": "conflicts[0].message === ''"
+      }
+    },
+    "802705c4e8d31745@30": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "`conflict.path && ''` evaluates to '' for every non-empty path and to undefined (not '') for an absent path. The original preserves the real path and normalizes absence to ''. CLAIM_SOURCE_CONFLICT issues therefore lose their path or change its JSON representation (missing key vs empty string), violating the SourceIssue.path field. The test only checks the issue code, so it survives. Issue paths are part of the source-check output contract.",
+      "reproduction": {
+        "input": "checkClaimSources on the test's conflict claim with statement_source path 'adr.md' and no explicit derived_from match",
+        "expected": "CLAIM_SOURCE_CONFLICT issue has path:'adr.md'",
+        "observed": "issue has path:''"
+      }
+    },
+    "5d329d1de5eae141@24": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Using the empty string as the conflict dedup key makes every conflict share key '', so after the first conflict seen.has('') is true and every later conflict in every claim is skipped. Two claims with conflicts produce one CLAIM_SOURCE_CONFLICT issue instead of two. The test has a single conflict, so it survives. Deduplication keys and one issue per distinct conflict are part of the source-check contract.",
+      "reproduction": {
+        "input": "checkClaimSources([claimA, claimB]) where claimA and claimB each carry a distinct legacy statement conflict",
+        "expected": "2 CLAIM_SOURCE_CONFLICT issues (one per claim)",
+        "observed": "1 issue: all conflicts after the first are treated as already seen because the key is ''"
+      }
+    },
+    "de4f2b767ccc9f4e@41": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Removing seen.add disables deduplication for source issues. Two distinct sources at the same path (for example the suite's own shape: an explicit test source with locator 'explicit test' plus a legacy source with locator 'legacy test') both resolve to STALE_CLAIM_SOURCE or CLAIM_SOURCE_MISSING; the shared key code:claim:path previously collapsed them to one issue, but the mutant emits one issue per source. The test inputs never contain two failing sources at one path, so it survives. Issue deduplication is part of the source-check contract.",
+      "reproduction": {
+        "input": "temp repo with changed/missing src/auth.test.ts; claim with sources [{kind:'test',relation:'verified_by',path:'src/auth.test.ts',locator:'explicit test',hash:hashA}] and source {kind:'test',path:'src/auth.test.ts',locator:'legacy test',hash:hashB}",
+        "expected": "1 issue after dedup by code:claim:path",
+        "observed": "2 issues with the same code, claim_id and path"
+      }
+    },
+    "c778b1f2df5d5262@25": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Forcing the seen check to false means conflict issues are never deduplicated. Two duplicate-hash conflicts at the same path (possible with different locators, since source identity includes locator but the issue key uses only code:claim:path) now produce two CLAIM_SOURCE_CONFLICT issues instead of one; repeating a claim id in the input has the same effect. The test contains a single conflict, so it survives. Deduplication and issue counts are part of the source-check output contract.",
+      "reproduction": {
+        "input": "claim with sources [{implemented_in,path:'a.ts',locator:'x',hashA},{implemented_in,path:'a.ts',locator:'x',hashB},{implemented_in,path:'a.ts',locator:'y',hashA},{implemented_in,path:'a.ts',locator:'y',hashB}]",
+        "expected": "1 CLAIM_SOURCE_CONFLICT issue for a.ts after dedup",
+        "observed": "2 CLAIM_SOURCE_CONFLICT issues for the same claim and path"
+      }
+    },
+    "a218668d37e985be@39": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Using the empty string as the source-issue key makes every source issue share key '', so after the first issue seen.has('') is true and all later source issues (even from different claims and paths) are skipped. Two stale or missing sources produce one issue instead of two. Each test call has only one failing source, so it survives. Deduplication keys and one issue per distinct source are part of the source-check contract.",
+      "reproduction": {
+        "input": "checkClaimSources([claimA with missing source 'a.ts', claimB with missing source 'b.ts'])",
+        "expected": "2 CLAIM_SOURCE_MISSING issues",
+        "observed": "1 issue: every source issue after the first is skipped because the key is ''"
+      }
+    },
+    "81370d890733c05f@181": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "The SUPERSEDES_TARGET_MISSING diagnostic gets severity '' instead of 'warning'. The test only checks the diagnostic code. Diagnostic severity is a public DoctorDiagnostic field (DoctorDiagnosticSeverity is 'info'|'warning'|'blocker'), is emitted in `doctor --json`, and is what separates maintenance warnings from blockers for --strict; '' is not a valid severity. The changed output is user-visible and part of the doctor contract.",
+      "reproduction": {
+        "input": "diagnoseClaims([claimA with supersedes:['MISSING']], repoRoot)",
+        "expected": "SUPERSEDES_TARGET_MISSING has severity:'warning'",
+        "observed": "same diagnostic has severity:''"
+      }
+    },
+    "410e578a4cced311@267": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Forcing the ternary condition true makes approval 'approved' for every owner, so a non-human owner loses approval:'pending', the APPROVAL_PENDING diagnostic, the summary 'pending', and counts.pending is 0. No test uses a non-human owner, so it survives. Approval is one of the four dimensions explicitly documented for doctor output, so the change is in scope.",
+      "reproduction": {
+        "input": "diagnoseClaims([claim with owner:'agent' and otherwise resolved source/current calibration], repoRoot)",
+        "expected": "approval:'pending', summary:'pending', APPROVAL_PENDING diagnostic present, counts.pending:1",
+        "observed": "approval:'approved', summary:'fresh', no APPROVAL_PENDING diagnostic, counts.pending:0"
+      }
+    },
+    "6ea88d9266f7d652@177": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "The mutated expression is only the `?? []` fallback, so claims that declare supersedes keep their real array (the `??` short-circuits), but every claim without supersedes now iterates the bogus target 'Stryker was here' and emits SUPERSEDES_TARGET_MISSING with message '<id>: supersedes unknown claim Stryker was here'. The tests never assert absence of this diagnostic, so they pass. This pollutes doctor diagnostics/counts and can trip --strict; diagnostic correctness is part of the doctor contract.",
+      "reproduction": {
+        "input": "diagnoseClaims([a fresh claim with no supersedes], repoRoot)",
+        "expected": "no SUPERSEDES_TARGET_MISSING diagnostic",
+        "observed": "SUPERSEDES_TARGET_MISSING ('AUTH: supersedes unknown claim Stryker was here') is emitted and counts.diagnostics increases by 1"
+      }
+    },
+    "e39c76da9ab16414@158": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Without stack.pop the DFS stack retains completed nodes. When a later sibling reaches a back edge, stack.slice(indexOf(target)) includes siblings that were already finished and are not on the cycle. With A supersedes [B,C] and C supersedes A, the original reports the cycle {A,C}, while the mutant reports {A,B,C} and emits a spurious SUPERSEDES_CYCLE for B. The cycle test only covers a two-node cycle, so it survives. Cycle detection diagnostics are part of the doctor contract.",
+      "reproduction": {
+        "input": "diagnoseClaims([A{id:'A',supersedes:['B','C']}, B{id:'B'}, C{id:'C',supersedes:['A']}], repoRoot)",
+        "expected": "SUPERSEDES_CYCLE diagnostics for A and C only",
+        "observed": "extra SUPERSEDES_CYCLE diagnostic for B (cycles {A,B,C})"
+      }
+    },
+    "11e8fd1741c6bf20@332": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "counts.pending now counts reports whose summary is '' rather than 'pending', so it is always 0. A claim with a non-human owner still gets summary 'pending' but counts.pending reports 0 while counts.claims is 1. No test uses a pending claim, so it survives. Counts are part of the doctor report contract and become internally inconsistent.",
+      "reproduction": {
+        "input": "diagnoseClaims([claim with owner:'agent'], repoRoot)",
+        "expected": "counts.pending === 1",
+        "observed": "counts.pending === 0 even though the claim's summary is 'pending'"
+      }
+    },
+    "c153ee14b659b7a4@151": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Forcing the back-edge test true treats every supersedes edge as a cycle and, because it takes the `if` branch, also skips the `else if` recursion into targets. For the acyclic case B supersedes A (the test's own first fixture), the original returns no cycles; the mutant flags A and B, emits SUPERSEDES_CYCLE for B, and changes B's summary from fresh to needs-review because cycles.has(B). The test only asserts that a real cycle yields some cycle diagnostic and checks A's lifecycle, so it survives. Cycle detection is part of the doctor contract.",
+      "reproduction": {
+        "input": "diagnoseClaims([A{id:'A'}, B{id:'B',supersedes:['A']}], repoRoot)",
+        "expected": "no SUPERSEDES_CYCLE diagnostics; B summary 'fresh' (A is superseded)",
+        "observed": "SUPERSEDES_CYCLE diagnostics for A and B; B summary 'needs-review'"
+      }
+    },
+    "6d09c6c29f3031a2@248": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Emptying the `else if (source.status === 'ambiguous')` body suppresses the SOURCE_AMBIGUOUS diagnostic while leaving source status ambiguous and summary needs-review. The test only asserts the status/summary, so it survives. Doctor then cannot explain why an ambiguous source needs review, even though SOURCE_MISSING/SOURCE_CHANGED equivalents are asserted; source diagnostics are part of the doctor contract.",
+      "reproduction": {
+        "input": "diagnoseClaims([claim whose source entry has a path but no hash, with existing fixtures], repoRoot)",
+        "expected": "diagnostics include SOURCE_AMBIGUOUS (alongside CALIBRATION_STALE)",
+        "observed": "no SOURCE_AMBIGUOUS diagnostic; only CALIBRATION_STALE remains"
+      }
+    },
+    "be5a1a4056ede0bd@314": {
+      "runner_outcome": "survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "detection_relevance": "not_applicable",
+      "justification": "Replacing the comparator with () => undefined makes Array.sort a no-op (all comparisons are 0 and the sort is stable), so allDiagnostics stays in emission order: global diagnostics first, then per-claim diagnostics. For a claim with a missing source and no calibration, insertion order is [SOURCE_MISSING, CALIBRATION_MISSING] while the original canonical sort by claim_id/code/message yields [CALIBRATION_MISSING, SOURCE_MISSING]. The set and counts are unchanged, but the ordered diagnostics array exposed by `doctor --json` changes. The explicit sort is the doctor's deterministic diagnostics ordering and is intended to be stable output, even though tests assert only membership/counts.",
+      "reproduction": {
+        "input": "diagnoseClaims([claim with a declared but missing source and no calibration], repoRoot)",
+        "expected": "diagnostics order [CALIBRATION_MISSING, SOURCE_MISSING]",
+        "observed": "diagnostics order [SOURCE_MISSING, CALIBRATION_MISSING]"
+      }
+    }
+  }
+}

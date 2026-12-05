@@ -4,7 +4,7 @@
 
 - Packet freeze commit: `f3054ae`.
 - Sample: `../adjudication/sample-v2.json` (24 mutant IDs, corrected spans).
-- Reviewer prompts: `prompts/reviewer-a.md`, `prompts/reviewer-b.md`; their SHA-256 values are embedded in the response templates.
+- Reviewer prompts: `prompts/reviewer-a-sent.md`, `prompts/reviewer-b-sent.md`; their exact SHA-256 values are embedded in the response templates. The non-`sent` files are formatted documentation.
 - Reviewer packet: `packet/`, containing cases, source/test copies, contract reference, and response templates.
 
 ## Roles

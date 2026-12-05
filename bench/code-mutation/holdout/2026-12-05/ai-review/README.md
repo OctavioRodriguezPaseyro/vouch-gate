@@ -16,7 +16,7 @@ Reviewer A and B work from the sanitized [`packet/`](packet/) only. They do not 
 - A: contract-first, conservative.
 - B: reproduction-first, adversarial.
 
-Both are the same model/provider in this run; independent sessions reduce shared context but do not eliminate correlated model errors. Cross-provider review remains a future check.
+Both are the same model/provider in this run; independent sessions reduce shared context but do not eliminate correlated model errors. Cross-provider review remains a future check. Prompt hashes refer to the exact `prompts/reviewer-*-sent.md` bytes; `reviewer-*.md` is formatted documentation.
 
 ## Invariants
 
