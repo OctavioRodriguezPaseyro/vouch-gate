@@ -68,10 +68,9 @@ function isFailure(status: CheckStatus): boolean {
 
 function classify(
   base: ClaimSnapshot | undefined,
-  head: ClaimSnapshot | undefined,
+  head: ClaimSnapshot,
 ): ClaimComparisonKind {
   if (!base) return "new_claim";
-  if (!head) return "removed_claim";
   if (isFailure(base.status) && isFailure(head.status)) {
     return base.code === head.code ? "pre_existing_failure" : "changed_failure";
   }

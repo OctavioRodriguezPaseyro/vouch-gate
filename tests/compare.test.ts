@@ -98,6 +98,24 @@ describe("bundle comparison", () => {
     expect(kinds.get("STABLE-1")).toBe("unchanged");
     expect(kinds.get("NEW-1")).toBe("new_claim");
     expect(kinds.get("REMOVED-1")).toBe("removed_claim");
+
+    const old = comparison.claims.find((entry) => entry.id === "OLD-1");
+    expect(old?.base).toEqual({
+      status: "fail",
+      code: "SAME",
+      summary: "OLD-1 summary",
+    });
+    expect(old?.head).toEqual({
+      status: "fail",
+      code: "SAME",
+      summary: "OLD-1 summary",
+    });
+    const stable = comparison.claims.find((entry) => entry.id === "STABLE-1");
+    expect(stable?.base).not.toHaveProperty("code");
+    expect(stable?.base).toEqual({
+      status: "pass",
+      summary: "STABLE-1 summary",
+    });
     expect(comparison.summary).toEqual({
       new_failures: 1,
       changed_failures: 1,
@@ -108,6 +126,31 @@ describe("bundle comparison", () => {
       removed_claims: 1,
     });
     expect(comparison.has_new_failures).toBe(true);
+  });
+
+  it("classifies error statuses as failures", () => {
+    const base = bundle([
+      claim("ERROR-SAME", "error", "TOOL_ERROR"),
+      claim("ERROR-FIXED", "error", "TOOL_ERROR"),
+      claim("PASS-1", "pass"),
+    ]);
+    const head = bundle([
+      claim("ERROR-SAME", "error", "TOOL_ERROR"),
+      claim("ERROR-FIXED", "pass"),
+      claim("PASS-1", "error", "TOOL_ERROR"),
+    ]);
+
+    const comparison = compareBundles(base, head);
+    const kinds = new Map(
+      comparison.claims.map((entry) => [entry.id, entry.kind]),
+    );
+
+    expect(kinds.get("ERROR-SAME")).toBe("pre_existing_failure");
+    expect(kinds.get("ERROR-FIXED")).toBe("fixed");
+    expect(kinds.get("PASS-1")).toBe("new_failure");
+    expect(comparison.summary.new_failures).toBe(1);
+    expect(comparison.summary.pre_existing_failures).toBe(1);
+    expect(comparison.summary.fixed).toBe(1);
   });
 
   it("writes bundles and reports through the CLI command", () => {
