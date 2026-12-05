@@ -15,7 +15,7 @@ These are shipped with `vouch-gate`. The target is to remove all of them.
 
 Until the table is empty, do not claim “zero dependencies.” Claim “zero-runtime-dependency target.”
 
-Removed: `picocolors` (replaced by `src/core/colors.ts`). `tsup` was removed from the development build in favor of `tsc`.
+Removed: `picocolors` (replaced by `src/core/colors.ts`) and `picomatch` (replaced by `src/core/glob.ts` on Node `path.matchesGlob`). `tsup` was removed from the development build in favor of `tsc`.
 
 ## Development dependencies
 

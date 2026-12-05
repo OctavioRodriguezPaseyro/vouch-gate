@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import picomatch from "picomatch";
+import { isMatch, validatePattern } from "./glob.js";
 import {
   ClaimsFileSchema,
   ChangeFileSchema,
@@ -153,8 +153,12 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
   }
 
   try {
-    picomatch(config.changeFile.scope.allow, { dot: true });
-    picomatch(config.changeFile.scope.deny, { dot: true });
+    for (const pattern of [
+      ...config.changeFile.scope.allow,
+      ...config.changeFile.scope.deny,
+    ]) {
+      validatePattern(pattern);
+    }
   } catch (error) {
     issues.push(
       `scope: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
@@ -171,7 +175,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
   ];
   for (const protectedPath of protectedPaths) {
     const allowed = config.changeFile.scope.allow.some((pattern) =>
-      picomatch.isMatch(protectedPath, pattern, { dot: true }),
+      isMatch(protectedPath, pattern),
     );
     if (allowed) {
       issues.push(

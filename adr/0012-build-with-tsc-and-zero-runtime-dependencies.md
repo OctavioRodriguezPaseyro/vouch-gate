@@ -10,7 +10,6 @@
 Separately, the runtime dependency set is larger than the project wants:
 
 - `commander` for CLI parsing;
-- `picomatch` for scope globs;
 - `yaml` for configuration and evidence serialization;
 - `zod` for schema validation.
 
@@ -23,7 +22,6 @@ These are shipped to every consumer. The target is **zero mandatory runtime depe
 3. Treat zero runtime dependencies as the target. Do not add a runtime dependency without an ADR that explains why a Node built-in or a small internal module is insufficient.
 4. Remove runtime dependencies in this order, each as a separately reviewable change:
    - `commander`: Node `util.parseArgs` or a small internal command parser.
-   - `picomatch`: Node `path.matchesGlob` plus a small dotfile fallback if needed.
    - `zod`: hand-written validators for the Vouch schemas.
    - `yaml`: the hardest; either a tested internal subset parser or a deliberate JSON-first configuration migration.
 5. Keep development-only tooling out of the runtime package. Prefer Node built-ins for tests and scripts where they are sufficient.
@@ -32,7 +30,7 @@ These are shipped to every consumer. The target is **zero mandatory runtime depe
 
 - The build no longer depends on a deprecated package.
 - The published tarball contains multiple ESM files instead of one bundled file; this is acceptable because the package includes `dist/**` and Node resolves the relative imports.
-- `picocolors` has been removed and replaced with an internal ANSI helper. Removing `commander` and `picomatch` is low-to-medium risk. Removing `zod` and `yaml` requires a larger, separately reviewed change.
+- `picocolors` has been removed and replaced with an internal ANSI helper. `picomatch` has been removed and replaced with Node `path.matchesGlob` plus a dotfile fallback. Removing `commander` is next; removing `zod` and `yaml` requires a larger, separately reviewed change.
 - Until the removal is complete, the project must not claim “zero dependencies”; it can claim “no deprecated build tool and a zero-runtime-dependency target.”
 - The next release identity must record the new `dist/cli.js` hash and package contents.
 

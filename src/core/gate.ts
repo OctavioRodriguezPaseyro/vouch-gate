@@ -1,4 +1,4 @@
-import picomatch from "picomatch";
+import { isMatch } from "./glob.js";
 import type {
   Claim,
   EvidenceBundle,
@@ -136,7 +136,7 @@ export function evaluateGate(input: GateInput): GateResult {
   // agent can widen its own scope or rewrite the checks that judge it.
   for (const pattern of input.bundle.scope.allowed) {
     for (const protectedPath of input.protectedPaths) {
-      if (picomatch.isMatch(protectedPath, pattern, { dot: true })) {
+      if (isMatch(protectedPath, pattern)) {
         reasons.push({
           code: "PROTECTED_SCOPE",
           severity: "blocker",
