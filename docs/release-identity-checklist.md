@@ -15,7 +15,7 @@
 | Tag `v0.3.1`             | `23368e8`, CLI `8667691f…` |
 | Tag `v0.5.0`             | `cb24d24`, CLI `aaaff5e4…` |
 
-The `0.5.0` release identity is published on npm and GitHub with provenance. Marketplace remains deferred.
+The `0.5.0` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.5.0.md`](self-hosting/RELEASE-0.5.0.md) for the manifest. Marketplace remains deferred.
 
 ## Required release identity
 
