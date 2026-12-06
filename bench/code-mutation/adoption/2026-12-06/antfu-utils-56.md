@@ -1,10 +1,12 @@
 # Adoption measurement — `antfu/utils#56`
 
 **Date:** 2026-12-06
-**Phase:** developer-baseline (operator is the adapter author; not independent adoption evidence).
+**Observation class:** `developer_baseline`
+**Operator relationship:** `author`
+**Assistance level:** `self_served`
 **Selection:** [`selection-antfu-56.md`](selection-antfu-56.md)
 
-This is the first measured subsequent-use run. It reuses the existing Antfu clone, Stryker install, and dependency tree from `antfu/utils#57`.
+This is the first measured subsequent-use run. It reuses the existing Antfu clone, Stryker install, and dependency tree from `antfu/utils#57`. The two Antfu PRs share repository, operator, and environment; they are not independent pilots.
 
 ## Result
 
@@ -26,18 +28,19 @@ Automatic test selection executed `src/string.test.ts` and `src/object.test.ts`,
 
 ## Marginal cost
 
-| Item                           | Observation                       |
-| ------------------------------ | --------------------------------- |
-| Fetch/checkout + baseline test | about 5s                          |
-| Adapter                        | 23s                               |
-| Normalize + review generation  | 0.4s                              |
-| External check                 | 355ms                             |
-| Vouch commands                 | about 2.2s machine time           |
-| Manual interventions           | 6                                 |
-| Review time                    | about 1 minute (no survivors)     |
-| Estimated marginal cost        | about 2 minutes, including review |
+| Item                           | Observation       | Basis                                           |
+| ------------------------------ | ----------------- | ----------------------------------------------- |
+| Fetch/checkout + baseline test | about 5s          | observed                                        |
+| Adapter                        | 23s               | observed                                        |
+| Normalize + review generation  | 0.4s              | observed                                        |
+| External check                 | 355ms             | observed                                        |
+| Vouch commands                 | about 2.7s        | observed                                        |
+| Manual interventions           | 6                 | observed                                        |
+| Review time                    | about 1 minute    | estimated                                       |
+| Observed machine path          | about 0.5 minutes | timestamps, excluding untimed consumption setup |
+| Estimated total                | about 2 minutes   | observed path plus setup/review estimate        |
 
-The estimate is developer-reported, not independently timed. The main recurring cost is still the adapter run plus reading the result, not Vouch. No dependency install or Stryker setup was needed on this second run.
+The total is not an exact end-to-end timing. The review and consumption setup were not independently timed.
 
 ## Integrity
 
@@ -53,9 +56,9 @@ The estimate is developer-reported, not independently timed. The main recurring 
 ## Interpretation
 
 - The flow is mechanically repeatable in the same repository: the second run required no Stryker reinstall and passed the gate.
-- The 8/8 result is specific to this small diff; it is not evidence that later PRs will have no survivors.
-- The operator was the adapter author. This measures the mechanical marginal cost, not whether an independent developer can use the flow without help.
-- The next measurement should use a new repository or an operator who did not build the adapter, and should fill the next row of `runs.csv`.
+- The 8/8 result is a happy-path run. It had no survivors, no indeterminate cases, and no adjudication, so it does not measure the cost of reviewing difficult results.
+- The operator was the adapter author. This measures mechanical marginal cost, not whether an independent developer can use the flow without help.
+- The next measurement should use a different Vitest repository and an external operator; it should not change the test runner at the same time.
 
 ## Evidence
 

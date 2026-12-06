@@ -2,6 +2,8 @@
 
 These are context, not rows in `runs.csv`. They were not measured under the recurrent-adoption protocol.
 
+Observation class: `external_pilot`. All three were operated by the adapter author. They are not independent adoption evidence and should not be averaged with `developer_baseline` or `independent_adoption` rows.
+
 | Pilot              | Organization | Mutants | Killed | Survived | No coverage | Timeout | Adapter |     Check | Gate  |
 | ------------------ | ------------ | ------: | -----: | -------: | ----------: | ------: | ------: | --------: | ----- |
 | `unjs/ufo#335`     | unjs         |       5 |      4 |        1 |           0 |       0 |      6s | pre-check | fail  |

@@ -260,18 +260,20 @@ The owner is the human authority. An external independent reviewer is not requir
 
 The first measured subsequent-use run is `antfu/utils#56`, executed in the same clone and environment as `antfu/utils#57`:
 
-| Metric               | Value |
-| -------------------- | ----: |
-| Mutants              |     8 |
-| Killed               |     8 |
-| Survived             |     0 |
-| Adapter              |   23s |
-| Normalize            |  0.4s |
-| External check       | 355ms |
-| Gate                 |  pass |
-| Manual interventions |     6 |
+| Metric                |             Value |
+| --------------------- | ----------------: |
+| Mutants               |                 8 |
+| Killed                |                 8 |
+| Survived              |                 0 |
+| Adapter               |               23s |
+| Normalize             |              0.4s |
+| External check        |             355ms |
+| Gate                  |              pass |
+| Manual interventions  |                 6 |
+| Observed machine path | about 0.5 minutes |
+| Estimated total       |   about 2 minutes |
 
-This is a **developer-baseline**, not independent adoption evidence: the operator built the adapter. It measures mechanical marginal cost, not whether another developer can use the flow without help. The approximate marginal cost was 2 minutes including review; the estimate is developer-reported. The protocol and `runs.csv` are in [`bench/code-mutation/adoption/2026-12-06/`](../bench/code-mutation/adoption/2026-12-06/). The next measurement should use a new repository or an operator who did not build the adapter.
+The observation classes are separate: `external_pilot`, `developer_baseline`, and `independent_adoption`. This run is a **developer_baseline**: the operator built the adapter. The two Antfu PRs share repository, operator, and environment; they are not independent pilots. The 8/8 result is a happy path with no survivors, indeterminate cases, or adjudication, so it does not measure difficult review. The observed machine path is timestamp-based but excludes untimed consumption setup; the 2-minute total includes a review estimate. The protocol and `runs.csv` are in [`bench/code-mutation/adoption/2026-12-06/`](../bench/code-mutation/adoption/2026-12-06/). The next measurement should use a different Vitest repository and an external operator, without changing the test runner at the same time.
 
 ## Test selection
 
