@@ -1,8 +1,9 @@
 # Roadmap
 
-## Current status — 2026-12-05
+## Current status — 2026-12-06
 
 - **v0.5.0 is published** on npm and GitHub with provenance.
+- **Roadmap audit:** [`roadmap-audit.md`](roadmap-audit.md) separates shipped work, open debt, and deferred scope. Unchecked boxes are not automatically release blockers.
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
 - **`require_label` was retired**: the CLI rejects it explicitly until approver metadata exists.
@@ -25,7 +26,7 @@
 - [x] GitHub Action wrapper and PR comment.
 - [x] Published npm package with provenance (`vouch-gate@0.5.0`).
 
-## v0.2 — compiled claims and CI (done)
+## v0.2 — compiled claims and CI (shipped)
 
 - [x] `vouch claims import` / `claims check`: Markdown tables, ADR blocks, test annotations.
 - [x] Source hashes and `STALE_CLAIM_SOURCE` gating.
@@ -35,27 +36,24 @@
 - [x] Expected failure reason per calibration case (`expect.code`).
 - [x] Input mutation testing, reported per defect class.
 - [x] GitHub Action with PR comment and artifact upload.
-- [ ] Dogfood 10–25 real PRs using [`dogfood-protocol.md`](dogfood-protocol.md).
-- [ ] Waivers with approver, reason, expiry, and audit trail.
-- [ ] Sigstore signing and `vouch verify --signature`.
-- [ ] in-toto statement export.
-- [ ] Adapters: dbt, HTTP, SQL reconciliation (Jest/Vitest/node-test/pytest command inference is in).
-- [ ] Better flaky-check handling: retries, quarantine, N-of-M.
+      Deferred from this milestone: dogfooding, Sigstore, in-toto, adapters, and flaky handling. Waivers are contract debt, not just deferred: the schema and bundle field exist, but approval, reason, expiry, audit, and review enforcement do not. See [`roadmap-audit.md`](roadmap-audit.md).
 
-## v0.3 — claim graph and maintenance (current)
+## v0.3 — claim graph P0 (shipped) and maintenance (deferred)
 
-Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap to maintain as it was to write.
+Accepted in RFC 0002. The P0 graph shipped; P1/P2 maintenance and shadow mode are deferred until adoption evidence shows they are the dominant cost.
 
 - [x] P0.1 typed `sources[]` and backward-compatible normalization.
 - [x] P0.2 deterministic derived claim graph.
 - [x] P0.3 read-only `vouch claims doctor` for source, calibration, lifecycle, and approval.
 - [x] P0.4 `vouch claims graph` inspection.
+- [x] Baseline comparison via `vouch compare`: classify new, changed, fixed, and pre-existing failures across two bundles.
 - [ ] P1 `vouch claims discover`: ADR/test candidates with declared, suggested, and gap status.
 - [ ] P1 `vouch claim create`: drafts from discovered artifacts, never auto-approved.
 - [ ] P2 assisted maintenance: source drift, renames, superseded decisions.
 - [ ] `vouch doctor` for repository-wide health.
 - [ ] Shadow-mode observation on real PRs, with friction and false-positive metrics.
-- [x] Baseline comparison via `vouch compare`: classify new, changed, fixed, and pre-existing failures across two bundles.
+
+These are deferred, not current release blockers. See [`roadmap-audit.md`](roadmap-audit.md).
 
 ## v0.5 — zero runtime dependencies (done)
 
@@ -63,6 +61,15 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] Removed `picocolors`, `picomatch`, `commander`, `zod`, and `yaml` from the runtime.
 - [x] Clean install contains only `vouch-gate`.
 - [x] npm and GitHub release with provenance.
+
+## Open debt
+
+These are the only items that currently block a claim of “done” for the shipped line. Details and triggers: [`roadmap-audit.md`](roadmap-audit.md).
+
+- **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.6 unless v0.4 is explicitly re-approved.
+- **Waivers:** policy schema and bundle field exist, but approval, reason, expiry, audit, and review enforcement do not. Do not advertise waiver support until they do.
+- **Flaky-check limitation:** calibration detects nondeterminism; the gate has no retries/quarantine/N-of-M. Document the limitation; implement after the first real external flaky check.
+- **Independent adoption evidence:** owner/developer runs are not independent adoption. Only an `external_user` can produce an independent verdict.
 
 ## Experiments
 
@@ -92,7 +99,9 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [ ] Review the `verified_by` / `exercised_by` / mutation-evidence boundary before any claim-graph or trust-base change.
 - [ ] Attach mutation evidence to a claim and its backing tests in the claim graph.
 
-## v0.4 — data and reports
+## Future / not scheduled — data and reports
+
+Formerly called v0.4. It is not part of the shipped version sequence and is not a commitment. Revisit only with a concrete integration or user demand.
 
 - [ ] Reconciliation adapter with tolerances and expected-delta declarations.
 - [ ] Playwright screenshot evidence and visual diff.
