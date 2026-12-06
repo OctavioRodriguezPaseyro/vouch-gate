@@ -2,7 +2,14 @@
 
 This walks through a complete local loop in about five minutes.
 
-## 1. Build
+## 1. Install
+
+```bash
+npm install -g vouch-gate@0.6.0
+vouch --version
+```
+
+To work on Vouch itself, build from source instead:
 
 ```bash
 git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git

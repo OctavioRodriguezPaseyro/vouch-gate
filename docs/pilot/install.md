@@ -1,6 +1,6 @@
 # Pilot installation
 
-Use a pinned commit, not `latest`. The pilot needs the `code`/`expect.code` protocol that is currently on `main`; `vouch-gate@0.2.3` on npm does not include it.
+Use a pinned published version, not `latest`. This guide uses `vouch-gate@0.6.0`.
 
 ## Requirements
 
@@ -8,7 +8,17 @@ Use a pinned commit, not `latest`. The pilot needs the `code`/`expect.code` prot
 - git and npm
 - A repository with a clean `main` and the ability to create a feature branch
 
-## Install from source
+## Install
+
+```bash
+npm install -g vouch-gate@0.6.0
+
+vouch --version
+vouch claims --help
+```
+
+Record the version and npm provenance in the pilot report. To test a source
+checkout instead, pin a commit and build it:
 
 ```bash
 git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git
@@ -17,18 +27,14 @@ git checkout <pinned-sha>
 npm ci
 npm run build
 npm link
-
-vouch --version
-vouch claims --help
 ```
 
-Record the pinned SHA in the pilot report. At the time of writing, the recommended
-pin is `35c0d43`: 0.2.3 plus the self-check, the calibration-honesty fix, and the
-CI fix. If `npm link` is not appropriate for the environment, use a tarball:
+If `npm link` is not appropriate for the environment, use a tarball from the
+pinned release:
 
 ```bash
-npm pack
-npm install -g ./vouch-gate-*.tgz
+npm pack vouch-gate@0.6.0
+npm install -g ./vouch-gate-0.6.0.tgz
 ```
 
 ## Add Vouch to the pilot repository
@@ -49,9 +55,9 @@ vouch gate
 vouch review
 ```
 
-Commit the change before `vouch run`; a dirty worktree is a blocker. The evidence must describe the committed tree.
+Commit the change before `vouch run`; a dirty worktree is a blocker. The evidence must describe the committed tree. `vouch gate --allow-dirty` is for local review only and is not pilot evidence.
 
 ## Limits
 
 - Vouch is a gate, not a sandbox. It does not protect against a modified workflow, a malicious check, or a compromised CI runner. See [`docs/trust-boundary.md`](../trust-boundary.md).
-- The pilot uses the source tree because the stable npm release is behind the protocol. Do not mix versions across the pilot.
+- Pin one published version across the pilot. Do not mix versions between runs.

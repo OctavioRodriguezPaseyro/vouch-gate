@@ -55,16 +55,13 @@ Vouch also runs its own gate on pull requests. The self-check has three meta-cla
 
 ---
 
-## Quickstart (from source)
+## Quickstart
 
-Vouch is pre-release. Build it locally for now:
+Install the published package:
 
 ```bash
-git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git
-cd vouch-gate
-npm install
-npm run build
-npm link          # makes the `vouch` command available
+npm install -g vouch-gate@0.6.0
+vouch --version
 
 mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
 git init
@@ -74,6 +71,16 @@ git add -A && git commit -m "init vouch"
 vouch run
 vouch gate
 vouch review --out .vouch/REVIEW.md
+```
+
+To work on Vouch itself, build from source instead:
+
+```bash
+git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git
+cd vouch-gate
+npm install
+npm run build
+npm link
 ```
 
 `vouch init` creates:
