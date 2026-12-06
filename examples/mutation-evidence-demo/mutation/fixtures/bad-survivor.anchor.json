@@ -1,8 +1,20 @@
 {
-  "schema_version": "0.1",
-  "report_sha256": "b81d3f5c869eee1355999b1ef695d5f33289e19adc2aa7d3e6655aeaa42bfcab",
+  "schema_version": "0.2",
+  "artifact_sha256": "f8e15b708d5f25918a1844a90ecce941ce5d85be322e0cc18dbd58e843d0b93b",
+  "report_sha256": "b85bdaece2489c477fc58a42d816ae438ad2d96d5acaaff9d8e947f7c473b3c6",
   "adjudication_sha256": "75479f1a7fbdfda0cfa60d1c80c46484165355ba751dd8e3d2ff735ad7ba9c9f",
+  "semantic_digest": "4c795e351dcbb4a17365f5b46fb38aec9b8a0c8f1565af29a654cb0b8678773f",
+  "execution_id": "fixture-bad-survivor",
+  "producer_adapter": "example-mutation-adapter",
+  "producer_adapter_version": "0.1.0",
+  "producer_adapter_commit": "example-adapter",
+  "producer_adapter_dirty": false,
+  "producer_config_sha256": "3c4c650acadbfc5f529943c396dae5eb02cfd25c9581ed08d53439c929096acb",
+  "producer_environment_sha256": "ae47c49a7a15916bd9c8eceb48484f355c8973b25ec6fdae25e6e9770c3d8181",
+  "repository": "example/mutation-evidence-demo",
+  "base_commit": "example-base",
+  "head_commit": "example-head",
   "source_sha256": "46e2def1458db0238cdb0275ff061aaade88d952e9e5077650c28beecbf4db64",
-  "tests_sha256": "7573c992dabdf136de7a27d079aa22a801d3fdd6f0f4b17a8899aa165801f76e",
+  "tests_sha256": "473f8520f998c254d775c7f9cc8ef0762e84ff5ab0357bb4ebbacaf55f4d4d95",
   "diff_sha256": "0077b56c006124512b7df5333b6a2f998c690c3eb8a56ff5a8a36f265ca8b618"
 }

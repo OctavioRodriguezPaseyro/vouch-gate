@@ -276,14 +276,17 @@ The real Stryker diff-scoped adapter was run on two Vouch changes and normalized
 
 A temporary `.vouch` repo consumed each normalized report with the external check. Both `run` and `gate` passed; the check ran in under 100ms and did not invoke Stryker or an AI. The repeat run produced the same sorted mutant set, statuses, and source/test/diff hashes. `generated_at` and array order differ, so report hashes differ.
 
+Schema `0.2` re-normalized the existing adapter evidence with `semantic_digest`, explicit producer/subject identity, and environment files. The two `compare` runs have the same semantic digest (`9a1178a0…`) while their artifact hashes and execution IDs differ. That is functional reproducibility without claiming byte-for-byte identity. The producer adapter commit and the subject base/head commits are separate fields; the subject commits remain anchored even when the consuming Vouch repo has a different commit.
+
 Integrity tests:
 
 - a report with a changed mutant/totals and recomputed internal hashes was rejected by the external anchor (`MUTATION_ANCHOR_MISMATCH`);
-- a report consumed after the source changed was rejected by the source hash (`MUTATION_HASH_MISMATCH`).
+- a report consumed after the source changed was rejected by the source hash (`MUTATION_HASH_MISMATCH`);
+- the example now also rejects a changed environment file (`MUTATION_ENVIRONMENT_MISMATCH`) and a wrong semantic digest (`MUTATION_SEMANTIC_DIGEST_MISMATCH`).
 
 Friction: about four manual steps per diff (select inputs, run adapter, normalize, place report/anchor) in this manual dogfood. First-time Stryker/Vitest-runner/TypeScript-5 setup was reused and not measured from zero. The check does not rerun tests. See [`bench/code-mutation/dogfooding/2026-12-06/`](../bench/code-mutation/dogfooding/2026-12-06/).
 
-Limits: neither dogfood diff had survivors, so survivor/indeterminate policy was exercised by the example fixtures, not these runs. The temporary Vouch repos have different commits; the check binds source/test/diff content and the anchor, with `require_commit` false.
+Limits: neither dogfood diff had survivors, so survivor/indeterminate policy was exercised by the example fixtures, not these runs. The temporary Vouch repos have different commits; the check binds source/test/diff content and the anchor, with `require_commit` false. The dogfooding artifacts themselves were produced with schema `0.1`; the v0.2 re-normalization is the comparison above, and the second external pilot will use v0.2 end to end.
 
 ## Claim graph boundary
 

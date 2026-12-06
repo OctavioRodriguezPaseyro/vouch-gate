@@ -1,57 +1,120 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "generated_at": "2026-12-06T00:00:00.000Z",
-  "adapter": {
-    "name": "example-mutation-adapter",
-    "version": "0.1.0",
+  "producer": {
+    "adapter": "example-mutation-adapter",
+    "adapter_version": "0.1.0",
+    "adapter_commit": "example-adapter",
+    "adapter_dirty": false,
     "config": {
       "tool": "example-mutation",
-      "mode": "diff-scoped",
+      "runner": "example",
+      "coverage_analysis": "off",
+      "test_selection": "manual",
       "source": "src/format.mjs",
-      "tests": "tests/format.test.mjs"
+      "requested_tests": "tests/format.test.mjs",
+      "mutation_ranges": [
+        [
+          1,
+          3
+        ]
+      ],
+      "timeout_ms": 1000,
+      "concurrency": 1,
+      "plugins": [],
+      "vitest_config": null
     },
-    "config_sha256": "4a7b64ecc65cd86eff751a2b100660ff791659adfddd39a0b314a3daa1aa1bc7"
+    "config_sha256": "3c4c650acadbfc5f529943c396dae5eb02cfd25c9581ed08d53439c929096acb",
+    "environment": {
+      "node": "fixture",
+      "platform": "fixture",
+      "arch": "fixture",
+      "tool_versions": {
+        "stryker": null,
+        "vitest": null
+      },
+      "files": [
+        {
+          "path": "mutation/execution-env.json",
+          "sha256": "21f1138ce02dce746c3a06cfda13eeb1b0b96d88f2e6a3322c115ece1e97828f",
+          "role": "explicit"
+        }
+      ]
+    },
+    "environment_sha256": "ae47c49a7a15916bd9c8eceb48484f355c8973b25ec6fdae25e6e9770c3d8181"
   },
-  "identity": {
+  "subject": {
+    "repository": "example/mutation-evidence-demo",
+    "base_commit": "example-base",
+    "head_commit": "example-head",
     "source": "src/format.mjs",
     "source_sha256": "46e2def1458db0238cdb0275ff061aaade88d952e9e5077650c28beecbf4db64",
-    "tests": "tests/format.test.mjs",
-    "tests_sha256": "7573c992dabdf136de7a27d079aa22a801d3fdd6f0f4b17a8899aa165801f76e",
+    "tests": [
+      {
+        "path": "tests/format.test.mjs",
+        "sha256": "7573c992dabdf136de7a27d079aa22a801d3fdd6f0f4b17a8899aa165801f76e"
+      }
+    ],
+    "tests_sha256": "473f8520f998c254d775c7f9cc8ef0762e84ff5ab0357bb4ebbacaf55f4d4d95",
     "diff": "mutation/diff.patch",
-    "diff_sha256": "0077b56c006124512b7df5333b6a2f998c690c3eb8a56ff5a8a36f265ca8b618",
-    "commit": null
+    "diff_sha256": "0077b56c006124512b7df5333b6a2f998c690c3eb8a56ff5a8a36f265ca8b618"
   },
   "execution": {
+    "execution_id": "fixture-indeterminate",
     "runner": "example",
+    "selection": {
+      "mode": "manual",
+      "requested_test_files": [
+        "tests/format.test.mjs"
+      ],
+      "executed_test_files": [
+        "tests/format.test.mjs"
+      ],
+      "covered_test_files": [
+        "tests/format.test.mjs"
+      ],
+      "total_tests": 1,
+      "selected_tests": 1,
+      "unnecessary_tests": 0,
+      "mutants_with_coverage": 3,
+      "mutants_without_coverage": 0
+    },
     "totals": {
       "mutants": 3,
       "killed": 2,
       "survived": 1,
       "no_coverage": 0,
       "timeout": 0,
-      "error": 0
+      "error": 0,
+      "ignored": 0
     },
     "mutants": [
       {
         "id": "m1",
         "line": 2,
+        "column": 10,
         "mutator": "StringLiteral",
         "replacement": "\"\"",
-        "status": "Killed"
+        "status": "Killed",
+        "fingerprint": "fp-m1"
       },
       {
         "id": "m2",
         "line": 2,
+        "column": 18,
         "mutator": "MethodExpression",
         "replacement": "value.trim()",
-        "status": "Survived"
+        "status": "Survived",
+        "fingerprint": "fp-m2"
       },
       {
         "id": "m3",
         "line": 2,
+        "column": 26,
         "mutator": "StringLiteral",
         "replacement": "\"  \"",
-        "status": "Killed"
+        "status": "Killed",
+        "fingerprint": "fp-m3"
       }
     ]
   },
@@ -87,6 +150,7 @@
   },
   "integrity": {
     "adjudication_sha256": "7c84bc2656e229caabf363660625ff19c340ad8be9c0404b59ccc99718751ea5",
-    "report_sha256": "cd4224d272c5ff678e63a526b391ea465f7a1832d0700c036db9460de0ff89fe"
+    "semantic_digest": "2e299370a9f451867c07728a0cd378e1879a5251837e32e764db31274d2877ec",
+    "report_sha256": "1726c48829f45ac9710e27fc2ed9dd33bde9289ef154bb76e2d99026fac8a538"
   }
 }

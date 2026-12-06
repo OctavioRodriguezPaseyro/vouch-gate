@@ -27,33 +27,80 @@ function run(fixture, policyPath = policy) {
 }
 
 const cases = [
-  ["good.json", "pass", "OK", policy, 0],
-  ["bad-survivor.json", "fail", "MUTATION_SURVIVOR", policy, 1],
-  ["no-coverage.json", "fail", "MUTATION_NO_COVERAGE", policy, 1],
-  ["timeout.json", "error", "MUTATION_TIMEOUT", policy, 2],
-  ["indeterminate.json", "fail", "MUTATION_INDETERMINATE", policy, 1],
-  ["indeterminate.json", "pass", "OK", advisory, 0],
-  ["out-of-scope.json", "pass", "OK", policy, 0],
-  ["tampered-survivor.json", "error", "MUTATION_ANCHOR_MISMATCH", policy, 2],
-  ["corrupt.json", "error", "MUTATION_ANCHOR_MISMATCH", policy, 2],
+  ["good.json", "pass", "OK", policy, 0, "provisional_ai"],
+  [
+    "bad-survivor.json",
+    "fail",
+    "MUTATION_SURVIVOR",
+    policy,
+    1,
+    "provisional_ai",
+  ],
+  [
+    "no-coverage.json",
+    "fail",
+    "MUTATION_NO_COVERAGE",
+    policy,
+    1,
+    "provisional_ai",
+  ],
+  ["timeout.json", "error", "MUTATION_TIMEOUT", policy, 2, "provisional_ai"],
+  [
+    "indeterminate.json",
+    "fail",
+    "MUTATION_INDETERMINATE",
+    policy,
+    1,
+    "provisional_ai",
+  ],
+  ["indeterminate.json", "pass", "OK", advisory, 0, "provisional_ai"],
+  ["out-of-scope.json", "pass", "OK", policy, 0, "provisional_ai"],
+  [
+    "tampered-survivor.json",
+    "error",
+    "MUTATION_ANCHOR_MISMATCH",
+    policy,
+    2,
+    "unknown",
+  ],
+  [
+    "environment-mismatch.json",
+    "error",
+    "MUTATION_ENVIRONMENT_MISMATCH",
+    policy,
+    2,
+    "unknown",
+  ],
+  [
+    "semantic-digest-mismatch.json",
+    "error",
+    "MUTATION_SEMANTIC_DIGEST_MISMATCH",
+    policy,
+    2,
+    "unknown",
+  ],
+  ["corrupt.json", "error", "MUTATION_ANCHOR_MISMATCH", policy, 2, "unknown"],
 ];
 
-for (const [fixture, status, code, policyPath, exit] of cases) {
+for (const [fixture, status, code, policyPath, exit, source] of cases) {
   const actual = run(fixture, policyPath);
   assert.equal(actual.exit, exit, `${fixture} exit`);
   assert.equal(actual.result.status, status, `${fixture} status`);
   assert.equal(actual.result.code, code, `${fixture} code`);
   assert.equal(
     actual.result.details.adjudication_source,
-    fixture === "corrupt.json" || fixture === "tampered-survivor.json"
-      ? "unknown"
-      : "provisional_ai",
+    source,
     `${fixture} provenance`,
   );
   console.log(`ok ${fixture} -> ${status}/${code}`);
 }
 
 const good = JSON.parse(readFileSync(join(fixtures, "good.json"), "utf8"));
+assert.equal(good.schema_version, "0.2");
 assert.equal(good.adjudication.human_calibration, "pending");
 assert.equal(good.adjudication.status, "provisional");
+assert.equal(typeof good.execution.execution_id, "string");
+assert.equal(typeof good.integrity.semantic_digest, "string");
+assert.equal(good.producer.adapter_dirty, false);
+assert.ok(good.subject.tests.length > 0);
 console.log("check fixtures: ok");

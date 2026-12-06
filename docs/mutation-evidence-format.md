@@ -24,15 +24,89 @@ Vouch validates an artifact. It does not call an AI or a mutation engine during 
 
 ## Evidence package
 
-The reference implementation is [`examples/mutation-evidence-demo/mutation/evidence.json`](../examples/mutation-evidence-demo/mutation/evidence.json). It contains:
+The reference implementation is [`examples/mutation-evidence-demo/mutation/evidence.json`](../examples/mutation-evidence-demo/mutation/evidence.json). Schema `0.2` separates the producer from the subject:
 
-- `adapter`: name, version, config, and config hash.
-- `identity`: source, tests, and diff paths plus SHA-256 hashes; optional commit.
-- `execution`: runner, totals, and per-mutant status.
-- `adjudication`: `source: provisional_ai`, `status: provisional`, reviewers, per-dimension agreement, decisions, and `human_calibration: pending`.
-- `integrity`: adjudication and report hashes.
+```json
+{
+  "producer": {
+    "adapter": "vouch-diff-scoped-stryker",
+    "adapter_version": "10.1.1",
+    "adapter_commit": "<adapter-sha>",
+    "adapter_dirty": false,
+    "config": {},
+    "config_sha256": "<sha256>",
+    "environment": {
+      "node": "v24.x",
+      "platform": "linux",
+      "arch": "x64",
+      "tool_versions": { "stryker": "10.1.1", "vitest": "3.x" },
+      "files": [
+        { "path": "pnpm-lock.yaml", "sha256": "<sha256>", "role": "config" }
+      ]
+    },
+    "environment_sha256": "<sha256>"
+  },
+  "subject": {
+    "repository": "github.com/owner/repo",
+    "base_commit": "<base-sha>",
+    "head_commit": "<head-sha>",
+    "source": "src/file.ts",
+    "source_sha256": "<sha256>",
+    "tests": [{ "path": "test/file.test.ts", "sha256": "<sha256>" }],
+    "tests_sha256": "<sha256>",
+    "diff": "mutation/diff.patch",
+    "diff_sha256": "<sha256>"
+  },
+  "execution": {
+    "execution_id": "<run-id>",
+    "runner": "stryker",
+    "selection": {},
+    "totals": {},
+    "mutants": []
+  },
+  "adjudication": {},
+  "integrity": {
+    "adjudication_sha256": "<sha256>",
+    "semantic_digest": "<sha256>",
+    "report_sha256": "<sha256>"
+  }
+}
+```
 
-The check recomputes the hashes. A report for another source/test/diff is a stale report, not evidence for the current tree.
+`producer.adapter_commit` identifies the adapter. `subject.base_commit` and `subject.head_commit` identify the code that was evaluated. They are allowed to differ. `subject.repository` is required; a local temporary Vouch repo can consume evidence for a foreign subject, but the subject identity remains anchored.
+
+`subject.tests` is a list because automatic test selection can involve more than one test file. `tests_sha256` is the hash of the sorted list. `producer.environment.files` pins the lockfile, test-runner config, TypeScript config, and any explicit `--env-file` that can change execution.
+
+## Identity layers
+
+| Layer             | Field                       | Purpose                                                        |
+| ----------------- | --------------------------- | -------------------------------------------------------------- |
+| Exact artifact    | `anchor.artifact_sha256`    | Byte identity of the report file.                              |
+| Internal report   | `integrity.report_sha256`   | Consistency of the report without its own hash.                |
+| Meaningful result | `integrity.semantic_digest` | Mutants, statuses, identities, config, environment, decisions. |
+| Execution         | `execution.execution_id`    | Identifies one run; excluded from semantic reproducibility.    |
+| Producer          | `producer.adapter_commit`   | The adapter code that produced the evidence.                   |
+| Subject           | `subject.*_commit`          | The repository code the evidence describes.                    |
+
+`semantic_digest` sorts tests and mutants, canonicalizes adjudication decisions, and excludes `generated_at`, `execution_id`, `duration_ms`, array order, and the integrity block. Two runs with the same subject, config, environment, mutants, statuses, and decisions have the same semantic digest even when the artifact bytes differ.
+
+`anchor.artifact_sha256` is in the anchor, not in the report, because a file cannot contain its own byte hash without circularity. The anchor binds the exact artifact, the internal report hash, the adjudication hash, the semantic digest, the producer identity/config/environment, and the subject commits/source/tests/diff.
+
+## Check behavior
+
+The check recomputes:
+
+- the artifact hash;
+- the producer config and environment hashes;
+- the source, test, and diff hashes against the current tree;
+- the environment file hashes when policy requires it;
+- the adjudication hash;
+- the semantic digest;
+- the report hash;
+- execution totals from per-mutant statuses;
+- agreement totals from decisions.
+
+A report for another source/test/diff is a stale report, not evidence for the current tree. A changed environment file is an environment mismatch, not a pass.
 
 ## Authenticity
 
@@ -41,7 +115,11 @@ Internal hashes alone are not authenticity. An attacker who can edit the report 
 - `.vouch/mutation-anchor.json` for the normal evidence;
 - a sibling `.anchor.json` for each calibration fixture.
 
-The anchor pins the report, adjudication, source, tests, and diff hashes. The demo includes `tampered-survivor.json`, which rewrites an adjudication and recomputes all internal hashes; it is rejected with `MUTATION_ANCHOR_MISMATCH`.
+The demo includes:
+
+- `tampered-survivor.json`, which rewrites an adjudication and recomputes every internal hash; it is rejected with `MUTATION_ANCHOR_MISMATCH`.
+- `environment-mismatch.json`, which is internally consistent and anchored, but changes the declared environment-file hash; it is rejected with `MUTATION_ENVIRONMENT_MISMATCH`.
+- `semantic-digest-mismatch.json`, which is internally consistent and anchored, but changes the semantic digest; it is rejected with `MUTATION_SEMANTIC_DIGEST_MISMATCH`.
 
 In a real repository, `.vouch` must be protected by branch protection and CODEOWNERS. If an attacker can modify the anchor and the check together, no local check can establish authenticity; that is a trust-base problem, not a hash problem.
 
@@ -57,14 +135,14 @@ The policy is explicit and separate from the evidence. The demo uses `mutation/p
 | Out of scope                                | excluded and counted                         |
 | No coverage                                 | fail or error by policy; never implicit pass |
 | Timeout                                     | error                                        |
-| Invalid report or hash                      | error                                        |
+| Invalid report, hash, or environment        | error                                        |
 | Disputed or indeterminate                   | policy-defined; never invented consensus     |
 
-`pass` means the declared policy was met, not that the code is correct.
+`pass` means the declared policy was met, not that the code is correct. The summary always includes the full denominator: mutants, killed, survived, no-coverage, timeout, error, unresolved, out-of-scope, and advisory.
 
 ## Provisional AI
 
-`provisional_ai` is part of the check result and review, not a hidden implementation detail. The demo includes `human_calibration: pending`; it does not claim human review. The AI adjudication is produced before Vouch runs and is bound by hash.
+`provisional_ai` is part of the check result and review, not a hidden implementation detail. The demo includes `human_calibration: pending`; it does not claim human review. The AI adjudication is produced before Vouch runs and is bound by hash. Reviewer disagreements are preserved in `reviewer_agreement`; they are not collapsed into agreement.
 
 ## Example
 
@@ -72,14 +150,14 @@ The policy is explicit and separate from the evidence. The demo uses `mutation/p
 
 - GOOD: all relevant mutations killed.
 - BAD: a non-equivalent in-scope survivor fails the gate.
-- No coverage, timeout, indeterminate, out-of-scope, and corrupt report.
-- A stale report after source changes.
+- No coverage, timeout, indeterminate, out-of-scope, corrupt, tampered, environment mismatch, and semantic digest mismatch.
+- A stale report after source or environment changes.
 
 Run `npm run test:mutation-example` to execute the check fixtures and the Vouch end-to-end smoke.
 
 ## Boundaries
 
-- The example uses a local fixture adapter; the Stryker adapter will emit the same normalized package in the dogfooding step.
+- The example uses a local fixture adapter; the Stryker adapter emits the same normalized package for real runs.
 - No claim-graph relation is introduced yet.
 - No native `vouch mutation` command is introduced yet.
 - No trust-base or gate policy change is part of this experiment.

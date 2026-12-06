@@ -29,6 +29,7 @@ node "$CLI" verify >/dev/null
 cp -a "$EXAMPLE" "$TMP/bad"
 cd "$TMP/bad"
 cp mutation/fixtures/bad-survivor.json mutation/evidence.json
+cp mutation/fixtures/bad-survivor.anchor.json .vouch/mutation-anchor.json
 git init -q -b main
 git config user.email "mutation-demo@example.com"
 git config user.name "Mutation Demo"
@@ -63,6 +64,27 @@ if [ "$status" -ne 2 ]; then
 fi
 if ! grep -q "MUTATION_HASH_MISMATCH" "$TMP/stale.json"; then
   echo "stale mutation report did not report MUTATION_HASH_MISMATCH" >&2
+  exit 1
+fi
+
+cp -a "$EXAMPLE" "$TMP/environment"
+cd "$TMP/environment"
+printf '\n' >> mutation/execution-env.json
+git init -q -b main
+git config user.email "mutation-demo@example.com"
+git config user.name "Mutation Demo"
+git add -A
+git commit -qm "environment changed after mutation report"
+set +e
+node scripts/mutation-check.mjs >"$TMP/environment.json" 2>/dev/null
+status=$?
+set -e
+if [ "$status" -ne 2 ]; then
+  echo "changed environment should exit 2, got $status" >&2
+  exit 1
+fi
+if ! grep -q "MUTATION_ENVIRONMENT_MISMATCH" "$TMP/environment.json"; then
+  echo "changed environment did not report MUTATION_ENVIRONMENT_MISMATCH" >&2
   exit 1
 fi
 

@@ -1,8 +1,20 @@
 {
-  "schema_version": "0.1",
-  "report_sha256": "ea9fb69cc999a940fceb858790f6df7ca35474a01c1a0dd5d312e7af095e2d9b",
+  "schema_version": "0.2",
+  "artifact_sha256": "d8b5e4dcfb982ea5d3fa76decabede20df9c377b5a609233411e22cb79066ac7",
+  "report_sha256": "0fa4f1aaf08173aa21172db0d75b63a54c7bd46e7d51c0eaa1145ec6fc2cc0ca",
   "adjudication_sha256": "37330c43de7da7e10216e56dc1c9f7998d3974142af4cd2e90ea3e3a158e808b",
+  "semantic_digest": "3c18ed870a4b7e1b7e934d4e260dae86f66c82555db1f6184d6cd8c207ced712",
+  "execution_id": "fixture-out-of-scope",
+  "producer_adapter": "example-mutation-adapter",
+  "producer_adapter_version": "0.1.0",
+  "producer_adapter_commit": "example-adapter",
+  "producer_adapter_dirty": false,
+  "producer_config_sha256": "3c4c650acadbfc5f529943c396dae5eb02cfd25c9581ed08d53439c929096acb",
+  "producer_environment_sha256": "ae47c49a7a15916bd9c8eceb48484f355c8973b25ec6fdae25e6e9770c3d8181",
+  "repository": "example/mutation-evidence-demo",
+  "base_commit": "example-base",
+  "head_commit": "example-head",
   "source_sha256": "46e2def1458db0238cdb0275ff061aaade88d952e9e5077650c28beecbf4db64",
-  "tests_sha256": "7573c992dabdf136de7a27d079aa22a801d3fdd6f0f4b17a8899aa165801f76e",
+  "tests_sha256": "473f8520f998c254d775c7f9cc8ef0762e84ff5ab0357bb4ebbacaf55f4d4d95",
   "diff_sha256": "0077b56c006124512b7df5333b6a2f998c690c3eb8a56ff5a8a36f265ca8b618"
 }

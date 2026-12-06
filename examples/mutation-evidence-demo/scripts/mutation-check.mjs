@@ -1,8 +1,13 @@
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import {
+  EVIDENCE_SCHEMA_VERSION,
+  canonicalTests,
+  semanticDigest,
+  sha256,
+} from "./evidence-format.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const reportPath =
@@ -15,7 +20,6 @@ const anchorPath =
     ? process.env.VOUCH_FIXTURE.replace(/\.json$/, ".anchor.json")
     : join(root, ".vouch", "mutation-anchor.json"));
 
-const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const sha256File = (path) => sha256(readFileSync(join(root, path)));
 const resultFile = process.env.VOUCH_RESULT_FILE;
 
@@ -49,25 +53,52 @@ function readJson(path, label) {
   }
 }
 
+function hashFileOrInvalid(path, label, code = "MUTATION_REPORT_INVALID") {
+  try {
+    return sha256File(path);
+  } catch {
+    invalid(code, `${label} file is missing: ${path}`);
+  }
+}
+
 if (!existsSync(reportPath)) {
   invalid(
     "MUTATION_REPORT_INVALID",
     `Mutation report not found: ${reportPath}`,
   );
 }
-const report = readJson(reportPath, "Mutation report");
+let reportText;
+try {
+  reportText = readFileSync(reportPath, "utf8");
+} catch (error) {
+  invalid(
+    "MUTATION_REPORT_INVALID",
+    `Mutation report is not readable: ${error instanceof Error ? error.message : String(error)}`,
+  );
+}
+const report = (() => {
+  try {
+    return JSON.parse(reportText);
+  } catch (error) {
+    invalid(
+      "MUTATION_REPORT_INVALID",
+      `Mutation report is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+})();
 const policy = readJson(policyPath, "Mutation policy");
 const anchor = policy.require_anchor
   ? readJson(anchorPath, "Mutation anchor")
   : null;
+const artifactSha = sha256(reportText);
 
-if (report.schema_version !== "0.1") {
+if (report.schema_version !== EVIDENCE_SCHEMA_VERSION) {
   invalid(
     "MUTATION_REPORT_INVALID",
     `Unsupported mutation evidence schema: ${report.schema_version}`,
   );
 }
-if (policy.schema_version !== "0.1") {
+if (policy.schema_version !== EVIDENCE_SCHEMA_VERSION) {
   invalid(
     "MUTATION_CONFIG_INVALID",
     `Unsupported mutation policy schema: ${policy.schema_version}`,
@@ -75,15 +106,27 @@ if (policy.schema_version !== "0.1") {
 }
 
 if (policy.require_anchor) {
-  if (anchor.schema_version !== "0.1") {
+  if (anchor.schema_version !== EVIDENCE_SCHEMA_VERSION) {
     invalid("MUTATION_ANCHOR_MISMATCH", "Mutation anchor schema is invalid.");
   }
   for (const [field, value] of [
+    ["artifact_sha256", artifactSha],
     ["report_sha256", report.integrity?.report_sha256],
     ["adjudication_sha256", report.integrity?.adjudication_sha256],
-    ["source_sha256", report.identity?.source_sha256],
-    ["tests_sha256", report.identity?.tests_sha256],
-    ["diff_sha256", report.identity?.diff_sha256],
+    ["semantic_digest", report.integrity?.semantic_digest],
+    ["execution_id", report.execution?.execution_id],
+    ["producer_adapter", report.producer?.adapter],
+    ["producer_adapter_version", report.producer?.adapter_version],
+    ["producer_adapter_commit", report.producer?.adapter_commit],
+    ["producer_adapter_dirty", report.producer?.adapter_dirty],
+    ["producer_config_sha256", report.producer?.config_sha256],
+    ["producer_environment_sha256", report.producer?.environment_sha256],
+    ["repository", report.subject?.repository],
+    ["base_commit", report.subject?.base_commit],
+    ["head_commit", report.subject?.head_commit],
+    ["source_sha256", report.subject?.source_sha256],
+    ["tests_sha256", report.subject?.tests_sha256],
+    ["diff_sha256", report.subject?.diff_sha256],
   ]) {
     if (anchor[field] !== value) {
       invalid(
@@ -94,81 +137,131 @@ if (policy.require_anchor) {
   }
 }
 
-const adapter = report.adapter ?? {};
+const producer = report.producer ?? {};
 if (
-  typeof adapter.name !== "string" ||
-  typeof adapter.version !== "string" ||
-  !adapter.config ||
-  adapter.config_sha256 !== sha256(JSON.stringify(adapter.config))
+  typeof producer.adapter !== "string" ||
+  producer.adapter === "" ||
+  typeof producer.adapter_version !== "string" ||
+  producer.adapter_version === "" ||
+  typeof producer.adapter_commit !== "string" ||
+  producer.adapter_commit === "" ||
+  typeof producer.adapter_dirty !== "boolean"
 ) {
   invalid(
     "MUTATION_CONFIG_INVALID",
-    "Adapter identity or config hash is invalid.",
+    "Producer adapter identity is incomplete.",
   );
 }
-
-const identity = report.identity ?? {};
-for (const [label, pathKey, hashKey] of [
-  ["source", "source", "source_sha256"],
-  ["tests", "tests", "tests_sha256"],
-]) {
+if (
+  !producer.config ||
+  typeof producer.config !== "object" ||
+  Array.isArray(producer.config) ||
+  typeof producer.config_sha256 !== "string" ||
+  producer.config_sha256 !== sha256(JSON.stringify(producer.config))
+) {
+  invalid(
+    "MUTATION_CONFIG_INVALID",
+    "Producer config identity or hash is invalid.",
+  );
+}
+if (
+  !producer.environment ||
+  typeof producer.environment !== "object" ||
+  Array.isArray(producer.environment) ||
+  typeof producer.environment_sha256 !== "string" ||
+  producer.environment_sha256 !==
+    sha256(JSON.stringify(producer.environment)) ||
+  !Array.isArray(producer.environment.files)
+) {
+  invalid(
+    "MUTATION_CONFIG_INVALID",
+    "Producer environment identity or hash is invalid.",
+  );
+}
+for (const file of producer.environment.files) {
   if (
-    typeof identity[pathKey] !== "string" ||
-    typeof identity[hashKey] !== "string"
+    typeof file.path !== "string" ||
+    file.path === "" ||
+    typeof file.sha256 !== "string" ||
+    typeof file.role !== "string"
   ) {
-    invalid("MUTATION_REPORT_INVALID", `Missing ${label} identity.`);
+    invalid("MUTATION_CONFIG_INVALID", "Producer environment file is invalid.");
   }
-  let actual;
-  try {
-    actual = sha256File(identity[pathKey]);
-  } catch {
-    invalid(
-      "MUTATION_REPORT_INVALID",
-      `${label} file is missing: ${identity[pathKey]}`,
+  if (policy.require_environment) {
+    const actual = hashFileOrInvalid(
+      file.path,
+      "Environment",
+      "MUTATION_ENVIRONMENT_MISMATCH",
     );
-  }
-  if (actual !== identity[hashKey]) {
-    invalid(
-      "MUTATION_HASH_MISMATCH",
-      `${label} hash does not match the report.`,
-    );
+    if (actual !== file.sha256) {
+      invalid(
+        "MUTATION_ENVIRONMENT_MISMATCH",
+        `Environment file hash does not match the report: ${file.path}.`,
+      );
+    }
   }
 }
 
-if (policy.require_diff) {
+const subject = report.subject ?? {};
+for (const [key, label] of [
+  ["repository", "repository"],
+  ["base_commit", "base commit"],
+  ["head_commit", "head commit"],
+  ["source", "source"],
+  ["source_sha256", "source hash"],
+  ["tests_sha256", "tests hash"],
+  ["diff", "diff"],
+  ["diff_sha256", "diff hash"],
+]) {
+  if (typeof subject[key] !== "string" || subject[key] === "") {
+    invalid("MUTATION_REPORT_INVALID", `Missing ${label} identity.`);
+  }
+}
+if (!Array.isArray(subject.tests) || subject.tests.length === 0) {
+  invalid("MUTATION_REPORT_INVALID", "Missing test file identities.");
+}
+for (const test of subject.tests) {
   if (
-    typeof identity.diff !== "string" ||
-    typeof identity.diff_sha256 !== "string"
+    typeof test.path !== "string" ||
+    test.path === "" ||
+    typeof test.sha256 !== "string"
   ) {
-    invalid("MUTATION_REPORT_INVALID", "Missing diff identity.");
+    invalid("MUTATION_REPORT_INVALID", "Test file identity is invalid.");
   }
-  let actual;
-  try {
-    actual = sha256File(identity.diff);
-  } catch {
-    invalid(
-      "MUTATION_REPORT_INVALID",
-      `Diff file is missing: ${identity.diff}`,
-    );
+}
+const tests = canonicalTests(subject.tests);
+if (subject.tests_sha256 !== sha256(JSON.stringify(tests))) {
+  invalid(
+    "MUTATION_HASH_MISMATCH",
+    "Tests hash does not match the test file identities.",
+  );
+}
+for (const test of tests) {
+  const actual = hashFileOrInvalid(test.path, "Test");
+  if (actual !== test.sha256) {
+    invalid("MUTATION_HASH_MISMATCH", "Test hash does not match the report.");
   }
-  if (actual !== identity.diff_sha256) {
-    invalid("MUTATION_HASH_MISMATCH", "Diff hash does not match the report.");
-  }
+}
+
+const sourceActual = hashFileOrInvalid(subject.source, "Source");
+if (sourceActual !== subject.source_sha256) {
+  invalid("MUTATION_HASH_MISMATCH", "Source hash does not match the report.");
+}
+const diffActual = hashFileOrInvalid(subject.diff, "Diff");
+if (diffActual !== subject.diff_sha256) {
+  invalid("MUTATION_HASH_MISMATCH", "Diff hash does not match the report.");
 }
 
 if (policy.require_commit) {
-  if (typeof identity.commit !== "string" || identity.commit === "") {
-    invalid(
-      "MUTATION_REPORT_INVALID",
-      "Commit identity is required by policy.",
-    );
-  }
   const head = spawnSync("git", ["rev-parse", "HEAD"], {
     cwd: root,
     encoding: "utf8",
   });
-  if (head.status !== 0 || head.stdout.trim() !== identity.commit) {
-    invalid("MUTATION_COMMIT_MISMATCH", "Report commit does not match HEAD.");
+  if (head.status !== 0 || head.stdout.trim() !== subject.head_commit) {
+    invalid(
+      "MUTATION_COMMIT_MISMATCH",
+      "Report subject commit does not match HEAD.",
+    );
   }
 }
 
@@ -213,7 +306,15 @@ if (
   invalid("MUTATION_CONFIG_INVALID", "Adjudication decisions are missing.");
 }
 
-const mutants = report.execution?.mutants;
+const execution = report.execution ?? {};
+if (
+  typeof execution.execution_id !== "string" ||
+  execution.execution_id === "" ||
+  typeof execution.runner !== "string"
+) {
+  invalid("MUTATION_REPORT_INVALID", "Execution identity is incomplete.");
+}
+const mutants = execution.mutants;
 if (!Array.isArray(mutants) || mutants.length === 0) {
   invalid("MUTATION_REPORT_INVALID", "Mutation execution has no mutants.");
 }
@@ -225,9 +326,12 @@ for (const mutant of mutants) {
   ids.add(mutant.id);
   if (
     typeof mutant.line !== "number" ||
+    typeof mutant.column !== "number" ||
     typeof mutant.mutator !== "string" ||
     typeof mutant.replacement !== "string" ||
-    typeof mutant.status !== "string"
+    typeof mutant.status !== "string" ||
+    typeof mutant.fingerprint !== "string" ||
+    mutant.fingerprint === ""
   ) {
     invalid("MUTATION_REPORT_INVALID", `Mutant ${mutant.id} is incomplete.`);
   }
@@ -259,6 +363,13 @@ for (const [id, decision] of Object.entries(adjudication.decisions)) {
   }
 }
 
+const expectedSemanticDigest = semanticDigest(report);
+if (report.integrity?.semantic_digest !== expectedSemanticDigest) {
+  invalid(
+    "MUTATION_SEMANTIC_DIGEST_MISMATCH",
+    "Semantic digest does not match the meaningful evidence content.",
+  );
+}
 const adjudicationHash = sha256(JSON.stringify(adjudication));
 if (report.integrity?.adjudication_sha256 !== adjudicationHash) {
   invalid(
@@ -279,6 +390,7 @@ const recomputed = {
   no_coverage: 0,
   timeout: 0,
   error: 0,
+  ignored: 0,
 };
 for (const mutant of mutants) {
   switch (mutant.status) {
@@ -294,13 +406,16 @@ for (const mutant of mutants) {
     case "Timeout":
       recomputed.timeout += 1;
       break;
+    case "Ignored":
+      recomputed.ignored += 1;
+      break;
     default:
       recomputed.error += 1;
       break;
   }
 }
 for (const key of Object.keys(recomputed)) {
-  if (report.execution.totals?.[key] !== recomputed[key]) {
+  if (execution.totals?.[key] !== recomputed[key]) {
     invalid("MUTATION_REPORT_INVALID", `Execution totals mismatch at ${key}.`);
   }
 }
@@ -384,19 +499,36 @@ const commonDetails = {
   human_calibration: adjudication.human_calibration,
   reviewers: adjudication.reviewers,
   agreement: adjudication.agreement,
+  evidence: {
+    execution_id: execution.execution_id,
+    artifact_sha256: artifactSha,
+    semantic_digest: report.integrity.semantic_digest,
+    repository: subject.repository,
+    base_commit: subject.base_commit,
+    head_commit: subject.head_commit,
+    source: subject.source,
+    tests: tests.map((test) => test.path),
+    adapter: {
+      name: producer.adapter,
+      version: producer.adapter_version,
+      commit: producer.adapter_commit,
+      dirty: producer.adapter_dirty,
+    },
+  },
   counts,
   excluded,
   advisory,
   unresolved,
   policy,
 };
+const denominator = `${recomputed.mutants} mutants, ${recomputed.killed} killed, ${recomputed.survived} survived, ${recomputed.no_coverage} no-coverage, ${recomputed.timeout} timeout, ${recomputed.error} error, ${unresolved.length} unresolved, ${excluded.length} out-of-scope, ${advisory.length} advisory`;
 
 if (errors.length > 0) {
   emit(
     {
       status: "error",
       code: errors[0].split(":")[0],
-      summary: `provisional_ai evidence is invalid: ${errors[0]}`,
+      summary: `provisional_ai evidence is invalid: ${errors[0]}; ${denominator}.`,
       details: commonDetails,
     },
     2,
@@ -407,7 +539,7 @@ if (failures.length > 0) {
     {
       status: "fail",
       code: failures[0].split(":")[0],
-      summary: `provisional_ai policy not met: ${failures.length} blocking finding(s); ${recomputed.killed} killed, ${recomputed.survived} survived.`,
+      summary: `provisional_ai policy not met: ${failures.length} blocking finding(s); ${denominator}.`,
       details: commonDetails,
     },
     1,
@@ -418,7 +550,7 @@ emit(
   {
     status: "pass",
     code: "OK",
-    summary: `provisional_ai policy met: ${recomputed.killed} killed, ${recomputed.survived} survived, ${excluded.length} out-of-scope, ${advisory.length} advisory. Human calibration pending.`,
+    summary: `provisional_ai policy met: ${denominator}. Human calibration pending.`,
     details: commonDetails,
   },
   0,

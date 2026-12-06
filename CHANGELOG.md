@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Two independent AI reviewers completed the 24-case sample with 23/24 agreement; the sole disagreement is diagnostic ordering. A five-case human audit packet with contract checklist, hash-before-unblinding, and a comparison tool is prepared.
 - Added normalized mutation evidence and an external check example: GOOD passes, BAD fails the gate, stale/corrupt/no-coverage/timeout/indeterminate cases are distinguished, `provisional_ai` provenance is preserved, and an external anchor rejects reports with recomputed internal hashes.
 - Dogfooded the real Stryker adapter on `compare.ts` (86/86) and `importer.ts` (2/2); Vouch consumed normalized, anchored evidence and passed. Repeat run was comparable; tamper and stale reports were rejected.
+- Mutation evidence schema `0.2`: separated producer adapter identity from subject repository/base/head identity, added automatic multi-test identities, pinned execution environment files, and added `artifact_sha256`, `execution_id`, and `semantic_digest`. Two runs with different artifact bytes now compare through the semantic digest; the full result summary always includes no-coverage, timeout, error, unresolved, excluded, and advisory counts.
 
 ## [0.5.0] - 2026-12-05
 

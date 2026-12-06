@@ -1,0 +1,6 @@
+{
+  "runner": "example-mutation",
+  "mode": "diff-scoped",
+  "node": "fixture",
+  "platform": "fixture"
+}
