@@ -4,6 +4,8 @@
 **Observation class:** `developer_baseline`
 **Operator relationship:** `author`
 **Assistance level:** `self_served`
+**Adoption verdict:** `not_independent`
+**Developer interventions:** 0 (`0` minutes)
 **Selection:** [`selection-antfu-56.md`](selection-antfu-56.md)
 
 This is the first measured subsequent-use run. It reuses the existing Antfu clone, Stryker install, and dependency tree from `antfu/utils#57`. The two Antfu PRs share repository, operator, and environment; they are not independent pilots.
@@ -36,6 +38,8 @@ Automatic test selection executed `src/string.test.ts` and `src/object.test.ts`,
 | External check                 | 355ms             | observed                                        |
 | Vouch commands                 | about 2.7s        | observed                                        |
 | Manual interventions           | 6                 | observed                                        |
+| Developer interventions        | 0                 | observed                                        |
+| Developer intervention time    | 0 minutes         | observed                                        |
 | Review time                    | about 1 minute    | estimated                                       |
 | Observed machine path          | about 0.5 minutes | timestamps, excluding untimed consumption setup |
 | Estimated total                | about 2 minutes   | observed path plus setup/review estimate        |
@@ -57,7 +61,7 @@ The total is not an exact end-to-end timing. The review and consumption setup we
 
 - The flow is mechanically repeatable in the same repository: the second run required no Stryker reinstall and passed the gate.
 - The 8/8 result is a happy-path run. It had no survivors, no indeterminate cases, and no adjudication, so it does not measure the cost of reviewing difficult results.
-- The operator was the adapter author. This measures mechanical marginal cost, not whether an independent developer can use the flow without help.
+- The operator was the adapter author; the adoption verdict is `not_independent`. This measures mechanical marginal cost, not whether an independent developer can use the flow without help. Zero developer intervention in an author-run baseline does not predict external assistance.
 - The next measurement should use a different Vitest repository and an external operator; it should not change the test runner at the same time.
 
 ## Evidence
