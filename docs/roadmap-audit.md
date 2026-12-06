@@ -50,3 +50,19 @@ Everything else is either deferred scope or post-adoption work. It is not a reas
 3. Implement waivers or remove the promise.
 4. Implement flaky handling after the first real external flaky check.
 5. Revisit v0.4/P1/P2/Sigstore/adapters only with a concrete trigger.
+
+## Tracking issues
+
+Opened from the Presencia Soberana PR #216 feedback and this audit:
+
+- [#1](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/1) — per-task change scopes
+- [#2](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/2) — calibration per claim/source type; test-backed claims
+- [#3](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/3) — budget exclusions / code vs data
+- [#4](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/4) — git-notes attest/verify without Actions
+- [#5](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/5) — local/shadow mode for dirty worktrees
+- [#6](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/6) — bootstrap PR documentation/guidance
+- [#7](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/7) — `vouch claims rehash`
+- [#8](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/8) — `VOUCH_CHANGED_FILES`
+- [#9](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/9) — quickstart, workflow permissions, exit-code contract
+- [#10](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/10) — waivers: implement or remove the promise
+- [#11](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/11) — flaky-check documentation and handling
