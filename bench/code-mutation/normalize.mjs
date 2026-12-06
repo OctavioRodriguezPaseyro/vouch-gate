@@ -260,6 +260,7 @@ const decisions = {};
 for (const mutant of survivors) {
   const key = `${mutant.fingerprint}@${mutant.line}`;
   const decision =
+    inputDecisions[mutant.id] ??
     inputDecisions[key] ??
     inputDecisions[mutant.fingerprint] ??
     inputDecisions[`${source}:${mutant.line}:${mutant.mutator}`];
