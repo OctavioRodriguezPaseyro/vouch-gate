@@ -77,7 +77,7 @@ The owner review is recorded in `reviewer-packet/responses.json` and compared in
 
 Exact agreement: **4/5**. The one disagreement is the already-disputed Consola `id 7`, which the owner chose to keep unresolved rather than force consensus.
 
-This is an **owner review**, not independent or blind: the owner has seen the pilot results and AI labels. It is recorded as such and is not extrapolated to all mutants. The historical evidence keeps `human_calibration: pending`; the owner review is a separate calibration artifact, not a rewrite of the normalized reports.
+This is an **owner review**, not independent or blind: the owner has seen the pilot results and AI labels, and the review is based on summaries rather than direct inspection or reproduction of the five original cases. The 4/5 result is descriptive of this exercise, not an estimate of adjudicator reliability. It is not extrapolated to all mutants. The historical evidence keeps `human_calibration: pending`; the owner review is a separate calibration artifact, not a rewrite of the normalized reports. Independent human review was not performed. Operational use of `provisional_ai` remains allowed experimentally.
 
 ## Scope
 

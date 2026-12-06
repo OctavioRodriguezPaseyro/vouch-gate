@@ -1,0 +1,1 @@
+run_id,date,phase,repository,pr,organization,base,head,source,tests,setup_minutes,adapter_seconds,normalize_seconds,check_ms,vouch_run_ms,manual_interventions,manual_steps,review_minutes,diagnostics_requiring_intervention,marginal_minutes,mutants,killed,survived,equivalent,non_equivalent,out_of_scope,indeterminate,no_coverage,timeout,gate_result,notes

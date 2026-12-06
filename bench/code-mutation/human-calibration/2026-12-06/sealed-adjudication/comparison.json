@@ -1,8 +1,8 @@
 {
   "reviewer": "Owner (Octavio Rodriguez Paseyro)",
   "reviewer_role": "owner",
-  "owner_review_basis": "Retrospective owner review based on the owner statements in the calibration conversation. The owner has seen the pilot results and AI labels; this is not independent or blind.",
-  "response_sha256": "858a37f0616c473867073fd6287bec31d5429f339b869d97e6d750520998b133",
+  "owner_review_basis": "Retrospective owner review based on summaries of the pilot results, not direct inspection or reproduction of the five original cases. The owner has seen the pilot results and AI labels; this is not independent or blind.",
+  "response_sha256": "dbad1dc24b0b66059d4952fd68d5c094cad4de7754b262772411710912192997",
   "counts": {
     "cases": 5,
     "behavior_match": 4,

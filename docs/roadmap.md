@@ -75,7 +75,8 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] Mutation fingerprint v2 with full range and subject identity, a separate line-shift match key, fail-closed duplicate detection, and a per-survivor Markdown review.
 - [x] Third external pilot on `antfu/utils` PR #57 (different organization): 18 mutants, 13 killed, 1 equivalent survivor, 4 timeouts; `mutation_policy_result` pass while `execution_completeness` incomplete and the gate failed; 5/5 integrity attacks rejected. The four timeouts were analyzed as mutation-induced non-termination.
 - [x] Five-case cross-pilot human calibration packet prepared with hidden AI labels and hash-before-unblinding comparison.
-- [x] Owner review recorded (retrospective, unblinded, not independent): 4/5 exact agreement; Consola `id 7` remains unresolved. An external independent review remains optional and must not block adoption.
+- [x] Owner review recorded (retrospective, unblinded, based on summaries, not independent): 4/5 descriptive agreement; Consola `id 7` remains unresolved. Independent human review was not performed; external review remains optional and must not block adoption.
+- [ ] Measure recurrent adoption on new PRs: marginal preparation time, manual interventions, review time, diagnostics, and first-use versus subsequent-use cost.
 - [x] Automatic test selection with Vitest per-test coverage, compared with a manual reference on `compare`, `bundle`, and `args`.
 - [ ] Evaluate test selection on a larger reference set with coverage-derived expectations.
 - [x] Frozen holdout set at `f2a0c85` on untuned files: 504 mutants, 122 unresolved survivors, 52 no coverage, 1 timeout. No test or adapter tuning after the freeze.

@@ -2,7 +2,7 @@
 
 Reviewer: Owner (Octavio Rodriguez Paseyro) (owner)
 
-Responses SHA-256: `858a37f0616c473867073fd6287bec31d5429f339b869d97e6d750520998b133`
+Responses SHA-256: `dbad1dc24b0b66059d4952fd68d5c094cad4de7754b262772411710912192997`
 
 | Case | Subject | AI behavior | AI scope | Human behavior | Human scope | Behavior | Scope |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Responses SHA-256: `858a37f0616c473867073fd6287bec31d5429f339b869d97e6d750520998
 | --- | --- | --- | --- |
 | D | mutation_induced_timeout | mutation_induced_timeout | match |
 
-Owner review basis: Retrospective owner review based on the owner statements in the calibration conversation. The owner has seen the pilot results and AI labels; this is not independent or blind.
+Owner review basis: Retrospective owner review based on summaries of the pilot results, not direct inspection or reproduction of the five original cases. The owner has seen the pilot results and AI labels; this is not independent or blind.
 
 Exact match: 4/5. Behavior match: 4/5. Scope match: 4/5. Timeout-origin match: 1/1. Disagreements preserved: 1.
 
