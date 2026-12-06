@@ -28,6 +28,7 @@ export function validateCommand(options: ConfigOptions = {}): number {
   console.log(
     `  calibration: ${withCalibration} configured (run \`vouch run\` to execute)`,
   );
+  console.log(`  waivers:     ${config.waiversFile.waivers.length}`);
   console.log(`  scope:       ${config.changeFile.scope.allow.join(", ")}`);
   return 0;
 }

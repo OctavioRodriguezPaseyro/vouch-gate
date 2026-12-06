@@ -30,7 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - First measured subsequent-use run on `antfu/utils#56`: 8/8 mutants killed, 23s adapter, 0.4s normalize, 355ms check, gate pass, six manual interventions, observed machine path about 0.5 minutes, estimated total about 2 minutes including review. Marked `developer_baseline`, operator `author`, `self_served`, adoption verdict `not_independent`; the happy path did not exercise difficult review. Not independent adoption.
 - Pre-registered adoption verdicts: only `external_user` can produce `independent_self_served` or `independent_documentation_assisted`; `external_user + developer_assisted` is external use but not independent onboarding. Runs record `developer_interventions` and `developer_intervention_minutes`, including small fixes.
 - Added a separate claims-adoption protocol and registry: one important deterministic claim, explicit bootstrap stages, baseline classification, and no mixing with mutation-evidence runs. Foreign integrations remain owned by their integration owner.
-- Added a roadmap audit that separates shipped work, open debt, and deferred scope. Waivers are documented as schema-only/not enforced, flaky gate handling as partial, and v0.4 as future/not scheduled; the next release after v0.5 is v0.6 unless v0.4 is explicitly re-approved.
+- Added a roadmap audit that separates shipped work, open debt, and deferred scope. Flaky gate handling is documented as partial and v0.4 as future/not scheduled; the next release after v0.5 is v0.6 unless v0.4 is explicitly re-approved.
+- Implemented waivers: protected `.vouch/waivers.yaml`, claim-specific reason/approver/expiry, `max_days` and approver policy, bundle hash, gate enforcement, `CLAIM_WAIVED`/`WAIVER_UNUSED` visibility, and review display. Waivers only apply to failed claims; errors, artifacts, scope, stale evidence, and trust-base changes remain blocking.
 
 ## [0.5.0] - 2026-12-05
 

@@ -108,6 +108,31 @@ trusted_base:
 
 The review will show these. A reviewer who disagrees with an assumption knows exactly what to challenge.
 
+## Waivers
+
+A waiver is an explicit, human-owned risk acceptance for one failed claim. It is not a way to turn a check error into a pass, and it cannot cover missing artifacts, scope, budget, stale evidence, or trust-base changes.
+
+```yaml
+# .vouch/waivers.yaml
+version: 1
+waivers:
+  - id: W-2026-12-06-1
+    claim_id: CHECK-ERRORS
+    reason: "Known provider outage; fix tracked in issue #123."
+    approver: "owner"
+    created_at: "2026-12-06T00:00:00.000Z"
+    expires_at: "2026-12-13T00:00:00.000Z"
+```
+
+- Keep `.vouch/waivers.yaml` protected; `scope.allow` must not include it.
+- `policy.waivers.max_days` caps the lifetime; `require_approver` requires a named approver.
+- The gate only applies a waiver to a claim with status `fail`.
+- The review shows the waiver and the claim remains visibly failed; the gate result can pass with a `CLAIM_WAIVED` warning.
+- Expired, too-long, unknown, duplicate, or unapproved waivers fail closed. An unused waiver is a warning.
+- If the waiver file changes after `vouch run`, the gate fails with `STALE_WAIVERS`.
+
+Do not use a waiver to hide a bad test or an uncalibrated blocker. Fix the check or remove the claim.
+
 ## Anti-patterns
 
 - **The tautology:** “The code does what the code does.” The check imports the same function it is supposed to test.

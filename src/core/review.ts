@@ -44,6 +44,23 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   }
   lines.push("");
 
+  if (bundle.waivers.length > 0) {
+    lines.push("## Waivers");
+    lines.push("");
+    lines.push("| ID | Claim | Approver | Expires | Status | Reason |");
+    lines.push("|---|---|---|---|---|---|");
+    for (const waiver of bundle.waivers) {
+      lines.push(
+        `| ${escapeCell(waiver.id)} | ${escapeCell(waiver.claim_id)} | ${escapeCell(waiver.approver || "(missing)")} | ${escapeCell(waiver.expires_at)} | ${waiver.status} | ${escapeCell(waiver.reason)} |`,
+      );
+    }
+    lines.push("");
+    lines.push(
+      "A waiver records explicit risk acceptance for a failed claim. It does not turn the claim into a pass, and it cannot waive errors, missing artifacts, scope, stale evidence, or trust-base changes.",
+    );
+    lines.push("");
+  }
+
   const calibrated = bundle.claims.filter((claim) => claim.calibration);
   if (calibrated.length > 0) {
     lines.push("## Calibration");

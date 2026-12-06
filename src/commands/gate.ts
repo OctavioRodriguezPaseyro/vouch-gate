@@ -60,6 +60,8 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     baseIsAncestor,
     currentCatalogHash: hashObject(config.claimsFile),
     currentChangeHash: hashObject(config.changeFile),
+    currentWaivers: config.waiversFile.waivers,
+    currentWaiversHash: hashObject(config.waiversFile),
     baseChangeHash: baseChange ? hashObject(baseChange) : null,
     protectedPaths: protectedPaths(config),
     repoRoot: config.repoRoot,
@@ -101,6 +103,7 @@ function protectedPaths(config: ReturnType<typeof loadConfig>): string[] {
     displayPath(config.repoRoot, config.claimsPath),
     displayPath(config.repoRoot, config.changePath),
     displayPath(config.repoRoot, config.policyPath),
+    displayPath(config.repoRoot, config.waiversPath),
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
   ];

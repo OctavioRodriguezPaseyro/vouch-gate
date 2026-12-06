@@ -175,7 +175,18 @@ If a bad case passes, calibration is `uncalibrated`. If all fail but a code does
   "assumptions": [],
   "not_covered": [],
   "rollback": "...",
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "W-2026-12-06-1",
+      "claim_id": "CHECK-ERRORS",
+      "reason": "Known provider outage; fix tracked in issue #123.",
+      "approver": "owner",
+      "created_at": "2026-12-06T00:00:00.000Z",
+      "expires_at": "2026-12-13T00:00:00.000Z",
+      "status": "applied"
+    }
+  ],
+  "waivers_hash": "sha256:...",
   "worktree_dirty": false,
   "verdict": "pass | fail | incomplete",
   "started_at": "...",
@@ -194,24 +205,27 @@ If a bad case passes, calibration is `uncalibrated`. If all fail but a code does
 
 ## 7. Gate rules
 
-| Rule                                          | Default | Code                                          |
-| --------------------------------------------- | ------- | --------------------------------------------- |
-| Required-severity claims pass                 | on      | `BLOCKER_FAILED`                              |
-| `always_run` claims present and pass          | on      | `REGRESSION_FAILED`, `MISSING_REQUIRED_CLAIM` |
-| Changed files within scope                    | on      | `SCOPE_VIOLATION`                             |
-| Scope never covers the trust base             | on      | `PROTECTED_SCOPE`                             |
-| Diff within budget                            | on      | `BUDGET_EXCEEDED`                             |
-| Bundle bound to HEAD                          | on      | `STALE_EVIDENCE`                              |
-| Base is an ancestor of HEAD                   | on      | `STALE_BASE`                                  |
-| Catalog and task declaration match the bundle | on      | `STALE_CATALOG`, `STALE_CHANGE_FILE`          |
-| Blocker checks calibrated                     | on      | `UNCALIBRATED_CHECK`                          |
-| Blocker claims human-owned                    | on      | `HUMAN_OWNED_BLOCKER`                         |
-| Human-owned change file unchanged             | on      | `CHANGE_FILE_CHANGED`                         |
-| Claim removals/downgrades blocked             | on      | `CLAIM_REMOVED`, `CLAIM_DOWNGRADED`           |
-| Statement/check changes blocked               | on      | `CLAIM_CHANGED`, `CHECK_CHANGED`              |
-| Artifacts present and hashed                  | on      | `ARTIFACT_MISSING`                            |
-| Claim sources match the lock                  | on      | `STALE_CLAIM_SOURCE`, `CLAIM_SOURCE_MISSING`  |
-| Waivers explicit and unexpired                | on      | `INVALID_WAIVER` (future)                     |
+| Rule                                          | Default | Code                                                                                                                           |
+| --------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Required-severity claims pass                 | on      | `BLOCKER_FAILED`                                                                                                               |
+| `always_run` claims present and pass          | on      | `REGRESSION_FAILED`, `MISSING_REQUIRED_CLAIM`                                                                                  |
+| Changed files within scope                    | on      | `SCOPE_VIOLATION`                                                                                                              |
+| Scope never covers the trust base             | on      | `PROTECTED_SCOPE`                                                                                                              |
+| Diff within budget                            | on      | `BUDGET_EXCEEDED`                                                                                                              |
+| Bundle bound to HEAD                          | on      | `STALE_EVIDENCE`                                                                                                               |
+| Base is an ancestor of HEAD                   | on      | `STALE_BASE`                                                                                                                   |
+| Catalog and task declaration match the bundle | on      | `STALE_CATALOG`, `STALE_CHANGE_FILE`                                                                                           |
+| Blocker checks calibrated                     | on      | `UNCALIBRATED_CHECK`                                                                                                           |
+| Blocker claims human-owned                    | on      | `HUMAN_OWNED_BLOCKER`                                                                                                          |
+| Human-owned change file unchanged             | on      | `CHANGE_FILE_CHANGED`                                                                                                          |
+| Claim removals/downgrades blocked             | on      | `CLAIM_REMOVED`, `CLAIM_DOWNGRADED`                                                                                            |
+| Statement/check changes blocked               | on      | `CLAIM_CHANGED`, `CHECK_CHANGED`                                                                                               |
+| Artifacts present and hashed                  | on      | `ARTIFACT_MISSING`                                                                                                             |
+| Claim sources match the lock                  | on      | `STALE_CLAIM_SOURCE`, `CLAIM_SOURCE_MISSING`                                                                                   |
+| Waiver file matches the bundle                | on      | `STALE_WAIVERS`                                                                                                                |
+| Waiver valid, unexpired, and approved         | on      | `WAIVER_EXPIRED`, `WAIVER_TOO_LONG`, `WAIVER_MISSING_APPROVER`, `WAIVER_UNKNOWN_CLAIM`, `WAIVER_DUPLICATE`, `WAIVERS_DISABLED` |
+| Waived claim remains visible                  | on      | `CLAIM_WAIVED` (warning)                                                                                                       |
+| Unused waiver remains visible                 | on      | `WAIVER_UNUSED` (warning)                                                                                                      |
 
 A gate result has `verdict: pass | fail` and a list of reasons with `code`, `severity`, `message`, and optional `claim_id`.
 

@@ -26,6 +26,10 @@ import {
   type Parser,
   type Path,
 } from "./validate.js";
+import {
+  EvidenceWaiverSchema,
+  type EvidenceWaiver,
+} from "./waivers.js";
 
 export type CheckStatus = "pass" | "fail" | "error" | "not_applicable";
 export type CalibrationStatus =
@@ -532,7 +536,8 @@ export interface EvidenceBundle {
   assumptions: string[];
   not_covered: string[];
   rollback?: string;
-  waivers: unknown[];
+  waivers: EvidenceWaiver[];
+  waivers_hash?: string;
   worktree_dirty: boolean;
   verdict: "pass" | "fail" | "incomplete";
   started_at: string;
@@ -628,8 +633,22 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       record.waivers,
       [...path, "waivers"],
       context,
-      expectArrayOfUnknown,
+      (entry, entryPath, entryContext) =>
+        expectArray(
+          entry,
+          entryPath,
+          entryContext,
+          parserFor(EvidenceWaiverSchema),
+        ),
       () => [],
+    );
+    const waiversHash = withDefault(
+      record.waivers_hash,
+      [...path, "waivers_hash"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext),
+      () => "",
     );
     const worktreeDirty = withDefault(
       record.worktree_dirty,
@@ -673,6 +692,7 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       notCovered === INVALID ||
       rollback === INVALID ||
       waivers === INVALID ||
+      waiversHash === INVALID ||
       worktreeDirty === INVALID ||
       verdict === INVALID ||
       startedAt === INVALID ||
@@ -699,6 +719,7 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       not_covered: notCovered,
       ...optionalField("rollback", rollback),
       waivers,
+      ...(waiversHash ? { waivers_hash: waiversHash } : {}),
       worktree_dirty: worktreeDirty,
       verdict,
       started_at: startedAt,
@@ -706,18 +727,6 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
     };
   },
 );
-
-function expectArrayOfUnknown(
-  value: unknown,
-  path: Path,
-  context: Context,
-): unknown[] | typeof INVALID {
-  if (!Array.isArray(value)) {
-    context.add(path, "expected an array");
-    return INVALID;
-  }
-  return value;
-}
 
 export interface GateReason {
   code: string;

@@ -94,6 +94,24 @@ describe("buildBundle", () => {
     expect(makeBundle().waivers).toEqual([]);
   });
 
+  it("records applied waivers and their hash", () => {
+    const waiver = {
+      id: "W-1",
+      claim_id: "C1",
+      reason: "Known outage.",
+      approver: "owner",
+      created_at: "2026-12-06T00:00:00.000Z",
+      expires_at: "2026-12-13T00:00:00.000Z",
+      status: "applied" as const,
+    };
+    const bundle = makeBundle({
+      waivers: [waiver],
+      waiversHash: "sha256:waivers",
+    });
+    expect(bundle.waivers).toEqual([waiver]);
+    expect(bundle.waivers_hash).toBe("sha256:waivers");
+  });
+
   it("fails when a claim has missing artifacts", () => {
     expect(
       makeBundle({

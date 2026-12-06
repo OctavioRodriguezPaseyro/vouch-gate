@@ -6,8 +6,10 @@ import type {
   GateResult,
   Policy,
   Severity,
+  Waiver,
 } from "../schema/index.js";
 import { checkClaimSources } from "./sources.js";
+import { activeWaiversAt } from "./waivers.js";
 
 const SEVERITY_RANK: Record<Severity, number> = {
   low: 1,
@@ -25,6 +27,8 @@ export interface GateInput {
   baseIsAncestor: boolean;
   currentCatalogHash: string;
   currentChangeHash: string;
+  currentWaivers: Waiver[];
+  currentWaiversHash: string;
   baseChangeHash: string | null;
   protectedPaths: string[];
   repoRoot: string;
@@ -39,15 +43,59 @@ export function evaluateGate(input: GateInput): GateResult {
   const resultById = new Map(
     input.bundle.claims.map((claim) => [claim.id, claim]),
   );
+  const waiverState = activeWaiversAt(
+    input.currentWaivers,
+    input.currentClaims,
+    input.policy,
+  );
+  const usedWaivers = new Set<string>();
+  const invalidWaiverIds = new Set(
+    waiverState.issues
+      .map((issue) => issue.waiver_id)
+      .filter((id): id is string => typeof id === "string"),
+  );
+
+  const bundleWaiversHash = input.bundle.waivers_hash ?? "";
+  if (
+    bundleWaiversHash !== input.currentWaiversHash &&
+    !(bundleWaiversHash === "" && input.currentWaivers.length === 0)
+  ) {
+    reasons.push({
+      code: "STALE_WAIVERS",
+      severity: "blocker",
+      message:
+        "the waiver declaration changed after the bundle was produced; rerun vouch run",
+    });
+  }
+  for (const issue of waiverState.issues) {
+    reasons.push({
+      code: issue.code,
+      severity: "blocker",
+      claim_id: issue.claim_id,
+      message: issue.message,
+    });
+  }
 
   for (const claim of input.bundle.claims) {
     if (required.has(claim.severity) && claim.status !== "pass") {
-      reasons.push({
-        code: "BLOCKER_FAILED",
-        severity: "blocker",
-        claim_id: claim.id,
-        message: `${claim.id} is ${claim.status}: ${claim.summary}`,
-      });
+      const waiver =
+        claim.status === "fail" ? waiverState.active.get(claim.id) : undefined;
+      if (waiver) {
+        usedWaivers.add(waiver.id);
+        reasons.push({
+          code: "CLAIM_WAIVED",
+          severity: "warning",
+          claim_id: claim.id,
+          message: `${claim.id} failed but is waived by ${waiver.approver || "(no approver)"} until ${waiver.expires_at}: ${waiver.reason}`,
+        });
+      } else {
+        reasons.push({
+          code: "BLOCKER_FAILED",
+          severity: "blocker",
+          claim_id: claim.id,
+          message: `${claim.id} is ${claim.status}: ${claim.summary}`,
+        });
+      }
     }
     if (claim.missing_artifacts.length > 0) {
       reasons.push({
@@ -94,6 +142,22 @@ export function evaluateGate(input: GateInput): GateResult {
         });
       }
     }
+  }
+
+  for (const waiver of input.currentWaivers) {
+    if (
+      !input.policy.waivers.enabled ||
+      usedWaivers.has(waiver.id) ||
+      invalidWaiverIds.has(waiver.id)
+    ) {
+      continue;
+    }
+    reasons.push({
+      code: "WAIVER_UNUSED",
+      severity: "warning",
+      claim_id: waiver.claim_id,
+      message: `waiver ${waiver.id} for ${waiver.claim_id} was not applied; the claim did not fail or was not required`,
+    });
   }
 
   const usedIds = new Set(input.bundle.claims.map((claim) => claim.id));

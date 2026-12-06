@@ -84,6 +84,7 @@ function bundle(overrides: Partial<EvidenceBundle> = {}): EvidenceBundle {
     assumptions: [],
     not_covered: [],
     waivers: [],
+    waivers_hash: "sha256:waivers",
     worktree_dirty: false,
     verdict: "pass",
     started_at: new Date().toISOString(),
@@ -102,6 +103,8 @@ function gate(overrides: Partial<GateInput> = {}) {
     baseIsAncestor: true,
     currentCatalogHash: "sha256:catalog",
     currentChangeHash: "sha256:change",
+    currentWaivers: [],
+    currentWaiversHash: "sha256:waivers",
     baseChangeHash: "sha256:change",
     protectedPaths: [
       ".vouch/claims.yaml",

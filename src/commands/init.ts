@@ -67,6 +67,13 @@ waivers:
   require_approver: true
 `;
 
+const WAIVERS_YAML = `# Human-owned exceptions. Keep this file protected.
+# A waiver only applies to a failed claim, never to an error, a missing
+# artifact, scope, stale evidence, or a trust-base change.
+version: 1
+waivers: []
+`;
+
 const CHECK_SCRIPT = `#!/usr/bin/env node
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -162,6 +169,7 @@ const FILES: Array<{ path: string; content: string; mode?: number }> = [
   { path: "claims.yaml", content: CLAIMS_YAML },
   { path: "change.yaml", content: CHANGE_YAML },
   { path: "policy.yaml", content: POLICY_YAML },
+  { path: "waivers.yaml", content: WAIVERS_YAML },
   { path: "checks/required-fields.mjs", content: CHECK_SCRIPT, mode: 0o755 },
   { path: "fixtures/good.json", content: GOOD_FIXTURE },
   { path: "fixtures/bad.json", content: BAD_FIXTURE },

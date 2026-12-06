@@ -16,7 +16,12 @@ import { hashObject } from "../core/hash.js";
 import { evaluateScope } from "../core/scope.js";
 import { runCheck, type RunContext } from "../core/runner.js";
 import { VouchError } from "../core/errors.js";
-import type { Claim, EvidenceClaim } from "../schema/index.js";
+import type {
+  Claim,
+  EvidenceClaim,
+  EvidenceWaiver,
+  Waiver,
+} from "../schema/index.js";
 
 export interface RunOptions extends ConfigOptions {
   all?: boolean;
@@ -111,6 +116,8 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     assumptions: config.changeFile.assumptions,
     notCovered: config.changeFile.not_covered,
     rollback: config.changeFile.rollback,
+    waivers: evidenceWaivers(config.waiversFile.waivers, results),
+    waiversHash: hashObject(config.waiversFile),
     worktreeDirty: dirty,
     startedAt,
     finishedAt: new Date().toISOString(),
@@ -147,6 +154,19 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   logger("");
   logger(`Bundle written to ${config.bundlePath}`);
   logger(pc.dim("Run `vouch gate` to evaluate the policy."));
+}
+
+function evidenceWaivers(
+  waivers: Waiver[],
+  claims: EvidenceClaim[],
+): EvidenceWaiver[] {
+  const failed = new Set(
+    claims.filter((claim) => claim.status === "fail").map((claim) => claim.id),
+  );
+  return waivers.map((waiver) => ({
+    ...waiver,
+    status: failed.has(waiver.claim_id) ? "applied" : "unused",
+  }));
 }
 
 function selectClaims(

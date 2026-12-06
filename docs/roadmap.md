@@ -35,8 +35,9 @@
 - [x] Multiple calibration cases; every bad case must fail.
 - [x] Expected failure reason per calibration case (`expect.code`).
 - [x] Input mutation testing, reported per defect class.
+- [x] Waivers with approver, reason, expiry, audit trail, bundle/review display, and fail-closed gate enforcement.
 - [x] GitHub Action with PR comment and artifact upload.
-      Deferred from this milestone: dogfooding, Sigstore, in-toto, adapters, and flaky handling. Waivers are contract debt, not just deferred: the schema and bundle field exist, but approval, reason, expiry, audit, and review enforcement do not. See [`roadmap-audit.md`](roadmap-audit.md).
+      Deferred from this milestone: dogfooding, Sigstore, in-toto, adapters, and flaky handling. Waivers are now implemented and no longer deferred. See [`roadmap-audit.md`](roadmap-audit.md).
 
 ## v0.3 — claim graph P0 (shipped) and maintenance (deferred)
 
@@ -67,7 +68,6 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 These are the only items that currently block a claim of “done” for the shipped line. Details and triggers: [`roadmap-audit.md`](roadmap-audit.md).
 
 - **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.6 unless v0.4 is explicitly re-approved.
-- **Waivers:** policy schema and bundle field exist, but approval, reason, expiry, audit, and review enforcement do not. Do not advertise waiver support until they do.
 - **Flaky-check limitation:** calibration detects nondeterminism; the gate has no retries/quarantine/N-of-M. Document the limitation; implement after the first real external flaky check.
 - **Independent adoption evidence:** owner/developer runs are not independent adoption. Only an `external_user` can produce an independent verdict.
 

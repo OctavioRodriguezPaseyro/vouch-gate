@@ -5,6 +5,7 @@ import {
   type BudgetResult,
   type EvidenceBundle,
   type EvidenceClaim,
+  type EvidenceWaiver,
   type ScopeResult,
 } from "../schema/index.js";
 import { VouchError } from "./errors.js";
@@ -26,6 +27,8 @@ export interface BuildBundleInput {
   assumptions: string[];
   notCovered: string[];
   rollback?: string;
+  waivers?: EvidenceWaiver[];
+  waiversHash?: string;
   worktreeDirty: boolean;
   startedAt: string;
   finishedAt: string;
@@ -58,7 +61,8 @@ export function buildBundle(input: BuildBundleInput): EvidenceBundle {
     assumptions: input.assumptions,
     not_covered: input.notCovered,
     ...(input.rollback ? { rollback: input.rollback } : {}),
-    waivers: [],
+    waivers: input.waivers ?? [],
+    waivers_hash: input.waiversHash ?? hashObject({ version: 1, waivers: [] }),
     worktree_dirty: input.worktreeDirty,
     verdict: failed || scopeFailed || budgetFailed ? "fail" : "pass",
     started_at: input.startedAt,

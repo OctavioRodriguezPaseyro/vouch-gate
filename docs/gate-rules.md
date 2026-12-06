@@ -126,7 +126,31 @@ Exit codes: `0` pass, `1` fail, `5` tampered or unverifiable bundle.
 
 ## Waivers
 
-Waivers are planned for v0.2. A waiver must name the claim, give a reason, name an approver, and expire. It is recorded in the bundle and shown in the review. There are no silent skips.
+A waiver is a human-owned, claim-specific, time-limited exception declared in `.vouch/waivers.yaml`:
+
+```yaml
+version: 1
+waivers:
+  - id: W-2026-12-06-1
+    claim_id: CHECK-ERRORS
+    reason: "Known provider outage; fix tracked in issue #123."
+    approver: "owner"
+    created_at: "2026-12-06T00:00:00.000Z"
+    expires_at: "2026-12-13T00:00:00.000Z"
+```
+
+Rules:
+
+- `policy.waivers.enabled` must be `true`.
+- A waiver names one claim and gives a reason and an approver. `policy.waivers.require_approver` enforces a non-empty approver.
+- `created_at` and `expires_at` are required. `expires_at` must be after `created_at`, and the lifetime must not exceed `policy.waivers.max_days`.
+- A waiver only applies to a claim with status `fail`. It does **not** waive an `error`, a missing artifact, a scope or budget violation, stale evidence, a dirty worktree, a trust-base change, or an uncalibrated/human-owned blocker.
+- The gate revalidates the current waiver file against the bundle hash. If the file changed after `vouch run`, the gate fails with `STALE_WAIVERS`.
+- An applied waiver is recorded in the bundle and review and produces a `CLAIM_WAIVED` warning. It does not turn the claim into a pass.
+- An expired, too-long, missing-approver, unknown-claim, duplicate, or disabled waiver is a blocker. An unused waiver produces a `WAIVER_UNUSED` warning.
+- `.vouch/waivers.yaml` is protected trust base: `scope.allow` must not include it.
+
+There are no silent skips.
 
 ## Policy changes are claim changes
 

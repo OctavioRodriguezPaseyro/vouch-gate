@@ -5,16 +5,19 @@ import {
   ClaimsFileSchema,
   ChangeFileSchema,
   PolicySchema,
+  WaiversFileSchema,
   type Claim,
   type ClaimsFile,
   type ChangeFile,
   type Policy,
+  type WaiversFile,
 } from "../schema/index.js";
 import { VouchError } from "./errors.js";
 import { displayPath, resolveVouchDir } from "./paths.js";
 import { readYamlFile } from "./yaml.js";
 import { checkClaimSources } from "./sources.js";
 import { calibrationCases } from "./calibration.js";
+import { activeWaiversAt, waiverStructureIssues } from "./waivers.js";
 
 export interface LoadedConfig {
   vouchDir: string;
@@ -22,12 +25,14 @@ export interface LoadedConfig {
   claimsPath: string;
   changePath: string;
   policyPath: string;
+  waiversPath: string;
   artifactsDir: string;
   bundlePath: string;
   gatePath: string;
   claimsFile: ClaimsFile;
   changeFile: ChangeFile;
   policy: Policy;
+  waiversFile: WaiversFile;
   claimsById: Map<string, Claim>;
 }
 
@@ -41,6 +46,7 @@ export function configPaths(repoRoot: string, vouchDir: string) {
     claimsPath: join(vouchDir, "claims.yaml"),
     changePath: join(vouchDir, "change.yaml"),
     policyPath: join(vouchDir, "policy.yaml"),
+    waiversPath: join(vouchDir, "waivers.yaml"),
     artifactsDir: join(vouchDir, "artifacts"),
     bundlePath: join(vouchDir, "evidence.json"),
     gatePath: join(vouchDir, "gate.json"),
@@ -65,10 +71,25 @@ export function loadConfig(options: ConfigOptions = {}): LoadedConfig {
   const claimsFile = readYamlFile(paths.claimsPath, ClaimsFileSchema, repoRoot);
   const changeFile = readYamlFile(paths.changePath, ChangeFileSchema, repoRoot);
   const policy = readYamlFile(paths.policyPath, PolicySchema, repoRoot);
+  const waiversFile = existsSync(paths.waiversPath)
+    ? readYamlFile(paths.waiversPath, WaiversFileSchema, repoRoot)
+    : { version: 1 as const, waivers: [] };
 
   const claimsById = new Map(
     claimsFile.claims.map((claim) => [claim.id, claim]),
   );
+  const waiverIssues = waiverStructureIssues(
+    waiversFile.waivers,
+    claimsFile.claims,
+    policy,
+  );
+  if (waiverIssues.length > 0) {
+    throw new VouchError(
+      "Invalid waiver configuration.",
+      2,
+      waiverIssues.map((issue) => issue.message),
+    );
+  }
   const unknownClaims = changeFile.claims.filter((id) => !claimsById.has(id));
   if (unknownClaims.length > 0) {
     throw new VouchError(
@@ -85,6 +106,7 @@ export function loadConfig(options: ConfigOptions = {}): LoadedConfig {
     claimsFile,
     changeFile,
     policy,
+    waiversFile,
     claimsById,
   };
 }
@@ -113,6 +135,14 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     issues.push(
       "policy.claim_changes.require_label is declared but not enforced by Vouch; the CLI does not read GitHub labels. Remove it and enforce approval outside the gate, or implement approver metadata before enabling it.",
     );
+  }
+
+  for (const issue of activeWaiversAt(
+    config.waiversFile.waivers,
+    config.claimsFile.claims,
+    config.policy,
+  ).issues) {
+    issues.push(issue.message);
   }
 
   for (const issue of checkClaimSources(
@@ -170,6 +200,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     displayPath(config.repoRoot, config.claimsPath),
     displayPath(config.repoRoot, config.changePath),
     displayPath(config.repoRoot, config.policyPath),
+    displayPath(config.repoRoot, config.waiversPath),
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
   ];
