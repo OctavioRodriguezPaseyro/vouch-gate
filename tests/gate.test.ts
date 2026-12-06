@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { gateExitCode } from "../src/commands/gate.js";
 import { evaluateGate, type GateInput } from "../src/core/gate.js";
 import { sha256File } from "../src/core/hash.js";
+import { renderReview } from "../src/core/review.js";
 import type { Claim, EvidenceBundle, Policy } from "../src/schema/index.js";
 
 const policy: Policy = {
@@ -235,6 +236,32 @@ describe("evaluateGate", () => {
     const b = bundle();
     b.claims = [];
     expect(gate({ bundle: b }).verdict).toBe("fail");
+  });
+
+  it("reports a test budget separately from the code budget", () => {
+    const b = bundle();
+    b.budget.tests = {
+      max_files: 1,
+      files: 1,
+      max_changed_lines: 2,
+      changed_lines: 5,
+      ok: false,
+    };
+    b.budget.ok = false;
+
+    const result = gate({ bundle: b });
+    expect(result.verdict).toBe("fail");
+    expect(
+      result.reasons.some((reason) => reason.code === "TEST_BUDGET_EXCEEDED"),
+    ).toBe(true);
+    expect(
+      result.reasons.some((reason) => reason.code === "BUDGET_EXCEEDED"),
+    ).toBe(false);
+
+    const review = renderReview(b, result);
+    expect(review).toContain("within code budget");
+    expect(review).toContain("**Tests:**");
+    expect(review).toContain("over test budget");
   });
 
   it("fails when the human-owned change file changes", () => {

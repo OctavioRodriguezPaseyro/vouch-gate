@@ -22,15 +22,35 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   lines.push(
     `**Bundle:** \`${bundle.bundle_id}\` (schema v${bundle.schema_version})`,
   );
+  const codeBudgetOk =
+    bundle.budget.files <= bundle.budget.max_files &&
+    bundle.budget.changed_lines <= bundle.budget.max_changed_lines;
+  const testBudgetOk =
+    !bundle.budget.tests ||
+    (bundle.budget.tests.files <= bundle.budget.tests.max_files &&
+      bundle.budget.tests.changed_lines <=
+        bundle.budget.tests.max_changed_lines);
   const excludedFromBudget =
     (bundle.budget.excluded_files ?? 0) > 0
       ? `; ${bundle.budget.excluded_files} files and ${bundle.budget.excluded_lines ?? 0} lines excluded from budget`
       : "";
+  const scopeLabel = bundle.budget.tests
+    ? codeBudgetOk
+      ? "within code budget"
+      : "over code budget"
+    : codeBudgetOk
+      ? "within budget"
+      : "over budget";
   lines.push(
-    `**Scope:** ${bundle.budget.files} files, ${bundle.budget.changed_lines} changed lines` +
-      (bundle.budget.ok ? " (within budget)" : " (over budget)") +
+    `**Scope:** ${bundle.budget.files} files, ${bundle.budget.changed_lines} changed lines (${scopeLabel})` +
       excludedFromBudget,
   );
+  if (bundle.budget.tests) {
+    lines.push(
+      `**Tests:** ${bundle.budget.tests.files} files, ${bundle.budget.tests.changed_lines} changed lines ` +
+        `(${testBudgetOk ? "within test budget" : "over test budget"})`,
+    );
+  }
   lines.push(
     `**Claims:** ${bundle.claims.filter((claim) => claim.status === "pass").length}/${bundle.claims.length} pass, ` +
       `${bundle.claims.filter((claim) => claim.calibration?.status === "calibrated").length} calibrated, ` +

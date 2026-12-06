@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added `limits.tests` for a separate test budget: files matching `tests.include` count toward their own `max_files`/`max_changed_lines` instead of being excluded. Test files stay in scope and visible in the review; `budget.tests` and `TEST_BUDGET_EXCEEDED` keep the distinction explicit.
+
 ## [0.6.0] - 2026-12-06
 
 ### Added

@@ -169,6 +169,13 @@ If a bad case passes, calibration is `uncalibrated`. If all fail but a code does
     "files": 1,
     "max_changed_lines": 600,
     "changed_lines": 10,
+    "tests": {
+      "max_files": 20,
+      "files": 3,
+      "max_changed_lines": 2000,
+      "changed_lines": 800,
+      "ok": true
+    },
     "excluded_files": 2,
     "excluded_lines": 2400,
     "ok": true
@@ -213,7 +220,8 @@ If a bad case passes, calibration is `uncalibrated`. If all fail but a code does
 | `always_run` claims present and pass          | on      | `REGRESSION_FAILED`, `MISSING_REQUIRED_CLAIM`                                                                                  |
 | Changed files within scope                    | on      | `SCOPE_VIOLATION`                                                                                                              |
 | Scope never covers the trust base             | on      | `PROTECTED_SCOPE`                                                                                                              |
-| Diff within budget                            | on      | `BUDGET_EXCEEDED`                                                                                                              |
+| Code diff within budget                       | on      | `BUDGET_EXCEEDED`                                                                                                              |
+| Test diff within its own budget               | on      | `TEST_BUDGET_EXCEEDED`                                                                                                         |
 | Bundle bound to HEAD                          | on      | `STALE_EVIDENCE`                                                                                                               |
 | Base is an ancestor of HEAD                   | on      | `STALE_BASE`                                                                                                                   |
 | Catalog and task declaration match the bundle | on      | `STALE_CATALOG`, `STALE_CHANGE_FILE`                                                                                           |

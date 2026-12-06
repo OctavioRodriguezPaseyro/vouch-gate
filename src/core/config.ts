@@ -203,6 +203,17 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
       `limits.exclude: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
+  if (config.policy.limits.tests) {
+    try {
+      for (const pattern of config.policy.limits.tests.include) {
+        validatePattern(pattern);
+      }
+    } catch (error) {
+      issues.push(
+        `limits.tests.include: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
 
   const vouchDir = displayPath(config.repoRoot, config.vouchDir);
   const protectedPaths = [

@@ -17,6 +17,12 @@ limits:
   exclude:
     - "pnpm-lock.yaml"
     - "data/**"
+  tests:
+    include:
+      - "tests/**"
+      - "**/*.test.ts"
+    max_files: 20
+    max_changed_lines: 2000
 claim_changes:
   allow_remove: false
   allow_downgrade: false
@@ -53,7 +59,11 @@ The gate also fails with `PROTECTED_SCOPE` if a scope pattern would match any tr
 
 The change must stay within `max_files` and `max_changed_lines`. Small changes are easier to review and less likely to hide a regression.
 
-`limits.exclude` is a list of glob patterns for files that do not count toward the budget, such as lockfiles, generated data batches, or fixtures. Excluded files still count for scope: they must be inside `scope.allow` and cannot hide a trust-base or denied-path violation. The bundle records `excluded_files` and `excluded_lines`, and the review shows them.
+`limits.exclude` is a list of glob patterns for files that do not count toward the budget, such as lockfiles or generated data batches. Excluded files still count for scope: they must be inside `scope.allow` and cannot hide a trust-base or denied-path violation. The bundle records `excluded_files` and `excluded_lines`, and the review shows them.
+
+`limits.tests` gives test files their own budget instead of hiding them in `exclude`. Files that match `tests.include` count only toward the test budget; every other non-excluded file counts toward the code budget. Test files remain in scope and remain visible in the review. If any test file does not match `include`, it counts against the code budget, which fails closed toward more review rather than less.
+
+The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. Without `limits.tests`, all non-excluded files count toward the single budget, as before.
 
 ### Freshness
 

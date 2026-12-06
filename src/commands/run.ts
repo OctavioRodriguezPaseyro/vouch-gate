@@ -12,7 +12,7 @@ import {
   getHead,
   isDirty,
 } from "../core/git.js";
-import { isMatch } from "../core/glob.js";
+import { isMatch, matchesAny } from "../core/glob.js";
 import { hashObject } from "../core/hash.js";
 import { evaluateScope } from "../core/scope.js";
 import { runCheck, type RunContext } from "../core/runner.js";
@@ -47,22 +47,55 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     (file) =>
       !config.policy.limits.exclude.some((pattern) => isMatch(file, pattern)),
   );
-  const stats = await getDiffStats(config.repoRoot, base, budgetFiles);
+  const testConfig = config.policy.limits.tests;
+  const testFiles = testConfig
+    ? budgetFiles.filter((file) => matchesAny(file, testConfig.include))
+    : [];
+  const codeFiles = testConfig
+    ? budgetFiles.filter((file) => !matchesAny(file, testConfig.include))
+    : budgetFiles;
+  const stats = await getDiffStats(config.repoRoot, base, codeFiles);
+  const testStats = testConfig
+    ? await getDiffStats(config.repoRoot, base, testFiles)
+    : null;
   const allStats =
     config.policy.limits.exclude.length > 0
       ? await getDiffStats(config.repoRoot, base, files)
-      : stats;
+      : null;
+  const countedFiles = stats.files + (testStats?.files ?? 0);
+  const countedLines = stats.changed_lines + (testStats?.changed_lines ?? 0);
+  const codeOk =
+    stats.files <= config.policy.limits.max_files &&
+    stats.changed_lines <= config.policy.limits.max_changed_lines;
+  const testsOk =
+    !testConfig ||
+    (testStats !== null &&
+      testStats.files <= testConfig.max_files &&
+      testStats.changed_lines <= testConfig.max_changed_lines);
   const scope = evaluateScope(files, config.changeFile.scope);
   const budget = {
     max_files: config.policy.limits.max_files,
     files: stats.files,
     max_changed_lines: config.policy.limits.max_changed_lines,
     changed_lines: stats.changed_lines,
-    excluded_files: allStats.files - stats.files,
-    excluded_lines: allStats.changed_lines - stats.changed_lines,
-    ok:
-      stats.files <= config.policy.limits.max_files &&
-      stats.changed_lines <= config.policy.limits.max_changed_lines,
+    ...(testConfig && testStats
+      ? {
+          tests: {
+            max_files: testConfig.max_files,
+            files: testStats.files,
+            max_changed_lines: testConfig.max_changed_lines,
+            changed_lines: testStats.changed_lines,
+            ok:
+              testStats.files <= testConfig.max_files &&
+              testStats.changed_lines <= testConfig.max_changed_lines,
+          },
+        }
+      : {}),
+    excluded_files: allStats
+      ? allStats.files - countedFiles
+      : files.length - countedFiles,
+    excluded_lines: allStats ? allStats.changed_lines - countedLines : 0,
+    ok: codeOk && testsOk,
   };
 
   const selected = selectClaims(
@@ -166,13 +199,18 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   }
 
   logger(
-    `  budget: ${budget.files}/${budget.max_files} files, ${budget.changed_lines}/${budget.max_changed_lines} lines ${budget.ok ? pc.green("ok") : pc.red("exceeded")}` +
-      (budget.excluded_files > 0
+    `  ${budget.tests ? "budget (code)" : "budget"}: ${budget.files}/${budget.max_files} files, ${budget.changed_lines}/${budget.max_changed_lines} lines ${codeOk ? pc.green("ok") : pc.red("exceeded")}` +
+      (budget.excluded_files
         ? pc.dim(
             ` (excluded ${budget.excluded_files} files, ${budget.excluded_lines} lines)`,
           )
         : ""),
   );
+  if (budget.tests) {
+    logger(
+      `  budget (tests): ${budget.tests.files}/${budget.tests.max_files} files, ${budget.tests.changed_lines}/${budget.tests.max_changed_lines} lines ${budget.tests.ok ? pc.green("ok") : pc.red("exceeded")}`,
+    );
+  }
   logger("");
   logger(`Bundle written to ${config.bundlePath}`);
   logger(pc.dim("Run `vouch gate` to evaluate the policy."));

@@ -9,9 +9,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { gateCommand } from "../src/commands/gate.js";
 import { initCommand } from "../src/commands/init.js";
 import { runCommand } from "../src/commands/run.js";
-import type { EvidenceBundle } from "../src/schema/index.js";
+import type { EvidenceBundle, GateResult } from "../src/schema/index.js";
 
 const dirs: string[] = [];
 
@@ -96,6 +97,7 @@ waivers:
 
     const bundle = evidence(dir);
     expect(bundle.budget.files).toBe(1);
+    expect(bundle.budget.tests).toBeUndefined();
     expect(bundle.budget.excluded_files).toBe(1);
     expect(bundle.budget.excluded_lines).toBeGreaterThan(0);
     expect(bundle.budget.ok).toBe(true);
@@ -149,5 +151,99 @@ waivers:
         (violation) => violation.path === "data/big.json",
       ),
     ).toBe(true);
+  });
+});
+
+describe("run test budget", () => {
+  function configure(dir: string, testLines: number): void {
+    writeFileSync(
+      join(dir, ".vouch", "change.yaml"),
+      `version: 1
+task: TEST-BUDGET
+scope:
+  allow: ["src/**", "tests/**"]
+  deny: []
+claims: [EXAMPLE-001]
+`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "policy.yaml"),
+      `version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: true
+limits:
+  max_files: 1
+  max_changed_lines: 10
+  tests:
+    include: ["tests/**"]
+    max_files: 1
+    max_changed_lines: ${testLines}
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`,
+    );
+    commitAll(dir, "configure test budget");
+  }
+
+  it("counts tests separately from the code budget", async () => {
+    const dir = tempRepo();
+    configure(dir, 100);
+    mkdirSync(join(dir, "src"), { recursive: true });
+    mkdirSync(join(dir, "tests"), { recursive: true });
+    writeFileSync(join(dir, "src", "a.ts"), "export const a = 1;\n");
+    writeFileSync(
+      join(dir, "tests", "a.test.ts"),
+      "test('a', () => {\n  expect(1).toBe(1);\n  expect(2).toBe(2);\n});\n",
+    );
+    commitAll(dir, "code and tests");
+
+    await runCommand({ cwd: dir, base: "HEAD~1" });
+
+    const bundle = evidence(dir);
+    expect(bundle.budget.files).toBe(1);
+    expect(bundle.budget.changed_lines).toBe(1);
+    expect(bundle.budget.tests).toEqual({
+      max_files: 1,
+      files: 1,
+      max_changed_lines: 100,
+      changed_lines: 4,
+      ok: true,
+    });
+    expect(bundle.budget.ok).toBe(true);
+  });
+
+  it("fails the gate when the test budget is exceeded", async () => {
+    const dir = tempRepo();
+    configure(dir, 2);
+    mkdirSync(join(dir, "tests"), { recursive: true });
+    writeFileSync(
+      join(dir, "tests", "a.test.ts"),
+      "test('a', () => {\n  expect(1).toBe(1);\n  expect(2).toBe(2);\n});\n",
+    );
+    commitAll(dir, "large test");
+
+    await runCommand({ cwd: dir, base: "HEAD~1" });
+    const bundle = evidence(dir);
+    expect(bundle.budget.tests?.ok).toBe(false);
+    expect(bundle.budget.ok).toBe(false);
+
+    expect(await gateCommand({ cwd: dir })).toBe(1);
+    const gate = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    ) as GateResult;
+    expect(
+      gate.reasons.some((reason) => reason.code === "TEST_BUDGET_EXCEEDED"),
+    ).toBe(true);
+    expect(
+      gate.reasons.some((reason) => reason.code === "BUDGET_EXCEEDED"),
+    ).toBe(false);
   });
 });

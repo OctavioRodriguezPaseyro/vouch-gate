@@ -459,11 +459,20 @@ export const ScopeResultSchema = defineSchema<ScopeResult>(
   },
 );
 
+export interface TestBudgetResult {
+  max_files: number;
+  files: number;
+  max_changed_lines: number;
+  changed_lines: number;
+  ok: boolean;
+}
+
 export interface BudgetResult {
   max_files: number;
   files: number;
   max_changed_lines: number;
   changed_lines: number;
+  tests?: TestBudgetResult;
   excluded_files?: number;
   excluded_lines?: number;
   ok: boolean;
@@ -474,6 +483,52 @@ const parsePositiveInteger: Parser<number> = (value, path, context) =>
 
 const parseNonNegativeInteger: Parser<number> = (value, path, context) =>
   expectNumber(value, path, context, { integer: true, min: 0 });
+
+const TestBudgetResultSchema = defineSchema<TestBudgetResult>(
+  (value, path, context) => {
+    const record = expectRecord(value, path, context);
+    if (record === INVALID) return INVALID;
+
+    const maxFiles = parsePositiveInteger(
+      record.max_files,
+      [...path, "max_files"],
+      context,
+    );
+    const files = parseNonNegativeInteger(
+      record.files,
+      [...path, "files"],
+      context,
+    );
+    const maxChangedLines = parsePositiveInteger(
+      record.max_changed_lines,
+      [...path, "max_changed_lines"],
+      context,
+    );
+    const changedLines = parseNonNegativeInteger(
+      record.changed_lines,
+      [...path, "changed_lines"],
+      context,
+    );
+    const ok = expectBoolean(record.ok, [...path, "ok"], context);
+
+    if (
+      maxFiles === INVALID ||
+      files === INVALID ||
+      maxChangedLines === INVALID ||
+      changedLines === INVALID ||
+      ok === INVALID
+    ) {
+      return INVALID;
+    }
+    return {
+      max_files: maxFiles,
+      files,
+      max_changed_lines: maxChangedLines,
+      changed_lines: changedLines,
+      ok,
+    };
+  },
+);
 
 export const BudgetResultSchema = defineSchema<BudgetResult>(
   (value, path, context) => {
@@ -512,6 +567,12 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       context,
       parseNonNegativeInteger,
     );
+    const tests = optionalValue(
+      record.tests,
+      [...path, "tests"],
+      context,
+      parserFor(TestBudgetResultSchema),
+    );
     const ok = expectBoolean(record.ok, [...path, "ok"], context);
 
     if (
@@ -521,6 +582,7 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       changedLines === INVALID ||
       excludedFiles === INVALID ||
       excludedLines === INVALID ||
+      tests === INVALID ||
       ok === INVALID
     ) {
       return INVALID;
@@ -530,6 +592,7 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       files,
       max_changed_lines: maxChangedLines,
       changed_lines: changedLines,
+      ...optionalField("tests", tests),
       ...optionalField("excluded_files", excludedFiles),
       ...optionalField("excluded_lines", excludedLines),
       ok,

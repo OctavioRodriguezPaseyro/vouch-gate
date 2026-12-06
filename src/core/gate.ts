@@ -218,11 +218,34 @@ export function evaluateGate(input: GateInput): GateResult {
     }
   }
 
-  if (!input.bundle.budget.ok) {
+  const budget = input.bundle.budget;
+  const codeBudgetOk =
+    budget.files <= budget.max_files &&
+    budget.changed_lines <= budget.max_changed_lines;
+  if (!codeBudgetOk) {
     reasons.push({
       code: "BUDGET_EXCEEDED",
       severity: "blocker",
-      message: `change has ${input.bundle.budget.files} files and ${input.bundle.budget.changed_lines} changed lines; limits are ${input.bundle.budget.max_files} files and ${input.bundle.budget.max_changed_lines} lines`,
+      message: `code change has ${budget.files} files and ${budget.changed_lines} changed lines; limits are ${budget.max_files} files and ${budget.max_changed_lines} lines`,
+    });
+  }
+  const testBudgetOk =
+    !budget.tests ||
+    (budget.tests.files <= budget.tests.max_files &&
+      budget.tests.changed_lines <= budget.tests.max_changed_lines);
+  if (budget.tests && !testBudgetOk) {
+    reasons.push({
+      code: "TEST_BUDGET_EXCEEDED",
+      severity: "blocker",
+      message: `test change has ${budget.tests.files} files and ${budget.tests.changed_lines} changed lines; limits are ${budget.tests.max_files} files and ${budget.tests.max_changed_lines} lines`,
+    });
+  }
+  if (!budget.ok && codeBudgetOk && testBudgetOk) {
+    reasons.push({
+      code: "BUDGET_EXCEEDED",
+      severity: "blocker",
+      message:
+        "budget is marked exceeded but the recorded counts are within limits; rerun vouch run",
     });
   }
 

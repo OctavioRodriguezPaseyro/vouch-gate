@@ -23,10 +23,56 @@ const parseSeverity: Parser<Severity> = (value, path, context) =>
 const parseSeverityArray: Parser<Severity[]> = (value, path, context) =>
   expectArray(value, path, context, parseSeverity);
 
+const parseNonEmptyString: Parser<string> = (value, path, context) =>
+  expectString(value, path, context, { min: 1 });
+
 const parseStringArray: Parser<string[]> = (value, path, context) =>
-  expectArray(value, path, context, (entry, entryPath, entryContext) =>
-    expectString(entry, entryPath, entryContext, { min: 1 }),
+  expectArray(value, path, context, parseNonEmptyString);
+
+export interface PolicyTestLimits {
+  include: string[];
+  max_files: number;
+  max_changed_lines: number;
+}
+
+const parseTestLimits: Parser<PolicyTestLimits> = (value, path, context) => {
+  const record = expectRecord(value, path, context);
+  if (record === INVALID) return INVALID;
+
+  const include = expectArray(
+    record.include,
+    [...path, "include"],
+    context,
+    parseNonEmptyString,
+    {
+      min: 1,
+      minMessage: "tests.include must contain at least one glob",
+    },
   );
+  const maxFiles = parsePositiveInteger(
+    record.max_files,
+    [...path, "max_files"],
+    context,
+  );
+  const maxChangedLines = parsePositiveInteger(
+    record.max_changed_lines,
+    [...path, "max_changed_lines"],
+    context,
+  );
+
+  if (
+    include === INVALID ||
+    maxFiles === INVALID ||
+    maxChangedLines === INVALID
+  ) {
+    return INVALID;
+  }
+  return {
+    include,
+    max_files: maxFiles,
+    max_changed_lines: maxChangedLines,
+  };
+};
 
 export interface PolicyRequire {
   severities: Severity[];
@@ -39,6 +85,7 @@ export interface PolicyLimits {
   max_changed_lines: number;
   max_bundle_age_hours: number;
   exclude: string[];
+  tests?: PolicyTestLimits;
 }
 
 export interface PolicyClaimChanges {
@@ -153,17 +200,25 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
       parseStringArray,
       () => [],
     );
+    const tests = optionalValue(
+      limitsRecord.tests,
+      [...path, "limits", "tests"],
+      context,
+      parseTestLimits,
+    );
     if (
       maxFiles !== INVALID &&
       maxChangedLines !== INVALID &&
       maxBundleAge !== INVALID &&
-      exclude !== INVALID
+      exclude !== INVALID &&
+      tests !== INVALID
     ) {
       limitsSection = {
         max_files: maxFiles,
         max_changed_lines: maxChangedLines,
         max_bundle_age_hours: maxBundleAge,
         exclude,
+        ...optionalField("tests", tests),
       };
     }
   }

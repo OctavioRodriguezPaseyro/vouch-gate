@@ -97,7 +97,64 @@ describe("schema validators", () => {
       expect(policy.data.require.severities).toEqual(["blocker"]);
       expect(policy.data.limits.max_files).toBe(20);
       expect(policy.data.limits.exclude).toEqual([]);
+      expect(policy.data.limits.tests).toBeUndefined();
       expect(policy.data.waivers.max_days).toBe(7);
+    }
+
+    const withTests = PolicySchema.safeParse({
+      version: 1,
+      limits: {
+        tests: {
+          include: ["tests/**"],
+          max_files: 2,
+          max_changed_lines: 20,
+        },
+      },
+    });
+    expect(withTests.success).toBe(true);
+    if (withTests.success) {
+      expect(withTests.data.limits.tests).toEqual({
+        include: ["tests/**"],
+        max_files: 2,
+        max_changed_lines: 20,
+      });
+    }
+  });
+
+  it("parses a separate test budget in evidence", () => {
+    const result = EvidenceBundleSchema.safeParse({
+      schema_version: "1",
+      bundle_id: "sha256:demo",
+      commit: "abc",
+      base: "abc",
+      branch: "main",
+      task: "demo",
+      catalog_hash: "sha256:demo",
+      change_hash: "sha256:demo",
+      claims: [],
+      scope: { allowed: [], actual: [], violations: [] },
+      budget: {
+        max_files: 20,
+        files: 1,
+        max_changed_lines: 600,
+        changed_lines: 1,
+        tests: {
+          max_files: 2,
+          files: 1,
+          max_changed_lines: 20,
+          changed_lines: 4,
+          ok: true,
+        },
+        ok: true,
+      },
+      verdict: "pass",
+      started_at: "2026-12-05T00:00:00.000Z",
+      finished_at: "2026-12-05T00:00:01.000Z",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.budget.tests?.changed_lines).toBe(4);
     }
   });
 
