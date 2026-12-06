@@ -2,7 +2,7 @@
 
 ## Current status — 2026-12-06
 
-- **v0.5.0 is published** on npm and GitHub with provenance.
+- **v0.6.0 is published** on npm and GitHub with provenance.
 - **Roadmap audit:** [`roadmap-audit.md`](roadmap-audit.md) separates shipped work, open debt, and deferred scope. Unchecked boxes are not automatically release blockers.
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
@@ -24,7 +24,7 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [x] Published npm package with provenance (`vouch-gate@0.5.0`).
+- [x] Published npm package with provenance (`vouch-gate@0.6.0`).
 
 ## v0.2 — compiled claims and CI (shipped)
 
@@ -63,11 +63,22 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 - [x] Clean install contains only `vouch-gate`.
 - [x] npm and GitHub release with provenance.
 
+## v0.6 — adoption and maintenance (done)
+
+- [x] Fail-closed waivers with approver, reason, expiry, bundle hash, and review display.
+- [x] Gate exit codes `3` (check error) and `4` (stale evidence).
+- [x] `vouch gate --allow-dirty` for local review only.
+- [x] `limits.exclude` for the diff budget without weakening scope.
+- [x] `VOUCH_CHANGED_FILES` for changed-file-scoped checks.
+- [x] `vouch claims rehash --claim <id>` with dry-run diff and explicit `--write`.
+- [x] Trust-base bootstrap documentation and gate messages.
+- [x] npm and GitHub release with provenance (`v0.6.0`).
+
 ## Open debt
 
 These are the only items that currently block a claim of “done” for the shipped line. Details and triggers: [`roadmap-audit.md`](roadmap-audit.md).
 
-- **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.6 unless v0.4 is explicitly re-approved.
+- **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.7 unless v0.4 is explicitly re-approved.
 - **Flaky-check limitation:** documented in [`reliability.md`](reliability.md); calibration detects nondeterminism, but the gate has no retries/quarantine/N-of-M. Implement after the first real external flaky check (issue #11).
 - **Independent adoption evidence:** owner/developer runs are not independent adoption. Only an `external_user` can produce an independent verdict.
 

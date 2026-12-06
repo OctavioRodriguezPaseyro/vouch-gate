@@ -6,16 +6,17 @@
 
 | Element                  | Current state              |
 | ------------------------ | -------------------------- |
-| `action.yml` default     | `0.5.0`                    |
-| Documentation references | `0.5.0` / tag `v0.5.0`     |
-| npm `latest`             | `0.5.0`                    |
+| `action.yml` default     | `0.6.0`                    |
+| Documentation references | `0.6.0` / tag `v0.6.0`     |
+| npm `latest`             | `0.6.0`                    |
 | Frozen pilot build       | `35c0d43`, CLI `ddc6a404…` |
-| Release base             | `c0898f0`, version `0.5.0` |
+| Release base             | `437c2c0`, version `0.6.0` |
 | Tag `v0.3.0`             | `7ace507`, CLI `f2551540…` |
 | Tag `v0.3.1`             | `23368e8`, CLI `8667691f…` |
 | Tag `v0.5.0`             | `cb24d24`, CLI `aaaff5e4…` |
+| Tag `v0.6.0`             | `e981348`, CLI `b79474bf…` |
 
-The `0.5.0` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.5.0.md`](self-hosting/RELEASE-0.5.0.md) for the manifest. Marketplace remains deferred.
+The `0.6.0` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.6.0.md`](self-hosting/RELEASE-0.6.0.md) for the manifest. The `0.5.0` identity remains in [`self-hosting/RELEASE-0.5.0.md`](self-hosting/RELEASE-0.5.0.md). Marketplace remains deferred.
 
 ## Required release identity
 
