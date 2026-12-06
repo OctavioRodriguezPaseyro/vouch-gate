@@ -60,7 +60,7 @@ Vouch also runs its own gate on pull requests. The self-check has three meta-cla
 Install the published package:
 
 ```bash
-npm install -g vouch-gate@0.6.0
+npm install -g vouch-gate@0.7.0
 vouch --version
 
 mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
@@ -238,7 +238,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.6.0` adds the adoption and maintenance layer on top of the zero-dependency core: fail-closed claim waivers, explicit gate exit codes (`3` check error, `4` stale evidence), `vouch gate --allow-dirty` for local review, `limits.exclude` for diff budgets, `VOUCH_CHANGED_FILES`, `vouch claims rehash`, and documented trust-base bootstrap. It still carries the 0.4.0 claim graph and maintenance commands (`sources[]`, `vouch claims doctor`, `vouch claims graph`). Signing and Marketplace remain deferred.
+`v0.7.0` adds a separate test budget: `limits.tests` keeps test changes visible and counted while the code budget stays tight. It builds on the v0.6.0 adoption layer: fail-closed claim waivers, explicit gate exit codes (`3` check error, `4` stale evidence), `vouch gate --allow-dirty` for local review, `limits.exclude` for generated data and lockfiles, `VOUCH_CHANGED_FILES`, `vouch claims rehash`, and documented trust-base bootstrap. It still carries the 0.4.0 claim graph and maintenance commands (`sources[]`, `vouch claims doctor`, `vouch claims graph`). Signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 
