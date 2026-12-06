@@ -2,6 +2,7 @@ import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { gateExitCode } from "../src/commands/gate.js";
 import { evaluateGate, type GateInput } from "../src/core/gate.js";
 import { sha256File } from "../src/core/hash.js";
 import type { Claim, EvidenceBundle, Policy } from "../src/schema/index.js";
@@ -304,5 +305,20 @@ describe("evaluateGate", () => {
       true,
     );
     rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("maps CLI exit codes for pass, fail, check error, and stale evidence", () => {
+    const passBundle = bundle();
+    expect(gateExitCode(passBundle, gate())).toBe(0);
+
+    const failBundle = bundle();
+    failBundle.claims[0]!.status = "fail";
+    expect(gateExitCode(failBundle, gate({ bundle: failBundle }))).toBe(1);
+
+    const errorBundle = bundle();
+    errorBundle.claims[0]!.status = "error";
+    expect(gateExitCode(errorBundle, gate({ bundle: errorBundle }))).toBe(3);
+
+    expect(gateExitCode(passBundle, gate({ head: "different" }))).toBe(4);
   });
 });

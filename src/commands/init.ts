@@ -139,7 +139,6 @@ const WORKFLOW_YAML = [
   "",
   "permissions:",
   "  contents: read",
-  "  pull-requests: write",
   "",
   "jobs:",
   "  gate:",

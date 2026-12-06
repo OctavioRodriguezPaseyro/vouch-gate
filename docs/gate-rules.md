@@ -122,7 +122,7 @@ A dirty worktree is a **blocker**. The evidence must describe the committed tree
 }
 ```
 
-Exit codes: `0` pass, `1` fail, `5` tampered or unverifiable bundle.
+Exit codes: `0` pass, `1` fail, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered or unverifiable bundle.
 
 ## Waivers
 

@@ -9,7 +9,7 @@ Vouch is a gate, not a monitor. When it cannot prove a claim, it should fail clo
 - `stdout`, `stderr`, and the check's JSON result are captured under `.vouch/artifacts/<run-id>/<claim>/`.
 - Declared artifacts are hashed into the evidence bundle. A missing or changed artifact fails the gate or bundle verification.
 - Evidence is bound to the commit and base. Stale evidence, a changed catalog, a changed task file, a dirty worktree, and a tampered bundle fail closed.
-- Gate failures exit `1`. Configuration and usage errors exit `2`. Bundle verification failures exit `5`.
+- `vouch gate` exits `0` pass, `1` gate failure, `2` invalid config, `3` check error, `4` stale evidence, and `5` bundle verification failure. `vouch run` exits `0` after writing a bundle even if a claim fails or errors; the policy result is `vouch gate`.
 - Vouch itself does not need network access. Checks may use the network; that is the check's responsibility.
 
 ## Failure behavior

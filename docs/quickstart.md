@@ -6,7 +6,7 @@ This walks through a complete local loop in about five minutes.
 
 ```bash
 git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git
-cd vouch
+cd vouch-gate
 npm install
 npm run build
 npm link
@@ -38,6 +38,7 @@ Vouch configuration is valid.
   claims:      1
   selected:    1
   calibration: 1 configured (run `vouch run` to execute)
+  waivers:     0
 ```
 
 ## 4. Commit and run
@@ -73,7 +74,7 @@ vouch gate
 vouch review --out .vouch/REVIEW.md
 ```
 
-`gate` exits `0` if the policy is satisfied and `1` otherwise. `review` writes a one-page human summary.
+`gate` exits `0` if the policy is satisfied, `1` on a failed gate, `2` on invalid config, `3` on a check error, `4` on stale evidence, and `5` on a tampered/invalid bundle. `run` exits `0` after writing a bundle even if a claim fails; use `gate` for the policy result. `review` writes a one-page human summary.
 
 ## 6. Replace the example claim
 

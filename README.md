@@ -61,7 +61,7 @@ Vouch is pre-release. Build it locally for now:
 
 ```bash
 git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git
-cd vouch
+cd vouch-gate
 npm install
 npm run build
 npm link          # makes the `vouch` command available
@@ -180,27 +180,27 @@ A check returns:
 }
 ```
 
-If no JSON is produced, Vouch falls back to the exit code: `0` pass, `1` fail, `2` error, `3` not applicable. If JSON and exit code disagree, the result is an error, never a pass.
+If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1` fail, `2` error, `3` not applicable. This is the check protocol, not the Vouch CLI. If JSON and exit code disagree, the result is an error, never a pass.
 
 ---
 
 ## Commands
 
-| Command               | Purpose                                                    |
-| --------------------- | ---------------------------------------------------------- |
-| `vouch init`          | Scaffold `.vouch/` and a GitHub Actions workflow           |
-| `vouch claims import` | Compile a claim lock from a catalog, ADRs, and tests       |
-| `vouch claims check`  | Verify the lock and its source hashes                      |
-| `vouch claims doctor` | Diagnose sources, calibration, lifecycle, and approval     |
-| `vouch claims graph`  | Inspect the derived claim graph                            |
-| `vouch validate`      | Validate claims, change selection, policy, and fixtures    |
-| `vouch run`           | Run selected claims and write `.vouch/evidence.json`       |
-| `vouch gate`          | Evaluate policy; exit 1 if the evidence is insufficient    |
-| `vouch review`        | Render `REVIEW.md` from the bundle and gate result         |
-| `vouch verify`        | Verify bundle hashes, artifacts, and commit binding        |
-| `vouch compare`       | Compare two bundles; classify new vs pre-existing failures |
+| Command               | Purpose                                                                |
+| --------------------- | ---------------------------------------------------------------------- |
+| `vouch init`          | Scaffold `.vouch/` and a GitHub Actions workflow                       |
+| `vouch claims import` | Compile a claim lock from a catalog, ADRs, and tests                   |
+| `vouch claims check`  | Verify the lock and its source hashes                                  |
+| `vouch claims doctor` | Diagnose sources, calibration, lifecycle, and approval                 |
+| `vouch claims graph`  | Inspect the derived claim graph                                        |
+| `vouch validate`      | Validate claims, change selection, policy, and fixtures                |
+| `vouch run`           | Run selected claims and write `.vouch/evidence.json`                   |
+| `vouch gate`          | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
+| `vouch review`        | Render `REVIEW.md` from the bundle and gate result                     |
+| `vouch verify`        | Verify bundle hashes, artifacts, and commit binding                    |
+| `vouch compare`       | Compare two bundles; classify new vs pre-existing failures             |
 
-Exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle.
+`vouch gate` exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle. `vouch run` exits `0` after writing a bundle even when a claim fails or errors; use `vouch gate` or inspect `evidence.json` for the claim outcome.
 
 See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
 

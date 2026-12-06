@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added a roadmap audit that separates shipped work, open debt, and deferred scope. Flaky gate handling is documented as partial and v0.4 as future/not scheduled; the next release after v0.5 is v0.6 unless v0.4 is explicitly re-approved.
 - Implemented waivers: protected `.vouch/waivers.yaml`, claim-specific reason/approver/expiry, `max_days` and approver policy, bundle hash, gate enforcement, `CLAIM_WAIVED`/`WAIVER_UNUSED` visibility, and review display. Waivers only apply to failed claims; errors, artifacts, scope, stale evidence, and trust-base changes remain blocking.
 - Documented the flaky-check limitation: calibration detects nondeterminism, but the gate has no retries/quarantine/N-of-M. Flaky results are check defects, never implicit passes; implementation is tracked in issue #11.
+- Fixed CLI adoption friction: `vouch gate` now returns 3 for check errors and 4 for stale evidence, the scaffold no longer requests unused `pull-requests: write`, and the quickstart/exit-code docs match actual behavior. `vouch run` remains exit 0 after writing a bundle; use `vouch gate` for the policy result.
 
 ## [0.5.0] - 2026-12-05
 

@@ -14,6 +14,8 @@ import {
   ClaimsFileSchema,
   type ChangeFile,
   type Claim,
+  type EvidenceBundle,
+  type GateResult,
 } from "../schema/index.js";
 
 export interface GateOptions extends ConfigOptions {
@@ -94,6 +96,27 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
   }
 
   console.log(pc.dim(`Gate result written to ${config.gatePath}`));
+  return gateExitCode(bundle, result);
+}
+
+const STALE_GATE_CODES = new Set([
+  "STALE_EVIDENCE",
+  "STALE_BASE",
+  "STALE_CATALOG",
+  "STALE_CHANGE_FILE",
+  "STALE_WAIVERS",
+]);
+
+export function gateExitCode(
+  bundle: EvidenceBundle,
+  result: GateResult,
+): number {
+  if (result.reasons.some((reason) => STALE_GATE_CODES.has(reason.code))) {
+    return 4;
+  }
+  if (bundle.claims.some((claim) => claim.status === "error")) {
+    return 3;
+  }
   return result.verdict === "pass" ? 0 : 1;
 }
 

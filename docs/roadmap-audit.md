@@ -61,6 +61,6 @@ Opened from the Presencia Soberana PR #216 feedback and this audit:
 - [#6](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/6) — bootstrap PR documentation/guidance
 - [#7](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/7) — `vouch claims rehash`
 - [#8](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/8) — `VOUCH_CHANGED_FILES`
-- [#9](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/9) — quickstart, workflow permissions, exit-code contract
+- [#9](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/9) — fixed: quickstart, workflow permissions, and gate exit-code contract
 - [#10](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/10) — waivers: implemented; close after release
 - [#11](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/11) — flaky-check documentation and handling
