@@ -1,0 +1,327 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-06T21:59:48.809Z",
+  "execution_id": "33b65737-c256-4508-9c6a-00ffe09d9b23",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "repository": "github.com/antfu/utils",
+  "commit": "6f682fa91782daa3be09c0f1243ffa72fbe4fd27",
+  "base": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2",
+  "source": "src/string.ts",
+  "source_sha256": "4d72a8011d88fe8bf4dcef853ffdf7845f040fce1146305d5ebee221dd10032e",
+  "tests": "auto",
+  "adapter_commit": "1631e30bf0daa0e1f9564a1e2f30adc74f387335",
+  "adapter_worktree_dirty": false,
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      70,
+      70
+    ]
+  ],
+  "diff_sha256": "9f0e78019f0d5a6d239eeefef94093753315e3a03ebc8ef56dd7ece60556b98f",
+  "config": {
+    "mutate": [
+      "src/string.ts:70-70"
+    ],
+    "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
+    "coverageAnalysis": "perTest",
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/pilot-antfu-utils/adapter-56/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 22779,
+  "verdict": "pass",
+  "selection": {
+    "mode": "auto",
+    "requested_test_files": null,
+    "executed_test_files": [
+      "src/string.test.ts",
+      "src/object.test.ts"
+    ],
+    "covered_test_files": [
+      "src/string.test.ts"
+    ],
+    "total_tests": 15,
+    "selected_tests": 1,
+    "unnecessary_tests": 14,
+    "mutants_with_coverage": 8,
+    "mutants_without_coverage": 0
+  },
+  "mutation_execution": {
+    "status": "complete",
+    "totals": {
+      "mutants": 8,
+      "killed": 8,
+      "survived": 0,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "2",
+        "fingerprint": "a37c791aa2ef26c9bd6d24d95f74821476a3c07bad6e54bc6d2e3445d62002c7",
+        "match_key": "18562b6dae57c4582132ea4f8cda5e8e2058dad417951cdfe6fdfba15b7e3927",
+        "line": 70,
+        "column": 38,
+        "end_line": 70,
+        "end_column": 144,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "1",
+        "fingerprint": "bf369661b29ddd865a333b93d5f7e3acabf615cd4bc56e026eee38a9b3d24d03",
+        "match_key": "05e0d43449919bf460663cdae41e0caafc6339095d7df21c93ce67cf54851864",
+        "line": 70,
+        "column": 24,
+        "end_line": 70,
+        "end_column": 36,
+        "mutator": "Regex",
+        "replacement": "/\\{(\\W+)\\}/g",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "0",
+        "fingerprint": "e40b6ef3f89de00cbf7bbabf76a9a47171fa52ad5d19d399073d7cbd7641f737",
+        "match_key": "d60f13da0ee4f179b04ad16fc75bb8bc5f2eee0b26120071dd5fab3deab75e07",
+        "line": 70,
+        "column": 24,
+        "end_line": 70,
+        "end_column": 36,
+        "mutator": "Regex",
+        "replacement": "/\\{(\\w)\\}/g",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
+        "fingerprint": "a2698bcff05c1b9c9ca83e32e113ab32b11d96460bd3570ef8978d32d1a82976",
+        "match_key": "4dd05e0fd4a1f4d0ef59fefc42591205a791b744ad5b14b507db0f1a23cd0e99",
+        "line": 70,
+        "column": 77,
+        "end_line": 70,
+        "end_column": 143,
+        "mutator": "LogicalOperator",
+        "replacement": "(typeof fallback === 'function' ? fallback(key) : fallback) && key",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "5",
+        "fingerprint": "2cf88faec49513831e256f2308d5d11fe7f95d476346356e54d11787212fab62",
+        "match_key": "d4617b26f714ec3b8c8f0e998da6ce32b1a30b3f24ace470a3e8de3658c32ff1",
+        "line": 70,
+        "column": 78,
+        "end_line": 70,
+        "end_column": 108,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "6",
+        "fingerprint": "44be6b7ef668c1434be0128a8cf40689ed3ab6781fd226d4ac47ad90086dfa50",
+        "match_key": "4e83d57c9b15abe895be31bd5c8761c6a2e8ecee533a73c1b7ff92fa86072b8f",
+        "line": 70,
+        "column": 78,
+        "end_line": 70,
+        "end_column": 108,
+        "mutator": "EqualityOperator",
+        "replacement": "typeof fallback !== 'function'",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "7",
+        "fingerprint": "90759a4b2293e13b2adfb95f88d9830b50c0c26b538fb07a9ec12bb2a00ec8fe",
+        "match_key": "e96689ce7445fc0c8989ec545d7829b1bac75c2a8731863e6bb038efd41d1612",
+        "line": 70,
+        "column": 98,
+        "end_line": 70,
+        "end_column": 108,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "4",
+        "fingerprint": "c46e6329afa26d3d24d895d47b7311f9c51bd9a9e738552f0a466d20de759740",
+        "match_key": "137c4c96304c5726ec9d250ca8e55d55b19eb2a2f7bd7b4d8cd7cb2e72d5e537",
+        "line": 70,
+        "column": 78,
+        "end_line": 70,
+        "end_column": 108,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "return str.replace(/\\{(\\w+)\\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))",
+        "source_span_sha256": "ebcade032aadf16bf3cdfb4da57438403043362068869e70ecb71cbea2321b75",
+        "covered_by_tests": [
+          {
+            "id": "1",
+            "file": "src/string.test.ts",
+            "name": "namedTemplate"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {},
+    "unresolved_survivors": [],
+    "unresolved_no_coverage": [],
+    "unresolved_timeouts": [],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "pass",
+    "code": "OK",
+    "summary": "8 mutants on changed lines: 8 killed, 0 survived, 0 no coverage, 0 timeout.",
+    "details": {
+      "source": "src/string.ts",
+      "base": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2",
+      "commit": "6f682fa91782daa3be09c0f1243ffa72fbe4fd27",
+      "changed_ranges": [
+        [
+          70,
+          70
+        ]
+      ],
+      "totals": {
+        "mutants": 8,
+        "killed": 8,
+        "survived": 0,
+        "no_coverage": 0,
+        "timeout": 0,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [],
+      "unresolved_no_coverage": [],
+      "timeouts": []
+    }
+  }
+}

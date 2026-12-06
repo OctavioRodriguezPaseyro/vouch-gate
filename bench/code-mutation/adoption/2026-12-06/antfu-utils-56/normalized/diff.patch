@@ -1,0 +1,7 @@
+diff --git a/src/string.ts b/src/string.ts
+index 1dc048c..cb0284a 100644
+--- a/src/string.ts
++++ b/src/string.ts
+@@ -70 +70 @@ export function template(str: string, ...args: any[]): string {
+-    return str.replace(/\{(\w+)\}/g, (_, key) => vars[key] || ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))
++    return str.replace(/\{(\w+)\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))

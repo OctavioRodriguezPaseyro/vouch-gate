@@ -1,0 +1,11 @@
+version: 1
+task: ADOPTION-ANTFU-UTILS-56
+title: "Recurrent adoption measurement: antfu/utils#56"
+scope:
+  allow: ["src/**", "mutation/**", "scripts/**", "package.json", "pnpm-lock.yaml", "tsconfig.json"]
+  deny: [".vouch/**", ".github/workflows/**"]
+claims: [MUTATION-EVIDENCE]
+assumptions: ["The normalized report was produced before Vouch runs; the check does not call Stryker or an AI.", "This is a developer-baseline adoption run, not independent human adoption."]
+not_covered: ["The check validates evidence, not source correctness.", "Owner review is retrospective and not independent."]
+trusted_base: ["Temporary adoption-measurement trust base."]
+rollback: "Discard the temporary repo."

@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "code": "MUTATION_ENVIRONMENT_MISMATCH",
+  "summary": "Environment file hash does not match the report: tsconfig.json.",
+  "details": {
+    "adjudication_source": "unknown"
+  }
+}

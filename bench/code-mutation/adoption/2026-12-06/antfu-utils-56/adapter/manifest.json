@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-06T21:59:48.809Z",
+  "execution_id": "33b65737-c256-4508-9c6a-00ffe09d9b23",
+  "node_version": "v24.22.1",
+  "stryker_version": "10.1.1",
+  "vitest_version": "^3.2.4",
+  "adapter_commit": "1631e30bf0daa0e1f9564a1e2f30adc74f387335",
+  "adapter_worktree_dirty": false,
+  "repository": "github.com/antfu/utils",
+  "commit": "6f682fa91782daa3be09c0f1243ffa72fbe4fd27",
+  "base": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2",
+  "source": "src/string.ts",
+  "source_sha256": "4d72a8011d88fe8bf4dcef853ffdf7845f040fce1146305d5ebee221dd10032e",
+  "tests": "auto",
+  "diff_sha256": "9f0e78019f0d5a6d239eeefef94093753315e3a03ebc8ef56dd7ece60556b98f",
+  "config_sha256": "9a6a976b0163d6a9fec26c7ec9b4d664bff8751225cb35bb19cfcc59c8f5d10f",
+  "stryker_report_sha256": "314af009dc7d7eaad7490375acebde5e7aa37c3b4350495d08002d09310ef138",
+  "evidence_sha256": "620f6c113ee2e64d93a42d8c176b84f9b3d3e38b8c5824bcfcd8a9c129c40103",
+  "adjudications_sha256": null
+}

@@ -1,0 +1,3 @@
+Vouch gate passed.
+  No findings.
+Gate result written to /tmp/opencode/pilot-antfu-utils/consume-56/.vouch/gate.json

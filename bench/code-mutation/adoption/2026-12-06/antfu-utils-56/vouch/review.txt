@@ -1,0 +1,54 @@
+# Evidence review — ADOPTION-ANTFU-UTILS-56
+
+**Verdict:** PASS
+**Task:** Recurrent adoption measurement: antfu/utils#56
+**Commit:** `be5f4cf0d18d`
+**Base:** `be5f4cf0d18d`
+**Bundle:** `sha256:181223efa86b006c7d1949e06921f0dade924bc976bb59afdc185eb28f4305cf` (schema v1)
+**Scope:** 0 files, 0 changed lines (within budget)
+**Claims:** 1/1 pass, 0 calibrated, 0 waivers
+
+## Claims
+
+| Claim | Severity | Owner | Status | Evidence |
+|---|---|---|---|---|
+| MUTATION-EVIDENCE | blocker | human | pass | provisional_ai policy met: execution complete; mutation policy pass: 0 non-equivalent in-scope, 0 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 8 mutants, 8 killed, 0 survived, 0 no-coverage, 0 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory. Human calibration pending. |
+
+## What this proves
+
+- Every non-equivalent in-scope survivor on the changed lines is adjudicated; no coverage and timeouts follow the declared policy.
+
+## What it assumes
+
+- The normalized report was produced before Vouch runs; the check does not call Stryker or an AI.
+- This is a developer-baseline adoption run, not independent human adoption.
+
+## Trusted base
+
+- Temporary adoption-measurement trust base.
+
+## What it does not cover
+
+- The check validates evidence, not source correctness.
+- Owner review is retrospective and not independent.
+
+## Gate findings
+
+No blocking issues or warnings.
+
+## Residual decisions for the reviewer
+
+1. Decide coverage: The check validates evidence, not source correctness.
+2. Decide coverage: Owner review is retrospective and not independent.
+
+## Rollback
+
+Discard the temporary repo.
+
+## Reproduce
+
+```bash
+vouch verify --bundle .vouch/evidence.json
+vouch gate
+```
+

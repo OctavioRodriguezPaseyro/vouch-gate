@@ -256,6 +256,23 @@ The packet is not a human review requirement for using Vouch. It is a sample to 
 
 The owner is the human authority. An external independent reviewer is not required and does not block adoption. The owner review is recorded as a retrospective, unblinded, non-independent calibration based on summaries, not direct inspection or reproduction of the five cases: **4/5 exact agreement**. The result is descriptive of this exercise, not an estimate of adjudicator reliability. The only disagreement is the already-disputed Consola `id 7`, which the owner kept unresolved rather than forcing consensus. The historical evidence keeps `human_calibration: pending`; the owner review is a separate calibration artifact, not a rewrite of the normalized reports. Independent human review was not performed; operational use of `provisional_ai` remains allowed experimentally. The sealed packet remains available if a genuinely independent reviewer appears later.
 
+## Recurrent adoption measurement
+
+The first measured subsequent-use run is `antfu/utils#56`, executed in the same clone and environment as `antfu/utils#57`:
+
+| Metric               | Value |
+| -------------------- | ----: |
+| Mutants              |     8 |
+| Killed               |     8 |
+| Survived             |     0 |
+| Adapter              |   23s |
+| Normalize            |  0.4s |
+| External check       | 355ms |
+| Gate                 |  pass |
+| Manual interventions |     6 |
+
+This is a **developer-baseline**, not independent adoption evidence: the operator built the adapter. It measures mechanical marginal cost, not whether another developer can use the flow without help. The approximate marginal cost was 2 minutes including review; the estimate is developer-reported. The protocol and `runs.csv` are in [`bench/code-mutation/adoption/2026-12-06/`](../bench/code-mutation/adoption/2026-12-06/). The next measurement should use a new repository or an operator who did not build the adapter.
+
 ## Test selection
 
 The adapter can run with `--tests auto` (the default when `--tests` is omitted). Vitest per-test coverage then selects the tests that cover each mutant.
