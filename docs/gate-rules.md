@@ -152,6 +152,10 @@ Rules:
 
 There are no silent skips.
 
+## Bootstrap PRs
+
+The first PR that introduces `.vouch/**` is a trust-base bootstrap. It normally fails its own gate with `SCOPE_VIOLATION` on the new trust-base files. That is expected: the new authority cannot judge its own introduction. Do not widen `scope.allow` or weaken the policy. Follow [`bootstrap.md`](bootstrap.md) and merge with explicit human approval.
+
 ## Policy changes are claim changes
 
 Changing `policy.yaml` can weaken the gate. Treat it as a human-owned change, protect it with CODEOWNERS, and review it like code.

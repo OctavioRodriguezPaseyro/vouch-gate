@@ -119,6 +119,10 @@ The generated workflow runs `run`, `gate`, `review`, and uploads the evidence bu
 - Require the gate check in branch protection.
 - Use `pull_request`, not `pull_request_target`.
 
+## Adding Vouch to an existing repo
+
+The first PR that adds `.vouch/**` is a trust-base bootstrap. It will usually fail its own gate with `SCOPE_VIOLATION` on `.vouch/**`; that is expected. Do not widen `scope.allow` to make it green. Follow [`bootstrap.md`](bootstrap.md): self-validate, evaluate against `main`, then merge with explicit human approval.
+
 ## Troubleshooting
 
 **“No .vouch directory found”** — run `vouch init`, or pass `--cwd` / `--vouch-dir`.

@@ -307,6 +307,18 @@ describe("evaluateGate", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
+  it("explains a trust-base bootstrap scope violation", () => {
+    const b = bundle();
+    b.scope.violations = [
+      { path: ".vouch/claims.yaml", reason: "matches a denied path" },
+    ];
+    const result = gate({ bundle: b });
+    const reason = result.reasons.find(
+      (entry) => entry.code === "SCOPE_VIOLATION",
+    );
+    expect(reason?.message).toContain("trust-base bootstrap");
+  });
+
   it("maps CLI exit codes for pass, fail, check error, and stale evidence", () => {
     const passBundle = bundle();
     expect(gateExitCode(passBundle, gate())).toBe(0);

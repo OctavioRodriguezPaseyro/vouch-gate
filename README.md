@@ -83,11 +83,14 @@ vouch review --out .vouch/REVIEW.md
   claims.yaml          # human-owned claim catalog
   change.yaml          # human-owned task, claims, and scope
   policy.yaml          # gate policy
+  waivers.yaml         # human-owned, time-limited exceptions
   checks/              # check scripts
   fixtures/            # good/bad calibration data
   .gitignore
 .github/workflows/vouch.yml
 ```
+
+Adding Vouch to an existing repository is a trust-base bootstrap: the first PR usually fails its own gate with `SCOPE_VIOLATION` on `.vouch/**`. That is expected. Do not widen the scope to make it green; follow [`docs/bootstrap.md`](docs/bootstrap.md) and merge with explicit human approval.
 
 Edit `claims.yaml` and `change.yaml` as the human owner, then run the loop again. The generated check is a working example; replace it with a check that reads your real data.
 

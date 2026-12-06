@@ -188,10 +188,16 @@ export function evaluateGate(input: GateInput): GateResult {
 
   if (input.bundle.scope.violations.length > 0) {
     for (const violation of input.bundle.scope.violations) {
+      const bootstrap =
+        violation.path === ".vouch" || violation.path.startsWith(".vouch/");
       reasons.push({
         code: "SCOPE_VIOLATION",
         severity: "blocker",
-        message: `${violation.path}: ${violation.reason}`,
+        message: `${violation.path}: ${violation.reason}${
+          bootstrap
+            ? " (trust-base bootstrap: this PR introduces the new authority; review and merge it with explicit human approval, then run vouch run on main)"
+            : ""
+        }`,
       });
     }
   }

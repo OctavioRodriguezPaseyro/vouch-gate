@@ -58,7 +58,7 @@ Opened from the Presencia Soberana PR #216 feedback and this audit:
 - [#3](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/3) — budget exclusions / code vs data
 - [#4](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/4) — git-notes attest/verify without Actions
 - [#5](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/5) — local/shadow mode for dirty worktrees
-- [#6](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/6) — bootstrap PR documentation/guidance
+- [#6](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/6) — fixed: bootstrap documentation and explicit gate message
 - [#7](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/7) — `vouch claims rehash`
 - [#8](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/8) — `VOUCH_CHANGED_FILES`
 - [#9](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/9) — fixed: quickstart, workflow permissions, and gate exit-code contract

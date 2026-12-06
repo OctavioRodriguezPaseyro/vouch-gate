@@ -1,0 +1,58 @@
+# Bootstrap Vouch in an existing repository
+
+The first PR that adds `.vouch/**` is special: it introduces the authority that will judge future changes. The new trust base cannot fully judge its own introduction.
+
+## What to expect
+
+A bootstrap PR usually fails its own gate with `SCOPE_VIOLATION` on `.vouch/claims.yaml`, `.vouch/change.yaml`, `.vouch/policy.yaml`, `.vouch/waivers.yaml`, `.vouch/checks/**`, or `.vouch/fixtures/**`. That is expected. Do **not** add `.vouch/**` to `scope.allow` or weaken the policy to get a green gate.
+
+The gate message now marks this case as `trust-base bootstrap`.
+
+## Three stages
+
+### 1. Self-validation
+
+The new configuration is valid and its checks work:
+
+```bash
+vouch validate
+vouch run --base HEAD
+vouch gate
+```
+
+At this stage there is no trust-base diff against `main`; the goal is to catch invalid YAML, missing fixtures, broken checks, and calibration errors.
+
+### 2. Evaluation against main
+
+Evaluate the bootstrap branch as a change:
+
+```bash
+vouch run --base main
+vouch gate
+```
+
+Expect a `SCOPE_VIOLATION` for `.vouch/**`. Record it as the bootstrap result. It is not a reason to widen the scope.
+
+### 3. Bootstrap approval
+
+A human owner approves the new trust base through the repository's normal review/CODEOWNERS procedure. Vouch cannot self-authorize its own authority.
+
+After the merge, run the first normal evidence on `main`:
+
+```bash
+git switch main
+git pull
+vouch run --base HEAD
+vouch gate
+vouch review --out .vouch/REVIEW.md
+```
+
+If a deploy gate requires a note, bootstrap that note manually with the owner's approval. After the first merge, use the normal gate.
+
+## Rules
+
+- `.vouch/claims.yaml`, `.vouch/change.yaml`, `.vouch/policy.yaml`, and `.vouch/waivers.yaml` are human-owned.
+- `.vouch/checks/**` and `.vouch/fixtures/**` are code; review them like code.
+- Do not weaken scope, policy, calibration, or ownership to make the bootstrap PR pass.
+- Record the bootstrap exception outside the gate; do not hide it in a waiver.
+- Keep the first claim small and important. One deterministic guarantee is enough.
