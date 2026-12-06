@@ -1,0 +1,24 @@
+version: 1
+task: MUTATION-EVIDENCE-DEMO
+title: "Mutation evidence check demo"
+scope:
+  allow:
+    - "src/**"
+    - "tests/**"
+    - "scripts/**"
+    - "mutation/**"
+    - "README.md"
+  deny:
+    - ".vouch/**"
+    - ".github/workflows/**"
+claims:
+  - MUTATION-SENSITIVITY
+assumptions:
+  - "The mutation report is generated before Vouch runs; the check never calls an AI."
+  - "Provisional AI adjudication is explicit in the evidence."
+not_covered:
+  - "The example does not run Stryker; it validates the normalized evidence contract."
+  - "The evidence is not a claim that the code is correct."
+trusted_base:
+  - "The example uses its own local trust base."
+rollback: "Delete the example directory; no external state is changed."

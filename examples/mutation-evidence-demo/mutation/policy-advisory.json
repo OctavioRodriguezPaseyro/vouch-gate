@@ -1,0 +1,11 @@
+{
+  "schema_version": "0.1",
+  "require_adjudication_source": "provisional_ai",
+  "indeterminate": "advisory",
+  "no_coverage": "fail",
+  "timeout": "error",
+  "allow_equivalent": true,
+  "allow_out_of_scope": true,
+  "require_diff": true,
+  "require_commit": false
+}

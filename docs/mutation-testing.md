@@ -251,6 +251,18 @@ A/B agreement was 23/24 collapsed, 24/24 on behavior change, and 23/24 on contra
 
 A five-case blind human audit packet is prepared in [`human-audit/`](../bench/code-mutation/holdout/2026-12-05/human-audit/): the disagreement plus four deterministic agreements. It includes a contract-evidence checklist and a post-unblinding comparator that refuses to read the AI comparison unless the human response hash matches. It is not completed. The AI review is not human review, and its 24-case counts are not extrapolated.
 
+## Vouch external check
+
+The first consumption prototype is documented in [`mutation-evidence-format.md`](mutation-evidence-format.md) and implemented in [`examples/mutation-evidence-demo`](../examples/mutation-evidence-demo/).
+
+- The adapter produces a normalized package before Vouch runs.
+- The external check validates hashes, identity, adapter config, adjudication integrity, and an explicit policy.
+- `provisional_ai` and `human_calibration: pending` are preserved in the result and review.
+- The check never calls an AI or a mutation engine.
+- GOOD passes; BAD fails the gate; stale, corrupt, no-coverage, timeout, indeterminate, and out-of-scope cases are distinguished.
+
+No claim-graph or trust-base change is included.
+
 ## Claim graph boundary
 
 Mutation evidence must not be confused with a claim–test verification edge. [`claim-mutation-relations.md`](claim-mutation-relations.md) separates:

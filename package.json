@@ -25,14 +25,15 @@
     "bench": "node bench/run.mjs",
     "bench:keep": "node bench/run.mjs --keep",
     "claims:import": "tsx src/cli.ts claims import",
-    "ci": "npm run typecheck && npm run test && npm run test:code-mutation && npm run build",
+    "ci": "npm run typecheck && npm run test && npm run test:code-mutation && npm run build && npm run test:mutation-example",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "smoke": "bash scripts/smoke.sh",
     "red-team": "node bench/red-team/run.mjs",
     "mutations": "node bench/mutations/run.mjs",
     "bench:code-mutation": "node bench/code-mutation/run.mjs",
-    "test:code-mutation": "node --test bench/code-mutation/fingerprint.test.mjs"
+    "test:code-mutation": "node --test bench/code-mutation/fingerprint.test.mjs",
+    "test:mutation-example": "bash scripts/mutation-example-smoke.sh"
   },
   "keywords": [
     "agents",

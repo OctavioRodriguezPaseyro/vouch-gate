@@ -1,0 +1,17 @@
+version: 1
+claims:
+  - id: MUTATION-SENSITIVITY
+    statement: "Every non-equivalent in-scope survivor on the changed lines is adjudicated; no-coverage and timeouts follow the declared policy."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node scripts/mutation-check.mjs"
+    timeout_seconds: 30
+    calibration:
+      good: mutation/fixtures/good.json
+      cases:
+        - name: survivor
+          bad: mutation/fixtures/bad-survivor.json
+          expect:
+            code: MUTATION_SURVIVOR
+    tags: [demo, mutation]
