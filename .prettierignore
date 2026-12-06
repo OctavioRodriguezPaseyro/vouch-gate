@@ -22,6 +22,8 @@ examples/mutation-evidence-demo/mutation/
 bench/code-mutation/dogfooding/**/*.json
 bench/code-mutation/snapshots/*/mutation-evidence.md
 bench/code-mutation/snapshots/*/*/mutation-evidence.md
+bench/code-mutation/snapshots/**/mutation-review.md
+bench/code-mutation/snapshots/**/*.yaml
 
 # Evidence and review artifacts are byte-stable; formatting them would change hashes.
 /claim-retro/

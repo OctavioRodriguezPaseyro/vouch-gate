@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-06
 **Status:** exploratory pilot, completed.
+**Fingerprint correction:** [`2026-12-06-external-consola-fingerprint-addendum.md`](2026-12-06-external-consola-fingerprint-addendum.md) — the original evidence is preserved; the addendum registers the corrected rerun.
 **Selection record:** [`2026-12-06-external-consola-selection.md`](../2026-12-06-external-consola-selection.md)
 **Question:** can a developer obtain, interpret, and use mutation evidence on a real PR without becoming a Stryker or Vouch specialist?
 
@@ -137,7 +138,7 @@ All five were rejected. The results are in [`integrity/`](integrity/).
 1. **The external pattern works on a real PR.** Stryker produced the mutations, the adapter normalized them, two AI reviewers classified survivors, and Vouch consumed the anchored package without Stryker or AI in its runtime.
 2. **The policy did not turn incomplete execution into a pass.** Two timeouts and two no-coverage mutants blocked the gate. The full denominator was visible in `run`, `gate`, and `review`.
 3. **A real test gap survived.** The unanchored regex mutation (`id 0`, `^` removed) changes behavior for a header containing `at` but the tests do not cover it. The whole-condition mutation and several loop-bound mutations also survived. This is exactly the kind of gap ordinary green tests miss.
-4. **The adapter fingerprint is ambiguous for some mutants.** `id 7` and `id 10` share fingerprint `986b47c2c7f4abe3` because the fingerprint omits the mutation range end (columns 69 vs 26). The adapter's unresolved list therefore repeats a fingerprint. The normalizer now keys decisions by mutant id, but a user of the adapter's own fingerprint-keyed adjudication could apply one decision to two different mutations. This is a concrete defect to fix before scaling, not a reason for a native command.
+4. **The adapter fingerprint is ambiguous for some mutants.** `id 7` and `id 10` share fingerprint `986b47c2c7f4abe3` because the fingerprint omits the mutation range end (columns 69 vs 26). A second pair, `id 19` and `id 21`, shares `814674d6c00a153b` for the same reason. The adapter's unresolved list therefore repeats fingerprints. The normalizer keys decisions by mutant id, but a user of the adapter's own fingerprint-keyed adjudication could apply one decision to different mutations. This is a concrete defect to fix before scaling, not a reason for a native command. The correction is in the [fingerprint addendum](2026-12-06-external-consola-fingerprint-addendum.md).
 5. **Review friction is in the per-survivor explanation.** Vouch's review shows status and counts, but not the rationale for each survivor. A reviewer must open the normalized report and the adjudication files. A future report could carry a short rationale per decision; that is a report improvement, not a new engine.
 6. **Onboarding is feasible but still manual.** Clone, install, adapter install, run, adjudicate, normalize, and place the report/anchor were about six recurring manual steps. The adapter install is reusable; normalization and anchoring are per diff.
 

@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.2",
+  "artifact_sha256": "80bd1aece9c0e44d31fc04f817f7fd3bbb16cedb0552b39c17f5a4328f7b36e3",
+  "report_sha256": "23427f0098425e642bf763afd61040bc0019fb3fbc62db49e8eec280ddf7c28d",
+  "adjudication_sha256": "f4e3ba3b45cba0b8a212cbe879ba5dd89113558d7a591ede8394e374126c0647",
+  "semantic_digest": "b29e6f4ffd82546cc4e43d4fdbac30b6f8e3242d226de5e76fec5266bbea4489",
+  "execution_id": "b35f3608-1a7f-408f-9394-a45e0710fa50",
+  "producer_adapter": "vouch-diff-scoped-stryker",
+  "producer_adapter_version": "0.3.0",
+  "producer_adapter_commit": "af3a3b0ef6f9ac575e067c9a60dd4483707907be",
+  "producer_adapter_dirty": false,
+  "producer_config_sha256": "c3592639925a141339f12218b8a875de4fc2e84079a8c4bfa491068b09ecd350",
+  "producer_environment_sha256": "d54f69270e7d614871274c144d4d02587a22512fdfbf629eb3ddc78b840f9174",
+  "repository": "github.com/unjs/consola",
+  "base_commit": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+  "head_commit": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+  "source_sha256": "692dffca783efd36f23b2c9d75410600fa113010c83023f25b1a9b22b59640de",
+  "tests_sha256": "fdda7822184f8d2e287a373f4bf3274163f96378e02145b1e5a3eb1d13962b99",
+  "diff_sha256": "9428f88bab90e5312abfac9e181667315247a0745921304c6380b96e540ec292"
+}

@@ -1,0 +1,5 @@
+Vouch configuration is valid.
+  claims:      1
+  selected:    1
+  calibration: 0 configured (run `vouch run` to execute)
+  scope:       src/**, test/**, mutation/**, scripts/**, package.json, pnpm-lock.yaml, tsconfig.json

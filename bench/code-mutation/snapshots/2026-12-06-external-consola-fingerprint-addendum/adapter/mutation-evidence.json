@@ -1,0 +1,1346 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-06T20:38:59.934Z",
+  "execution_id": "b35f3608-1a7f-408f-9394-a45e0710fa50",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "repository": "github.com/unjs/consola",
+  "commit": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+  "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+  "source": "src/utils/error.ts",
+  "source_sha256": "692dffca783efd36f23b2c9d75410600fa113010c83023f25b1a9b22b59640de",
+  "tests": "auto",
+  "adapter_commit": "af3a3b0ef6f9ac575e067c9a60dd4483707907be",
+  "adapter_worktree_dirty": false,
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      3,
+      4
+    ],
+    [
+      12,
+      26
+    ],
+    [
+      28,
+      29
+    ]
+  ],
+  "diff_sha256": "9428f88bab90e5312abfac9e181667315247a0745921304c6380b96e540ec292",
+  "config": {
+    "mutate": [
+      "src/utils/error.ts:3-4",
+      "src/utils/error.ts:12-26",
+      "src/utils/error.ts:28-29"
+    ],
+    "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
+    "coverageAnalysis": "perTest",
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/pilot-consola/adapter-corrected/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 15973,
+  "verdict": "fail",
+  "selection": {
+    "mode": "auto",
+    "requested_test_files": null,
+    "executed_test_files": [
+      "test/consola.test.ts"
+    ],
+    "covered_test_files": [
+      "test/consola.test.ts"
+    ],
+    "total_tests": 5,
+    "selected_tests": 2,
+    "unnecessary_tests": 3,
+    "mutants_with_coverage": 30,
+    "mutants_without_coverage": 2
+  },
+  "mutation_execution": {
+    "status": "incomplete",
+    "totals": {
+      "mutants": 37,
+      "killed": 15,
+      "survived": 18,
+      "no_coverage": 2,
+      "timeout": 2,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "15",
+        "fingerprint": "896f731af809a99216989db591ac409acb4c552c9d30c44223b7a85c58471b15",
+        "match_key": "5d3200d66c5ff07b42fea9fbf23e35a0f4ff7a0b8b6a78cf186f266dd030df70",
+        "line": 16,
+        "column": 66,
+        "end_line": 16,
+        "end_column": 68,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [],
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "33",
+        "fingerprint": "561c1a138c9cadd521cae8c5007d5174258df63255a4598f53f063df93c2bd1a",
+        "match_key": "44fa4962baba7aaee869c9e877b1bee7198aa0ae12850aa0162edc33b06483c6",
+        "line": 22,
+        "column": 55,
+        "end_line": 22,
+        "end_column": 57,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "source_line": "!STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\"))",
+        "source_span_sha256": "5dbca58eab260b2cf3abab13626bdf2189710870a3f1d02435ef1bfd4ac99437",
+        "covered_by_tests": [],
+        "status": "NoCoverage",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "7",
+        "fingerprint": "8fe8c73287a238d59699e6db2660897d5170772cc1cdc84451ad0cb3beda9747",
+        "match_key": "56661881ea0d0104cc3931421765e8c8894e7e913253da8432c6ef2a8d0596fe",
+        "line": 16,
+        "column": 7,
+        "end_line": 16,
+        "end_column": 69,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "6",
+        "fingerprint": "3dc80dbbfe609ea034d6cb22c4f4029156e6378d61c9750523fd98cbaaffbe1d",
+        "match_key": "03ca4fdfc8eb3357f6009f46d2c02617bfb557bfdcf93a9d8989ae42cf95596a",
+        "line": 13,
+        "column": 38,
+        "end_line": 13,
+        "end_column": 42,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "const messageLines = message.split(\"\\n\");",
+        "source_span_sha256": "51e4bc0636af05c3c937301a9886149b362a73533c17e4e0f7141ab892dda34c",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "5",
+        "fingerprint": "302ba5fc2dda7bf7fe2f431f904872dc90e9114bf51ecfd90964836b327101c8",
+        "match_key": "57b34a2c5efbe56c5e969f52be746c0f8339594cb9b9e2e99288b164f5fd3ee5",
+        "line": 12,
+        "column": 32,
+        "end_line": 12,
+        "end_column": 36,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "source_line": "const rawLines = stack.split(\"\\n\");",
+        "source_span_sha256": "f2e581b88d40c3a68065c898e37441ff7d0f43ba679122d5bcfb7eb33cb3aaa7",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "8",
+        "fingerprint": "6a054a9451dcc29fdbd45f254b7663be7475c39df7b42a98c90fcf7d4de9de98",
+        "match_key": "20388b32ac408354b2f603e48731696f667d3e70ea50d7abc3c4c5e5ac6fb2ef",
+        "line": 16,
+        "column": 7,
+        "end_line": 16,
+        "end_column": 69,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "10",
+        "fingerprint": "10e423e5faad0c87b9191a6f8d03f76a4645edef933fd711c7d4fe1c7c8b4f65",
+        "match_key": "56661881ea0d0104cc3931421765e8c8894e7e913253da8432c6ef2a8d0596fe",
+        "line": 16,
+        "column": 7,
+        "end_line": 16,
+        "end_column": 26,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "11",
+        "fingerprint": "d08d6590d6408a3d73fb1f5037a402863981d54281cc02618c88eff4c94d61b5",
+        "match_key": "9e117ad9b1b9ba4bc921c55fdf9ed6d0baeab2959b504dda9a2a78e4170a885c",
+        "line": 16,
+        "column": 7,
+        "end_line": 16,
+        "end_column": 26,
+        "mutator": "EqualityOperator",
+        "replacement": "rawLines.length >= 0",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "12",
+        "fingerprint": "6d720536b51c8b3800d43a7613f6c2957112c5c97a1bfbe321743242500f8b7e",
+        "match_key": "0f202677f01771cdb4ab4859112887cef315a03662080034520c94e4984a5a2a",
+        "line": 16,
+        "column": 7,
+        "end_line": 16,
+        "end_column": 26,
+        "mutator": "EqualityOperator",
+        "replacement": "rawLines.length <= 0",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "9",
+        "fingerprint": "ee7b45c88abb61472dc3740c01c15c9258a5cab224d49559ca4b8037cb531538",
+        "match_key": "a0c5d5b04330a20d3b78398287f747e88ea7f70d9bb918f4f1e1f6cfc38ce78f",
+        "line": 16,
+        "column": 7,
+        "end_line": 16,
+        "end_column": 69,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines.length > 0 || !STACK_FRAME_RE.test(rawLines[0] ?? \"\")",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "13",
+        "fingerprint": "2975bd832fdef93add11f094245abb9527c9391347487b44c96b67d07e7bce57",
+        "match_key": "9da94eabf8c5c6a86fb64b85b10b0e76942c1a67f648c20b9b0df504fe8e6e91",
+        "line": 16,
+        "column": 30,
+        "end_line": 16,
+        "end_column": 69,
+        "mutator": "BooleanLiteral",
+        "replacement": "STACK_FRAME_RE.test(rawLines[0] ?? \"\")",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "14",
+        "fingerprint": "a546e4c455fdd7e96ecd4dd5fab99356f47930623fb67266f59cea5430ae6130",
+        "match_key": "9f334ec2bd3ad7eae3be01e59026068fa5f21b840755dd0494082b785875aaca",
+        "line": 16,
+        "column": 51,
+        "end_line": 16,
+        "end_column": 68,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines[0] && \"\"",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "8c2aef72319e75aeed1e2e555186d80ec9f742ac0171d791e63a06aaeaf6d444",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "16",
+        "fingerprint": "30aaf7fe5dfbb66493956fd88c1ea0fdcc373352abb75ff0fb0b7677f8938ed7",
+        "match_key": "dcd5db00c4ebf9c39fbbfed9a585ea69d5642c03eccc27f1947d4abb037b042a",
+        "line": 16,
+        "column": 71,
+        "end_line": 26,
+        "end_column": 4,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+        "source_span_sha256": "391abfa6c2c3021d4fed0467b75c29e435f5410f6bf68b376ccc86b0e03c1eaf",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "17",
+        "fingerprint": "416ff0c93a7fa3e06ac26236530f4be219145f7a12de11107bf6a25603d84187",
+        "match_key": "84d6830bd4e6888daba1ff0a70e2d652a633955b468796f4ad8156a1f98ba910",
+        "line": 19,
+        "column": 7,
+        "end_line": 22,
+        "end_column": 59,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "headerLines < messageLines.length &&",
+        "source_span_sha256": "fa718e45cefaec9f8cb82d3d4c30e5ddcc91d0186e23136ef777c4c1210dda7b",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "18",
+        "fingerprint": "c02ff72709265dded5c3aae684b30ab8570f9145131ffca48bb8b5e70a835a89",
+        "match_key": "a20c7be5aba8ec3694b7c7d9c002999a49a263ff0f2fb7ab977b34e33683a29b",
+        "line": 19,
+        "column": 7,
+        "end_line": 22,
+        "end_column": 59,
+        "mutator": "LogicalOperator",
+        "replacement": "headerLines < messageLines.length && headerLines < rawLines.length || rawLines[headerLines] === messageLines[headerLines] || !STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\")",
+        "source_line": "headerLines < messageLines.length &&",
+        "source_span_sha256": "fa718e45cefaec9f8cb82d3d4c30e5ddcc91d0186e23136ef777c4c1210dda7b",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "19",
+        "fingerprint": "7ba8a5a5523aa09a5712685cb915c51aab79d322b4cd946bb970af0d3d3716fd",
+        "match_key": "ad6bb461e4e34d9e09cf2e3bb5baad4f07448941b1f99f8fdaf4d7bd6e1670d3",
+        "line": 19,
+        "column": 7,
+        "end_line": 20,
+        "end_column": 36,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "headerLines < messageLines.length &&",
+        "source_span_sha256": "e5fb319e32d8e49af89902cf60399fb5fb725e97c7748b3135313683d51ba6ab",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "20",
+        "fingerprint": "d967dd558c720757aac32499bfcdf4c6e41d4f9d3523f641b8442edee7b35c25",
+        "match_key": "e90bd4915635bf8e82531fe3a788e99b64307dcd85d7119008df08d68964e252",
+        "line": 19,
+        "column": 7,
+        "end_line": 20,
+        "end_column": 36,
+        "mutator": "LogicalOperator",
+        "replacement": "headerLines < messageLines.length || headerLines < rawLines.length",
+        "source_line": "headerLines < messageLines.length &&",
+        "source_span_sha256": "e5fb319e32d8e49af89902cf60399fb5fb725e97c7748b3135313683d51ba6ab",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "21",
+        "fingerprint": "302f40a8cf9eeefad56d37dbff3ba97c18fe7f19043936fe2e8f158543f6ed38",
+        "match_key": "ad6bb461e4e34d9e09cf2e3bb5baad4f07448941b1f99f8fdaf4d7bd6e1670d3",
+        "line": 19,
+        "column": 7,
+        "end_line": 19,
+        "end_column": 40,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "headerLines < messageLines.length &&",
+        "source_span_sha256": "646d5aa52c7243dd01535fb966e313b6a7f701f9edca115868c09bcb6b750dbd",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "22",
+        "fingerprint": "1f06af387aec74452ac1701319d02aeef7525ee8be680171a79ed4cb66db580d",
+        "match_key": "f34b4c14c6cd18b1599d786ba570e67fa84b958d6ed6ce9d038d48b00bcb0630",
+        "line": 19,
+        "column": 7,
+        "end_line": 19,
+        "end_column": 40,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines <= messageLines.length",
+        "source_line": "headerLines < messageLines.length &&",
+        "source_span_sha256": "646d5aa52c7243dd01535fb966e313b6a7f701f9edca115868c09bcb6b750dbd",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "24",
+        "fingerprint": "7475b9ab847ccb7707f021729ac016d9b4aaaf68884545241c347e7595e3ecff",
+        "match_key": "85d302fd712d4d598297e0afbce54b478f95fe98be3a7f878c0426dbc04b384f",
+        "line": 20,
+        "column": 7,
+        "end_line": 20,
+        "end_column": 36,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "headerLines < rawLines.length &&",
+        "source_span_sha256": "da53fe95ddd0df68b31c45a5300ff429bd5ecefa0a3e8136c6cdfb3acff4f9b6",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "23",
+        "fingerprint": "ebb02851550617d807bdd0480654209d8e5ab4045ceb449fec298519b025f4c5",
+        "match_key": "fc0faa8e197793a340a8fb427c947e75bd39e3235cbbdceee42e36bfb279bb86",
+        "line": 19,
+        "column": 7,
+        "end_line": 19,
+        "end_column": 40,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines >= messageLines.length",
+        "source_line": "headerLines < messageLines.length &&",
+        "source_span_sha256": "646d5aa52c7243dd01535fb966e313b6a7f701f9edca115868c09bcb6b750dbd",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "25",
+        "fingerprint": "f34a8a0aece9b4b08384c6a7b75b8c783f7dc56e7ddb407cf8bab8687bbb3cbf",
+        "match_key": "224f181142e631b79a2a50d06bf119ffd8c1558d67f15579deee04ffd75d68a6",
+        "line": 20,
+        "column": 7,
+        "end_line": 20,
+        "end_column": 36,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines <= rawLines.length",
+        "source_line": "headerLines < rawLines.length &&",
+        "source_span_sha256": "da53fe95ddd0df68b31c45a5300ff429bd5ecefa0a3e8136c6cdfb3acff4f9b6",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "26",
+        "fingerprint": "b68d6851f277713ae7d95c5c9a274af7e40a305ca53d42576c78aa18a75ab479",
+        "match_key": "e6ef010e6816001f0d93998b223aebc0f94f75ced7b4e88fd4301df4ad46293a",
+        "line": 20,
+        "column": 7,
+        "end_line": 20,
+        "end_column": 36,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines >= rawLines.length",
+        "source_line": "headerLines < rawLines.length &&",
+        "source_span_sha256": "da53fe95ddd0df68b31c45a5300ff429bd5ecefa0a3e8136c6cdfb3acff4f9b6",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "27",
+        "fingerprint": "ef25ef9630273a7f1f4d1d76e7b886526deae38d97d761b7117104b97cb3b7a9",
+        "match_key": "cfd1c1c9413f09bcf4ee03b79aa60541a196f89aad98306b0bf14c958855fede",
+        "line": 21,
+        "column": 8,
+        "end_line": 22,
+        "end_column": 58,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||",
+        "source_span_sha256": "e2f5ceab4e4e07cac368fa8ca8401162378ea993fe31cf1cdaec16771e523038",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "28",
+        "fingerprint": "525db2f2a232b962e417b265d540c922fa8fe60899a95ba1549cae6f27585b99",
+        "match_key": "632c7a79c066cad0ada8ad7d2b86313d21eae9e07debef87ee5d9ca4a49901b3",
+        "line": 21,
+        "column": 8,
+        "end_line": 22,
+        "end_column": 58,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines[headerLines] === messageLines[headerLines] && !STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\")",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||",
+        "source_span_sha256": "e2f5ceab4e4e07cac368fa8ca8401162378ea993fe31cf1cdaec16771e523038",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "29",
+        "fingerprint": "512e66621cbf30f14123aade500033bda895d133b66d99aeca189a233d62cd4a",
+        "match_key": "77243a1cbbf72a136434aec104eceefdf9837947e8fa24b48fb2ffb6e09f4a6f",
+        "line": 21,
+        "column": 8,
+        "end_line": 21,
+        "end_column": 59,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||",
+        "source_span_sha256": "6ad4754b0233bd95f6ee9d95407729b99cb14bb0ced1d5d388118d96ff23aef8",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "30",
+        "fingerprint": "100ed4b7e7987b2aba1ceffbb88bb886ea9f0f20a991208b1676234444e184f0",
+        "match_key": "14ac9c2ac28f8b13ee25c3df9c8af718febc746de541e411c7db46bac89c691b",
+        "line": 21,
+        "column": 8,
+        "end_line": 21,
+        "end_column": 59,
+        "mutator": "EqualityOperator",
+        "replacement": "rawLines[headerLines] !== messageLines[headerLines]",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||",
+        "source_span_sha256": "6ad4754b0233bd95f6ee9d95407729b99cb14bb0ced1d5d388118d96ff23aef8",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "31",
+        "fingerprint": "2f1a122dfbd63e6ed91e272e08ee769851e2d347e5bc43943f455cb5d2c4930a",
+        "match_key": "afcb0af135ca1cd973ace63aa235cb7c71357f5c067d60fd771de2b97ea2fbf7",
+        "line": 22,
+        "column": 9,
+        "end_line": 22,
+        "end_column": 58,
+        "mutator": "BooleanLiteral",
+        "replacement": "STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\")",
+        "source_line": "!STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\"))",
+        "source_span_sha256": "5dbca58eab260b2cf3abab13626bdf2189710870a3f1d02435ef1bfd4ac99437",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "32",
+        "fingerprint": "176a09947ce739b9ff9c7a9938abb06bed5b13a302f4a1a52cc801e123d2abe2",
+        "match_key": "d9e5fda80259c248e1b18d5cd32472458e519931f878daee7e0056c45097af0f",
+        "line": 22,
+        "column": 30,
+        "end_line": 22,
+        "end_column": 57,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines[headerLines] && \"\"",
+        "source_line": "!STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\"))",
+        "source_span_sha256": "5dbca58eab260b2cf3abab13626bdf2189710870a3f1d02435ef1bfd4ac99437",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "34",
+        "fingerprint": "1f0414f5a506ab704c02ab478470e88037e71400e5a31355d29e0894713a0156",
+        "match_key": "c762a8a9c78ffbe2df9b7effbb1d38b4794c97d10f3484042ba5bcfb1ff809f7",
+        "line": 23,
+        "column": 7,
+        "end_line": 25,
+        "end_column": 6,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": ") {",
+        "source_span_sha256": "02eff71e84258aca5f45347ff5e80438f4b2a367f3fec23029525bed621e4c74",
+        "covered_by_tests": [
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Timeout",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "35",
+        "fingerprint": "fcd3ee6c3b2ff9ba71001db39dd2ebad763a664f8a76793ea6b3ce72284e72b8",
+        "match_key": "88fc8dc9596a5469f296acae53fd228b19c29f89cec050cbc97f5181a39e8c7b",
+        "line": 24,
+        "column": 7,
+        "end_line": 24,
+        "end_column": 20,
+        "mutator": "UpdateOperator",
+        "replacement": "headerLines--",
+        "source_line": "headerLines++;",
+        "source_span_sha256": "cc0138d08b9aec590cac35c24a8974832a00c07144e353f9016892d45e5634a6",
+        "covered_by_tests": [
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Timeout",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "36",
+        "fingerprint": "dc6e50502f4025496965792ce49564bcae450bc168f2dcb8b685f72ad6fa4592",
+        "match_key": "2dd4a079123da432b1601a0349c98ce46c57cf8b70904137df93644f872f31d6",
+        "line": 28,
+        "column": 17,
+        "end_line": 29,
+        "end_column": 24,
+        "mutator": "MethodExpression",
+        "replacement": "rawLines",
+        "source_line": "const lines = rawLines",
+        "source_span_sha256": "c9c926797ffb51a463bb4733ddc4cc78a26179fe14b882a0ffef4b6bf3641a77",
+        "covered_by_tests": [
+          {
+            "id": "3",
+            "file": "test/consola.test.ts",
+            "name": "consola preserves captured stack frames when error message is enriched with extra lines"
+          },
+          {
+            "id": "4",
+            "file": "test/consola.test.ts",
+            "name": "consola strips all multiline error header lines including fake frame prefixes in original message"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "0",
+        "fingerprint": "9e5b7441bdb217804a553124c953cc2c9194b93f97fe2656d59428c3dbbecfee",
+        "match_key": "ba06ebdf4fba1e31775767f9af15afdf788dbb0db9c8dddcca1aba33ce370d49",
+        "line": 3,
+        "column": 24,
+        "end_line": 3,
+        "end_column": 35,
+        "mutator": "Regex",
+        "replacement": "/\\s*at\\s+/",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;",
+        "source_span_sha256": "f5d4ab2e0fa2571ea14e9a055e54774d5fe2f4932348e085ffcb07e2df454baa",
+        "covered_by_tests": [],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "1",
+        "fingerprint": "1784eaa25a2b1df9b30a62b38423b1aed3d3fcf1f06abc5643285197d81d1eb8",
+        "match_key": "122aee6f6805ad3bed0c8c015569da3d23823a4c5450127e85d4927a8e22534e",
+        "line": 3,
+        "column": 24,
+        "end_line": 3,
+        "end_column": 35,
+        "mutator": "Regex",
+        "replacement": "/^\\sat\\s+/",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;",
+        "source_span_sha256": "f5d4ab2e0fa2571ea14e9a055e54774d5fe2f4932348e085ffcb07e2df454baa",
+        "covered_by_tests": [],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "2",
+        "fingerprint": "a0b24db2f1c29fcc5fd4e26703da186e6085362e908e805b83553989a80b8f2a",
+        "match_key": "3270d6ee78c4092460fd367375490c4202faa9cac5df890ccb79a8cb18a6f9fc",
+        "line": 3,
+        "column": 24,
+        "end_line": 3,
+        "end_column": 35,
+        "mutator": "Regex",
+        "replacement": "/^\\S*at\\s+/",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;",
+        "source_span_sha256": "f5d4ab2e0fa2571ea14e9a055e54774d5fe2f4932348e085ffcb07e2df454baa",
+        "covered_by_tests": [],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
+        "fingerprint": "ede5f6ab3ba2fce3a4043b75fcf5633208886ace878af662684b092388fca8a4",
+        "match_key": "0bb6bf296e08b91654544f3f0373674f289d72f057d1a0d54e7ea7dfe9069915",
+        "line": 3,
+        "column": 24,
+        "end_line": 3,
+        "end_column": 35,
+        "mutator": "Regex",
+        "replacement": "/^\\s*at\\s/",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;",
+        "source_span_sha256": "f5d4ab2e0fa2571ea14e9a055e54774d5fe2f4932348e085ffcb07e2df454baa",
+        "covered_by_tests": [],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "4",
+        "fingerprint": "3b7682e0e7e3698f88d9c05ac0e52944b8ab44b7094734e411e24e033c3be00e",
+        "match_key": "f0a55d4e4b5443211931ec6da60f9e38bdb5038e6058907d01be1a213de1988f",
+        "line": 3,
+        "column": 24,
+        "end_line": 3,
+        "end_column": 35,
+        "mutator": "Regex",
+        "replacement": "/^\\s*at\\S+/",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;",
+        "source_span_sha256": "f5d4ab2e0fa2571ea14e9a055e54774d5fe2f4932348e085ffcb07e2df454baa",
+        "covered_by_tests": [],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {},
+    "unresolved_survivors": [
+      "7",
+      "8",
+      "10",
+      "11",
+      "12",
+      "9",
+      "13",
+      "14",
+      "16",
+      "19",
+      "20",
+      "21",
+      "22",
+      "24",
+      "25",
+      "36",
+      "0",
+      "3"
+    ],
+    "unresolved_no_coverage": [
+      "15",
+      "33"
+    ],
+    "unresolved_timeouts": [
+      "34",
+      "35"
+    ],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "fail",
+    "code": "MUTATION_SURVIVED",
+    "summary": "18 unadjudicated survivor(s) on changed lines; 15 killed.",
+    "details": {
+      "source": "src/utils/error.ts",
+      "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+      "commit": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+      "changed_ranges": [
+        [
+          3,
+          4
+        ],
+        [
+          12,
+          26
+        ],
+        [
+          28,
+          29
+        ]
+      ],
+      "totals": {
+        "mutants": 37,
+        "killed": 15,
+        "survived": 18,
+        "no_coverage": 2,
+        "timeout": 2,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [
+        {
+          "id": "7",
+          "fingerprint": "8fe8c73287a238d59699e6db2660897d5170772cc1cdc84451ad0cb3beda9747",
+          "line": 16,
+          "column": 7,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "id": "8",
+          "fingerprint": "6a054a9451dcc29fdbd45f254b7663be7475c39df7b42a98c90fcf7d4de9de98",
+          "line": 16,
+          "column": 7,
+          "mutator": "ConditionalExpression",
+          "replacement": "false",
+          "baseline_status": null
+        },
+        {
+          "id": "10",
+          "fingerprint": "10e423e5faad0c87b9191a6f8d03f76a4645edef933fd711c7d4fe1c7c8b4f65",
+          "line": 16,
+          "column": 7,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "id": "11",
+          "fingerprint": "d08d6590d6408a3d73fb1f5037a402863981d54281cc02618c88eff4c94d61b5",
+          "line": 16,
+          "column": 7,
+          "mutator": "EqualityOperator",
+          "replacement": "rawLines.length >= 0",
+          "baseline_status": null
+        },
+        {
+          "id": "12",
+          "fingerprint": "6d720536b51c8b3800d43a7613f6c2957112c5c97a1bfbe321743242500f8b7e",
+          "line": 16,
+          "column": 7,
+          "mutator": "EqualityOperator",
+          "replacement": "rawLines.length <= 0",
+          "baseline_status": null
+        },
+        {
+          "id": "9",
+          "fingerprint": "ee7b45c88abb61472dc3740c01c15c9258a5cab224d49559ca4b8037cb531538",
+          "line": 16,
+          "column": 7,
+          "mutator": "LogicalOperator",
+          "replacement": "rawLines.length > 0 || !STACK_FRAME_RE.test(rawLines[0] ?? \"\")",
+          "baseline_status": null
+        },
+        {
+          "id": "13",
+          "fingerprint": "2975bd832fdef93add11f094245abb9527c9391347487b44c96b67d07e7bce57",
+          "line": 16,
+          "column": 30,
+          "mutator": "BooleanLiteral",
+          "replacement": "STACK_FRAME_RE.test(rawLines[0] ?? \"\")",
+          "baseline_status": null
+        },
+        {
+          "id": "14",
+          "fingerprint": "a546e4c455fdd7e96ecd4dd5fab99356f47930623fb67266f59cea5430ae6130",
+          "line": 16,
+          "column": 51,
+          "mutator": "LogicalOperator",
+          "replacement": "rawLines[0] && \"\"",
+          "baseline_status": null
+        },
+        {
+          "id": "16",
+          "fingerprint": "30aaf7fe5dfbb66493956fd88c1ea0fdcc373352abb75ff0fb0b7677f8938ed7",
+          "line": 16,
+          "column": 71,
+          "mutator": "BlockStatement",
+          "replacement": "{}",
+          "baseline_status": null
+        },
+        {
+          "id": "19",
+          "fingerprint": "7ba8a5a5523aa09a5712685cb915c51aab79d322b4cd946bb970af0d3d3716fd",
+          "line": 19,
+          "column": 7,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "id": "20",
+          "fingerprint": "d967dd558c720757aac32499bfcdf4c6e41d4f9d3523f641b8442edee7b35c25",
+          "line": 19,
+          "column": 7,
+          "mutator": "LogicalOperator",
+          "replacement": "headerLines < messageLines.length || headerLines < rawLines.length",
+          "baseline_status": null
+        },
+        {
+          "id": "21",
+          "fingerprint": "302f40a8cf9eeefad56d37dbff3ba97c18fe7f19043936fe2e8f158543f6ed38",
+          "line": 19,
+          "column": 7,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "id": "22",
+          "fingerprint": "1f06af387aec74452ac1701319d02aeef7525ee8be680171a79ed4cb66db580d",
+          "line": 19,
+          "column": 7,
+          "mutator": "EqualityOperator",
+          "replacement": "headerLines <= messageLines.length",
+          "baseline_status": null
+        },
+        {
+          "id": "24",
+          "fingerprint": "7475b9ab847ccb7707f021729ac016d9b4aaaf68884545241c347e7595e3ecff",
+          "line": 20,
+          "column": 7,
+          "mutator": "ConditionalExpression",
+          "replacement": "true",
+          "baseline_status": null
+        },
+        {
+          "id": "25",
+          "fingerprint": "f34a8a0aece9b4b08384c6a7b75b8c783f7dc56e7ddb407cf8bab8687bbb3cbf",
+          "line": 20,
+          "column": 7,
+          "mutator": "EqualityOperator",
+          "replacement": "headerLines <= rawLines.length",
+          "baseline_status": null
+        },
+        {
+          "id": "36",
+          "fingerprint": "dc6e50502f4025496965792ce49564bcae450bc168f2dcb8b685f72ad6fa4592",
+          "line": 28,
+          "column": 17,
+          "mutator": "MethodExpression",
+          "replacement": "rawLines",
+          "baseline_status": null
+        },
+        {
+          "id": "0",
+          "fingerprint": "9e5b7441bdb217804a553124c953cc2c9194b93f97fe2656d59428c3dbbecfee",
+          "line": 3,
+          "column": 24,
+          "mutator": "Regex",
+          "replacement": "/\\s*at\\s+/",
+          "baseline_status": null
+        },
+        {
+          "id": "3",
+          "fingerprint": "ede5f6ab3ba2fce3a4043b75fcf5633208886ace878af662684b092388fca8a4",
+          "line": 3,
+          "column": 24,
+          "mutator": "Regex",
+          "replacement": "/^\\s*at\\s/",
+          "baseline_status": null
+        }
+      ],
+      "unresolved_no_coverage": [
+        {
+          "id": "15",
+          "fingerprint": "896f731af809a99216989db591ac409acb4c552c9d30c44223b7a85c58471b15",
+          "line": 16,
+          "column": 66,
+          "mutator": "StringLiteral"
+        },
+        {
+          "id": "33",
+          "fingerprint": "561c1a138c9cadd521cae8c5007d5174258df63255a4598f53f063df93c2bd1a",
+          "line": 22,
+          "column": 55,
+          "mutator": "StringLiteral"
+        }
+      ],
+      "timeouts": [
+        {
+          "id": "34",
+          "fingerprint": "1f0414f5a506ab704c02ab478470e88037e71400e5a31355d29e0894713a0156",
+          "line": 23,
+          "column": 7,
+          "mutator": "BlockStatement"
+        },
+        {
+          "id": "35",
+          "fingerprint": "fcd3ee6c3b2ff9ba71001db39dd2ebad763a664f8a76793ea6b3ce72284e72b8",
+          "line": 24,
+          "column": 7,
+          "mutator": "UpdateOperator"
+        }
+      ]
+    }
+  }
+}

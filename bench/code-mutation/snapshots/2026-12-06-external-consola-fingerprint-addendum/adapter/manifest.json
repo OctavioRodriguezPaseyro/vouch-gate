@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-06T20:38:59.934Z",
+  "execution_id": "b35f3608-1a7f-408f-9394-a45e0710fa50",
+  "node_version": "v24.22.1",
+  "stryker_version": "10.1.1",
+  "vitest_version": "^3.0.9",
+  "adapter_commit": "af3a3b0ef6f9ac575e067c9a60dd4483707907be",
+  "adapter_worktree_dirty": false,
+  "repository": "github.com/unjs/consola",
+  "commit": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+  "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+  "source": "src/utils/error.ts",
+  "source_sha256": "692dffca783efd36f23b2c9d75410600fa113010c83023f25b1a9b22b59640de",
+  "tests": "auto",
+  "diff_sha256": "9428f88bab90e5312abfac9e181667315247a0745921304c6380b96e540ec292",
+  "config_sha256": "86af5569bbd1c4bcada20a5da4e8f1f443aa8da164bd322ce8547159ac97a6e1",
+  "stryker_report_sha256": "c1f6bb2b1151ec59388a7264ee21aaffa17116cc6158ccbd61a2f24f2a13dc1c",
+  "evidence_sha256": "3170d5a4615bae32d3665cd5d80e38464b069e86f79fbccb6dfbc1c90a74e001",
+  "adjudications_sha256": null
+}

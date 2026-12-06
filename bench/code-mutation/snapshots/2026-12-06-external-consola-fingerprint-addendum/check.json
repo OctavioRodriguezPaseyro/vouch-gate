@@ -1,0 +1,114 @@
+{
+  "status": "error",
+  "code": "MUTATION_TIMEOUT",
+  "summary": "provisional_ai evidence is invalid: MUTATION_TIMEOUT:34; execution incomplete: timeout, no_coverage; mutation policy fail: 12 non-equivalent in-scope, 5 equivalent, 0 out-of-scope, 1 unresolved, 0 advisory; 37 mutants, 15 killed, 18 survived, 2 no-coverage, 2 timeout, 0 error, 1 unresolved, 0 out-of-scope, 0 advisory.",
+  "details": {
+    "adjudication_source": "provisional_ai",
+    "adjudication_status": "provisional",
+    "human_calibration": "pending",
+    "reviewers": [
+      "ai-a",
+      "ai-b"
+    ],
+    "agreement": {
+      "behavior_change": {
+        "agreed": 17,
+        "total": 18
+      },
+      "contract_scope": {
+        "agreed": 18,
+        "total": 18
+      }
+    },
+    "evidence": {
+      "execution_id": "b35f3608-1a7f-408f-9394-a45e0710fa50",
+      "artifact_sha256": "80bd1aece9c0e44d31fc04f817f7fd3bbb16cedb0552b39c17f5a4328f7b36e3",
+      "semantic_digest": "b29e6f4ffd82546cc4e43d4fdbac30b6f8e3242d226de5e76fec5266bbea4489",
+      "repository": "github.com/unjs/consola",
+      "base_commit": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+      "head_commit": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+      "source": "src/utils/error.ts",
+      "tests": [
+        "test/consola.test.ts"
+      ],
+      "adapter": {
+        "name": "vouch-diff-scoped-stryker",
+        "version": "0.3.0",
+        "commit": "af3a3b0ef6f9ac575e067c9a60dd4483707907be",
+        "dirty": false
+      }
+    },
+    "mutation_policy_result": {
+      "status": "fail",
+      "code": "MUTATION_NO_COVERAGE",
+      "blocking_findings": [
+        "MUTATION_NO_COVERAGE:15",
+        "MUTATION_NO_COVERAGE:33",
+        "MUTATION_SURVIVOR:8",
+        "MUTATION_SURVIVOR:12",
+        "MUTATION_SURVIVOR:9",
+        "MUTATION_SURVIVOR:13",
+        "MUTATION_SURVIVOR:14",
+        "MUTATION_SURVIVOR:16",
+        "MUTATION_SURVIVOR:19",
+        "MUTATION_SURVIVOR:20",
+        "MUTATION_SURVIVOR:21",
+        "MUTATION_SURVIVOR:22",
+        "MUTATION_SURVIVOR:36",
+        "MUTATION_SURVIVOR:0",
+        "MUTATION_INDETERMINATE:7"
+      ],
+      "counts": {
+        "equivalent": 5,
+        "non_equivalent_in_scope": 12,
+        "out_of_scope": 0,
+        "indeterminate": 0,
+        "unresolved": 1,
+        "advisory": 0
+      }
+    },
+    "execution_completeness": {
+      "status": "incomplete",
+      "complete": false,
+      "total": 37,
+      "no_coverage": 2,
+      "timeout": 2,
+      "error": 0,
+      "ignored": 0,
+      "reasons": [
+        "timeout",
+        "no_coverage"
+      ]
+    },
+    "counts": {
+      "mutants": 37,
+      "killed": 15,
+      "survived": 18,
+      "no_coverage": 2,
+      "timeout": 2,
+      "error": 0,
+      "ignored": 0,
+      "excluded": 0,
+      "advisory": 0,
+      "unresolved": 1
+    },
+    "excluded": [],
+    "advisory": [],
+    "unresolved": [
+      "7"
+    ],
+    "policy": {
+      "schema_version": "0.2",
+      "require_adjudication_source": "provisional_ai",
+      "indeterminate": "block",
+      "no_coverage": "fail",
+      "timeout": "error",
+      "allow_equivalent": true,
+      "allow_out_of_scope": true,
+      "require_diff": true,
+      "require_commit": false,
+      "require_anchor": true,
+      "require_environment": true
+    }
+  }
+}

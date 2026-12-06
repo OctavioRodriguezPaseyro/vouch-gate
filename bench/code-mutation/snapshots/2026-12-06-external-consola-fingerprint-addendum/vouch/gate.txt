@@ -1,0 +1,3 @@
+Vouch gate failed.
+  BLOCKER BLOCKER_FAILED [MUTATION-EVIDENCE]: MUTATION-EVIDENCE is error: provisional_ai evidence is invalid: MUTATION_TIMEOUT:34; execution incomplete: timeout, no_coverage; mutation policy fail: 12 non-equivalent in-scope, 5 equivalent, 0 out-of-scope, 1 unresolved, 0 advisory; 37 mutants, 15 killed, 18 survived, 2 no-coverage, 2 timeout, 0 error, 1 unresolved, 0 out-of-scope, 0 advisory.
+Gate result written to /tmp/opencode/pilot-consola/consume-corrected/.vouch/gate.json

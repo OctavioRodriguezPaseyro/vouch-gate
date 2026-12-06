@@ -1,0 +1,29 @@
+diff --git a/src/utils/error.ts b/src/utils/error.ts
+index 61fe9a3..645ecac 100644
+--- a/src/utils/error.ts
++++ b/src/utils/error.ts
+@@ -2,0 +3,2 @@ import { sep } from "node:path";
++const STACK_FRAME_RE = /^\s*at\s+/;
++
+@@ -9,0 +12,15 @@ export function parseStack(stack: string, message: string) {
++  const rawLines = stack.split("\n");
++  const messageLines = message.split("\n");
++
++  let headerLines = 0;
++  if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? "")) {
++    headerLines = 1;
++    while (
++      headerLines < messageLines.length &&
++      headerLines < rawLines.length &&
++      (rawLines[headerLines] === messageLines[headerLines] ||
++        !STACK_FRAME_RE.test(rawLines[headerLines] ?? ""))
++    ) {
++      headerLines++;
++    }
++  }
+@@ -11,3 +28,2 @@ export function parseStack(stack: string, message: string) {
+-  const lines = stack
+-    .split("\n")
+-    .splice(message.split("\n").length)
++  const lines = rawLines
++    .slice(headerLines)
