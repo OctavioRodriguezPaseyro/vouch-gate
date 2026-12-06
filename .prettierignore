@@ -24,6 +24,9 @@ bench/code-mutation/snapshots/*/mutation-evidence.md
 bench/code-mutation/snapshots/*/*/mutation-evidence.md
 bench/code-mutation/snapshots/**/mutation-review.md
 bench/code-mutation/snapshots/**/*.yaml
+bench/code-mutation/human-calibration/**/*.json
+bench/code-mutation/human-calibration/**/cases.md
+bench/code-mutation/human-calibration/**/comparison.md
 
 # Evidence and review artifacts are byte-stable; formatting them would change hashes.
 /claim-retro/

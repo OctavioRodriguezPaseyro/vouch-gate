@@ -72,6 +72,19 @@ Raw reviews and the final decision:
 
 The four timeouts are execution incompleteness, not survivors. They are `id 10`, `id 11`, `id 15`, and `id 16`: the loop-comparison and assignment mutations on the new positive/negative loops. They are shown separately in the per-survivor review.
 
+### Timeout origin
+
+The four timeouts are **mutation-induced non-termination**, not infrastructure timeouts. Stryker reports `Hit limit reached` with counts such as `3501/3500`, which indicates repeated test execution rather than a tool crash.
+
+| Mutant  | Mutation                               | Why it does not terminate                                                                |
+| ------- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `id 10` | `current < stop` -> `current >= stop`  | `range(0)` satisfies `0 >= 0`; the loop increments forever.                              |
+| `id 11` | `current += step` -> `current -= step` | For a positive range such as `range(2, 5)`, `current` moves away from `stop`.            |
+| `id 15` | `current > stop` -> `current <= stop`  | For `range(1, 5, -1)`, `current` decreases while remaining `<= stop`.                    |
+| `id 16` | `current += step` -> `current -= step` | For `range(5, 1, -1)`, subtracting a negative step increases `current` away from `stop`. |
+
+The current policy keeps these as `timeout: error` and `execution_completeness: incomplete`. A future schema could distinguish `mutation_induced_timeout`, `infrastructure_timeout`, and `unknown_timeout`, but that classification is not part of this pilot's evidence and does not change the gate result.
+
 ## Vouch consumption
 
 The normalized package was consumed in a temporary `.vouch` repository with:

@@ -1,0 +1,187 @@
+{
+  "schema_version": "0.1",
+  "frozen_at": "2026-12-06",
+  "scope": "Five-case cross-pilot human calibration sample. Not a population estimate.",
+  "cases": [
+    {
+      "decision_key": "case-a-antfu-range-guard",
+      "label": "A",
+      "target": "antfu/utils#57",
+      "source": "src/array.ts",
+      "line": 155,
+      "column": 7,
+      "end_line": 155,
+      "end_column": 15,
+      "mutator": "EqualityOperator",
+      "replacement": "step >= 0",
+      "source_line": "if (step > 0) {",
+      "runner_outcome": "Survived",
+      "context": [
+        { "line": 150, "text": "  const arr: number[] = []", "mutated": false },
+        { "line": 151, "text": "  // A zero step would never advance; keep the historical fallback of 1.", "mutated": false },
+        { "line": 152, "text": "  // Respect the step's direction so a negative step counts down instead of", "mutated": false },
+        { "line": 153, "text": "  // looping forever (e.g. `range(1, 5, -1)` is empty, `range(5, 1, -1)` counts down).", "mutated": false },
+        { "line": 154, "text": "  step = step || 1", "mutated": false },
+        { "line": 155, "text": "  if (step > 0) {", "mutated": true },
+        { "line": 156, "text": "    for (let current = start; current < stop; current += step)", "mutated": false },
+        { "line": 157, "text": "      arr.push(current)", "mutated": false },
+        { "line": 158, "text": "  }", "mutated": false },
+        { "line": 159, "text": "  else {", "mutated": false },
+        { "line": 160, "text": "    for (let current = start; current > stop; current += step)", "mutated": false },
+        { "line": 161, "text": "      arr.push(current)", "mutated": false },
+        { "line": 162, "text": "  }", "mutated": false }
+      ],
+      "covered_by": [
+        { "file": "src/array.test.ts", "name": "range" }
+      ],
+      "contract_question": "After `step = step || 1`, does changing `step > 0` to `step >= 0` change the observable output of `range()` for any input?",
+      "references": [
+        "src/array.ts",
+        "src/array.test.ts",
+        "bench/code-mutation/snapshots/2026-12-06-external-antfu-utils.md"
+      ]
+    },
+    {
+      "decision_key": "case-b-consola-if-guard",
+      "label": "B",
+      "target": "unjs/consola#471",
+      "source": "src/utils/error.ts",
+      "line": 16,
+      "column": 7,
+      "end_line": 16,
+      "end_column": 69,
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {",
+      "runner_outcome": "Survived",
+      "context": [
+        { "line": 12, "text": "  const rawLines = stack.split(\"\\n\");", "mutated": false },
+        { "line": 13, "text": "  const messageLines = message.split(\"\\n\");", "mutated": false },
+        { "line": 14, "text": "", "mutated": false },
+        { "line": 15, "text": "  let headerLines = 0;", "mutated": false },
+        { "line": 16, "text": "  if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {", "mutated": true },
+        { "line": 17, "text": "    headerLines = 1;", "mutated": false },
+        { "line": 18, "text": "    while (", "mutated": false },
+        { "line": 19, "text": "      headerLines < messageLines.length &&", "mutated": false },
+        { "line": 20, "text": "      headerLines < rawLines.length &&", "mutated": false },
+        { "line": 21, "text": "      (rawLines[headerLines] === messageLines[headerLines] ||", "mutated": false },
+        { "line": 22, "text": "        !STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\"))", "mutated": false },
+        { "line": 23, "text": "    ) {", "mutated": false },
+        { "line": 24, "text": "      headerLines++;", "mutated": false },
+        { "line": 25, "text": "    }", "mutated": false },
+        { "line": 26, "text": "  }", "mutated": false }
+      ],
+      "covered_by": [
+        { "file": "test/consola.test.ts", "name": "consola preserves captured stack frames when error message is enriched with extra lines" },
+        { "file": "test/consola.test.ts", "name": "consola strips all multiline error header lines including fake frame prefixes in original message" }
+      ],
+      "contract_question": "Does replacing the whole `if` condition with `true` change parsing for a stack whose first line is already a real frame?",
+      "references": [
+        "src/utils/error.ts",
+        "test/consola.test.ts",
+        "bench/code-mutation/snapshots/2026-12-06-external-consola.md"
+      ]
+    },
+    {
+      "decision_key": "case-c-consola-slice",
+      "label": "C",
+      "target": "unjs/consola#471",
+      "source": "src/utils/error.ts",
+      "line": 28,
+      "column": 17,
+      "end_line": 29,
+      "end_column": 24,
+      "mutator": "MethodExpression",
+      "replacement": "rawLines",
+      "source_line": "const lines = rawLines",
+      "runner_outcome": "Survived",
+      "context": [
+        { "line": 26, "text": "  }", "mutated": false },
+        { "line": 27, "text": "", "mutated": false },
+        { "line": 28, "text": "  const lines = rawLines", "mutated": true },
+        { "line": 29, "text": "    .slice(headerLines)", "mutated": true },
+        { "line": 30, "text": "    .map((l) => l.trim().replace(\"file://\", \"\").replace(cwd, \"\"));", "mutated": false },
+        { "line": 31, "text": "", "mutated": false },
+        { "line": 32, "text": "  return lines;", "mutated": false }
+      ],
+      "covered_by": [
+        { "file": "test/consola.test.ts", "name": "consola preserves captured stack frames when error message is enriched with extra lines" },
+        { "file": "test/consola.test.ts", "name": "consola strips all multiline error header lines including fake frame prefixes in original message" }
+      ],
+      "contract_question": "Does removing `.slice(headerLines)` change the parsed stack output for a normal error whose first line is a message header?",
+      "references": [
+        "src/utils/error.ts",
+        "test/consola.test.ts",
+        "bench/code-mutation/snapshots/2026-12-06-external-consola.md"
+      ]
+    },
+    {
+      "decision_key": "case-d-antfu-loop-timeout",
+      "label": "D",
+      "target": "antfu/utils#57",
+      "source": "src/array.ts",
+      "line": 156,
+      "column": 47,
+      "end_line": 156,
+      "end_column": 62,
+      "mutator": "AssignmentOperator",
+      "replacement": "current -= step",
+      "source_line": "for (let current = start; current < stop; current += step)",
+      "runner_outcome": "Timeout",
+      "timeout_origin_required": true,
+      "context": [
+        { "line": 154, "text": "  step = step || 1", "mutated": false },
+        { "line": 155, "text": "  if (step > 0) {", "mutated": false },
+        { "line": 156, "text": "    for (let current = start; current < stop; current += step)", "mutated": true },
+        { "line": 157, "text": "      arr.push(current)", "mutated": false },
+        { "line": 158, "text": "  }", "mutated": false },
+        { "line": 159, "text": "  else {", "mutated": false },
+        { "line": 160, "text": "    for (let current = start; current > stop; current += step)", "mutated": false },
+        { "line": 161, "text": "      arr.push(current)", "mutated": false },
+        { "line": 162, "text": "  }", "mutated": false }
+      ],
+      "covered_by": [
+        { "file": "src/array.test.ts", "name": "range" },
+        { "file": "src/array.test.ts", "name": "partition" },
+        { "file": "src/array.test.ts", "name": "filterInPlace" }
+      ],
+      "contract_question": "Does `current -= step` in the positive loop cause a reproducible non-termination for a tested input? Is this mutation-induced, infrastructure-induced, or unknown?",
+      "references": [
+        "src/array.ts",
+        "src/array.test.ts",
+        "bench/code-mutation/snapshots/2026-12-06-external-antfu-utils.md"
+      ]
+    },
+    {
+      "decision_key": "case-e-ufo-query-regex",
+      "label": "E",
+      "target": "unjs/ufo#335",
+      "source": "src/utils.ts",
+      "line": 333,
+      "column": 53,
+      "end_line": 333,
+      "end_column": 59,
+      "mutator": "Regex",
+      "replacement": "/\\/+/",
+      "source_line": "const trimmed = input.slice(_base.length).replace(/^\\/+/, \"\");",
+      "runner_outcome": "Survived",
+      "context": [
+        { "line": 331, "text": "  // Collapse leading slashes to prevent protocol-relative URL injection", "mutated": false },
+        { "line": 332, "text": "  // e.g. withoutBase(\"/legacy//evil.com\", \"/legacy\") must not return \"//evil.com\"", "mutated": false },
+        { "line": 333, "text": "  const trimmed = input.slice(_base.length).replace(/^\\/+/, \"\");", "mutated": true },
+        { "line": 334, "text": "  return \"/\" + trimmed;", "mutated": false }
+      ],
+      "covered_by": [
+        { "file": "test/base.test.ts", "name": "withoutBase \"/legacy//evil.com\"-\"/legacy\"" },
+        { "file": "test/base.test.ts", "name": "withoutBase \"/legacy///evil.com\"-\"/legacy\"" },
+        { "file": "test/base.test.ts", "name": "withoutBase \"/api?test\"-\"/api\"" }
+      ],
+      "contract_question": "Removing the `^` anchor changes which slashes are collapsed. Is there a plausible URL where this changes observable `withoutBase` behavior within the PR's security contract?",
+      "references": [
+        "src/utils.ts",
+        "test/base.test.ts",
+        "bench/code-mutation/snapshots/2026-12-05-external-ufo.md"
+      ]
+    }
+  ]
+}

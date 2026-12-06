@@ -73,7 +73,9 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] Dogfooded the real adapter on `compare.ts` (86/86) and `importer.ts` (2/2); Vouch consumed anchored evidence and passed; repeat was semantically comparable; tamper and stale reports were rejected.
 - [x] Second external pilot on `unjs/consola` PR #471: 37 mutants, 15 killed, 18 survived, 2 no coverage, 2 timeouts; A/B agreed 17/18; Vouch rejected the incomplete run; 5/5 integrity attacks rejected; adapter fingerprint ambiguity found.
 - [x] Mutation fingerprint v2 with full range and subject identity, a separate line-shift match key, fail-closed duplicate detection, and a per-survivor Markdown review.
-- [x] Third external pilot on `antfu/utils` PR #57 (different organization): 18 mutants, 13 killed, 1 equivalent survivor, 4 timeouts; `mutation_policy_result` pass while `execution_completeness` incomplete and the gate failed; 5/5 integrity attacks rejected.
+- [x] Third external pilot on `antfu/utils` PR #57 (different organization): 18 mutants, 13 killed, 1 equivalent survivor, 4 timeouts; `mutation_policy_result` pass while `execution_completeness` incomplete and the gate failed; 5/5 integrity attacks rejected. The four timeouts were analyzed as mutation-induced non-termination.
+- [x] Five-case cross-pilot human calibration packet prepared with hidden AI labels and hash-before-unblinding comparison.
+- [ ] Collect independent human calibration responses for the five-case sample.
 - [x] Automatic test selection with Vitest per-test coverage, compared with a manual reference on `compare`, `bundle`, and `args`.
 - [ ] Evaluate test selection on a larger reference set with coverage-derived expectations.
 - [x] Frozen holdout set at `f2a0c85` on untuned files: 504 mutants, 122 unresolved survivors, 52 no coverage, 1 timeout. No test or adapter tuning after the freeze.

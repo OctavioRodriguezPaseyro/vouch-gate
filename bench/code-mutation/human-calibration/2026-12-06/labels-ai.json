@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1",
+  "frozen_at": "2026-12-06",
+  "note": "Provisional AI/pilot labels for comparison only. Do not read before completing and hashing responses.json.",
+  "cases": {
+    "case-a-antfu-range-guard": {
+      "runner_outcome": "Survived",
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai",
+      "rationale": "After `step = step || 1`, `0`, `-0`, and `NaN` become `1`; `step > 0` and `step >= 0` take the same branch."
+    },
+    "case-b-consola-if-guard": {
+      "runner_outcome": "Survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "disagreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai",
+      "rationale": "A: a frame-first stack loses its first real frame when the whole condition becomes true. B read the mutation as replacing only `rawLines.length > 0` and called it equivalent. The final decision preserves the disagreement."
+    },
+    "case-c-consola-slice": {
+      "runner_outcome": "Survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai",
+      "rationale": "Removing `.slice(headerLines)` keeps the `Error: ...` header and any other leading message lines in the parsed stack output."
+    },
+    "case-d-antfu-loop-timeout": {
+      "runner_outcome": "Timeout",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "timeout_origin": "mutation_induced_timeout",
+      "reviewer_agreement": {
+        "behavior_change": "not_applicable",
+        "contract_scope": "not_applicable"
+      },
+      "source": "provisional_analysis",
+      "rationale": "`current -= step` moves away from `stop` in the positive loop; for a tested positive range such as `range(2, 5)` it never terminates. The Stryker statusReason is 'Hit limit reached', not a tool crash."
+    },
+    "case-e-ufo-query-regex": {
+      "runner_outcome": "Survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "not_applicable",
+        "contract_scope": "not_applicable"
+      },
+      "source": "pilot_analysis_posthoc",
+      "rationale": "The unanchored regex removes protocol-relative slashes inside a query string. For `/legacy?next=//evil.com` the expected output is `/?next=//evil.com`, but the mutant produces `/?next=evil.com`. The original Ufo pilot recorded this as a missing test, not as a normalized provisional_ai decision."
+    }
+  }
+}

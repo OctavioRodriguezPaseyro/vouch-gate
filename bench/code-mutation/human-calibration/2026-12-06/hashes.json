@@ -1,0 +1,9 @@
+{
+  "frozen_at": "2026-12-06",
+  "cases_json_sha256": "f180dd2a892c89dca2ce13f08c2449e923085d120e2d8848f3ac7978a087049a",
+  "cases_md_sha256": "cb2d268abd8002df7ec3c4fce35a9271d625cd4e925f8d0c237c2d65259af50a",
+  "packet_sha256": "68b259f970271cc9348edc42c36b1d4a3d9576f3ee83d202e7ec539bcfb00402",
+  "responses_template_sha256": "5801a99f9b7a3dbf0969d85ca7ee116a69c21355cc6e5ef3d583ba34477b77a8",
+  "labels_ai_sha256": "6018b65bbff5aef771a8bd92a3174e855811e91091021db14b7bf87a725b3222",
+  "note": "Record packet_sha256 and the hashes before reviewing. Do not read labels-ai.json before responses.sha256 exists."
+}

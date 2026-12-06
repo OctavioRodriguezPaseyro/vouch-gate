@@ -230,6 +230,30 @@ The only survivor was `if (step > 0)` -> `step >= 0`; two independent reviews ag
 
 This confirms that the policy axis and execution-completeness axis are both necessary: a policy-only gate would have passed an incomplete evaluation. The per-survivor Markdown review and the integrity suite (tamper, stale source, changed environment, source replay, foreign anchor) are in [`snapshots/2026-12-06-external-antfu-utils.md`](../bench/code-mutation/snapshots/2026-12-06-external-antfu-utils.md).
 
+The four timeouts were mutation-induced non-termination, not infrastructure timeouts: each mutated loop moves away from its stop condition for a tested range. Stryker reported `Hit limit reached`, not a tool crash. The current policy keeps them as `timeout: error`; a future schema could distinguish `mutation_induced_timeout`, `infrastructure_timeout`, and `unknown_timeout` without changing the current gate behavior.
+
+## Cross-pilot measurements
+
+| Pilot              | Organization | Mutants | Killed | Survived | No coverage | Timeout | Adapter |           Check | Gate  |
+| ------------------ | ------------ | ------: | -----: | -------: | ----------: | ------: | ------: | --------------: | ----- |
+| `unjs/ufo#335`     | unjs         |       5 |      4 |        1 |           0 |       0 |      6s | pre-check pilot | fail  |
+| `unjs/consola#471` | unjs         |      37 |     15 |       18 |           2 |       2 |   23.6s |           249ms | error |
+| `antfu/utils#57`   | antfu        |      18 |     13 |        1 |           0 |       4 |   34.6s |           183ms | error |
+
+This is three repositories and two external organizations, not a population sample. All three used Vitest; there is still no evidence for a different test runner. The two pilots that used the normalized check and anchor rejected all five integrity attacks (tamper, stale source, environment change, source replay, foreign anchor); Ufo predates that check. Runtime dependencies added: zero.
+
+## Human calibration sample
+
+A five-case blind calibration packet is prepared in [`bench/code-mutation/human-calibration/2026-12-06/`](../bench/code-mutation/human-calibration/2026-12-06/). It covers:
+
+- Antfu equivalent survivor;
+- Consola disputed mutant;
+- Consola agreed non-equivalent survivor;
+- Antfu loop timeout origin;
+- Ufo query-string regex.
+
+The packet is not a human review requirement for using Vouch. It is a sample to measure the provisional AI adjudication and timeout interpretation. `labels-ai.json` is separate, `validate-responses.mjs` writes the response hash, and `compare-human.mjs` refuses to unblind unless that hash matches. The sample is not extrapolated to all mutants.
+
 ## Test selection
 
 The adapter can run with `--tests auto` (the default when `--tests` is omitted). Vitest per-test coverage then selects the tests that cover each mutant.
