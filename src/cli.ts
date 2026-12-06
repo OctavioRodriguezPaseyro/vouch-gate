@@ -6,6 +6,7 @@ import {
   claimsDoctorCommand,
   claimsGraphCommand,
   claimsImportCommand,
+  claimsRehashCommand,
 } from "./commands/claims.js";
 import type { Runner } from "./claims/importer.js";
 import { validateCommand } from "./commands/validate.js";
@@ -172,6 +173,36 @@ const root: CommandSpec = {
               repo: optionString(options, "repo"),
               runner: optionString(options, "runner") as Runner | undefined,
               selected: optionBool(options, "selected"),
+            });
+          },
+        },
+        {
+          name: "rehash",
+          description:
+            "refresh source hashes for one claim; dry-run unless --write",
+          options: [
+            {
+              key: "claim",
+              long: "claim",
+              valueName: "id",
+              description: "claim id to rehash",
+            },
+            {
+              key: "write",
+              long: "write",
+              description: "write the updated claims lock",
+            },
+            repoOption,
+            { ...outOption, description: "lock path" },
+          ],
+          action: (options, context) => {
+            process.exitCode = claimsRehashCommand({
+              cwd: context.cwd,
+              vouchDir: context.vouchDir,
+              claim: optionString(options, "claim"),
+              write: optionBool(options, "write"),
+              repo: optionString(options, "repo"),
+              out: optionString(options, "out"),
             });
           },
         },

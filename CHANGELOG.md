@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed CLI adoption friction: `vouch gate` now returns 3 for check errors and 4 for stale evidence, the scaffold no longer requests unused `pull-requests: write`, and the quickstart/exit-code docs match actual behavior. `vouch run` remains exit 0 after writing a bundle; use `vouch gate` for the policy result.
 - Documented trust-base bootstrap: the first `.vouch/**` PR is expected to fail its own gate, must not widen scope, and requires explicit human approval. Gate messages now mark `.vouch/**` scope violations as `trust-base bootstrap`; added `docs/bootstrap.md`.
 - Added `VOUCH_CHANGED_FILES`: a newline-delimited file of repo-relative paths from the current diff, written under the run artifact directory and exposed to checks for changed-file-scoped data checks.
+- Added `vouch claims rehash --claim <id>`: dry-run by default, shows old/new hashes and the source diff, and writes only with `--write`. It updates source hashes without changing statement, severity, check, calibration, or ownership.
 
 ## [0.5.0] - 2026-12-05
 

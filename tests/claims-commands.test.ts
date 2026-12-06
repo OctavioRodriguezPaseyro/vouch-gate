@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +6,9 @@ import { initCommand } from "../src/commands/init.js";
 import {
   claimsDoctorCommand,
   claimsGraphCommand,
+  claimsRehashCommand,
 } from "../src/commands/claims.js";
+import { sha256File } from "../src/core/hash.js";
 
 const dirs: string[] = [];
 
@@ -55,6 +57,43 @@ describe("claims doctor and graph commands", () => {
         (edge: { relation: string }) => edge.relation === "executed_by",
       ),
     ).toBe(true);
+  });
+
+  it("rehashes a source only with explicit --write", () => {
+    const dir = tempRepo();
+    const sourcePath = join(dir, "source.js");
+    writeFileSync(sourcePath, "one\n");
+    const oldHash = `sha256:${sha256File(sourcePath)}`;
+    const claimsPath = join(dir, ".vouch", "claims.yaml");
+    writeFileSync(
+      claimsPath,
+      `version: 1
+claims:
+  - id: SOURCE-1
+    statement: "A source-backed claim is rehashed explicitly."
+    severity: blocker
+    owner: human
+    check: "true"
+    sources:
+      - kind: code
+        relation: implemented_in
+        path: source.js
+        hash: ${oldHash}
+`,
+    );
+    writeFileSync(sourcePath, "two\n");
+    const newHash = `sha256:${sha256File(sourcePath)}`;
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(claimsRehashCommand({ cwd: dir, claim: "SOURCE-1" })).toBe(0);
+    expect(readFileSync(claimsPath, "utf8")).toContain(oldHash);
+
+    expect(
+      claimsRehashCommand({ cwd: dir, claim: "SOURCE-1", write: true }),
+    ).toBe(0);
+    const updated = readFileSync(claimsPath, "utf8");
+    expect(updated).toContain(newHash);
+    expect(updated).not.toContain(oldHash);
   });
 
   it("fails on malformed config regardless of strict mode", () => {

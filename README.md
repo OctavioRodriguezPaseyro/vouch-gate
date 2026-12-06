@@ -197,6 +197,7 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 | `vouch claims check`  | Verify the lock and its source hashes                                  |
 | `vouch claims doctor` | Diagnose sources, calibration, lifecycle, and approval                 |
 | `vouch claims graph`  | Inspect the derived claim graph                                        |
+| `vouch claims rehash` | Refresh source hashes; dry-run unless `--write`                        |
 | `vouch validate`      | Validate claims, change selection, policy, and fixtures                |
 | `vouch run`           | Run selected claims and write `.vouch/evidence.json`                   |
 | `vouch gate`          | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |

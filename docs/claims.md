@@ -84,6 +84,8 @@ vouch claims doctor
 vouch claims doctor --json
 vouch claims doctor --strict
 vouch claims graph --json
+vouch claims rehash --claim CHECK-ERRORS          # dry run: hashes + source diff
+vouch claims rehash --claim CHECK-ERRORS --write  # rewrite after review
 ```
 
 `doctor` is read-only. It reports four independent dimensions per claim:
@@ -96,6 +98,8 @@ vouch claims graph --json
 `--strict` exits non-zero when maintenance diagnostics are present. Invalid configuration, such as malformed YAML, still exits with a configuration error regardless of `--strict`.
 
 `graph` is derived from the claim lock and its references. It does not create or update an index. Use `--dot` or `--markdown` for other output formats.
+
+`rehash` is a dry run unless `--write` is passed. It refreshes the SHA-256 of the claim's `sources[]`, `source`, and `statement_source`, shows the old/new hash and the source diff, and refuses missing sources or conflicting hashes. It does not change the statement, severity, check, calibration, or ownership. Review the diff, then run `vouch validate` and commit the lock separately.
 
 ## Manual claims
 
@@ -138,7 +142,7 @@ Every generated claim records:
 - the test file and its SHA-256,
 - the catalog/ADR file and its SHA-256.
 
-If either source changes, the gate fails with `STALE_CLAIM_SOURCE` until you rerun `vouch claims import` and review the lock diff. This is what stops an agent from weakening a test or an ADR to fit the code.
+If either source changes, the gate fails with `STALE_CLAIM_SOURCE` until you refresh it legitimately: rerun `vouch claims import` for generated claims, or use `vouch claims rehash --claim <id> --write` for a manual source update after reviewing the diff. This is what stops an agent from weakening a test or an ADR to fit the code.
 
 The hash is file-level in v0.2. A comment-only edit also marks the claim stale; that is conservative on purpose. Block-level hashing is a future improvement.
 

@@ -1,10 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import pc from "../core/colors.js";
 import { importClaims, renderClaims, type Runner } from "../claims/importer.js";
 import { checkClaimSources } from "../core/sources.js";
 import { loadConfig } from "../core/config.js";
 import { diagnoseClaims, type DoctorReport } from "../core/claim-doctor.js";
+import { sha256File } from "../core/hash.js";
 import {
   buildClaimGraph,
   renderClaimGraphDot,
@@ -15,9 +17,10 @@ import { resolveVouchDir } from "../core/paths.js";
 import {
   ClaimsFileSchema,
   type Claim,
+  type ClaimSource,
   type ClaimsFile,
 } from "../schema/index.js";
-import { parseYamlText } from "../core/yaml.js";
+import { parseYamlText, stringifyYaml } from "../core/yaml.js";
 
 export interface ClaimsOptions {
   cwd?: string;
@@ -29,6 +32,8 @@ export interface ClaimsOptions {
   out?: string;
   runner?: Runner;
   selected?: boolean;
+  claim?: string;
+  write?: boolean;
 }
 
 export interface ClaimsDoctorOptions {
@@ -192,6 +197,106 @@ export function claimsCheckCommand(options: ClaimsOptions): number {
   console.log(
     pc.green(`Claims lock is current (${claimsFile.claims.length} claims).`),
   );
+  return 0;
+}
+
+export function claimsRehashCommand(options: ClaimsOptions = {}): number {
+  const { repoRoot, vouchDir } = resolveRoot(options);
+  const claimId = options.claim;
+  if (!claimId) {
+    throw new VouchError("claims rehash requires --claim <id>.");
+  }
+  const outPath = options.out
+    ? isAbsolute(options.out)
+      ? options.out
+      : resolve(repoRoot, options.out)
+    : join(vouchDir, "claims.yaml");
+  if (!existsSync(outPath)) {
+    throw new VouchError(
+      `Claims lock not found: ${outPath}. Run \`vouch claims import\` first.`,
+    );
+  }
+  const claimsFile = parseYamlText(
+    readFileSync(outPath, "utf8"),
+    ClaimsFileSchema,
+    outPath,
+  );
+  const claim = claimsFile.claims.find((entry) => entry.id === claimId);
+  if (!claim) {
+    throw new VouchError(`Unknown claim: ${claimId}`);
+  }
+
+  const changes = new Map<string, { oldHash?: string; newHash: string }>();
+  const rehash = (source: ClaimSource | undefined) => {
+    if (!source) return;
+    const path = isAbsolute(source.path)
+      ? source.path
+      : resolve(repoRoot, source.path);
+    if (!existsSync(path)) {
+      throw new VouchError(`Claim source is missing: ${source.path}`);
+    }
+    const newHash = `sha256:${sha256File(path)}`;
+    const existing = changes.get(source.path);
+    if (existing && existing.newHash !== newHash) {
+      throw new VouchError(
+        `Conflicting source hashes for ${source.path}; fix the claim before rehashing.`,
+      );
+    }
+    changes.set(source.path, { oldHash: source.hash, newHash });
+    source.hash = newHash;
+  };
+
+  for (const source of claim.sources ?? []) rehash(source);
+  rehash(claim.source);
+  rehash(claim.statement_source);
+
+  if (changes.size === 0) {
+    throw new VouchError(`Claim ${claimId} has no sources to rehash.`);
+  }
+
+  console.log(pc.bold(`Rehash ${claimId}`));
+  let changed = 0;
+  for (const [path, entry] of changes) {
+    const before = entry.oldHash ?? "(missing)";
+    const status = entry.oldHash === entry.newHash ? "unchanged" : "changed";
+    if (status === "changed") changed += 1;
+    console.log(`  ${status}: ${path}`);
+    console.log(`    ${before} -> ${entry.newHash}`);
+    const diffPath = relative(repoRoot, path).split("\\").join("/");
+    const diff = spawnSync("git", ["diff", "--no-color", "--", diffPath], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    });
+    if (diff.status === 0 && diff.stdout.trim() !== "") {
+      console.log(
+        diff.stdout
+          .trimEnd()
+          .split("\n")
+          .map((line) => `    ${line}`)
+          .join("\n"),
+      );
+    } else if (status === "changed") {
+      console.log("    no working-tree diff; hash refresh only");
+    }
+  }
+
+  if (changed === 0) {
+    console.log(pc.green("No source hashes changed."));
+    return 0;
+  }
+  if (!options.write) {
+    console.log(
+      pc.yellow(
+        "Dry run. Pass --write to update claims.yaml after reviewing the source diff.",
+      ),
+    );
+    return 0;
+  }
+
+  const text = `# Updated by \`vouch claims rehash\`.\n# Review the source diff; statements, severity, and checks are unchanged.\n\n${stringifyYaml({ version: 1, claims: claimsFile.claims })}`;
+  writeFileSync(outPath, text);
+  console.log(pc.green(`Updated ${outPath}.`));
+  console.log(pc.dim("Run `vouch validate` and review the lock diff."));
   return 0;
 }
 
