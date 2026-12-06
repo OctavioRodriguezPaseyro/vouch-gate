@@ -1,0 +1,8 @@
+{
+  "schema_version": "0.1",
+  "report_sha256": "6af45d784125f7be4e403599f4b416f3e990cf130becfde498f113445b72cd57",
+  "adjudication_sha256": "13c16b77b7a883ce0833f40e5ac1dce29e3c26074871a7c4388aaf1b4cdb12eb",
+  "source_sha256": "cdea0b520cca30a15aaac451bb85b10f192c2ec98d6a8a1ab99cb442fb0bbc06",
+  "tests_sha256": "5dd6b86187c27b81c035d0d032cdd174285e86c1ee194cb2539d7e87e99bf4bd",
+  "diff_sha256": "df09186bb1ee56fcb3fe74f5b1b40bde849746b26850b0a9b83becbe6fd707da"
+}

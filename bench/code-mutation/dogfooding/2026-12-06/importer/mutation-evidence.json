@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-12-06T18:17:03.839Z",
+  "adapter": {
+    "name": "vouch-diff-scoped-stryker",
+    "version": "10.1.1",
+    "config": {
+      "tool": "stryker",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "source": "src/claims/importer.ts",
+      "tests": "tests/importer.test.ts",
+      "mutation_ranges": [
+        [
+          6,
+          6
+        ],
+        [
+          216,
+          216
+        ]
+      ]
+    },
+    "config_sha256": "150ebb3d090a99c4d674f7febe0eca0ce07749a801074c15e1e4c604ba570417"
+  },
+  "identity": {
+    "source": "src/claims/importer.ts",
+    "source_sha256": "cdea0b520cca30a15aaac451bb85b10f192c2ec98d6a8a1ab99cb442fb0bbc06",
+    "tests": "tests/importer.test.ts",
+    "tests_sha256": "5dd6b86187c27b81c035d0d032cdd174285e86c1ee194cb2539d7e87e99bf4bd",
+    "diff": "mutation/diff.patch",
+    "diff_sha256": "df09186bb1ee56fcb3fe74f5b1b40bde849746b26850b0a9b83becbe6fd707da",
+    "base": "84f4d14",
+    "commit": "0cd40a32c48bb37632776dae5da7c3715c35ca48"
+  },
+  "execution": {
+    "runner": "stryker",
+    "totals": {
+      "mutants": 2,
+      "killed": 2,
+      "survived": 0,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "0",
+        "line": 216,
+        "column": 10,
+        "mutator": "ArithmeticOperator",
+        "replacement": "header - stringifyYaml({\n  version: 1,\n  claims\n})",
+        "status": "Killed",
+        "fingerprint": "c977e39a8007317a"
+      },
+      {
+        "id": "1",
+        "line": 216,
+        "column": 33,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "7f5b0dddb68b67c9"
+      }
+    ]
+  },
+  "adjudication": {
+    "source": "provisional_ai",
+    "status": "provisional",
+    "reviewers": [
+      "not_required_no_survivors"
+    ],
+    "agreement": {
+      "behavior_change": {
+        "agreed": 0,
+        "total": 0
+      },
+      "contract_scope": {
+        "agreed": 0,
+        "total": 0
+      }
+    },
+    "decisions": {},
+    "human_calibration": "pending"
+  },
+  "integrity": {
+    "adjudication_sha256": "13c16b77b7a883ce0833f40e5ac1dce29e3c26074871a7c4388aaf1b4cdb12eb",
+    "report_sha256": "6af45d784125f7be4e403599f4b416f3e990cf130becfde498f113445b72cd57"
+  }
+}

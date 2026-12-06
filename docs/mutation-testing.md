@@ -264,6 +264,27 @@ The first consumption prototype is documented in [`mutation-evidence-format.md`]
 
 No claim-graph or trust-base change is included.
 
+## Dogfooding the real adapter
+
+The real Stryker diff-scoped adapter was run on two Vouch changes and normalized into the consumption format:
+
+| Target                         | Base      | Mutants | Killed | Survived | Time |
+| ------------------------------ | --------- | ------: | -----: | -------: | ---: |
+| `src/core/compare.ts`          | `f2e6ef9` |      86 |     86 |        0 |  15s |
+| `src/core/compare.ts` (repeat) | `f2e6ef9` |      86 |     86 |        0 |  14s |
+| `src/claims/importer.ts`       | `84f4d14` |       2 |      2 |        0 |   6s |
+
+A temporary `.vouch` repo consumed each normalized report with the external check. Both `run` and `gate` passed; the check ran in under 100ms and did not invoke Stryker or an AI. The repeat run produced the same sorted mutant set, statuses, and source/test/diff hashes. `generated_at` and array order differ, so report hashes differ.
+
+Integrity tests:
+
+- a report with a changed mutant/totals and recomputed internal hashes was rejected by the external anchor (`MUTATION_ANCHOR_MISMATCH`);
+- a report consumed after the source changed was rejected by the source hash (`MUTATION_HASH_MISMATCH`).
+
+Friction: about four manual steps per diff (select inputs, run adapter, normalize, place report/anchor) in this manual dogfood. First-time Stryker/Vitest-runner/TypeScript-5 setup was reused and not measured from zero. The check does not rerun tests. See [`bench/code-mutation/dogfooding/2026-12-06/`](../bench/code-mutation/dogfooding/2026-12-06/).
+
+Limits: neither dogfood diff had survivors, so survivor/indeterminate policy was exercised by the example fixtures, not these runs. The temporary Vouch repos have different commits; the check binds source/test/diff content and the anchor, with `require_commit` false.
+
 ## Claim graph boundary
 
 Mutation evidence must not be confused with a claim–test verification edge. [`claim-mutation-relations.md`](claim-mutation-relations.md) separates:

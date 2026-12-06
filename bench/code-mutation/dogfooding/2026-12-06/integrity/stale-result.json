@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "code": "MUTATION_HASH_MISMATCH",
+  "summary": "source hash does not match the report.",
+  "details": {
+    "adjudication_source": "unknown"
+  }
+}

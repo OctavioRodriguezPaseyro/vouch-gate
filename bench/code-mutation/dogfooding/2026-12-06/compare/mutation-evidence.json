@@ -1,0 +1,843 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-12-06T18:16:34.629Z",
+  "adapter": {
+    "name": "vouch-diff-scoped-stryker",
+    "version": "10.1.1",
+    "config": {
+      "tool": "stryker",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "source": "src/core/compare.ts",
+      "tests": "tests/compare.test.ts",
+      "mutation_ranges": [
+        [
+          1,
+          162
+        ]
+      ]
+    },
+    "config_sha256": "f949316d81eee16d2d94b174984dfdbdd57717f00a2728211b987dd37ebb6a77"
+  },
+  "identity": {
+    "source": "src/core/compare.ts",
+    "source_sha256": "2c1d31c8807d5385c8accfcccc953021da2db1dbc3d60c62570ea78e39a4be9a",
+    "tests": "tests/compare.test.ts",
+    "tests_sha256": "2aaddb0690039be971974bc433d948506d6d072115956dfa1d6a0f540882274c",
+    "diff": "mutation/diff.patch",
+    "diff_sha256": "412b144b3580d8a1c16e28a7066b87d10a83b7ae2aeb701677d1c410bab59c05",
+    "base": "f2e6ef9",
+    "commit": "0cd40a32c48bb37632776dae5da7c3715c35ca48"
+  },
+  "execution": {
+    "runner": "stryker",
+    "totals": {
+      "mutants": 86,
+      "killed": 86,
+      "survived": 0,
+      "no_coverage": 0,
+      "timeout": 0,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "0",
+        "line": 57,
+        "column": 56,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "990fbcfb82112e5e"
+      },
+      {
+        "id": "1",
+        "line": 58,
+        "column": 10,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "91065751cc307342"
+      },
+      {
+        "id": "2",
+        "line": 60,
+        "column": 9,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "eaf41f1b9d0e69e1"
+      },
+      {
+        "id": "3",
+        "line": 60,
+        "column": 9,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "8aae356ab11a786f"
+      },
+      {
+        "id": "4",
+        "line": 60,
+        "column": 9,
+        "mutator": "EqualityOperator",
+        "replacement": "claim.code === undefined",
+        "status": "Killed",
+        "fingerprint": "c1c6902a33409b22"
+      },
+      {
+        "id": "5",
+        "line": 60,
+        "column": 36,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "aec5821b13c3fe59"
+      },
+      {
+        "id": "6",
+        "line": 65,
+        "column": 50,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "97f8e01a4d2d127d"
+      },
+      {
+        "id": "7",
+        "line": 66,
+        "column": 10,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "82344a5e190750f3"
+      },
+      {
+        "id": "8",
+        "line": 66,
+        "column": 10,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "663d3f45cfee378c"
+      },
+      {
+        "id": "9",
+        "line": 66,
+        "column": 10,
+        "mutator": "LogicalOperator",
+        "replacement": "status === \"fail\" && status === \"error\"",
+        "status": "Killed",
+        "fingerprint": "753d31e187b40bc2"
+      },
+      {
+        "id": "10",
+        "line": 66,
+        "column": 10,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "663d3f45cfee378c"
+      },
+      {
+        "id": "12",
+        "line": 66,
+        "column": 21,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "193ad55a740087ab"
+      },
+      {
+        "id": "13",
+        "line": 66,
+        "column": 31,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "663d3f45cfee378c"
+      },
+      {
+        "id": "11",
+        "line": 66,
+        "column": 10,
+        "mutator": "EqualityOperator",
+        "replacement": "status !== \"fail\"",
+        "status": "Killed",
+        "fingerprint": "d219c61d7350ab8f"
+      },
+      {
+        "id": "14",
+        "line": 66,
+        "column": 31,
+        "mutator": "EqualityOperator",
+        "replacement": "status !== \"error\"",
+        "status": "Killed",
+        "fingerprint": "f99003ad632cef53"
+      },
+      {
+        "id": "15",
+        "line": 66,
+        "column": 42,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "193ad55a740087ab"
+      },
+      {
+        "id": "16",
+        "line": 72,
+        "column": 24,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "c52e1f1c7b4e779e"
+      },
+      {
+        "id": "17",
+        "line": 73,
+        "column": 7,
+        "mutator": "BooleanLiteral",
+        "replacement": "base",
+        "status": "Killed",
+        "fingerprint": "093d01e3e0f74203"
+      },
+      {
+        "id": "18",
+        "line": 73,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "e13049798055826a"
+      },
+      {
+        "id": "19",
+        "line": 73,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "e1d5bc096c88ec07"
+      },
+      {
+        "id": "20",
+        "line": 73,
+        "column": 21,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "3e8820f904fed51e"
+      },
+      {
+        "id": "21",
+        "line": 74,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "65c1476b51f57a2f"
+      },
+      {
+        "id": "22",
+        "line": 74,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "1a9619b430d70739"
+      },
+      {
+        "id": "23",
+        "line": 74,
+        "column": 7,
+        "mutator": "LogicalOperator",
+        "replacement": "isFailure(base.status) || isFailure(head.status)",
+        "status": "Killed",
+        "fingerprint": "71b6c2ff6e2ecf9b"
+      },
+      {
+        "id": "24",
+        "line": 74,
+        "column": 57,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "a9286a445d557bdb"
+      },
+      {
+        "id": "25",
+        "line": 75,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "1bd353c777c1e07f"
+      },
+      {
+        "id": "26",
+        "line": 75,
+        "column": 12,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "d35fe907db8d5c2c"
+      },
+      {
+        "id": "28",
+        "line": 75,
+        "column": 38,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "ac9f6ed3492d65a5"
+      },
+      {
+        "id": "27",
+        "line": 75,
+        "column": 12,
+        "mutator": "EqualityOperator",
+        "replacement": "base.code !== head.code",
+        "status": "Killed",
+        "fingerprint": "f29de54187eb196d"
+      },
+      {
+        "id": "29",
+        "line": 75,
+        "column": 63,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "ac9f6ed3492d65a5"
+      },
+      {
+        "id": "30",
+        "line": 77,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "328d5513b5504e92"
+      },
+      {
+        "id": "31",
+        "line": 77,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "3bb2791550253862"
+      },
+      {
+        "id": "32",
+        "line": 77,
+        "column": 7,
+        "mutator": "LogicalOperator",
+        "replacement": "!isFailure(base.status) || isFailure(head.status)",
+        "status": "Killed",
+        "fingerprint": "d8273d7e8725cd16"
+      },
+      {
+        "id": "33",
+        "line": 77,
+        "column": 7,
+        "mutator": "BooleanLiteral",
+        "replacement": "isFailure(base.status)",
+        "status": "Killed",
+        "fingerprint": "deda70f40091146b"
+      },
+      {
+        "id": "34",
+        "line": 77,
+        "column": 65,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "f167697af3428e11"
+      },
+      {
+        "id": "35",
+        "line": 78,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "4a078f25b71c0601"
+      },
+      {
+        "id": "36",
+        "line": 78,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "19a5ccf3ac7509ac"
+      },
+      {
+        "id": "37",
+        "line": 78,
+        "column": 7,
+        "mutator": "LogicalOperator",
+        "replacement": "isFailure(base.status) || !isFailure(head.status)",
+        "status": "Killed",
+        "fingerprint": "4a03f8fd9206afb1"
+      },
+      {
+        "id": "38",
+        "line": 78,
+        "column": 33,
+        "mutator": "BooleanLiteral",
+        "replacement": "isFailure(head.status)",
+        "status": "Killed",
+        "fingerprint": "a0dadedac638a271"
+      },
+      {
+        "id": "39",
+        "line": 78,
+        "column": 65,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "dc788f9b531670a5"
+      },
+      {
+        "id": "40",
+        "line": 79,
+        "column": 10,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "9c9ebca7b3a9470e"
+      },
+      {
+        "id": "41",
+        "line": 85,
+        "column": 21,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "93b6e5bbff48a846"
+      },
+      {
+        "id": "42",
+        "line": 87,
+        "column": 27,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "status": "Killed",
+        "fingerprint": "9ee77a9153c1d5c3"
+      },
+      {
+        "id": "43",
+        "line": 87,
+        "column": 38,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[]",
+        "status": "Killed",
+        "fingerprint": "57e92ef8baf63547"
+      },
+      {
+        "id": "44",
+        "line": 90,
+        "column": 27,
+        "mutator": "ArrowFunction",
+        "replacement": "() => undefined",
+        "status": "Killed",
+        "fingerprint": "e0add3d36b42e096"
+      },
+      {
+        "id": "45",
+        "line": 90,
+        "column": 38,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[]",
+        "status": "Killed",
+        "fingerprint": "c84f7ddcda758b7c"
+      },
+      {
+        "id": "46",
+        "line": 93,
+        "column": 37,
+        "mutator": "ArrayDeclaration",
+        "replacement": "[\"Stryker was here\"]",
+        "status": "Killed",
+        "fingerprint": "28d3306778deee6e"
+      },
+      {
+        "id": "47",
+        "line": 94,
+        "column": 45,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "d880604c854b1158"
+      },
+      {
+        "id": "49",
+        "line": 98,
+        "column": 17,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "d30167c893b9315a"
+      },
+      {
+        "id": "50",
+        "line": 100,
+        "column": 18,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "ca72412ab310c5b4"
+      },
+      {
+        "id": "51",
+        "line": 105,
+        "column": 45,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "399a1f29f1c56bb1"
+      },
+      {
+        "id": "52",
+        "line": 106,
+        "column": 9,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "e9c7aa85f50165e9"
+      },
+      {
+        "id": "53",
+        "line": 106,
+        "column": 9,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "3c0ae09d84d01379"
+      },
+      {
+        "id": "55",
+        "line": 107,
+        "column": 17,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "5bb7fb5709239f06"
+      },
+      {
+        "id": "56",
+        "line": 107,
+        "column": 56,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "3f557f12340ed56f"
+      },
+      {
+        "id": "57",
+        "line": 110,
+        "column": 38,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "80dfffdebd23ddec"
+      },
+      {
+        "id": "58",
+        "line": 119,
+        "column": 31,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "55ff6c23ffb1d836"
+      },
+      {
+        "id": "59",
+        "line": 121,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "case \"new_failure\":",
+        "status": "Killed",
+        "fingerprint": "c2ba24afd0dae03e"
+      },
+      {
+        "id": "60",
+        "line": 121,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "954acbaa68b3ed7a"
+      },
+      {
+        "id": "61",
+        "line": 122,
+        "column": 9,
+        "mutator": "AssignmentOperator",
+        "replacement": "summary.new_failures -= 1",
+        "status": "Killed",
+        "fingerprint": "02ea00c07bdf1902"
+      },
+      {
+        "id": "62",
+        "line": 124,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "case \"changed_failure\":",
+        "status": "Killed",
+        "fingerprint": "ed79b3721b0c680b"
+      },
+      {
+        "id": "63",
+        "line": 124,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "570992b689bbf9d5"
+      },
+      {
+        "id": "64",
+        "line": 125,
+        "column": 9,
+        "mutator": "AssignmentOperator",
+        "replacement": "summary.changed_failures -= 1",
+        "status": "Killed",
+        "fingerprint": "ce3fe1e7b69efd49"
+      },
+      {
+        "id": "65",
+        "line": 127,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "case \"pre_existing_failure\":",
+        "status": "Killed",
+        "fingerprint": "da047533766b0782"
+      },
+      {
+        "id": "66",
+        "line": 127,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "358740610d4a6604"
+      },
+      {
+        "id": "67",
+        "line": 128,
+        "column": 9,
+        "mutator": "AssignmentOperator",
+        "replacement": "summary.pre_existing_failures -= 1",
+        "status": "Killed",
+        "fingerprint": "6e7155e663779dba"
+      },
+      {
+        "id": "68",
+        "line": 130,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "case \"fixed\":",
+        "status": "Killed",
+        "fingerprint": "d8761a80ceb6ee21"
+      },
+      {
+        "id": "69",
+        "line": 130,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "e8ff36b15d4bc244"
+      },
+      {
+        "id": "70",
+        "line": 131,
+        "column": 9,
+        "mutator": "AssignmentOperator",
+        "replacement": "summary.fixed -= 1",
+        "status": "Killed",
+        "fingerprint": "19bfcf19c8e2d18f"
+      },
+      {
+        "id": "71",
+        "line": 133,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "case \"unchanged\":",
+        "status": "Killed",
+        "fingerprint": "4696b7127e92a7dc"
+      },
+      {
+        "id": "72",
+        "line": 133,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "18bd43ff49cd9020"
+      },
+      {
+        "id": "74",
+        "line": 136,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "case \"new_claim\":",
+        "status": "Killed",
+        "fingerprint": "9314f5b43377093b"
+      },
+      {
+        "id": "73",
+        "line": 134,
+        "column": 9,
+        "mutator": "AssignmentOperator",
+        "replacement": "summary.unchanged -= 1",
+        "status": "Killed",
+        "fingerprint": "c7290c1cba29cdfe"
+      },
+      {
+        "id": "75",
+        "line": 136,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "3e2977aafc393593"
+      },
+      {
+        "id": "76",
+        "line": 137,
+        "column": 9,
+        "mutator": "AssignmentOperator",
+        "replacement": "summary.new_claims -= 1",
+        "status": "Killed",
+        "fingerprint": "d28458119ec199a6"
+      },
+      {
+        "id": "77",
+        "line": 139,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "case \"removed_claim\":",
+        "status": "Killed",
+        "fingerprint": "ca1596937c7b9f02"
+      },
+      {
+        "id": "78",
+        "line": 139,
+        "column": 12,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "e065c49a3dd913a7"
+      },
+      {
+        "id": "79",
+        "line": 140,
+        "column": 9,
+        "mutator": "AssignmentOperator",
+        "replacement": "summary.removed_claims -= 1",
+        "status": "Killed",
+        "fingerprint": "5cc8524d4d336250"
+      },
+      {
+        "id": "80",
+        "line": 145,
+        "column": 10,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "91065751cc307342"
+      },
+      {
+        "id": "83",
+        "line": 160,
+        "column": 23,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "5f7f12c7f5162210"
+      },
+      {
+        "id": "82",
+        "line": 152,
+        "column": 11,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "2c1a47ae0df52742"
+      },
+      {
+        "id": "81",
+        "line": 146,
+        "column": 11,
+        "mutator": "ObjectLiteral",
+        "replacement": "{}",
+        "status": "Killed",
+        "fingerprint": "8924f2adba9c4710"
+      },
+      {
+        "id": "84",
+        "line": 160,
+        "column": 23,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "651ed67f281d9154"
+      },
+      {
+        "id": "87",
+        "line": 160,
+        "column": 23,
+        "mutator": "ArithmeticOperator",
+        "replacement": "summary.new_failures - summary.changed_failures",
+        "status": "Killed",
+        "fingerprint": "39c48e536f8721d4"
+      },
+      {
+        "id": "86",
+        "line": 160,
+        "column": 23,
+        "mutator": "EqualityOperator",
+        "replacement": "summary.new_failures + summary.changed_failures <= 0",
+        "status": "Killed",
+        "fingerprint": "11da24c8e7e5bcf9"
+      },
+      {
+        "id": "85",
+        "line": 160,
+        "column": 23,
+        "mutator": "EqualityOperator",
+        "replacement": "summary.new_failures + summary.changed_failures >= 0",
+        "status": "Killed",
+        "fingerprint": "56c6d989fdbf090b"
+      }
+    ]
+  },
+  "adjudication": {
+    "source": "provisional_ai",
+    "status": "provisional",
+    "reviewers": [
+      "not_required_no_survivors"
+    ],
+    "agreement": {
+      "behavior_change": {
+        "agreed": 0,
+        "total": 0
+      },
+      "contract_scope": {
+        "agreed": 0,
+        "total": 0
+      }
+    },
+    "decisions": {},
+    "human_calibration": "pending"
+  },
+  "integrity": {
+    "adjudication_sha256": "13c16b77b7a883ce0833f40e5ac1dce29e3c26074871a7c4388aaf1b4cdb12eb",
+    "report_sha256": "35457b3229f91fd635394793832dd55dd95ed5c6da2fcf947ed6830b00149107"
+  }
+}

@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Preserved pre-fix and corrected holdout evidence separately; added a blind 24-case review packet with immutable runner outcome and response hashing, plus a separate 52 no-coverage + 1 timeout analysis.
 - Two independent AI reviewers completed the 24-case sample with 23/24 agreement; the sole disagreement is diagnostic ordering. A five-case human audit packet with contract checklist, hash-before-unblinding, and a comparison tool is prepared.
 - Added normalized mutation evidence and an external check example: GOOD passes, BAD fails the gate, stale/corrupt/no-coverage/timeout/indeterminate cases are distinguished, `provisional_ai` provenance is preserved, and an external anchor rejects reports with recomputed internal hashes.
+- Dogfooded the real Stryker adapter on `compare.ts` (86/86) and `importer.ts` (2/2); Vouch consumed normalized, anchored evidence and passed. Repeat run was comparable; tamper and stale reports were rejected.
 
 ## [0.5.0] - 2026-12-05
 
