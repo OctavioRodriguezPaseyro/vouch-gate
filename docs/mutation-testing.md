@@ -254,6 +254,8 @@ A five-case blind calibration packet is prepared in [`bench/code-mutation/human-
 
 The packet is not a human review requirement for using Vouch. It is a sample to measure the provisional AI adjudication and timeout interpretation. The reviewer receives only `reviewer-packet/`; the hidden labels and the comparator live in `sealed-adjudication/`. `validate-responses.mjs` writes the response hash, and `compare-human.mjs` refuses to read the labels unless the response, packet, cases, template, and labels hashes all match. The sample is not extrapolated to all mutants.
 
+The owner is the human authority. An external independent reviewer is not required and does not block adoption. The owner review is recorded as a retrospective, unblinded, non-independent calibration: **4/5 exact agreement**. The only disagreement is the already-disputed Consola `id 7`, which the owner kept unresolved rather than forcing consensus. The historical evidence keeps `human_calibration: pending`; the owner review is a separate calibration artifact, not a rewrite of the normalized reports. The sealed packet remains available if a genuinely independent reviewer appears later.
+
 ## Test selection
 
 The adapter can run with `--tests auto` (the default when `--tests` is omitted). Vitest per-test coverage then selects the tests that cover each mutant.

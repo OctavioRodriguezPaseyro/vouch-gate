@@ -2,6 +2,15 @@
 
 This packet contains five blind cases from the three external pilots. The custodian holds the sealed labels and the comparison. Do not seek them or the prior AI reports before completing and hashing your responses.
 
+The owner may act as the reviewer. Independence is not required for operation, but an owner review must be recorded as `owner-review`, not as independent human calibration. The packet is optional and is not a gate for adopting Vouch.
+
+Set `reviewer_role` to `owner` or `independent`:
+
+- **Owner review:** `independent_of_adapter_and_prior_review: false`; fill `owner_review_basis` with what the review is based on. `completed_before_unblinding` may be false.
+- **Independent review:** set both attestation booleans to true and leave `owner_review_basis` empty.
+
+The current copy includes a completed owner review (`responses.json`, `responses.sha256`, `responses-validation.json`). A future independent reviewer can replace those files and use the template; do not present the owner review as independent.
+
 ## Read this first
 
 1. Read `REVIEW-BRIEF.md`, `CONTRACT-EVIDENCE.md`, and `cases.md`.

@@ -61,6 +61,24 @@ Contents:
 
 6. Preserve disagreements. Do not replace the original AI or pilot classifications.
 
+## Owner review recorded
+
+The owner is the human authority. An external independent reviewer is not required and does not block adoption.
+
+The owner review is recorded in `reviewer-packet/responses.json` and compared in `sealed-adjudication/comparison.md`:
+
+| Case                       | AI label                  | Owner label                   | Agreement                  |
+| -------------------------- | ------------------------- | ----------------------------- | -------------------------- |
+| A — Antfu equivalent       | equivalent / in_scope     | equivalent / in_scope         | match                      |
+| B — Consola disputed       | non_equivalent / in_scope | indeterminate / indeterminate | **disagreement preserved** |
+| C — Consola non-equivalent | non_equivalent / in_scope | non_equivalent / in_scope     | match                      |
+| D — Antfu timeout          | mutation_induced_timeout  | mutation_induced_timeout      | match                      |
+| E — Ufo query              | non_equivalent / in_scope | non_equivalent / in_scope     | match                      |
+
+Exact agreement: **4/5**. The one disagreement is the already-disputed Consola `id 7`, which the owner chose to keep unresolved rather than force consensus.
+
+This is an **owner review**, not independent or blind: the owner has seen the pilot results and AI labels. It is recorded as such and is not extrapolated to all mutants. The historical evidence keeps `human_calibration: pending`; the owner review is a separate calibration artifact, not a rewrite of the normalized reports.
+
 ## Scope
 
-This is a five-case calibration sample, not a population estimate. The Ufo label is a post-hoc pilot analysis, not a normalized `provisional_ai` decision from the original run. Human calibration remains pending until a reviewer completes the packet.
+This is a five-case calibration sample, not a population estimate. The Ufo label is a post-hoc pilot analysis, not a normalized `provisional_ai` decision from the original run. Human calibration remains optional; it is not a gate.

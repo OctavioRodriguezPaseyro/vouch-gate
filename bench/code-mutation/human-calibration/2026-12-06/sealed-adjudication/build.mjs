@@ -100,7 +100,9 @@ const packetSha256 = hash(`${casesJsonText}${casesText}`);
 
 const template = {
   reviewer: "",
+  reviewer_role: "",
   reviewed_at: "",
+  owner_review_basis: "",
   independent_of_adapter_and_prior_review: false,
   completed_before_unblinding: false,
   attestation:

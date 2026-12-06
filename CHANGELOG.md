@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Mutation check now reports `mutation_policy_result` and `execution_completeness` separately, so timeout/no-coverage incompleteness cannot hide survivor policy findings.
 - Added `bench/code-mutation/review.mjs` and generated `mutation-review.md`: per-survivor ID, fingerprint, range, original/replacement, covering tests, execution result, provisional adjudication, rationale, and human calibration status.
 - Third external mutation pilot on `antfu/utils#57` (different organization): 18 mutants, 13 killed, 1 equivalent survivor, 4 timeouts. `mutation_policy_result` passed while `execution_completeness` was incomplete, so the overall check stayed `error` and the gate failed. Tamper, stale source, changed environment, source replay, and foreign anchor were all rejected. The four timeouts were analyzed as mutation-induced non-termination.
-- Added a five-case cross-pilot human calibration packet with blind cases, hidden AI labels, response hashing, and a comparator that refuses to unblind before the response hash is recorded.
+- Added a five-case cross-pilot human calibration packet with blind cases, hidden AI labels, response hashing, and a comparator that refuses to unblind before the response hash is recorded. The packet is optional and owner-driven; it does not require an external reviewer or block adoption. A retrospective, unblinded owner review is recorded with 4/5 exact agreement; the Consola `id 7` disagreement remains unresolved. The historical evidence keeps `human_calibration: pending`; the owner review is a separate artifact.
 
 ## [0.5.0] - 2026-12-05
 

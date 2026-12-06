@@ -1,0 +1,11 @@
+{
+  "validated_at": "2026-12-06T21:38:17.630Z",
+  "reviewer": "Owner (Octavio Rodriguez Paseyro)",
+  "reviewer_role": "owner",
+  "reviewed_at": "2026-12-06",
+  "owner_review_basis": "Retrospective owner review based on the owner statements in the calibration conversation. The owner has seen the pilot results and AI labels; this is not independent or blind.",
+  "responses_sha256": "858a37f0616c473867073fd6287bec31d5429f339b869d97e6d750520998b133",
+  "packet_sha256": "f391fda40cbda907b68761f396fe23f462dd14db49e8637d849a882f56b02f6a",
+  "cases": 5,
+  "note": "Record this hash before unblinding. The custodian holds the sealed labels and comparator."
+}

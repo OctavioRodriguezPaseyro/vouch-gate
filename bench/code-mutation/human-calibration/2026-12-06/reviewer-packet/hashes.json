@@ -3,6 +3,6 @@
   "cases_json_sha256": "854ac0e1a1ac56c2e79c21d12611e5be75d3fd11fb418f2893b9c912e2c1c73a",
   "cases_md_sha256": "f77fcb6794c61b966c7980a59915e41327748b1adc9897b48fa02b648b84b69f",
   "packet_sha256": "f391fda40cbda907b68761f396fe23f462dd14db49e8637d849a882f56b02f6a",
-  "responses_template_sha256": "f844db1988aeffd46feadd24427fb59185e07b0f7651a7eaf8895ae70851f011",
+  "responses_template_sha256": "b1eba12e61d2654643205e56a2f32428f6a49f45963b6510e8f28fdb293d1297",
   "note": "Record packet_sha256 before reviewing. The sealed labels and comparator are held by the custodian."
 }

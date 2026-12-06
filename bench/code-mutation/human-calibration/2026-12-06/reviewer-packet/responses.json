@@ -1,0 +1,52 @@
+{
+  "reviewer": "Owner (Octavio Rodriguez Paseyro)",
+  "reviewer_role": "owner",
+  "reviewed_at": "2026-12-06",
+  "owner_review_basis": "Retrospective owner review based on the owner statements in the calibration conversation. The owner has seen the pilot results and AI labels; this is not independent or blind.",
+  "independent_of_adapter_and_prior_review": false,
+  "completed_before_unblinding": false,
+  "attestation": "I am the owner and I confirm these classifications as the operating human judgment. This is not an independent blind review.",
+  "packet_sha256": "f391fda40cbda907b68761f396fe23f462dd14db49e8637d849a882f56b02f6a",
+  "responses": {
+    "case-a-antfu-range-guard": {
+      "runner_outcome": "Survived",
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "timeout_origin": null,
+      "justification": "The owner accepted the equivalence: step = step || 1 makes 0, -0, and NaN become 1, so step > 0 and step >= 0 take the same branch.",
+      "reproduction": null
+    },
+    "case-b-consola-if-guard": {
+      "runner_outcome": "Survived",
+      "behavior_change": "indeterminate",
+      "contract_scope": "indeterminate",
+      "timeout_origin": null,
+      "justification": "The owner chose to preserve id 7 as unresolved rather than force consensus between A and B.",
+      "reproduction": null
+    },
+    "case-c-consola-slice": {
+      "runner_outcome": "Survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "timeout_origin": null,
+      "justification": "The owner accepted the agreed non-equivalent in-scope classification: removing .slice(headerLines) keeps the Error header.",
+      "reproduction": null
+    },
+    "case-d-antfu-loop-timeout": {
+      "runner_outcome": "Timeout",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "timeout_origin": "mutation_induced_timeout",
+      "justification": "The owner explicitly classified the four Antfu timeouts as mutation-induced, not infrastructure.",
+      "reproduction": "range(2, 5) with current -= step in the positive loop"
+    },
+    "case-e-ufo-query-regex": {
+      "runner_outcome": "Survived",
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "timeout_origin": null,
+      "justification": "The owner accepted that Ufo found a real behavior not covered by the existing tests.",
+      "reproduction": "withoutBase(\"/legacy?next=//evil.com\", \"/legacy\")"
+    }
+  }
+}

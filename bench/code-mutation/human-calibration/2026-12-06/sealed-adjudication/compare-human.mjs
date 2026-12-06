@@ -163,6 +163,8 @@ const counts = {
 const lines = [
   "# Human calibration comparison",
   "",
+  `Reviewer: ${responses.reviewer} (${responses.reviewer_role})`,
+  "",
   `Responses SHA-256: \`${actualHash}\``,
   "",
   "| Case | Subject | AI behavior | AI scope | Human behavior | Human scope | Behavior | Scope |",
@@ -183,6 +185,9 @@ if (timeoutRow) {
     `| ${timeoutRow.label} | ${timeoutRow.ai_timeout_origin} | ${timeoutRow.human_timeout_origin} | ${timeoutRow.timeout_match ? "match" : "disagree"} |`,
   );
 }
+if (responses.reviewer_role === "owner" && responses.owner_review_basis) {
+  lines.push("", `Owner review basis: ${responses.owner_review_basis}`);
+}
 lines.push(
   "",
   `Exact match: ${counts.exact_match}/${counts.cases}. Behavior match: ${counts.behavior_match}/${counts.cases}. Scope match: ${counts.scope_match}/${counts.cases}. Timeout-origin match: ${counts.timeout_match}/${timeoutRow ? 1 : 0}. Disagreements preserved: ${counts.disagreements}.`,
@@ -192,7 +197,18 @@ lines.push(
 );
 writeFileSync(
   join(here, "comparison.json"),
-  `${JSON.stringify({ response_sha256: actualHash, counts, rows }, null, 2)}\n`,
+  `${JSON.stringify(
+    {
+      reviewer: responses.reviewer,
+      reviewer_role: responses.reviewer_role,
+      owner_review_basis: responses.owner_review_basis ?? null,
+      response_sha256: actualHash,
+      counts,
+      rows,
+    },
+    null,
+    2,
+  )}\n`,
 );
 writeFileSync(join(here, "comparison.md"), `${lines.join("\n")}\n`);
 console.log(JSON.stringify(counts, null, 2));

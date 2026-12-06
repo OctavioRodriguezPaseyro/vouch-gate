@@ -24,11 +24,30 @@ for (const field of ["reviewer", "reviewed_at", "attestation"]) {
     errors.push(`${field} is required`);
   }
 }
-if (responses.independent_of_adapter_and_prior_review !== true) {
-  errors.push("independent_of_adapter_and_prior_review must be true");
+if (!["owner", "independent"].includes(responses.reviewer_role)) {
+  errors.push("reviewer_role must be owner or independent");
 }
-if (responses.completed_before_unblinding !== true) {
-  errors.push("completed_before_unblinding must be true");
+if (responses.reviewer_role === "independent") {
+  if (responses.independent_of_adapter_and_prior_review !== true) {
+    errors.push(
+      "independent reviewer must set independent_of_adapter_and_prior_review to true",
+    );
+  }
+  if (responses.completed_before_unblinding !== true) {
+    errors.push("independent reviewer must complete before unblinding");
+  }
+} else if (responses.reviewer_role === "owner") {
+  if (responses.independent_of_adapter_and_prior_review !== false) {
+    errors.push(
+      "owner review must set independent_of_adapter_and_prior_review to false",
+    );
+  }
+  if (
+    typeof responses.owner_review_basis !== "string" ||
+    responses.owner_review_basis.trim() === ""
+  ) {
+    errors.push("owner review requires owner_review_basis");
+  }
 }
 if (responses.packet_sha256 !== hashes.packet_sha256) {
   errors.push("packet_sha256 does not match hashes.json");
@@ -87,7 +106,9 @@ writeFileSync(
     {
       validated_at: new Date().toISOString(),
       reviewer: responses.reviewer,
+      reviewer_role: responses.reviewer_role,
       reviewed_at: responses.reviewed_at,
+      owner_review_basis: responses.owner_review_basis ?? null,
       responses_sha256: hash,
       packet_sha256: responses.packet_sha256,
       cases: expected.size,
