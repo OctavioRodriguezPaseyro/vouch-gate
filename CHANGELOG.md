@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Started recurrent adoption measurement: define marginal cost per PR, manual interventions, review time, and first-use versus subsequent-use cost on new PRs without changing the check or evidence format.
 - First measured subsequent-use run on `antfu/utils#56`: 8/8 mutants killed, 23s adapter, 0.4s normalize, 355ms check, gate pass, six manual interventions, observed machine path about 0.5 minutes, estimated total about 2 minutes including review. Marked `developer_baseline`, operator `author`, `self_served`, adoption verdict `not_independent`; the happy path did not exercise difficult review. Not independent adoption.
 - Pre-registered adoption verdicts: only `external_user` can produce `independent_self_served` or `independent_documentation_assisted`; `external_user + developer_assisted` is external use but not independent onboarding. Runs record `developer_interventions` and `developer_intervention_minutes`, including small fixes.
+- Added a separate claims-adoption protocol and registry: one important deterministic claim, explicit bootstrap stages, baseline classification, and no mixing with mutation-evidence runs. Foreign integrations remain owned by their integration owner.
 
 ## [0.5.0] - 2026-12-05
 

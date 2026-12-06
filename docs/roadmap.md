@@ -78,6 +78,8 @@ Accepted in RFC 0002. The goal is to make an existing guarantee almost as cheap 
 - [x] Owner review recorded (retrospective, unblinded, based on summaries, not independent): 4/5 descriptive agreement; Consola `id 7` remains unresolved. Independent human review was not performed; external review remains optional and must not block adoption.
 - [x] First measured subsequent-use run: `antfu/utils#56`, 8/8 killed, 23s adapter, gate pass, observed machine path about 0.5 minutes, estimated total about 2 minutes including review. Marked `developer_baseline`, operator `author`, `self_served`; the 8/8 happy path did not exercise difficult review.
 - [ ] Independent adoption measurement on a different Vitest repository with an external operator; keep the runner unchanged and record `operator_relationship`, `assistance_level`, the pre-registered `adoption_verdict`, and `developer_intervention_minutes` in `bench/code-mutation/adoption/2026-12-06/runs.csv`. Only `external_user` can count as independent; `developer_assisted` is external use, not independent onboarding.
+- [x] Claims-adoption protocol prepared separately from mutation evidence: claim selection, baseline classification, bootstrap stages, and adoption verdicts.
+- [ ] First claims adoption in a foreign repository, owned by its integration owner; do not mix the claims registry with mutation-evidence runs.
 - [x] Automatic test selection with Vitest per-test coverage, compared with a manual reference on `compare`, `bundle`, and `args`.
 - [ ] Evaluate test selection on a larger reference set with coverage-derived expectations.
 - [x] Frozen holdout set at `f2a0c85` on untuned files: 504 mutants, 122 unresolved survivors, 52 no coverage, 1 timeout. No test or adapter tuning after the freeze.
