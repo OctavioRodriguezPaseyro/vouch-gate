@@ -1,9 +1,9 @@
 {
   "schema_version": "0.2",
-  "artifact_sha256": "07c6d5de4df698d2553967fe0bbd528f208220386f142e40fea35d56a288b385",
-  "report_sha256": "292aa07f5e2587a8782b17ea83e2beaf209b6bfe650cbd52118e02f27535774e",
+  "artifact_sha256": "0b0c01e101a766a7814c8889d5ccb7e42eba4ee6986a52221c7e8cb97bbd9aec",
+  "report_sha256": "7df25cbaf8a1fdfc04d826f9bc70f2ae3f83bb6ecb71f454e561d37f6c6cad89",
   "adjudication_sha256": "13c16b77b7a883ce0833f40e5ac1dce29e3c26074871a7c4388aaf1b4cdb12eb",
-  "semantic_digest": "ab5531c757c3a7f57bd22ae0986308f963f949989f8d9140880475b55242b89c",
+  "semantic_digest": "7d4fae1373a44588795ecddf0e666878e8c9f19ce7e07ba623c183d86d037be7",
   "execution_id": "fixture-good",
   "producer_adapter": "example-mutation-adapter",
   "producer_adapter_version": "0.1.0",

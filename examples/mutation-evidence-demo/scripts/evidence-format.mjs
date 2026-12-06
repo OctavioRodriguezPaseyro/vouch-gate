@@ -12,6 +12,21 @@ export function canonicalTests(tests) {
     .map((test) => ({ path: test.path, sha256: test.sha256 }));
 }
 
+export function fingerprintCollisions(mutants) {
+  const byFingerprint = new Map();
+  for (const mutant of mutants) {
+    if (typeof mutant.fingerprint !== "string" || mutant.fingerprint === "") {
+      continue;
+    }
+    const ids = byFingerprint.get(mutant.fingerprint) ?? [];
+    ids.push(String(mutant.id ?? "unknown"));
+    byFingerprint.set(mutant.fingerprint, ids);
+  }
+  return [...byFingerprint.entries()]
+    .filter(([, ids]) => ids.length > 1)
+    .map(([fingerprint, ids]) => ({ fingerprint, ids }));
+}
+
 export function canonicalSelection(selection) {
   if (!selection) return null;
   const requested = selection.requested_test_files;
@@ -115,6 +130,8 @@ export function semanticPayload(report) {
           id: mutant.id,
           line: mutant.line,
           column: mutant.column,
+          end_line: mutant.end_line,
+          end_column: mutant.end_column,
           mutator: mutant.mutator,
           replacement: mutant.replacement,
           status: mutant.status,

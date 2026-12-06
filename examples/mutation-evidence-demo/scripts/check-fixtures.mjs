@@ -79,6 +79,14 @@ const cases = [
     2,
     "unknown",
   ],
+  [
+    "fingerprint-collision.json",
+    "error",
+    "MUTATION_FINGERPRINT_COLLISION",
+    policy,
+    2,
+    "unknown",
+  ],
   ["corrupt.json", "error", "MUTATION_ANCHOR_MISMATCH", policy, 2, "unknown"],
 ];
 
@@ -103,4 +111,20 @@ assert.equal(typeof good.execution.execution_id, "string");
 assert.equal(typeof good.integrity.semantic_digest, "string");
 assert.equal(good.producer.adapter_dirty, false);
 assert.ok(good.subject.tests.length > 0);
+
+const timeout = run("timeout.json");
+assert.equal(timeout.result.details.mutation_policy_result.status, "pass");
+assert.equal(
+  timeout.result.details.execution_completeness.status,
+  "incomplete",
+);
+const bad = run("bad-survivor.json");
+assert.equal(bad.result.details.mutation_policy_result.status, "fail");
+assert.equal(bad.result.details.execution_completeness.status, "complete");
+const noCoverage = run("no-coverage.json");
+assert.equal(noCoverage.result.details.mutation_policy_result.status, "fail");
+assert.equal(
+  noCoverage.result.details.execution_completeness.status,
+  "incomplete",
+);
 console.log("check fixtures: ok");

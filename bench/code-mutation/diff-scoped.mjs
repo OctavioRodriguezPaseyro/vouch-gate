@@ -1,9 +1,14 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { matchMutationSets, mutationFingerprint } from "./fingerprint.mjs";
+import {
+  fingerprintCollisions,
+  matchMutationSets,
+  mutationFingerprint,
+  mutationMatchKey,
+} from "./fingerprint.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -64,6 +69,18 @@ function sha256(value) {
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
+}
+
+function repositoryFromRemote(cwd) {
+  const url = gitAt(cwd, ["remote", "get-url", "origin"])?.trim();
+  if (!url) return null;
+  return url
+    .replace(/^git@([^:]+):/, "$1/")
+    .replace(/^ssh:\/\/git@([^/]+)\//, "$1/")
+    .replace(/^git\+/, "")
+    .replace(/^https?:\/\//, "")
+    .replace(/\.git$/, "")
+    .replace(/\/$/, "");
 }
 
 const adapterRoot = resolve(here, "..", "..");
@@ -144,16 +161,24 @@ const strykerVersion = (() => {
   }
 })();
 
+const repository = repositoryFromRemote(root) ?? "";
+const executionId = process.env.MUTATION_EXECUTION_ID ?? randomUUID();
+const sourceText = readFileSync(join(root, source), "utf8");
+const sourceSha256 = sha256(sourceText);
+
 const baseEvidence = {
   schema_version: "0.2",
   generated_at: generatedAt,
+  execution_id: executionId,
   tool: "stryker",
   tool_version: strykerVersion,
   runner: "vitest",
   coverage_analysis: "perTest",
+  repository,
   commit: head,
   base,
   source,
+  source_sha256: sourceSha256,
   tests,
   adapter_commit: adapterCommit,
   adapter_worktree_dirty: adapterDirty,
@@ -168,14 +193,17 @@ function writeEvidence(evidence, markdown, exitCode) {
   const manifest = {
     schema_version: "0.2",
     generated_at: generatedAt,
+    execution_id: executionId,
     node_version: process.version,
     stryker_version: strykerVersion,
     vitest_version: vitestVersion,
     adapter_commit: adapterCommit,
     adapter_worktree_dirty: adapterDirty,
+    repository,
     commit: head,
     base,
     source,
+    source_sha256: sourceSha256,
     tests,
     diff_sha256: baseEvidence.diff_sha256,
     config_sha256: evidence.config
@@ -365,39 +393,106 @@ function lineOf(mutant) {
   return sourceLines[mutant.location.start.line - 1] ?? "";
 }
 
+const testFiles = report.testFiles ?? {};
+const testById = new Map();
+for (const [file, data] of Object.entries(testFiles)) {
+  for (const test of data.tests ?? []) {
+    testById.set(test.id, { id: test.id, file, name: test.name });
+  }
+}
+
 function headMutant(mutant) {
+  const start = mutant.location.start;
+  const end = mutant.location.end;
   const line = lineOf(mutant);
+  const sourceSpan = sourceLines
+    .slice(start.line - 1, end.line)
+    .map((item) => item.trim())
+    .join("\n");
   return {
     id: mutant.id,
     fingerprint: mutationFingerprint({
       source,
       mutator: mutant.mutatorName,
       replacement: mutant.replacement,
+      startLine: start.line,
+      startColumn: start.column,
+      endLine: end.line,
+      endColumn: end.column,
+      sourceSpan,
+      sourceSha256,
+      repository,
+      headCommit: head,
+    }),
+    match_key: mutationMatchKey({
+      source,
+      mutator: mutant.mutatorName,
+      replacement: mutant.replacement,
       line,
     }),
-    line: mutant.location.start.line,
-    column: mutant.location.start.column,
+    line: start.line,
+    column: start.column,
+    end_line: end.line,
+    end_column: end.column,
     mutator: mutant.mutatorName,
     replacement: mutant.replacement,
     source_line: line.trim(),
+    source_span_sha256: sha256(sourceSpan),
+    covered_by_tests: (mutant.coveredBy ?? []).map(
+      (id) => testById.get(id) ?? { id, file: null, name: null },
+    ),
     status: mutant.status,
   };
 }
 
 const headMutants = mutants.map(headMutant);
 const counts = statusCounts(mutants);
-const testFiles = report.testFiles ?? {};
-const testIdToFile = new Map();
-for (const [file, data] of Object.entries(testFiles)) {
-  for (const test of data.tests ?? []) testIdToFile.set(test.id, file);
+const collisions = fingerprintCollisions(headMutants);
+if (collisions.length > 0) {
+  const evidence = {
+    ...baseEvidence,
+    config,
+    duration_ms,
+    fingerprint_collisions: collisions,
+    mutation_execution: {
+      status: "error",
+      totals: { mutants: headMutants.length, ...counts },
+      mutants: headMutants,
+    },
+    adjudication: {
+      policy: "blocked_by_fingerprint_collision",
+      decisions: {},
+      unresolved_survivors: [],
+      unresolved_no_coverage: [],
+      unresolved_timeouts: [],
+      stale_decisions: [],
+      invalid_decisions: [],
+    },
+    result: {
+      status: "error",
+      code: "MUTATION_FINGERPRINT_COLLISION",
+      summary: `${collisions.length} duplicate mutation fingerprint(s); adjudication association is ambiguous.`,
+      details: { collisions },
+    },
+  };
+  writeEvidence(
+    evidence,
+    `# Mutation evidence\n\nDuplicate mutation fingerprints: ${collisions
+      .map(
+        (collision) =>
+          `${collision.fingerprint} -> ${collision.ids.join(", ")}`,
+      )
+      .join("; ")}.\n`,
+    2,
+  );
 }
 const selectedTestIds = new Set();
 const coveredTestFiles = new Set();
 for (const mutant of mutants) {
   for (const id of mutant.coveredBy ?? []) {
     selectedTestIds.add(id);
-    const file = testIdToFile.get(id);
-    if (file) coveredTestFiles.add(file);
+    const test = testById.get(id);
+    if (test) coveredTestFiles.add(test.file);
   }
 }
 const executedTestFiles = Object.keys(testFiles);
@@ -421,7 +516,7 @@ const selection = {
 
 let baselineStatus = "not_compared";
 let baselineSummary = { matched: 0, added: 0, removed: 0 };
-const baselineByHeadFingerprint = new Map();
+const baselineByHeadMatchKey = new Map();
 if (baselineReportPath) {
   const baselineReport = readJson(baselineReportPath);
   const baselineFile = baselineReport.files?.[source];
@@ -452,7 +547,7 @@ if (baselineReportPath) {
       removed: match.removed.length,
     };
     for (const pair of match.matched) {
-      baselineByHeadFingerprint.set(pair.fingerprint, {
+      baselineByHeadMatchKey.set(pair.matchKey, {
         status: pair.base.status,
         class:
           pair.base.status === pair.head.status
@@ -517,23 +612,30 @@ if (invalidDecisions.length > 0) {
 
 const usedDecisionKeys = new Set();
 const resolved = headMutants.map((mutant) => {
+  const executionKey = `${executionId}:${mutant.id}`;
   const exactKey = `${mutant.fingerprint}@${mutant.line}`;
   const legacyKey = `${source}:${mutant.line}:${mutant.mutator}`;
   const decision =
+    adjudications[executionKey] ??
+    adjudications[mutant.id] ??
     adjudications[exactKey] ??
     adjudications[mutant.fingerprint] ??
     adjudications[legacyKey] ??
     null;
   if (decision) {
     usedDecisionKeys.add(
-      adjudications[exactKey]
-        ? exactKey
-        : adjudications[mutant.fingerprint]
-          ? mutant.fingerprint
-          : legacyKey,
+      adjudications[executionKey]
+        ? executionKey
+        : adjudications[mutant.id]
+          ? mutant.id
+          : adjudications[exactKey]
+            ? exactKey
+            : adjudications[mutant.fingerprint]
+              ? mutant.fingerprint
+              : legacyKey,
     );
   }
-  const baseline = baselineByHeadFingerprint.get(mutant.fingerprint) ?? null;
+  const baseline = baselineByHeadMatchKey.get(mutant.match_key) ?? null;
   return {
     ...mutant,
     baseline_status: baseline?.status ?? null,
@@ -609,13 +711,9 @@ const evidence = {
   adjudication: {
     policy: "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
     decisions: adjudications,
-    unresolved_survivors: unresolvedSurvivors.map(
-      (mutant) => mutant.fingerprint,
-    ),
-    unresolved_no_coverage: unresolvedNoCoverage.map(
-      (mutant) => mutant.fingerprint,
-    ),
-    unresolved_timeouts: unresolvedTimeouts.map((mutant) => mutant.fingerprint),
+    unresolved_survivors: unresolvedSurvivors.map((mutant) => mutant.id),
+    unresolved_no_coverage: unresolvedNoCoverage.map((mutant) => mutant.id),
+    unresolved_timeouts: unresolvedTimeouts.map((mutant) => mutant.id),
     stale_decisions: staleDecisions,
     invalid_decisions: [],
   },
@@ -631,20 +729,26 @@ const evidence = {
       totals: { mutants: resolved.length, ...counts },
       baseline: { status: baselineStatus, ...baselineSummary },
       unresolved_survivors: unresolvedSurvivors.map((mutant) => ({
+        id: mutant.id,
         fingerprint: mutant.fingerprint,
         line: mutant.line,
+        column: mutant.column,
         mutator: mutant.mutator,
         replacement: mutant.replacement,
         baseline_status: mutant.baseline_status,
       })),
       unresolved_no_coverage: unresolvedNoCoverage.map((mutant) => ({
+        id: mutant.id,
         fingerprint: mutant.fingerprint,
         line: mutant.line,
+        column: mutant.column,
         mutator: mutant.mutator,
       })),
       timeouts: unresolvedTimeouts.map((mutant) => ({
+        id: mutant.id,
         fingerprint: mutant.fingerprint,
         line: mutant.line,
+        column: mutant.column,
         mutator: mutant.mutator,
       })),
     },
@@ -671,7 +775,7 @@ const lines = [
 ];
 if (baselineStatus === "compared") {
   lines.push(
-    `Baseline: ${baselineSummary.matched} matched, ${baselineSummary.added} added, ${baselineSummary.removed} removed by fingerprint.`,
+    `Baseline: ${baselineSummary.matched} matched, ${baselineSummary.added} added, ${baselineSummary.removed} removed by line-shift match key.`,
     "",
   );
 }
@@ -685,7 +789,7 @@ if (survivors.length > 0) {
       ? `; baseline ${mutant.baseline_status}`
       : "";
     lines.push(
-      `- line ${mutant.line}:${mutant.column} — ${mutant.mutator} → \`${String(mutant.replacement).slice(0, 100)}\` — ${disposition}${baseline} — fingerprint \`${mutant.fingerprint}\``,
+      `- id ${mutant.id} — line ${mutant.line}:${mutant.column} — ${mutant.mutator} → \`${String(mutant.replacement).slice(0, 100)}\` — ${disposition}${baseline} — fingerprint \`${mutant.fingerprint}\``,
     );
   }
   lines.push("");
@@ -697,7 +801,7 @@ if (noCoverage.length > 0) {
       ? `adjudicated: ${mutant.adjudication.status}`
       : "**unresolved**";
     lines.push(
-      `- line ${mutant.line}:${mutant.column} — ${mutant.mutator} — ${disposition} — fingerprint \`${mutant.fingerprint}\``,
+      `- id ${mutant.id} — line ${mutant.line}:${mutant.column} — ${mutant.mutator} — ${disposition} — fingerprint \`${mutant.fingerprint}\``,
     );
   }
   lines.push("");
@@ -709,7 +813,7 @@ if (timeouts.length > 0) {
       ? `adjudicated: ${mutant.adjudication.status}`
       : "**unresolved**";
     lines.push(
-      `- line ${mutant.line}:${mutant.column} — ${mutant.mutator} — ${disposition} — fingerprint \`${mutant.fingerprint}\``,
+      `- id ${mutant.id} — line ${mutant.line}:${mutant.column} — ${mutant.mutator} — ${disposition} — fingerprint \`${mutant.fingerprint}\``,
     );
   }
   lines.push("");

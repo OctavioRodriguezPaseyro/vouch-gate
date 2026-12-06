@@ -1,68 +1,117 @@
 import { createHash } from "node:crypto";
 
+const FINGERPRINT_VERSION = "mutation-fingerprint/v2";
+const MATCH_KEY_VERSION = "mutation-match/v2";
+
+function digest(parts) {
+  return createHash("sha256").update(parts.join("\0")).digest("hex");
+}
+
 /**
- * Conservative mutation identity. A mutation matches only when the source
- * path, mutator, replacement, and trimmed original source line are identical.
- * Line numbers are intentionally excluded so insertions before the mutation
- * do not break identity.
+ * Strict mutation identity. Two mutants in the same execution must not share
+ * this value. It binds the subject (repository, source hash, head commit), the
+ * mutation, the full source range, and the original span text.
  */
-export function mutationFingerprint({ source, mutator, replacement, line }) {
-  return createHash("sha256")
-    .update(`${source}\0${mutator}\0${replacement}\0${line.trim()}`)
-    .digest("hex")
-    .slice(0, 16);
-}
-
-function keyOf(mutant) {
-  return mutationFingerprint({
-    source: mutant.source ?? "",
-    mutator: mutant.mutator ?? mutant.mutatorName,
-    replacement: mutant.replacement,
-    line: mutant.line ?? "",
-  });
+export function mutationFingerprint({
+  source,
+  mutator,
+  replacement,
+  startLine,
+  startColumn,
+  endLine,
+  endColumn,
+  sourceSpan,
+  sourceSha256,
+  repository,
+  headCommit,
+}) {
+  return digest([
+    FINGERPRINT_VERSION,
+    repository ?? "",
+    source ?? "",
+    sourceSha256 ?? "",
+    headCommit ?? "",
+    mutator ?? "",
+    replacement ?? "",
+    String(startLine ?? ""),
+    String(startColumn ?? ""),
+    String(endLine ?? ""),
+    String(endColumn ?? ""),
+    sourceSpan ?? "",
+  ]);
 }
 
 /**
- * One-to-one matching by exact fingerprint. Duplicate identities are paired in
- * input order; no line-proximity or fuzzy matching is performed.
+ * Line-shift-tolerant comparison key. This is not an adjudication identity; it
+ * exists only to match the same mutation across base/head versions. It excludes
+ * line numbers and subject identity on purpose.
+ */
+export function mutationMatchKey({ source, mutator, replacement, line }) {
+  return digest([
+    MATCH_KEY_VERSION,
+    source ?? "",
+    mutator ?? "",
+    replacement ?? "",
+    (line ?? "").trim(),
+  ]);
+}
+
+export function fingerprintCollisions(mutants) {
+  const byFingerprint = new Map();
+  for (const mutant of mutants) {
+    if (typeof mutant.fingerprint !== "string" || mutant.fingerprint === "") {
+      continue;
+    }
+    const ids = byFingerprint.get(mutant.fingerprint) ?? [];
+    ids.push(String(mutant.id ?? "unknown"));
+    byFingerprint.set(mutant.fingerprint, ids);
+  }
+  return [...byFingerprint.entries()]
+    .filter(([, ids]) => ids.length > 1)
+    .map(([fingerprint, ids]) => ({ fingerprint, ids }));
+}
+
+/**
+ * One-to-one matching by line-shift-tolerant key. Duplicate identities are
+ * paired in input order; no line-proximity or fuzzy matching is performed.
  */
 export function matchMutationSets(baseMutants, headMutants, source) {
-  const byFingerprint = new Map();
+  const byKey = new Map();
   for (const mutant of baseMutants) {
-    const key = mutationFingerprint({
+    const key = mutationMatchKey({
       source,
       mutator: mutant.mutatorName,
       replacement: mutant.replacement,
       line: mutant.line,
     });
-    const queue = byFingerprint.get(key) ?? [];
+    const queue = byKey.get(key) ?? [];
     queue.push(mutant);
-    byFingerprint.set(key, queue);
+    byKey.set(key, queue);
   }
 
   const matched = [];
   const added = [];
   for (const mutant of headMutants) {
-    const key = mutationFingerprint({
+    const key = mutationMatchKey({
       source,
       mutator: mutant.mutatorName,
       replacement: mutant.replacement,
       line: mutant.line,
     });
-    const queue = byFingerprint.get(key);
+    const queue = byKey.get(key);
     if (queue && queue.length > 0) {
-      matched.push({ base: queue.shift(), head: mutant, fingerprint: key });
+      matched.push({ base: queue.shift(), head: mutant, matchKey: key });
     } else {
-      added.push({ head: mutant, fingerprint: key });
+      added.push({ head: mutant, matchKey: key });
     }
   }
 
   const removed = [];
-  for (const queue of byFingerprint.values()) {
+  for (const queue of byKey.values()) {
     for (const mutant of queue) {
       removed.push({
         base: mutant,
-        fingerprint: mutationFingerprint({
+        matchKey: mutationMatchKey({
           source,
           mutator: mutant.mutatorName,
           replacement: mutant.replacement,

@@ -90,6 +90,8 @@ const baseMutants = [
     id: "m1",
     line: 2,
     column: 10,
+    end_line: 2,
+    end_column: 14,
     mutator: "StringLiteral",
     replacement: '""',
     status: "Killed",
@@ -99,6 +101,8 @@ const baseMutants = [
     id: "m2",
     line: 2,
     column: 18,
+    end_line: 2,
+    end_column: 29,
     mutator: "MethodExpression",
     replacement: "value.trim()",
     status: "Killed",
@@ -108,6 +112,8 @@ const baseMutants = [
     id: "m3",
     line: 2,
     column: 26,
+    end_line: 2,
+    end_column: 30,
     mutator: "StringLiteral",
     replacement: '"  "',
     status: "Killed",
@@ -331,6 +337,11 @@ semanticMismatch.integrity.report_sha256 = sha256(
   JSON.stringify(semanticClone),
 );
 
+const fingerprintCollision = structuredClone(good);
+fingerprintCollision.execution.mutants[1].fingerprint =
+  fingerprintCollision.execution.mutants[0].fingerprint;
+resign(fingerprintCollision);
+
 const corrupt = structuredClone(good);
 corrupt.integrity.report_sha256 = "0".repeat(64);
 
@@ -344,6 +355,7 @@ const outputs = {
   "tampered-survivor.json": [tampered, badSurvivor],
   "environment-mismatch.json": [environmentMismatch, environmentMismatch],
   "semantic-digest-mismatch.json": [semanticMismatch, semanticMismatch],
+  "fingerprint-collision.json": [fingerprintCollision, fingerprintCollision],
   "corrupt.json": [corrupt, good],
 };
 for (const [name, [value, anchorValue]] of Object.entries(outputs)) {

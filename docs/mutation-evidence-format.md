@@ -77,6 +77,20 @@ The reference implementation is [`examples/mutation-evidence-demo/mutation/evide
 
 `subject.tests` is a list because automatic test selection can involve more than one test file. `tests_sha256` is the hash of the sorted list. `producer.environment.files` pins the lockfile, test-runner config, TypeScript config, and any explicit `--env-file` that can change execution.
 
+## Mutation identity
+
+Three identifiers have different jobs:
+
+| Identifier    | Scope           | Use                                                                   |
+| ------------- | --------------- | --------------------------------------------------------------------- |
+| `mutant_id`   | One execution   | Associate a decision inside `execution_id`.                           |
+| `fingerprint` | Strict identity | Unique within an execution; binds subject, range, and source span.    |
+| `match_key`   | Cross-version   | Line-shift-tolerant comparison for baselines; never for adjudication. |
+
+`fingerprint` includes the repository, source path, source SHA-256, head commit, mutator, replacement, full start/end range, and the original source span. Two different mutations must not share it. If two mutants in one execution have the same fingerprint, the check fails closed with `MUTATION_FINGERPRINT_COLLISION`; it does not pick one.
+
+Adjudication decisions are keyed by `mutant_id` inside the report's `execution_id`. The fingerprint is an additional identity check, not the association key. `match_key` exists only so `compare`-style baseline matching can survive line insertions without weakening adjudication identity.
+
 ## Identity layers
 
 | Layer             | Field                       | Purpose                                                        |
@@ -104,9 +118,36 @@ The check recomputes:
 - the semantic digest;
 - the report hash;
 - execution totals from per-mutant statuses;
-- agreement totals from decisions.
+- agreement totals from decisions;
+- fingerprint uniqueness within the execution.
 
 A report for another source/test/diff is a stale report, not evidence for the current tree. A changed environment file is an environment mismatch, not a pass.
+
+## Two result axes
+
+The check reports two separate axes:
+
+| Axis                     | Question                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `mutation_policy_result` | Did the adjudicated survivors, no-coverage, and indeterminate cases meet the policy? |
+| `execution_completeness` | Did the mutation run complete, or are there timeouts/errors?                         |
+
+The overall process result still has to be one value for Vouch. Timeouts and execution errors take precedence with `error`; otherwise a policy failure is `fail`; otherwise `pass`. The summary and details show both axes, so an `error` caused by timeouts does not hide the policy finding that twelve non-equivalent in-scope survivors exist. Conversely, a timeout-only run can show `mutation_policy_result: pass` while `execution_completeness: incomplete`.
+
+## Per-survivor review
+
+`bench/code-mutation/review.mjs` renders a Markdown `mutation-review.md` from the normalized report, the adapter evidence, and the adjudication input. Each survivor shows:
+
+- `mutant_id` and full fingerprint;
+- file and full source range;
+- original source line and replacement;
+- covered test files and test names when available;
+- execution result;
+- provisional adjudication and reviewer agreement;
+- rationale, when the adjudication input provides one;
+- `human_calibration` status.
+
+No-coverage and timeout cases have their own sections and are labeled as not a pass. The Markdown is a derived view; the normalized JSON and anchor remain authoritative.
 
 ## Authenticity
 

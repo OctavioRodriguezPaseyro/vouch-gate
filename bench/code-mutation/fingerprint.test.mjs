@@ -1,34 +1,88 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchMutationSets, mutationFingerprint } from "./fingerprint.mjs";
+import {
+  fingerprintCollisions,
+  matchMutationSets,
+  mutationFingerprint,
+  mutationMatchKey,
+} from "./fingerprint.mjs";
 
 const base = {
   source: "src/a.ts",
   mutator: "ConditionalExpression",
   replacement: "false",
+  startLine: 10,
+  startColumn: 3,
+  endLine: 10,
+  endColumn: 12,
+  sourceSpan: "if (ready) return value;",
+  sourceSha256: "source-a",
+  repository: "github.com/acme/repo",
+  headCommit: "head-a",
   line: "if (ready) return value;",
 };
 
-test("matches the same mutation when code shifts lines", () => {
-  const shifted = { ...base, lineNumber: 42 };
-  assert.equal(mutationFingerprint(base), mutationFingerprint(shifted));
+test("strict identity changes when code shifts lines", () => {
+  const shifted = { ...base, startLine: 42, endLine: 42 };
+  assert.notEqual(mutationFingerprint(base), mutationFingerprint(shifted));
+  assert.equal(mutationMatchKey(base), mutationMatchKey(shifted));
 });
 
-test("does not match across a renamed file", () => {
+test("strict identity does not match across a renamed file", () => {
   assert.notEqual(
     mutationFingerprint(base),
     mutationFingerprint({ ...base, source: "src/b.ts" }),
   );
-});
-
-test("does not approximate a formatting or content change", () => {
   assert.notEqual(
-    mutationFingerprint(base),
-    mutationFingerprint({ ...base, line: "if ( ready ) return value;" }),
+    mutationMatchKey(base),
+    mutationMatchKey({ ...base, source: "src/b.ts" }),
   );
 });
 
-test("pairs duplicate identities one-to-one", () => {
+test("strict identity does not approximate a formatting or content change", () => {
+  assert.notEqual(
+    mutationFingerprint(base),
+    mutationFingerprint({
+      ...base,
+      sourceSpan: "if ( ready ) return value;",
+      line: "if ( ready ) return value;",
+    }),
+  );
+  assert.notEqual(
+    mutationMatchKey(base),
+    mutationMatchKey({ ...base, line: "if ( ready ) return value;" }),
+  );
+});
+
+test("strict identity includes the full source range", () => {
+  assert.notEqual(
+    mutationFingerprint(base),
+    mutationFingerprint({ ...base, endColumn: 26 }),
+  );
+});
+
+test("strict identity includes the subject source version", () => {
+  assert.notEqual(
+    mutationFingerprint(base),
+    mutationFingerprint({ ...base, sourceSha256: "source-b" }),
+  );
+  assert.notEqual(
+    mutationFingerprint(base),
+    mutationFingerprint({ ...base, headCommit: "head-b" }),
+  );
+});
+
+test("fingerprint collisions are fail-closed", () => {
+  const collisions = fingerprintCollisions([
+    { id: "7", fingerprint: "same" },
+    { id: "10", fingerprint: "same" },
+    { id: "11", fingerprint: "other" },
+  ]);
+  assert.deepEqual(collisions, [{ fingerprint: "same", ids: ["7", "10"] }]);
+  assert.deepEqual(fingerprintCollisions([{ id: "1", fingerprint: "a" }]), []);
+});
+
+test("pairs duplicate match keys one-to-one", () => {
   const baseMutants = [
     {
       line: base.line,

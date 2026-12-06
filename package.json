@@ -32,7 +32,7 @@
     "red-team": "node bench/red-team/run.mjs",
     "mutations": "node bench/mutations/run.mjs",
     "bench:code-mutation": "node bench/code-mutation/run.mjs",
-    "test:code-mutation": "node --test bench/code-mutation/fingerprint.test.mjs",
+    "test:code-mutation": "node --test bench/code-mutation/fingerprint.test.mjs bench/code-mutation/review.test.mjs",
     "test:mutation-example": "bash scripts/mutation-example-smoke.sh"
   },
   "keywords": [

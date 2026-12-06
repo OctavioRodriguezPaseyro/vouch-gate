@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   EVIDENCE_SCHEMA_VERSION,
   canonicalTests,
+  fingerprintCollisions,
   semanticDigest,
   sha256,
 } from "./evidence-format.mjs";
@@ -327,6 +328,8 @@ for (const mutant of mutants) {
   if (
     typeof mutant.line !== "number" ||
     typeof mutant.column !== "number" ||
+    typeof mutant.end_line !== "number" ||
+    typeof mutant.end_column !== "number" ||
     typeof mutant.mutator !== "string" ||
     typeof mutant.replacement !== "string" ||
     typeof mutant.status !== "string" ||
@@ -335,6 +338,19 @@ for (const mutant of mutants) {
   ) {
     invalid("MUTATION_REPORT_INVALID", `Mutant ${mutant.id} is incomplete.`);
   }
+}
+const collisions = fingerprintCollisions(mutants);
+if (collisions.length > 0) {
+  invalid(
+    "MUTATION_FINGERPRINT_COLLISION",
+    `Duplicate mutation fingerprints make adjudication ambiguous: ${collisions
+      .map(
+        (collision) =>
+          `${collision.fingerprint} -> ${collision.ids.join(", ")}`,
+      )
+      .join("; ")}.`,
+    { collisions },
+  );
 }
 for (const [id, decision] of Object.entries(adjudication.decisions)) {
   if (!ids.has(id)) {
@@ -487,6 +503,56 @@ for (const id of unresolved) {
   else failures.push(`MUTATION_INDETERMINATE:${id}`);
 }
 
+const policyCounts = {
+  equivalent: 0,
+  non_equivalent_in_scope: 0,
+  out_of_scope: 0,
+  indeterminate: 0,
+  unresolved: unresolved.length,
+  advisory: advisory.length,
+};
+for (const mutant of mutants) {
+  if (mutant.status !== "Survived") continue;
+  const decision = decisions[mutant.id];
+  if (!decision) continue;
+  const agreed =
+    decision.reviewer_agreement.behavior_change === "agreed" &&
+    decision.reviewer_agreement.contract_scope === "agreed";
+  if (!agreed) continue;
+  if (decision.behavior_change === "equivalent") {
+    policyCounts.equivalent += 1;
+  } else if (decision.behavior_change === "non_equivalent") {
+    if (decision.contract_scope === "in_scope") {
+      policyCounts.non_equivalent_in_scope += 1;
+    } else if (decision.contract_scope === "out_of_scope") {
+      policyCounts.out_of_scope += 1;
+    } else {
+      policyCounts.indeterminate += 1;
+    }
+  } else {
+    policyCounts.indeterminate += 1;
+  }
+}
+const mutationPolicyResult = {
+  status: failures.length > 0 ? "fail" : "pass",
+  code: failures[0]?.split(":")[0] ?? "OK",
+  blocking_findings: failures,
+  counts: policyCounts,
+};
+const completenessReasons = [];
+if (recomputed.timeout > 0) completenessReasons.push("timeout");
+if (recomputed.no_coverage > 0) completenessReasons.push("no_coverage");
+if (recomputed.error > 0) completenessReasons.push("error");
+const executionCompleteness = {
+  status: completenessReasons.length === 0 ? "complete" : "incomplete",
+  complete: completenessReasons.length === 0,
+  total: recomputed.mutants,
+  no_coverage: recomputed.no_coverage,
+  timeout: recomputed.timeout,
+  error: recomputed.error,
+  ignored: recomputed.ignored,
+  reasons: completenessReasons,
+};
 const counts = {
   ...recomputed,
   excluded: excluded.length,
@@ -515,6 +581,8 @@ const commonDetails = {
       dirty: producer.adapter_dirty,
     },
   },
+  mutation_policy_result: mutationPolicyResult,
+  execution_completeness: executionCompleteness,
   counts,
   excluded,
   advisory,
@@ -522,13 +590,18 @@ const commonDetails = {
   policy,
 };
 const denominator = `${recomputed.mutants} mutants, ${recomputed.killed} killed, ${recomputed.survived} survived, ${recomputed.no_coverage} no-coverage, ${recomputed.timeout} timeout, ${recomputed.error} error, ${unresolved.length} unresolved, ${excluded.length} out-of-scope, ${advisory.length} advisory`;
+const policySummary = `mutation policy ${mutationPolicyResult.status}: ${policyCounts.non_equivalent_in_scope} non-equivalent in-scope, ${policyCounts.equivalent} equivalent, ${policyCounts.out_of_scope} out-of-scope, ${unresolved.length} unresolved, ${advisory.length} advisory`;
+const completenessSummary = executionCompleteness.complete
+  ? "execution complete"
+  : `execution incomplete: ${completenessReasons.join(", ")}`;
+const context = `${completenessSummary}; ${policySummary}; ${denominator}`;
 
 if (errors.length > 0) {
   emit(
     {
       status: "error",
       code: errors[0].split(":")[0],
-      summary: `provisional_ai evidence is invalid: ${errors[0]}; ${denominator}.`,
+      summary: `provisional_ai evidence is invalid: ${errors[0]}; ${context}.`,
       details: commonDetails,
     },
     2,
@@ -539,7 +612,7 @@ if (failures.length > 0) {
     {
       status: "fail",
       code: failures[0].split(":")[0],
-      summary: `provisional_ai policy not met: ${failures.length} blocking finding(s); ${denominator}.`,
+      summary: `provisional_ai policy not met: ${failures.length} blocking finding(s); ${context}.`,
       details: commonDetails,
     },
     1,
@@ -550,7 +623,7 @@ emit(
   {
     status: "pass",
     code: "OK",
-    summary: `provisional_ai policy met: ${denominator}. Human calibration pending.`,
+    summary: `provisional_ai policy met: ${context}. Human calibration pending.`,
     details: commonDetails,
   },
   0,

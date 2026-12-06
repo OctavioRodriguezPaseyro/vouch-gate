@@ -206,6 +206,8 @@ Vouch consumed the anchored package with `require_anchor`, `require_environment`
 
 Integrity tests rejected all five attempts: decision tampering with recomputed internal hashes, stale source, changed `tsconfig.json`, replay against the base source, and an anchor from another subject. The pilot also found a real adapter defect: two different mutants can share a fingerprint because the fingerprint omits the mutation range end. Decisions must be keyed by mutant id. See [`snapshots/2026-12-06-external-consola.md`](../bench/code-mutation/snapshots/2026-12-06-external-consola.md).
 
+Fingerprint v2 fixes the defect: it includes repository, source SHA-256, head commit, mutator, replacement, full start/end range, and original source span. A separate line-shift `match_key` is used only for baseline comparison, never for adjudication. The check fails closed with `MUTATION_FINGERPRINT_COLLISION` when two mutants in one execution share a fingerprint. The check also reports `mutation_policy_result` and `execution_completeness` separately, and `bench/code-mutation/review.mjs` renders a per-survivor Markdown review. The original Consola evidence is preserved; the corrected rerun and the old/new identity map are in [`snapshots/2026-12-06-external-consola-fingerprint-addendum.md`](../bench/code-mutation/snapshots/2026-12-06-external-consola-fingerprint-addendum.md).
+
 ## Test selection
 
 The adapter can run with `--tests auto` (the default when `--tests` is omitted). Vitest per-test coverage then selects the tests that cover each mutant.

@@ -10,6 +10,7 @@ import {
   semanticDigest,
   sha256,
 } from "../../examples/mutation-evidence-demo/scripts/evidence-format.mjs";
+import { renderReview } from "./review.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -33,7 +34,7 @@ const outDir = resolve(option("--out") ?? dirname(evidencePath));
 const anchorPath = resolve(option("--anchor") ?? join(outDir, "anchor.json"));
 if (!evidencePath) {
   console.error(
-    "Usage: node bench/code-mutation/normalize.mjs --evidence <mutation-evidence.json> --root <repo> --out <dir> [--anchor <path>] [--manifest <path>] [--adjudications <path>] [--producer-root <path>] [--repository <id>] [--env-file <path>]... [--execution-id <id>] [--adapter-commit <sha>]",
+    "Usage: node bench/code-mutation/normalize.mjs --evidence <mutation-evidence.json> --root <repo> --out <dir> [--anchor <path>] [--review-out <path>] [--manifest <path>] [--adjudications <path>] [--producer-root <path>] [--repository <id>] [--env-file <path>]... [--execution-id <id>] [--adapter-commit <sha>]",
   );
   process.exit(2);
 }
@@ -232,6 +233,8 @@ const mutants = (evidence.mutation_execution?.mutants ?? []).map((mutant) => ({
   id: mutant.id,
   line: mutant.line,
   column: mutant.column,
+  end_line: mutant.end_line ?? mutant.line,
+  end_column: mutant.end_column ?? mutant.column,
   mutator: mutant.mutator ?? mutant.mutatorName,
   replacement: mutant.replacement,
   status: mutant.status,
@@ -324,7 +327,7 @@ const report = {
   generated_at: evidence.generated_at ?? new Date().toISOString(),
   producer: {
     adapter: "vouch-diff-scoped-stryker",
-    adapter_version: evidence.adapter_version ?? "0.2.0",
+    adapter_version: evidence.adapter_version ?? "0.3.0",
     adapter_commit: adapterCommit,
     adapter_dirty: adapterDirty,
     config,
@@ -344,7 +347,8 @@ const report = {
     diff_sha256: diffSha,
   },
   execution: {
-    execution_id: option("--execution-id") ?? randomUUID(),
+    execution_id:
+      option("--execution-id") ?? evidence.execution_id ?? randomUUID(),
     runner: evidence.runner ?? "unknown",
     duration_ms: evidence.duration_ms ?? null,
     selection,
@@ -384,6 +388,18 @@ const anchor = {
 
 writeFileSync(join(outDir, "mutation-evidence.json"), reportText);
 writeFileSync(anchorPath, `${JSON.stringify(anchor, null, 2)}\n`);
+const reviewPath = resolve(
+  option("--review-out") ?? join(outDir, "mutation-review.md"),
+);
+writeFileSync(
+  reviewPath,
+  `${renderReview({
+    report,
+    adapterEvidence: evidence,
+    adjudication: adjudicationInput,
+    artifactSha256: anchor.artifact_sha256,
+  })}\n`,
+);
 console.log(
   JSON.stringify(
     {
@@ -398,6 +414,7 @@ console.log(
       artifact_sha256: anchor.artifact_sha256,
       semantic_digest: report.integrity.semantic_digest,
       anchor: anchorPath,
+      review: reviewPath,
     },
     null,
     2,

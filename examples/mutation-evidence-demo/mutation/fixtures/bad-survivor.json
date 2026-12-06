@@ -93,6 +93,8 @@
         "id": "m1",
         "line": 2,
         "column": 10,
+        "end_line": 2,
+        "end_column": 14,
         "mutator": "StringLiteral",
         "replacement": "\"\"",
         "status": "Killed",
@@ -102,6 +104,8 @@
         "id": "m2",
         "line": 2,
         "column": 18,
+        "end_line": 2,
+        "end_column": 29,
         "mutator": "MethodExpression",
         "replacement": "value.trim()",
         "status": "Survived",
@@ -111,6 +115,8 @@
         "id": "m3",
         "line": 2,
         "column": 26,
+        "end_line": 2,
+        "end_column": 30,
         "mutator": "StringLiteral",
         "replacement": "\"  \"",
         "status": "Killed",
@@ -150,7 +156,7 @@
   },
   "integrity": {
     "adjudication_sha256": "75479f1a7fbdfda0cfa60d1c80c46484165355ba751dd8e3d2ff735ad7ba9c9f",
-    "semantic_digest": "4c795e351dcbb4a17365f5b46fb38aec9b8a0c8f1565af29a654cb0b8678773f",
-    "report_sha256": "b85bdaece2489c477fc58a42d816ae438ad2d96d5acaaff9d8e947f7c473b3c6"
+    "semantic_digest": "683ac2d2977ef3c40d53e2213424640a4773bd115f8746c4dc53a5e86d24de04",
+    "report_sha256": "af631e36f9d348173c9493f7159cec8bea579fc96ecb2575d24e9a8331dad4f4"
   }
 }

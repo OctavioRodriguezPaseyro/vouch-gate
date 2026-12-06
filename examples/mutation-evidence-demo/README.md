@@ -24,8 +24,10 @@ vouch run / gate / review
 - Provisional adjudication source, status, reviewers, agreement, and decisions.
 - Adjudication hash.
 - Semantic digest of the meaningful evidence content.
+- Fingerprint uniqueness within the execution; duplicates fail closed.
 - An external anchor (`.vouch/mutation-anchor.json` or a fixture sibling `.anchor.json`) pinned outside the mutable report.
 - Explicit policy for survivors, no coverage, timeouts, and indeterminate cases.
+- Separate `mutation_policy_result` and `execution_completeness` in the result.
 
 Internal hashes prove consistency, not authenticity. The anchor pins the exact artifact, the report hash, the adjudication hash, the semantic digest, the producer config/environment, and the subject source/tests/diff. In a real repository, `.vouch` is the protected trust base; in this example, the fixture anchors are local.
 
@@ -58,6 +60,7 @@ A repeated run can have a different `artifact_sha256`, `report_sha256`, `generat
 | `tampered-survivor.json`               | error `MUTATION_ANCHOR_MISMATCH`          |
 | `environment-mismatch.json`            | error `MUTATION_ENVIRONMENT_MISMATCH`     |
 | `semantic-digest-mismatch.json`        | error `MUTATION_SEMANTIC_DIGEST_MISMATCH` |
+| `fingerprint-collision.json`           | error `MUTATION_FINGERPRINT_COLLISION`    |
 | `corrupt.json`                         | error `MUTATION_ANCHOR_MISMATCH`          |
 
 The tampered fixture rewrites an adjudication and recomputes every internal hash, including the semantic digest, but the anchor is unchanged. The environment fixture is internally consistent and anchored, but the declared environment file hash does not match the file on disk. The semantic fixture is internally consistent and anchored, but its semantic digest is wrong.
