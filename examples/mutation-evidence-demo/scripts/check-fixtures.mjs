@@ -34,7 +34,8 @@ const cases = [
   ["indeterminate.json", "fail", "MUTATION_INDETERMINATE", policy, 1],
   ["indeterminate.json", "pass", "OK", advisory, 0],
   ["out-of-scope.json", "pass", "OK", policy, 0],
-  ["corrupt.json", "error", "MUTATION_HASH_MISMATCH", policy, 2],
+  ["tampered-survivor.json", "error", "MUTATION_ANCHOR_MISMATCH", policy, 2],
+  ["corrupt.json", "error", "MUTATION_ANCHOR_MISMATCH", policy, 2],
 ];
 
 for (const [fixture, status, code, policyPath, exit] of cases) {
@@ -44,7 +45,9 @@ for (const [fixture, status, code, policyPath, exit] of cases) {
   assert.equal(actual.result.code, code, `${fixture} code`);
   assert.equal(
     actual.result.details.adjudication_source,
-    fixture === "corrupt.json" ? "unknown" : "provisional_ai",
+    fixture === "corrupt.json" || fixture === "tampered-survivor.json"
+      ? "unknown"
+      : "provisional_ai",
     `${fixture} provenance`,
   );
   console.log(`ok ${fixture} -> ${status}/${code}`);

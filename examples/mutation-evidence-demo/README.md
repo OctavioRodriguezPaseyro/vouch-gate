@@ -22,7 +22,10 @@ vouch run / gate / review
 - Adapter name/version/config hash.
 - Provisional adjudication source, status, reviewers, agreement, and decisions.
 - Adjudication hash.
+- An external anchor (`.vouch/mutation-anchor.json` or a fixture sibling `.anchor.json`) pinned outside the mutable report.
 - Explicit policy for survivors, no coverage, timeouts, and indeterminate cases.
+
+Internal hashes prove consistency, not authenticity. The anchor pins the report, adjudication, source, tests, and diff to a reference that is not recomputed from the report itself. In a real repository, `.vouch` is the protected trust base; in this example, the fixture anchors are local.
 
 `pass` means the declared policy was met. It does not mean the code is correct.
 

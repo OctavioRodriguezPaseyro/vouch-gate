@@ -34,6 +34,17 @@ The reference implementation is [`examples/mutation-evidence-demo/mutation/evide
 
 The check recomputes the hashes. A report for another source/test/diff is a stale report, not evidence for the current tree.
 
+## Authenticity
+
+Internal hashes alone are not authenticity. An attacker who can edit the report can recompute every internal hash. The check therefore requires an **anchor** pinned outside the mutable report:
+
+- `.vouch/mutation-anchor.json` for the normal evidence;
+- a sibling `.anchor.json` for each calibration fixture.
+
+The anchor pins the report, adjudication, source, tests, and diff hashes. The demo includes `tampered-survivor.json`, which rewrites an adjudication and recomputes all internal hashes; it is rejected with `MUTATION_ANCHOR_MISMATCH`.
+
+In a real repository, `.vouch` must be protected by branch protection and CODEOWNERS. If an attacker can modify the anchor and the check together, no local check can establish authenticity; that is a trust-base problem, not a hash problem.
+
 ## Check policy
 
 The policy is explicit and separate from the evidence. The demo uses `mutation/policy.json`.

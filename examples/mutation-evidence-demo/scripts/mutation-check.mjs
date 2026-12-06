@@ -9,6 +9,11 @@ const reportPath =
   process.env.VOUCH_FIXTURE ?? join(root, "mutation", "evidence.json");
 const policyPath =
   process.env.VOUCH_MUTATION_POLICY ?? join(root, "mutation", "policy.json");
+const anchorPath =
+  process.env.VOUCH_MUTATION_ANCHOR ??
+  (process.env.VOUCH_FIXTURE
+    ? process.env.VOUCH_FIXTURE.replace(/\.json$/, ".anchor.json")
+    : join(root, ".vouch", "mutation-anchor.json"));
 
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const sha256File = (path) => sha256(readFileSync(join(root, path)));
@@ -52,6 +57,9 @@ if (!existsSync(reportPath)) {
 }
 const report = readJson(reportPath, "Mutation report");
 const policy = readJson(policyPath, "Mutation policy");
+const anchor = policy.require_anchor
+  ? readJson(anchorPath, "Mutation anchor")
+  : null;
 
 if (report.schema_version !== "0.1") {
   invalid(
@@ -64,6 +72,26 @@ if (policy.schema_version !== "0.1") {
     "MUTATION_CONFIG_INVALID",
     `Unsupported mutation policy schema: ${policy.schema_version}`,
   );
+}
+
+if (policy.require_anchor) {
+  if (anchor.schema_version !== "0.1") {
+    invalid("MUTATION_ANCHOR_MISMATCH", "Mutation anchor schema is invalid.");
+  }
+  for (const [field, value] of [
+    ["report_sha256", report.integrity?.report_sha256],
+    ["adjudication_sha256", report.integrity?.adjudication_sha256],
+    ["source_sha256", report.identity?.source_sha256],
+    ["tests_sha256", report.identity?.tests_sha256],
+    ["diff_sha256", report.identity?.diff_sha256],
+  ]) {
+    if (anchor[field] !== value) {
+      invalid(
+        "MUTATION_ANCHOR_MISMATCH",
+        `Mutation anchor mismatch at ${field}.`,
+      );
+    }
+  }
 }
 
 const adapter = report.adapter ?? {};

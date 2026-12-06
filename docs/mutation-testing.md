@@ -260,6 +260,7 @@ The first consumption prototype is documented in [`mutation-evidence-format.md`]
 - `provisional_ai` and `human_calibration: pending` are preserved in the result and review.
 - The check never calls an AI or a mutation engine.
 - GOOD passes; BAD fails the gate; stale, corrupt, no-coverage, timeout, indeterminate, and out-of-scope cases are distinguished.
+- A tampered report with recomputed internal hashes is rejected against an external anchor (`MUTATION_ANCHOR_MISMATCH`).
 
 No claim-graph or trust-base change is included.
 

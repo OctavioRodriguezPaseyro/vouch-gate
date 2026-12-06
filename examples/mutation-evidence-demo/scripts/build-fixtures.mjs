@@ -147,6 +147,27 @@ function report(mutants, decisions) {
   return value;
 }
 
+function resign(value) {
+  value.integrity.adjudication_sha256 = sha256(
+    JSON.stringify(value.adjudication),
+  );
+  const clone = structuredClone(value);
+  delete clone.integrity.report_sha256;
+  value.integrity.report_sha256 = sha256(JSON.stringify(clone));
+  return value;
+}
+
+function anchor(value) {
+  return {
+    schema_version: "0.1",
+    report_sha256: value.integrity.report_sha256,
+    adjudication_sha256: value.integrity.adjudication_sha256,
+    source_sha256: value.identity.source_sha256,
+    tests_sha256: value.identity.tests_sha256,
+    diff_sha256: value.identity.diff_sha256,
+  };
+}
+
 const good = report(baseMutants, {});
 
 const badSurvivor = report(
@@ -184,6 +205,10 @@ const outOfScope = report(
   { m2: decision("non_equivalent", "out_of_scope") },
 );
 
+const tampered = structuredClone(badSurvivor);
+tampered.adjudication.decisions.m2.behavior_change = "equivalent";
+resign(tampered);
+
 const corrupt = structuredClone(good);
 corrupt.integrity.report_sha256 = "0".repeat(64);
 
@@ -194,11 +219,30 @@ const outputs = {
   "timeout.json": timeout,
   "indeterminate.json": indeterminate,
   "out-of-scope.json": outOfScope,
+  "tampered-survivor.json": tampered,
   "corrupt.json": corrupt,
+};
+const anchors = {
+  "good.json": good,
+  "bad-survivor.json": badSurvivor,
+  "no-coverage.json": noCoverage,
+  "timeout.json": timeout,
+  "indeterminate.json": indeterminate,
+  "out-of-scope.json": outOfScope,
+  "tampered-survivor.json": badSurvivor,
+  "corrupt.json": good,
 };
 for (const [name, value] of Object.entries(outputs)) {
   writeFileSync(join(fixtures, name), `${JSON.stringify(value, null, 2)}\n`);
+  writeFileSync(
+    join(fixtures, name.replace(/\.json$/, ".anchor.json")),
+    `${JSON.stringify(anchor(anchors[name]), null, 2)}\n`,
+  );
 }
+writeFileSync(
+  join(root, ".vouch", "mutation-anchor.json"),
+  `${JSON.stringify(anchor(good), null, 2)}\n`,
+);
 writeFileSync(
   join(root, "mutation", "evidence.json"),
   `${JSON.stringify(good, null, 2)}\n`,
@@ -217,6 +261,7 @@ writeFileSync(
       allow_out_of_scope: true,
       require_diff: true,
       require_commit: false,
+      require_anchor: true,
     },
     null,
     2,
@@ -235,6 +280,7 @@ writeFileSync(
       allow_out_of_scope: true,
       require_diff: true,
       require_commit: false,
+      require_anchor: true,
     },
     null,
     2,
