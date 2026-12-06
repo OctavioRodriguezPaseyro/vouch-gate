@@ -35,6 +35,18 @@ When a check fails without a JSON result, `vouch run` includes the most useful `
 
 `calibration.runs` repeats the good case and every bad case. The default is `1`. If runs disagree on status or code, the case becomes an error with code `CALIBRATION_FLAKY`; calibration fails closed. Use `runs: 2` or more when a check is suspected of flakiness.
 
+## Flaky checks
+
+Calibration can detect nondeterminism, but the gate does **not** retry, quarantine, or use N-of-M. A flaky check can therefore pass or fail across runs, and Vouch does not convert that instability into a pass.
+
+Current guidance:
+
+- Treat a flaky check as a check defect, not as evidence for or against the claim.
+- Fix the input, mock the unstable dependency, or narrow the check.
+- If bounded nondeterminism is unavoidable, document it in the claim's `not_covered`/assumptions and use `calibration.runs` to measure it.
+- Do not add a waiver for an `error`; waivers only apply to failed claims.
+- Retries, quarantine, and N-of-M are tracked in issue #11 and will be implemented after the first real external flaky check.
+
 ## Diagnosing a failure
 
 - Start with the summary printed by `vouch run` or the gate finding.

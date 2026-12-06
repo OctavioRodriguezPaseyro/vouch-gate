@@ -53,5 +53,5 @@ The JSON output contains both bundle identities, every claim comparison, and the
 ## Limitations
 
 - The command verifies bundle integrity hashes. It does not verify artifact files; run `vouch verify` in each worktree for that.
-- A flaky claim can move between runs. Compare multiple runs, or use a check with bounded non-determinism.
+- A flaky claim can move between runs. The gate does not retry or quarantine; treat flakiness as a check defect, compare multiple runs, or use a check with bounded non-determinism.
 - A changed failure `code` is not automatically a regression, but it is not safe to call pre-existing either.

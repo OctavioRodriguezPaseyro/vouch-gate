@@ -68,7 +68,7 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 These are the only items that currently block a claim of “done” for the shipped line. Details and triggers: [`roadmap-audit.md`](roadmap-audit.md).
 
 - **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.6 unless v0.4 is explicitly re-approved.
-- **Flaky-check limitation:** calibration detects nondeterminism; the gate has no retries/quarantine/N-of-M. Document the limitation; implement after the first real external flaky check.
+- **Flaky-check limitation:** documented in [`reliability.md`](reliability.md); calibration detects nondeterminism, but the gate has no retries/quarantine/N-of-M. Implement after the first real external flaky check (issue #11).
 - **Independent adoption evidence:** owner/developer runs are not independent adoption. Only an `external_user` can produce an independent verdict.
 
 ## Experiments
