@@ -207,6 +207,8 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 
 `vouch gate` exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle. `vouch run` exits `0` after writing a bundle even when a claim fails or errors; use `vouch gate` or inspect `evidence.json` for the claim outcome.
 
+`vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` to a warning for local review only. It is never valid for merge or deploy.
+
 See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
 
 ---

@@ -274,6 +274,15 @@ describe("evaluateGate", () => {
     expect(result.reasons.some((r) => r.code === "DIRTY_WORKTREE")).toBe(true);
   });
 
+  it("downgrades a dirty worktree only with allowDirty", () => {
+    const b = bundle();
+    b.worktree_dirty = true;
+    const result = gate({ bundle: b, allowDirty: true });
+    const reason = result.reasons.find((r) => r.code === "DIRTY_WORKTREE");
+    expect(result.verdict).toBe("pass");
+    expect(reason?.severity).toBe("warning");
+  });
+
   it("fails when a selected claim source changes", () => {
     const dir = mkdtempSync(join(tmpdir(), "vouch-gate-source-"));
     const file = join(dir, "test.js");

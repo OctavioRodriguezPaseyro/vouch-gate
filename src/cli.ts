@@ -322,12 +322,21 @@ const root: CommandSpec = {
     {
       name: "gate",
       description: "evaluate the policy against the latest evidence bundle",
-      options: [bundleOption],
+      options: [
+        bundleOption,
+        {
+          key: "allowDirty",
+          long: "allow-dirty",
+          description:
+            "downgrade a dirty worktree to a local-only warning; never for merge or deploy",
+        },
+      ],
       action: async (options, context) => {
         process.exitCode = await gateCommand({
           cwd: context.cwd,
           vouchDir: context.vouchDir,
           bundle: optionString(options, "bundle"),
+          allowDirty: optionBool(options, "allowDirty"),
         });
       },
     },

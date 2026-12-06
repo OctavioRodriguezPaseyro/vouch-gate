@@ -20,6 +20,7 @@ import {
 
 export interface GateOptions extends ConfigOptions {
   bundle?: string;
+  allowDirty?: boolean;
 }
 
 export async function gateCommand(options: GateOptions = {}): Promise<number> {
@@ -67,6 +68,7 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     baseChangeHash: baseChange ? hashObject(baseChange) : null,
     protectedPaths: protectedPaths(config),
     repoRoot: config.repoRoot,
+    allowDirty: options.allowDirty,
   });
 
   writeFileSync(config.gatePath, `${JSON.stringify(result, null, 2)}\n`);

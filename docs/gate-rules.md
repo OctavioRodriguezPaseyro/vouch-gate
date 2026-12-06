@@ -152,6 +152,12 @@ Rules:
 
 There are no silent skips.
 
+## Local dirty mode
+
+`vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` from a blocker to a warning. Use it only for local review while the worktree still has uncommitted changes. It is never valid for merge or deploy, and the warning says so.
+
+The default remains strict: without the flag, a dirty worktree fails closed. A waiver cannot hide `DIRTY_WORKTREE`.
+
 ## Bootstrap PRs
 
 The first PR that introduces `.vouch/**` is a trust-base bootstrap. It normally fails its own gate with `SCOPE_VIOLATION` on the new trust-base files. That is expected: the new authority cannot judge its own introduction. Do not widen `scope.allow` or weaken the policy. Follow [`bootstrap.md`](bootstrap.md) and merge with explicit human approval.

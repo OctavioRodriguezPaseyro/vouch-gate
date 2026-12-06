@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Documented trust-base bootstrap: the first `.vouch/**` PR is expected to fail its own gate, must not widen scope, and requires explicit human approval. Gate messages now mark `.vouch/**` scope violations as `trust-base bootstrap`; added `docs/bootstrap.md`.
 - Added `VOUCH_CHANGED_FILES`: a newline-delimited file of repo-relative paths from the current diff, written under the run artifact directory and exposed to checks for changed-file-scoped data checks.
 - Added `vouch claims rehash --claim <id>`: dry-run by default, shows old/new hashes and the source diff, and writes only with `--write`. It updates source hashes without changing statement, severity, check, calibration, or ownership.
+- Added `vouch gate --allow-dirty` for local review: downgrades `DIRTY_WORKTREE` to a warning, never valid for merge or deploy. The default remains strict and the warning is visible in review.
 
 ## [0.5.0] - 2026-12-05
 

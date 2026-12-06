@@ -62,6 +62,7 @@ Artifacts are hashed per run. A check that writes non-deterministic bytes still 
 
 ## Known limits
 
+- `vouch gate --allow-dirty` is a local-only convenience; the dirty-worktree warning is not acceptable for merge or deploy.
 - Vouch does not sandbox checks. A malicious check runs with the runner's permissions.
 - Timeouts kill the shell process; child process trees may survive on some platforms.
 - Calibration artifacts are written to disk but are not included in the evidence bundle's hashed artifact list; the calibration result is summarized.

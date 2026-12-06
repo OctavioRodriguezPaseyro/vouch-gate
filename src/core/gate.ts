@@ -32,6 +32,7 @@ export interface GateInput {
   baseChangeHash: string | null;
   protectedPaths: string[];
   repoRoot: string;
+  allowDirty?: boolean;
 }
 
 export function evaluateGate(input: GateInput): GateResult {
@@ -274,9 +275,10 @@ export function evaluateGate(input: GateInput): GateResult {
   if (input.bundle.worktree_dirty) {
     reasons.push({
       code: "DIRTY_WORKTREE",
-      severity: "blocker",
-      message:
-        "evidence was produced from a dirty worktree; commit the change and rerun before merging",
+      severity: input.allowDirty ? "warning" : "blocker",
+      message: input.allowDirty
+        ? "evidence was produced from a dirty worktree; allowed for local review only, never for merge or deploy"
+        : "evidence was produced from a dirty worktree; commit the change and rerun before merging",
     });
   }
 

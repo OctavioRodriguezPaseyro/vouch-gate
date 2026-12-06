@@ -57,7 +57,7 @@ Opened from the Presencia Soberana PR #216 feedback and this audit:
 - [#2](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/2) — calibration per claim/source type; test-backed claims
 - [#3](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/3) — budget exclusions / code vs data
 - [#4](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/4) — git-notes attest/verify without Actions
-- [#5](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/5) — local/shadow mode for dirty worktrees
+- [#5](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/5) — fixed: `vouch gate --allow-dirty` local mode
 - [#6](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/6) — fixed: bootstrap documentation and explicit gate message
 - [#7](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/7) — fixed: `vouch claims rehash`
 - [#8](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/8) — fixed: `VOUCH_CHANGED_FILES`
