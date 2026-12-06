@@ -160,16 +160,17 @@ The generated `.vouch/claims.yaml` records a SHA-256 for each source. If an agen
 
 A check can be a shell command, a test runner, a SQL query, or a small script. Vouch sets:
 
-| Variable             | Meaning                                            |
-| -------------------- | -------------------------------------------------- |
-| `VOUCH_CLAIM_ID`     | Claim being checked                                |
-| `VOUCH_COMMIT`       | Head commit                                        |
-| `VOUCH_BASE`         | Base commit                                        |
-| `VOUCH_REPO_ROOT`    | Repository root                                    |
-| `VOUCH_ARTIFACT_DIR` | Where to write artifacts                           |
-| `VOUCH_RESULT_FILE`  | Where to write the JSON result                     |
-| `VOUCH_MODE`         | `normal`, `calibration_good`, or `calibration_bad` |
-| `VOUCH_FIXTURE`      | Fixture path during calibration                    |
+| Variable              | Meaning                                            |
+| --------------------- | -------------------------------------------------- |
+| `VOUCH_CLAIM_ID`      | Claim being checked                                |
+| `VOUCH_COMMIT`        | Head commit                                        |
+| `VOUCH_BASE`          | Base commit                                        |
+| `VOUCH_REPO_ROOT`     | Repository root                                    |
+| `VOUCH_ARTIFACT_DIR`  | Where to write artifacts                           |
+| `VOUCH_RESULT_FILE`   | Where to write the JSON result                     |
+| `VOUCH_CHANGED_FILES` | Newline-delimited repo-relative changed files      |
+| `VOUCH_MODE`          | `normal`, `calibration_good`, or `calibration_bad` |
+| `VOUCH_FIXTURE`       | Fixture path during calibration                    |
 
 A check returns:
 

@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pc from "../core/colors.js";
 import { runCalibration } from "../core/calibration.js";
@@ -69,6 +69,11 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   const runId = startedAt.replace(/[:.]/g, "-");
   const artifactRoot = join(config.artifactsDir, runId);
   mkdirSync(artifactRoot, { recursive: true });
+  const changedFilesPath = join(artifactRoot, "changed-files.txt");
+  writeFileSync(
+    changedFilesPath,
+    files.length > 0 ? `${files.join("\n")}\n` : "",
+  );
 
   const context: RunContext = {
     repoRoot: config.repoRoot,
@@ -76,6 +81,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     commit: head,
     base,
     artifactRoot,
+    changedFilesPath,
   };
 
   const results: EvidenceClaim[] = [];

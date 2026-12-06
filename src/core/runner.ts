@@ -16,6 +16,7 @@ export interface RunContext {
   commit: string;
   base: string;
   artifactRoot: string;
+  changedFilesPath?: string;
 }
 
 export interface RunCheckOptions {
@@ -64,6 +65,9 @@ export async function runCheck(
     VOUCH_ARTIFACT_DIR: artifactDir,
     VOUCH_RESULT_FILE: resultFile,
     VOUCH_MODE: options.mode ?? "normal",
+    ...(context.changedFilesPath
+      ? { VOUCH_CHANGED_FILES: context.changedFilesPath }
+      : {}),
   };
   if (options.fixture) {
     env.VOUCH_FIXTURE = options.fixture;

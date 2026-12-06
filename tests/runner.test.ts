@@ -1,6 +1,12 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { initCommand } from "../src/commands/init.js";
 import { loadConfig } from "../src/core/config.js";
@@ -44,6 +50,25 @@ describe("check runner", () => {
       true,
     );
     expect(result.missing_artifacts).toEqual([]);
+  });
+
+  it("passes the changed-files path to checks", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const claim = config.claimsFile.claims[0]!;
+    const changedFiles = join(context.artifactRoot, "changed-files.txt");
+    mkdirSync(dirname(changedFiles), { recursive: true });
+    writeFileSync(changedFiles, "src/a.ts\ntests/a.test.ts\n");
+    writeFileSync(
+      join(dir, ".vouch", "checks", "changed.mjs"),
+      `import { readFileSync, writeFileSync } from "node:fs";\nconst files = readFileSync(process.env.VOUCH_CHANGED_FILES, "utf8").trim().split("\\n");\nconst ok = files.includes("src/a.ts") && files.includes("tests/a.test.ts");\nconst result = { status: ok ? "pass" : "fail", summary: ok ? "changed files visible" : "changed files missing" };\nwriteFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify(result));\nprocess.exit(ok ? 0 : 1);\n`,
+    );
+
+    const result = await runCheck(
+      { ...claim, check: "node .vouch/checks/changed.mjs" },
+      { ...context, changedFilesPath: changedFiles },
+    );
+    expect(result.status).toBe("pass");
   });
 
   it("calibrates the scaffold check against good and bad fixtures", async () => {

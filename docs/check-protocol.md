@@ -4,18 +4,21 @@ A check is any executable that can read environment variables and return a verdi
 
 ## Environment
 
-| Variable             | Meaning                                            |
-| -------------------- | -------------------------------------------------- |
-| `VOUCH_CLAIM_ID`     | Claim being checked                                |
-| `VOUCH_COMMIT`       | Head commit                                        |
-| `VOUCH_BASE`         | Base commit                                        |
-| `VOUCH_REPO_ROOT`    | Repository root                                    |
-| `VOUCH_ARTIFACT_DIR` | Directory for artifacts from this run              |
-| `VOUCH_RESULT_FILE`  | Recommended path for the JSON result               |
-| `VOUCH_MODE`         | `normal`, `calibration_good`, or `calibration_bad` |
-| `VOUCH_FIXTURE`      | Fixture path during calibration                    |
+| Variable              | Meaning                                               |
+| --------------------- | ----------------------------------------------------- |
+| `VOUCH_CLAIM_ID`      | Claim being checked                                   |
+| `VOUCH_COMMIT`        | Head commit                                           |
+| `VOUCH_BASE`          | Base commit                                           |
+| `VOUCH_REPO_ROOT`     | Repository root                                       |
+| `VOUCH_ARTIFACT_DIR`  | Directory for artifacts from this run                 |
+| `VOUCH_RESULT_FILE`   | Recommended path for the JSON result                  |
+| `VOUCH_CHANGED_FILES` | Newline-delimited file of repo-relative changed paths |
+| `VOUCH_MODE`          | `normal`, `calibration_good`, or `calibration_bad`    |
+| `VOUCH_FIXTURE`       | Fixture path during calibration                       |
 
 Checks run from `VOUCH_REPO_ROOT`. They inherit the process environment; do not put production secrets in a PR workflow.
+
+`VOUCH_CHANGED_FILES` points to a file containing one repo-relative path per line. Use it to scope a data check to the PR diff instead of rescanning the whole repository. The file may be empty. It is produced before the checks run and lives under the run's artifact directory.
 
 ## Result format
 
