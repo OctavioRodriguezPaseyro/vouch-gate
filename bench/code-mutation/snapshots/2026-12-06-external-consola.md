@@ -81,6 +81,8 @@ Two independent AI review sessions classified the same 18 survivors. They agreed
 | Out of scope                    |     0 |
 | Final indeterminate             |     0 |
 
+The disputed mutant and the single `unresolved` case are the same mutant: `id 7`. It is counted once, not twice. The 18 survivors are therefore 5 equivalent + 12 agreed non-equivalent + 1 disputed/unresolved = 18.
+
 Equivalent ids: `3`, `10`, `11`, `24`, `25`.
 
 The disagreement is `id 7`, the whole `if` condition replaced by `true`. Reviewer A classified it non-equivalent because a frame-first stack (`    at foo\n    at bar`) loses its first frame. Reviewer B classified it equivalent because it read the mutation as replacing only `rawLines.length > 0`. The final decision keeps A's `non_equivalent` but marks `behavior_change` as `disagreed`, so the policy treats it as unresolved instead of inventing consensus. The normalized report contains 1 unresolved survivor (`id 7`).
