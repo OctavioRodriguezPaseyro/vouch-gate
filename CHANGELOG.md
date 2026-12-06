@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Mutation fingerprint v2: strict identity now includes repository, source SHA-256, head commit, mutator, replacement, full start/end range, and original span. `match_key` remains line-shift-tolerant for baselines but is never used for adjudication. Duplicate fingerprints in one execution fail closed with `MUTATION_FINGERPRINT_COLLISION`.
 - Mutation check now reports `mutation_policy_result` and `execution_completeness` separately, so timeout/no-coverage incompleteness cannot hide survivor policy findings.
 - Added `bench/code-mutation/review.mjs` and generated `mutation-review.md`: per-survivor ID, fingerprint, range, original/replacement, covering tests, execution result, provisional adjudication, rationale, and human calibration status.
+- Third external mutation pilot on `antfu/utils#57` (different organization): 18 mutants, 13 killed, 1 equivalent survivor, 4 timeouts. `mutation_policy_result` passed while `execution_completeness` was incomplete, so the overall check stayed `error` and the gate failed. Tamper, stale source, changed environment, source replay, and foreign anchor were all rejected.
 
 ## [0.5.0] - 2026-12-05
 

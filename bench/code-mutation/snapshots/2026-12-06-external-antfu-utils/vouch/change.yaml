@@ -1,0 +1,11 @@
+version: 1
+task: EXTERNAL-ANTFU-UTILS-57
+title: "External mutation evidence pilot: antfu/utils#57"
+scope:
+  allow: ["src/**", "mutation/**", "scripts/**", "package.json", "pnpm-lock.yaml", "tsconfig.json"]
+  deny: [".vouch/**", ".github/workflows/**"]
+claims: [MUTATION-EVIDENCE]
+assumptions: ["The normalized report was produced before Vouch runs; the check does not call Stryker or an AI.", "The subject is the PR head dbeb1ea; the consuming repository is a temporary Vouch repo."]
+not_covered: ["The check validates evidence, not source correctness.", "Human calibration remains pending."]
+trusted_base: ["Temporary external-pilot trust base."]
+rollback: "Discard the temporary repo."

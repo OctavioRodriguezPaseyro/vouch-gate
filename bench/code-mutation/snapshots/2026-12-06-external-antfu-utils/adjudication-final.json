@@ -1,0 +1,19 @@
+{
+  "reviewers": ["ai-a", "ai-b"],
+  "decisions": {
+    "5": {
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai",
+      "rationale": "After `step = step || 1`, step can never be 0, -0, or NaN; `step > 0` and `step >= 0` therefore choose the same branch. Both independent reviews agreed."
+    }
+  },
+  "notes": {
+    "agreement": "2/2 behavior-change and 2/2 contract-scope agreement.",
+    "timeouts": "The four timeouts are execution incompleteness, not survivors and not passes."
+  }
+}

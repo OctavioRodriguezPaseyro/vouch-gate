@@ -208,6 +208,28 @@ Integrity tests rejected all five attempts: decision tampering with recomputed i
 
 Fingerprint v2 fixes the defect: it includes repository, source SHA-256, head commit, mutator, replacement, full start/end range, and original source span. A separate line-shift `match_key` is used only for baseline comparison, never for adjudication. The check fails closed with `MUTATION_FINGERPRINT_COLLISION` when two mutants in one execution share a fingerprint. The check also reports `mutation_policy_result` and `execution_completeness` separately, and `bench/code-mutation/review.mjs` renders a per-survivor Markdown review. The original Consola evidence is preserved; the corrected rerun and the old/new identity map are in [`snapshots/2026-12-06-external-consola-fingerprint-addendum.md`](../bench/code-mutation/snapshots/2026-12-06-external-consola-fingerprint-addendum.md).
 
+## Third external pilot
+
+The third pilot used `antfu/utils` PR #57, a different organization and a single-package Vitest setup. The PR fixes `range()` with a negative step. Selection is recorded in [`snapshots/2026-12-06-external-antfu-utils-selection.md`](../bench/code-mutation/snapshots/2026-12-06-external-antfu-utils-selection.md).
+
+| Metric       | Value |
+| ------------ | ----: |
+| Mutants      |    18 |
+| Killed       |    13 |
+| Survived     |     1 |
+| No coverage  |     0 |
+| Timeout      |     4 |
+| Adapter time | 34.6s |
+| Check time   | 183ms |
+
+The only survivor was `if (step > 0)` -> `step >= 0`; two independent reviews agreed it is equivalent because `step = step || 1` normalizes zero and NaN before the branch. The four loop mutations timed out. The check produced the first split result:
+
+- `mutation_policy_result`: **pass** (1 equivalent, 0 non-equivalent in-scope, 0 unresolved)
+- `execution_completeness`: **incomplete** (4 timeouts)
+- overall: **error**; `vouch gate` failed with `BLOCKER_FAILED`
+
+This confirms that the policy axis and execution-completeness axis are both necessary: a policy-only gate would have passed an incomplete evaluation. The per-survivor Markdown review and the integrity suite (tamper, stale source, changed environment, source replay, foreign anchor) are in [`snapshots/2026-12-06-external-antfu-utils.md`](../bench/code-mutation/snapshots/2026-12-06-external-antfu-utils.md).
+
 ## Test selection
 
 The adapter can run with `--tests auto` (the default when `--tests` is omitted). Vitest per-test coverage then selects the tests that cover each mutant.

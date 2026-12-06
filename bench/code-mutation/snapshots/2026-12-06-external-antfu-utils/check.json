@@ -1,0 +1,95 @@
+{
+  "status": "error",
+  "code": "MUTATION_TIMEOUT",
+  "summary": "provisional_ai evidence is invalid: MUTATION_TIMEOUT:11; execution incomplete: timeout; mutation policy pass: 0 non-equivalent in-scope, 1 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 18 mutants, 13 killed, 1 survived, 0 no-coverage, 4 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory.",
+  "details": {
+    "adjudication_source": "provisional_ai",
+    "adjudication_status": "provisional",
+    "human_calibration": "pending",
+    "reviewers": [
+      "ai-a",
+      "ai-b"
+    ],
+    "agreement": {
+      "behavior_change": {
+        "agreed": 1,
+        "total": 1
+      },
+      "contract_scope": {
+        "agreed": 1,
+        "total": 1
+      }
+    },
+    "evidence": {
+      "execution_id": "48a08e69-3d65-49a9-bb08-28a7ada1fbec",
+      "artifact_sha256": "bbd92b179cc5d2c63648f2aa68bceeb2705e19b07017d17d3870eda68cfde14b",
+      "semantic_digest": "a0bff117ce95a100fd95dfec0126914b3683993033b52d59e11964b7b81d4e00",
+      "repository": "github.com/antfu/utils",
+      "base_commit": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2",
+      "head_commit": "dbeb1ea0004c977c30d29b531088d60f91dfbec0",
+      "source": "src/array.ts",
+      "tests": [
+        "src/array.test.ts"
+      ],
+      "adapter": {
+        "name": "vouch-diff-scoped-stryker",
+        "version": "0.3.0",
+        "commit": "20c9b2b2af33827cd6abbcbbb7b5e6c31374eb2c",
+        "dirty": false
+      }
+    },
+    "mutation_policy_result": {
+      "status": "pass",
+      "code": "OK",
+      "blocking_findings": [],
+      "counts": {
+        "equivalent": 1,
+        "non_equivalent_in_scope": 0,
+        "out_of_scope": 0,
+        "indeterminate": 0,
+        "unresolved": 0,
+        "advisory": 0
+      }
+    },
+    "execution_completeness": {
+      "status": "incomplete",
+      "complete": false,
+      "total": 18,
+      "no_coverage": 0,
+      "timeout": 4,
+      "error": 0,
+      "ignored": 0,
+      "reasons": [
+        "timeout"
+      ]
+    },
+    "counts": {
+      "mutants": 18,
+      "killed": 13,
+      "survived": 1,
+      "no_coverage": 0,
+      "timeout": 4,
+      "error": 0,
+      "ignored": 0,
+      "excluded": 0,
+      "advisory": 0,
+      "unresolved": 0
+    },
+    "excluded": [],
+    "advisory": [],
+    "unresolved": [],
+    "policy": {
+      "schema_version": "0.2",
+      "require_adjudication_source": "provisional_ai",
+      "indeterminate": "block",
+      "no_coverage": "fail",
+      "timeout": "error",
+      "allow_equivalent": true,
+      "allow_out_of_scope": true,
+      "require_diff": true,
+      "require_commit": false,
+      "require_anchor": true,
+      "require_environment": true
+    }
+  }
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "5",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "After `step = step || 1`, step can never be 0 or -0 (both falsy, coerced to 1) and NaN also becomes 1, so `step > 0` and `step >= 0` take identical branches for every relevant input, including negative steps like range(5, 1, -1)."
+  }
+]

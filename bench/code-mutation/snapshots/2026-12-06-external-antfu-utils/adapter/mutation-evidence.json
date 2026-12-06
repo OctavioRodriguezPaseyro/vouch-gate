@@ -1,0 +1,744 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-06T20:45:59.860Z",
+  "execution_id": "48a08e69-3d65-49a9-bb08-28a7ada1fbec",
+  "tool": "stryker",
+  "tool_version": "10.1.1",
+  "runner": "vitest",
+  "coverage_analysis": "perTest",
+  "repository": "github.com/antfu/utils",
+  "commit": "dbeb1ea0004c977c30d29b531088d60f91dfbec0",
+  "base": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2",
+  "source": "src/array.ts",
+  "source_sha256": "394b35c29e93938cf7bf7cad8ff339b36f7c1aa3a9169ca6233770b411c3a99b",
+  "tests": "auto",
+  "adapter_commit": "20c9b2b2af33827cd6abbcbbb7b5e6c31374eb2c",
+  "adapter_worktree_dirty": false,
+  "worktree_dirty": false,
+  "changed_ranges": [
+    [
+      151,
+      161
+    ]
+  ],
+  "diff_sha256": "b97a3f00185ef0b0b7a89dd200d7cc8b026fa2eca4f35d8c63279a3086851fc3",
+  "config": {
+    "mutate": [
+      "src/array.ts:151-161"
+    ],
+    "testRunner": "vitest",
+    "plugins": [
+      "@stryker-mutator/vitest-runner"
+    ],
+    "coverageAnalysis": "perTest",
+    "reporters": [
+      "json"
+    ],
+    "jsonReporter": {
+      "fileName": "/tmp/opencode/pilot-antfu-utils/adapter/stryker-report.json"
+    },
+    "timeoutMS": 30000,
+    "concurrency": 4,
+    "ignorePatterns": [
+      "/schema",
+      ".vouch",
+      "bench",
+      "examples",
+      "docs",
+      "*.tgz",
+      "dist",
+      "reports",
+      ".stryker-tmp"
+    ]
+  },
+  "duration_ms": 34604,
+  "verdict": "fail",
+  "selection": {
+    "mode": "auto",
+    "requested_test_files": null,
+    "executed_test_files": [
+      "src/array.test.ts",
+      "src/math.test.ts",
+      "src/promise.test.ts"
+    ],
+    "covered_test_files": [
+      "src/array.test.ts"
+    ],
+    "total_tests": 14,
+    "selected_tests": 3,
+    "unnecessary_tests": 11,
+    "mutants_with_coverage": 18,
+    "mutants_without_coverage": 0
+  },
+  "mutation_execution": {
+    "status": "incomplete",
+    "totals": {
+      "mutants": 18,
+      "killed": 13,
+      "survived": 1,
+      "no_coverage": 0,
+      "timeout": 4,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "2",
+        "fingerprint": "aaadb4728ceedaaf52ec8a752b9bd0c5bd5363489cda6a2ae21d09a6f8abfff3",
+        "match_key": "d46ccb52faa12199d752c295e76da31a80f40bcef07bc8a8b203cc852b4f1437",
+        "line": 154,
+        "column": 10,
+        "end_line": 154,
+        "end_column": 19,
+        "mutator": "LogicalOperator",
+        "replacement": "step && 1",
+        "source_line": "step = step || 1",
+        "source_span_sha256": "cc18180c4cb09e1c868d2efd32c47e10a9c8dfe4183938f7de8f43a256fbe394",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "1",
+        "fingerprint": "5873d0047f60b61a174fd475cf851a78a705e1f813c34d722c4d353951c5406d",
+        "match_key": "5e04d3e8c1d4d74920614343982dc2d0b1e6fcee6e062297358fd9b2122d8cc9",
+        "line": 154,
+        "column": 10,
+        "end_line": 154,
+        "end_column": 19,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "step = step || 1",
+        "source_span_sha256": "cc18180c4cb09e1c868d2efd32c47e10a9c8dfe4183938f7de8f43a256fbe394",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "0",
+        "fingerprint": "8472c12b7343b98d2f12c7d4700845ace6e0f1de9a94d0c05b59506e25029e6d",
+        "match_key": "7fa601151c0e05305a66d3f4229ef3a98c8c0ab8251e846863bc6c5b1da3be30",
+        "line": 154,
+        "column": 10,
+        "end_line": 154,
+        "end_column": 19,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "step = step || 1",
+        "source_span_sha256": "cc18180c4cb09e1c868d2efd32c47e10a9c8dfe4183938f7de8f43a256fbe394",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "4",
+        "fingerprint": "8fed0f3c61b638663cc2b0261520e839bb5c191d45f9eb8e55d1aef880a5c6c8",
+        "match_key": "dc2ea94fef336ca17bb6634c86957420848cb5c408fdaedb395a3abd2b4b4d87",
+        "line": 155,
+        "column": 7,
+        "end_line": 155,
+        "end_column": 15,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "if (step > 0) {",
+        "source_span_sha256": "e2ce345c311d86c5aa0a50b288a2dbd4f373360cb14b8e94d73e5db19738b57b",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "5",
+        "fingerprint": "6a50b850af13ab53d5ce41b44843da966812b1b58836ab0391b547f794590364",
+        "match_key": "deffc3eb4a4d382d733305fd884e58faa9e2f7a79e8a9b6beff317f1c7904df5",
+        "line": 155,
+        "column": 7,
+        "end_line": 155,
+        "end_column": 15,
+        "mutator": "EqualityOperator",
+        "replacement": "step >= 0",
+        "source_line": "if (step > 0) {",
+        "source_span_sha256": "e2ce345c311d86c5aa0a50b288a2dbd4f373360cb14b8e94d73e5db19738b57b",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Survived",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "6",
+        "fingerprint": "ea98422c847dc479c58a10ce9b9c5066ed145a7ad8fb49a25ff62f0f2019df7e",
+        "match_key": "d6a9975e2fdcbbe0e77d4a305b2b42afa7313d82b0fc106cbed50d3b10982f16",
+        "line": 155,
+        "column": 7,
+        "end_line": 155,
+        "end_column": 15,
+        "mutator": "EqualityOperator",
+        "replacement": "step <= 0",
+        "source_line": "if (step > 0) {",
+        "source_span_sha256": "e2ce345c311d86c5aa0a50b288a2dbd4f373360cb14b8e94d73e5db19738b57b",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "8",
+        "fingerprint": "ae6392eec2ab265067360fa945dc6d925c9323266830c8adfe41f80e07ef51b2",
+        "match_key": "36ac04c5c2f60e59d5697bf34681e1e3047763409b9f6bd673f785cb5082b966",
+        "line": 156,
+        "column": 31,
+        "end_line": 156,
+        "end_column": 45,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "for (let current = start; current < stop; current += step)",
+        "source_span_sha256": "8a70ed19ae79ad719ed5ef9d86efca90b61b1bd2aa16282487d674f5ace0c608",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "7",
+        "fingerprint": "1184c6de9a5b95efad5692485860c59b120c4f01a0895fed30dd9dcd161f880e",
+        "match_key": "284289386ac0503e06d99c010c800f994f943251e478d386f5beb400395ebe18",
+        "line": 155,
+        "column": 17,
+        "end_line": 158,
+        "end_column": 4,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "source_line": "if (step > 0) {",
+        "source_span_sha256": "566dcfb347ff1417af739821ca73e040397c5bac0835c4115680ed38776be7c6",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "9",
+        "fingerprint": "37b5fad76ccf8e7be8e396a55c479ae6386500ca62d62df02bdcecb554b18630",
+        "match_key": "1415bc8f7418045ac0bd5f8b673dd4f4c2f947a2fa8060ecd94af2368146f777",
+        "line": 156,
+        "column": 31,
+        "end_line": 156,
+        "end_column": 45,
+        "mutator": "EqualityOperator",
+        "replacement": "current <= stop",
+        "source_line": "for (let current = start; current < stop; current += step)",
+        "source_span_sha256": "8a70ed19ae79ad719ed5ef9d86efca90b61b1bd2aa16282487d674f5ace0c608",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "12",
+        "fingerprint": "5aecc1ea64c8976287cc8dbbe309c2422e0163c007737b5b115116087e70fbb7",
+        "match_key": "374710768385bf1ceb12ff0cba05d1f5c508b70ee61e7a6281525096cbf99308",
+        "line": 157,
+        "column": 7,
+        "end_line": 157,
+        "end_column": 24,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "arr.push(current)",
+        "source_span_sha256": "3e94a44e2f17efc8677455723343cdfe62671aeb3dc43d8a40fdb0eedccd02a8",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "11",
+        "fingerprint": "b08cc76c0acac6254b9182e77efc74d11995b17ce47d181f52965f2e0f47dcd0",
+        "match_key": "d04c76f49fa98d16d49faf07b86fb17781bd15aefe1bdf30233f2fd4c5759a8b",
+        "line": 156,
+        "column": 47,
+        "end_line": 156,
+        "end_column": 62,
+        "mutator": "AssignmentOperator",
+        "replacement": "current -= step",
+        "source_line": "for (let current = start; current < stop; current += step)",
+        "source_span_sha256": "8a70ed19ae79ad719ed5ef9d86efca90b61b1bd2aa16282487d674f5ace0c608",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Timeout",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "10",
+        "fingerprint": "78c4440c9d1686949c30d8a1e31f2f12738b399bca5b5d7deeb3159519030f6e",
+        "match_key": "90c9d15a8bf89f89c3a4cb9dc16bd54b1d117995c1ee709ebc32d701949d8e75",
+        "line": 156,
+        "column": 31,
+        "end_line": 156,
+        "end_column": 45,
+        "mutator": "EqualityOperator",
+        "replacement": "current >= stop",
+        "source_line": "for (let current = start; current < stop; current += step)",
+        "source_span_sha256": "8a70ed19ae79ad719ed5ef9d86efca90b61b1bd2aa16282487d674f5ace0c608",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Timeout",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "13",
+        "fingerprint": "26b1bcbaca7f7b30e2ea2267e2f85d715c1e6322648dd07b95d8417f5b5771d0",
+        "match_key": "f8e75b563da37726f45d118814674e2ee6c2379a996f8a9e7312eab4d0107b01",
+        "line": 160,
+        "column": 31,
+        "end_line": 160,
+        "end_column": 45,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "source_line": "for (let current = start; current > stop; current += step)",
+        "source_span_sha256": "651a7d80f75e4281807f1ebc0af1102c3901eb9f6efc26881a8873f76242cbc6",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "15",
+        "fingerprint": "be8e4368ac6d461c15e48a442a9cae2999631a4a79b65371e02f73e85be8330a",
+        "match_key": "557fe80fcac3bf7dcaf2ebd66e6b8142cc78e0d01e4792910407ae9d841274ac",
+        "line": 160,
+        "column": 31,
+        "end_line": 160,
+        "end_column": 45,
+        "mutator": "EqualityOperator",
+        "replacement": "current <= stop",
+        "source_line": "for (let current = start; current > stop; current += step)",
+        "source_span_sha256": "651a7d80f75e4281807f1ebc0af1102c3901eb9f6efc26881a8873f76242cbc6",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          }
+        ],
+        "status": "Timeout",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "14",
+        "fingerprint": "37a389119b6fafd4a34c1305408cb538aeb2e3593f9ee2d8cefa5377d35aa697",
+        "match_key": "a7ebd676f7bb7d7d0f764db0bd4f2e23f2dcc32dec0081a3dea13364ee0f20eb",
+        "line": 160,
+        "column": 31,
+        "end_line": 160,
+        "end_column": 45,
+        "mutator": "EqualityOperator",
+        "replacement": "current >= stop",
+        "source_line": "for (let current = start; current > stop; current += step)",
+        "source_span_sha256": "651a7d80f75e4281807f1ebc0af1102c3901eb9f6efc26881a8873f76242cbc6",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "16",
+        "fingerprint": "50302af049db5284922093c3b76157b5422e1e4bc67932c7f68ef2b420339c3c",
+        "match_key": "c7463b08d4b3add308e9cba40a0303ca0d3b4805de12b72ed236e6a9ea68ec14",
+        "line": 160,
+        "column": 47,
+        "end_line": 160,
+        "end_column": 62,
+        "mutator": "AssignmentOperator",
+        "replacement": "current -= step",
+        "source_line": "for (let current = start; current > stop; current += step)",
+        "source_span_sha256": "651a7d80f75e4281807f1ebc0af1102c3901eb9f6efc26881a8873f76242cbc6",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          }
+        ],
+        "status": "Timeout",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "17",
+        "fingerprint": "657f15dc5453c137776857df654d87d4a0005d739b4468deb03d2e68b0088338",
+        "match_key": "374710768385bf1ceb12ff0cba05d1f5c508b70ee61e7a6281525096cbf99308",
+        "line": 161,
+        "column": 7,
+        "end_line": 161,
+        "end_column": 24,
+        "mutator": "CallExpression",
+        "replacement": ";",
+        "source_line": "arr.push(current)",
+        "source_span_sha256": "3e94a44e2f17efc8677455723343cdfe62671aeb3dc43d8a40fdb0eedccd02a8",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      },
+      {
+        "id": "3",
+        "fingerprint": "9bc038e9dcec442e4fb862ba46e73065f2796c87fbcec9edf989d5758e253a2e",
+        "match_key": "40db408ece8b1b41fdfba0c5c39cbe8b0f78d5665b5ae6d47dcc80c8cee3b938",
+        "line": 155,
+        "column": 7,
+        "end_line": 155,
+        "end_column": 15,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "source_line": "if (step > 0) {",
+        "source_span_sha256": "e2ce345c311d86c5aa0a50b288a2dbd4f373360cb14b8e94d73e5db19738b57b",
+        "covered_by_tests": [
+          {
+            "id": "7",
+            "file": "src/array.test.ts",
+            "name": "range"
+          },
+          {
+            "id": "8",
+            "file": "src/array.test.ts",
+            "name": "partition"
+          },
+          {
+            "id": "9",
+            "file": "src/array.test.ts",
+            "name": "filterInPlace"
+          }
+        ],
+        "status": "Killed",
+        "baseline_status": null,
+        "baseline_class": "not_compared",
+        "adjudication": null
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_compared",
+    "matched": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "adjudication": {
+    "policy": "equivalent_or_waived; no_coverage_and_timeouts_block_pass",
+    "decisions": {},
+    "unresolved_survivors": [
+      "5"
+    ],
+    "unresolved_no_coverage": [],
+    "unresolved_timeouts": [
+      "11",
+      "10",
+      "15",
+      "16"
+    ],
+    "stale_decisions": [],
+    "invalid_decisions": []
+  },
+  "result": {
+    "status": "fail",
+    "code": "MUTATION_SURVIVED",
+    "summary": "1 unadjudicated survivor(s) on changed lines; 13 killed.",
+    "details": {
+      "source": "src/array.ts",
+      "base": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2",
+      "commit": "dbeb1ea0004c977c30d29b531088d60f91dfbec0",
+      "changed_ranges": [
+        [
+          151,
+          161
+        ]
+      ],
+      "totals": {
+        "mutants": 18,
+        "killed": 13,
+        "survived": 1,
+        "no_coverage": 0,
+        "timeout": 4,
+        "error": 0,
+        "ignored": 0
+      },
+      "baseline": {
+        "status": "not_compared",
+        "matched": 0,
+        "added": 0,
+        "removed": 0
+      },
+      "unresolved_survivors": [
+        {
+          "id": "5",
+          "fingerprint": "6a50b850af13ab53d5ce41b44843da966812b1b58836ab0391b547f794590364",
+          "line": 155,
+          "column": 7,
+          "mutator": "EqualityOperator",
+          "replacement": "step >= 0",
+          "baseline_status": null
+        }
+      ],
+      "unresolved_no_coverage": [],
+      "timeouts": [
+        {
+          "id": "11",
+          "fingerprint": "b08cc76c0acac6254b9182e77efc74d11995b17ce47d181f52965f2e0f47dcd0",
+          "line": 156,
+          "column": 47,
+          "mutator": "AssignmentOperator"
+        },
+        {
+          "id": "10",
+          "fingerprint": "78c4440c9d1686949c30d8a1e31f2f12738b399bca5b5d7deeb3159519030f6e",
+          "line": 156,
+          "column": 31,
+          "mutator": "EqualityOperator"
+        },
+        {
+          "id": "15",
+          "fingerprint": "be8e4368ac6d461c15e48a442a9cae2999631a4a79b65371e02f73e85be8330a",
+          "line": 160,
+          "column": 31,
+          "mutator": "EqualityOperator"
+        },
+        {
+          "id": "16",
+          "fingerprint": "50302af049db5284922093c3b76157b5422e1e4bc67932c7f68ef2b420339c3c",
+          "line": 160,
+          "column": 47,
+          "mutator": "AssignmentOperator"
+        }
+      ]
+    }
+  }
+}

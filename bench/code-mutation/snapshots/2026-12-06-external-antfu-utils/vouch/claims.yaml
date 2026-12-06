@@ -1,0 +1,10 @@
+version: 1
+claims:
+  - id: MUTATION-EVIDENCE
+    statement: "Every non-equivalent in-scope survivor on the changed lines is adjudicated; no coverage and timeouts follow the declared policy."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node scripts/mutation-check.mjs"
+    timeout_seconds: 60
+    tags: [external-pilot, mutation, antfu-utils]

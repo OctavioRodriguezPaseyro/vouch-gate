@@ -1,0 +1,54 @@
+# Evidence review — EXTERNAL-ANTFU-UTILS-57
+
+**Verdict:** FAIL
+**Task:** External mutation evidence pilot: antfu/utils#57
+**Commit:** `11a3c0f65638`
+**Base:** `11a3c0f65638`
+**Bundle:** `sha256:c25e362e0a13162338cdab0a24893a6199017dfe5b60d3bd121249348376686d` (schema v1)
+**Scope:** 0 files, 0 changed lines (within budget)
+**Claims:** 0/1 pass, 0 calibrated, 0 waivers
+
+## Claims
+
+| Claim | Severity | Owner | Status | Evidence |
+|---|---|---|---|---|
+| MUTATION-EVIDENCE | blocker | human | error | provisional_ai evidence is invalid: MUTATION_TIMEOUT:11; execution incomplete: timeout; mutation policy pass: 0 non-equivalent in-scope, 1 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 18 mutants, 13 killed, 1 survived, 0 no-coverage, 4 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory. |
+
+## What this proves
+
+
+## What it assumes
+
+- The normalized report was produced before Vouch runs; the check does not call Stryker or an AI.
+- The subject is the PR head dbeb1ea; the consuming repository is a temporary Vouch repo.
+
+## Trusted base
+
+- Temporary external-pilot trust base.
+
+## What it does not cover
+
+- The check validates evidence, not source correctness.
+- Human calibration remains pending.
+
+## Gate findings
+
+- **BLOCKER BLOCKER_FAILED:** MUTATION-EVIDENCE is error: provisional_ai evidence is invalid: MUTATION_TIMEOUT:11; execution incomplete: timeout; mutation policy pass: 0 non-equivalent in-scope, 1 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 18 mutants, 13 killed, 1 survived, 0 no-coverage, 4 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory. (`MUTATION-EVIDENCE`)
+
+## Residual decisions for the reviewer
+
+1. Resolve: MUTATION-EVIDENCE is error: provisional_ai evidence is invalid: MUTATION_TIMEOUT:11; execution incomplete: timeout; mutation policy pass: 0 non-equivalent in-scope, 1 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 18 mutants, 13 killed, 1 survived, 0 no-coverage, 4 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory.
+2. Decide coverage: The check validates evidence, not source correctness.
+3. Decide coverage: Human calibration remains pending.
+
+## Rollback
+
+Discard the temporary repo.
+
+## Reproduce
+
+```bash
+vouch verify --bundle .vouch/evidence.json
+vouch gate
+```
+

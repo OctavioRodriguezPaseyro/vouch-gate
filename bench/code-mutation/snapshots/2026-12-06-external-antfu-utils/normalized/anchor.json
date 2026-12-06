@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.2",
+  "artifact_sha256": "bbd92b179cc5d2c63648f2aa68bceeb2705e19b07017d17d3870eda68cfde14b",
+  "report_sha256": "fd2c3693b53b75502e330cfaee435b93aeadef8ef0acd7884241f24ef1ff0da1",
+  "adjudication_sha256": "814b62915907c922781eddd3f1df751e9b55a8ebe7c4355707a3b27ceab95762",
+  "semantic_digest": "a0bff117ce95a100fd95dfec0126914b3683993033b52d59e11964b7b81d4e00",
+  "execution_id": "48a08e69-3d65-49a9-bb08-28a7ada1fbec",
+  "producer_adapter": "vouch-diff-scoped-stryker",
+  "producer_adapter_version": "0.3.0",
+  "producer_adapter_commit": "20c9b2b2af33827cd6abbcbbb7b5e6c31374eb2c",
+  "producer_adapter_dirty": false,
+  "producer_config_sha256": "2b87a59d1921c959679f89a6c5c5f37a0fc17fbd934a7edccad78b6ee254e2d7",
+  "producer_environment_sha256": "24c260962d1a1095f8c55782907ac2ecc8e46018907fd88e51920bd8d691ff91",
+  "repository": "github.com/antfu/utils",
+  "base_commit": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2",
+  "head_commit": "dbeb1ea0004c977c30d29b531088d60f91dfbec0",
+  "source_sha256": "394b35c29e93938cf7bf7cad8ff339b36f7c1aa3a9169ca6233770b411c3a99b",
+  "tests_sha256": "868bc75fbafec8d058cf24e13d90e523a3bd8082b9e58a50792371b964ee322b",
+  "diff_sha256": "b97a3f00185ef0b0b7a89dd200d7cc8b026fa2eca4f35d8c63279a3086851fc3"
+}

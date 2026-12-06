@@ -1,0 +1,13 @@
+{
+  "verdict": "fail",
+  "reasons": [
+    {
+      "code": "BLOCKER_FAILED",
+      "severity": "blocker",
+      "claim_id": "MUTATION-EVIDENCE",
+      "message": "MUTATION-EVIDENCE is error: provisional_ai evidence is invalid: MUTATION_TIMEOUT:11; execution incomplete: timeout; mutation policy pass: 0 non-equivalent in-scope, 1 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 18 mutants, 13 killed, 1 survived, 0 no-coverage, 4 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory."
+    }
+  ],
+  "checked_at": "2026-12-06T20:47:32.921Z",
+  "bundle_id": "sha256:c25e362e0a13162338cdab0a24893a6199017dfe5b60d3bd121249348376686d"
+}

@@ -1,0 +1,9 @@
+RUN MUTATION-EVIDENCE — Every non-equivalent in-scope survivor on the changed lines is adjudicated; no coverage and timeouts follow the declared policy.
+  ERROR (107ms) provisional_ai evidence is invalid: MUTATION_TIMEOUT:11; execution incomplete: timeout; mutation policy pass: 0 non-equivalent in-scope, 1 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 18 mutants, 13 killed, 1 survived, 0 no-coverage, 4 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory.
+
+Evidence summary
+  ERROR MUTATION-EVIDENCE — provisional_ai evidence is invalid: MUTATION_TIMEOUT:11; execution incomplete: timeout; mutation policy pass: 0 non-equivalent in-scope, 1 equivalent, 0 out-of-scope, 0 unresolved, 0 advisory; 18 mutants, 13 killed, 1 survived, 0 no-coverage, 4 timeout, 0 error, 0 unresolved, 0 out-of-scope, 0 advisory.
+  budget: 0/30 files, 0/500 lines ok
+
+Bundle written to /tmp/opencode/pilot-antfu-utils/consume/.vouch/evidence.json
+Run `vouch gate` to evaluate the policy.
