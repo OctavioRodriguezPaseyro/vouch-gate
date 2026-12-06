@@ -1,0 +1,31 @@
+{
+  "mutate": [
+    "src/utils/error.ts:3-4",
+    "src/utils/error.ts:12-26",
+    "src/utils/error.ts:28-29"
+  ],
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "coverageAnalysis": "perTest",
+  "reporters": [
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "/tmp/opencode/pilot-consola/adapter/stryker-report.json"
+  },
+  "timeoutMS": 30000,
+  "concurrency": 4,
+  "ignorePatterns": [
+    "/schema",
+    ".vouch",
+    "bench",
+    "examples",
+    "docs",
+    "*.tgz",
+    "dist",
+    "reports",
+    ".stryker-tmp"
+  ]
+}

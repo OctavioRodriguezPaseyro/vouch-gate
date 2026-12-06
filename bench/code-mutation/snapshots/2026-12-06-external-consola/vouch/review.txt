@@ -1,0 +1,54 @@
+# Evidence review — EXTERNAL-CONSOLA-471
+
+**Verdict:** FAIL
+**Task:** External mutation evidence pilot: unjs/consola#471
+**Commit:** `c442bce59fd0`
+**Base:** `c442bce59fd0`
+**Bundle:** `sha256:92e9a569c98642e4a1086170356b204a06a47bbbffb60e6c24e68a4a9766807f` (schema v1)
+**Scope:** 0 files, 0 changed lines (within budget)
+**Claims:** 0/1 pass, 0 calibrated, 0 waivers
+
+## Claims
+
+| Claim | Severity | Owner | Status | Evidence |
+|---|---|---|---|---|
+| MUTATION-EVIDENCE | blocker | human | error | provisional_ai evidence is invalid: MUTATION_TIMEOUT:34; 37 mutants, 15 killed, 18 survived, 2 no-coverage, 2 timeout, 0 error, 1 unresolved, 0 out-of-scope, 0 advisory. |
+
+## What this proves
+
+
+## What it assumes
+
+- The normalized report was produced before Vouch runs; the check does not call Stryker or an AI.
+- The subject is the PR head f41af52; the consuming repository is a temporary Vouch repo.
+
+## Trusted base
+
+- Temporary external-pilot trust base.
+
+## What it does not cover
+
+- The check validates evidence, not source correctness.
+- Human calibration remains pending.
+
+## Gate findings
+
+- **BLOCKER BLOCKER_FAILED:** MUTATION-EVIDENCE is error: provisional_ai evidence is invalid: MUTATION_TIMEOUT:34; 37 mutants, 15 killed, 18 survived, 2 no-coverage, 2 timeout, 0 error, 1 unresolved, 0 out-of-scope, 0 advisory. (`MUTATION-EVIDENCE`)
+
+## Residual decisions for the reviewer
+
+1. Resolve: MUTATION-EVIDENCE is error: provisional_ai evidence is invalid: MUTATION_TIMEOUT:34; 37 mutants, 15 killed, 18 survived, 2 no-coverage, 2 timeout, 0 error, 1 unresolved, 0 out-of-scope, 0 advisory.
+2. Decide coverage: The check validates evidence, not source correctness.
+3. Decide coverage: Human calibration remains pending.
+
+## Rollback
+
+Discard the temporary repo.
+
+## Reproduce
+
+```bash
+vouch verify --bundle .vouch/evidence.json
+vouch gate
+```
+

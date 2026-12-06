@@ -1,0 +1,4 @@
+Bundle verified.
+  bundle: sha256:92e9a569c98642e4a1086170356b204a06a47bbbffb60e6c24e68a4a9766807f
+  commit: c442bce59fd0aaf728ff43ae96db5a6d3593be67
+  claims: 1

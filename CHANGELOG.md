@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added normalized mutation evidence and an external check example: GOOD passes, BAD fails the gate, stale/corrupt/no-coverage/timeout/indeterminate cases are distinguished, `provisional_ai` provenance is preserved, and an external anchor rejects reports with recomputed internal hashes.
 - Dogfooded the real Stryker adapter on `compare.ts` (86/86) and `importer.ts` (2/2); Vouch consumed normalized, anchored evidence and passed. Repeat run was comparable; tamper and stale reports were rejected.
 - Mutation evidence schema `0.2`: separated producer adapter identity from subject repository/base/head identity, added automatic multi-test identities, pinned execution environment files, and added `artifact_sha256`, `execution_id`, and `semantic_digest`. Two runs with different artifact bytes now compare through the semantic digest; the full result summary always includes no-coverage, timeout, error, unresolved, excluded, and advisory counts.
+- Second external mutation pilot on `unjs/consola#471`: 37 mutants, 15 killed, 18 survived, 2 no coverage, 2 timeouts. Two independent AI reviews agreed on 17/18 classifications; the disputed case remained unresolved. Vouch rejected the incomplete evidence with `MUTATION_TIMEOUT` and the gate failed; tamper, stale source, changed environment, source replay, and foreign anchor were all rejected. The pilot found an adapter fingerprint ambiguity for mutants sharing a line but not a range.
 
 ## [0.5.0] - 2026-12-05
 

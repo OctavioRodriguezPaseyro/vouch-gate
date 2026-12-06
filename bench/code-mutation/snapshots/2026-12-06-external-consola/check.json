@@ -1,0 +1,72 @@
+{
+  "status": "error",
+  "code": "MUTATION_TIMEOUT",
+  "summary": "provisional_ai evidence is invalid: MUTATION_TIMEOUT:34; 37 mutants, 15 killed, 18 survived, 2 no-coverage, 2 timeout, 0 error, 1 unresolved, 0 out-of-scope, 0 advisory.",
+  "details": {
+    "adjudication_source": "provisional_ai",
+    "adjudication_status": "provisional",
+    "human_calibration": "pending",
+    "reviewers": [
+      "ai-a",
+      "ai-b"
+    ],
+    "agreement": {
+      "behavior_change": {
+        "agreed": 17,
+        "total": 18
+      },
+      "contract_scope": {
+        "agreed": 18,
+        "total": 18
+      }
+    },
+    "evidence": {
+      "execution_id": "73bb387d-2f7c-47f9-bfc0-ee9c50f13989",
+      "artifact_sha256": "b1a85ff90ff171bf43257fdd64f2504af4a4362593f9cbef7cbb8ddbd836afe3",
+      "semantic_digest": "c5cd451180814f875908a655a250909043c5826cc839113c7e978cb22657eb35",
+      "repository": "github.com/unjs/consola",
+      "base_commit": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+      "head_commit": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+      "source": "src/utils/error.ts",
+      "tests": [
+        "test/consola.test.ts"
+      ],
+      "adapter": {
+        "name": "vouch-diff-scoped-stryker",
+        "version": "0.2.0",
+        "commit": "1076e3a2e0cb667eef57a5cb0f75bc4a7dc492d7",
+        "dirty": false
+      }
+    },
+    "counts": {
+      "mutants": 37,
+      "killed": 15,
+      "survived": 18,
+      "no_coverage": 2,
+      "timeout": 2,
+      "error": 0,
+      "ignored": 0,
+      "excluded": 0,
+      "advisory": 0,
+      "unresolved": 1
+    },
+    "excluded": [],
+    "advisory": [],
+    "unresolved": [
+      "7"
+    ],
+    "policy": {
+      "schema_version": "0.2",
+      "require_adjudication_source": "provisional_ai",
+      "indeterminate": "block",
+      "no_coverage": "fail",
+      "timeout": "error",
+      "allow_equivalent": true,
+      "allow_out_of_scope": true,
+      "require_diff": true,
+      "require_commit": false,
+      "require_anchor": true,
+      "require_environment": true
+    }
+  }
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "7",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "rawLines is produced by String.split and always has at least one element, so rawLines.length > 0 is always true and replacing it with true leaves the condition and output unchanged."
+  },
+  {
+    "id": "8",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Forcing the guard false skips header stripping entirely, so parseStack('Error: failed\\n    at f', 'failed') returns the 'Error: failed' header line that the original strips."
+  },
+  {
+    "id": "10",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Same as id 7: split always returns a non-empty array, so the guard is already always true and the mutation is equivalent."
+  },
+  {
+    "id": "12",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "rawLines.length <= 0 is false for every array returned by split, so the header-stripping block never runs and header lines such as 'Error: failed' are retained."
+  },
+  {
+    "id": "11",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "rawLines.length >= 0 is true for every array returned by split, so it has the same truth value as > 0 and the mutation changes nothing, even for a hypothetical empty array where slice output stays empty."
+  },
+  {
+    "id": "9",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Making the guard always true means a stack that already starts with a real frame, e.g. '    at f1\\n    at f2', loses its first frame even though the original preserves it."
+  },
+  {
+    "id": "13",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing the negation prevents stripping for normal stacks beginning with 'Error: ...' and instead strips the first line of a stack that begins with a frame, changing both plausible outputs."
+  },
+  {
+    "id": "14",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "rawLines[0] && '' always evaluates to the empty string, so the guard ignores the first line and becomes effectively always true, dropping the first real frame of a frame-first stack."
+  },
+  {
+    "id": "16",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "An empty if body leaves headerLines at 0, so headers such as 'Error: failed' are no longer removed from the returned lines."
+  },
+  {
+    "id": "19",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing the message-length bound lets the loop consume extra non-frame lines past messageLines.length, so parseStack('Error: first\\nsecond\\n    at f', 'first') drops 'second' while the original keeps it."
+  },
+  {
+    "id": "20",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "With (headerLines < messageLines.length || headerLines < rawLines.length) && ..., the effective bound grows to rawLines.length when the message is shorter than the stack, so the same shortened-message input strips the extra 'second' line."
+  },
+  {
+    "id": "21",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Same as id 19: dropping the message-length bound strips non-frame lines beyond messageLines.length, changing output for a shortened or mismatched message."
+  },
+  {
+    "id": "22",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Allowing headerLines === messageLines.length permits one extra iteration, so parseStack('Error: first\\nsecond\\n    at f', 'first') strips the non-frame 'second' line that the original retains."
+  },
+  {
+    "id": "24",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing headerLines < rawLines.length only lets headerLines pass the array length, where slice still returns [] and headerLines has no other use, so the output is identical for every input."
+  },
+  {
+    "id": "25",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Allowing headerLines === rawLines.length permits at most one extra iteration that can only move the slice start past the array end, leaving the returned array empty exactly as before."
+  },
+  {
+    "id": "36",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing the .slice(headerLines) call makes lines start at rawLines[0], so every normal error stack gains its 'Error: ...' header line in the parsed output."
+  },
+  {
+    "id": "0",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Without the ^ anchor the regex matches ' at ' inside ordinary header text, so a stack line like 'Error: failed at startup' is treated as a frame and is no longer stripped."
+  },
+  {
+    "id": "3",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "\\s and \\s+ both require a whitespace character after 'at' and the pattern has no trailing anchor, so the two regexes match exactly the same set of strings."
+  }
+]

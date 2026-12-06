@@ -1,0 +1,671 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-12-06T18:38:46.706Z",
+  "producer": {
+    "adapter": "vouch-diff-scoped-stryker",
+    "adapter_version": "0.2.0",
+    "adapter_commit": "1076e3a2e0cb667eef57a5cb0f75bc4a7dc492d7",
+    "adapter_dirty": false,
+    "config": {
+      "tool": "stryker",
+      "runner": "vitest",
+      "coverage_analysis": "perTest",
+      "test_selection": "auto",
+      "source": "src/utils/error.ts",
+      "requested_tests": "auto",
+      "mutation_ranges": [
+        [
+          3,
+          4
+        ],
+        [
+          12,
+          26
+        ],
+        [
+          28,
+          29
+        ]
+      ],
+      "timeout_ms": 30000,
+      "concurrency": 4,
+      "plugins": [
+        "@stryker-mutator/vitest-runner"
+      ],
+      "vitest_config": null
+    },
+    "config_sha256": "c3592639925a141339f12218b8a875de4fc2e84079a8c4bfa491068b09ecd350",
+    "environment": {
+      "node": "v24.22.1",
+      "platform": "linux",
+      "arch": "x64",
+      "tool_versions": {
+        "stryker": "10.1.1",
+        "vitest": "^3.0.9"
+      },
+      "files": [
+        {
+          "path": "package.json",
+          "sha256": "53e4b4053b58f62c0af88dc35efbe8711910f99d50a3df8de05b2e94bce4abce",
+          "role": "config"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "c729beba14be288f8ecabe12a5ac037df3e7eb39ae450aa83fb72154f37d3b93",
+          "role": "config"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "93d9499c82df5bb191a4e38891175cfa886f28b389ca4616f63b0b54129648af",
+          "role": "config"
+        }
+      ]
+    },
+    "environment_sha256": "d54f69270e7d614871274c144d4d02587a22512fdfbf629eb3ddc78b840f9174"
+  },
+  "subject": {
+    "repository": "github.com/unjs/consola",
+    "base_commit": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head_commit": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+    "source": "src/utils/error.ts",
+    "source_sha256": "692dffca783efd36f23b2c9d75410600fa113010c83023f25b1a9b22b59640de",
+    "tests": [
+      {
+        "path": "test/consola.test.ts",
+        "sha256": "0e8ddbae789bf1cd8249fecc742deed79a3f98944c902a0a9fd0bfeb6b29fb06"
+      }
+    ],
+    "tests_sha256": "fdda7822184f8d2e287a373f4bf3274163f96378e02145b1e5a3eb1d13962b99",
+    "diff": "mutation/diff.patch",
+    "diff_sha256": "9428f88bab90e5312abfac9e181667315247a0745921304c6380b96e540ec292"
+  },
+  "execution": {
+    "execution_id": "73bb387d-2f7c-47f9-bfc0-ee9c50f13989",
+    "runner": "vitest",
+    "duration_ms": 23600,
+    "selection": {
+      "mode": "auto",
+      "requested_test_files": null,
+      "executed_test_files": [
+        "test/consola.test.ts"
+      ],
+      "covered_test_files": [
+        "test/consola.test.ts"
+      ],
+      "total_tests": 5,
+      "selected_tests": 2,
+      "unnecessary_tests": 3,
+      "mutants_with_coverage": 30,
+      "mutants_without_coverage": 2
+    },
+    "totals": {
+      "mutants": 37,
+      "killed": 15,
+      "survived": 18,
+      "no_coverage": 2,
+      "timeout": 2,
+      "error": 0,
+      "ignored": 0
+    },
+    "mutants": [
+      {
+        "id": "15",
+        "line": 16,
+        "column": 66,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "status": "NoCoverage",
+        "fingerprint": "37bafdd1e6c1757c",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "33",
+        "line": 22,
+        "column": 55,
+        "mutator": "StringLiteral",
+        "replacement": "\"Stryker was here!\"",
+        "status": "NoCoverage",
+        "fingerprint": "69796971e8184b93",
+        "source_line": "!STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\"))"
+      },
+      {
+        "id": "7",
+        "line": 16,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Survived",
+        "fingerprint": "986b47c2c7f4abe3",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "6",
+        "line": 13,
+        "column": 38,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "ce430b6e95a6d54c",
+        "source_line": "const messageLines = message.split(\"\\n\");"
+      },
+      {
+        "id": "8",
+        "line": 16,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Survived",
+        "fingerprint": "6289f544e3cb4014",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "5",
+        "line": 12,
+        "column": 32,
+        "mutator": "StringLiteral",
+        "replacement": "\"\"",
+        "status": "Killed",
+        "fingerprint": "64d2d46133cfdb04",
+        "source_line": "const rawLines = stack.split(\"\\n\");"
+      },
+      {
+        "id": "10",
+        "line": 16,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Survived",
+        "fingerprint": "986b47c2c7f4abe3",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "12",
+        "line": 16,
+        "column": 7,
+        "mutator": "EqualityOperator",
+        "replacement": "rawLines.length <= 0",
+        "status": "Survived",
+        "fingerprint": "6f9851eaf490d2ec",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "11",
+        "line": 16,
+        "column": 7,
+        "mutator": "EqualityOperator",
+        "replacement": "rawLines.length >= 0",
+        "status": "Survived",
+        "fingerprint": "8057776067fc6872",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "9",
+        "line": 16,
+        "column": 7,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines.length > 0 || !STACK_FRAME_RE.test(rawLines[0] ?? \"\")",
+        "status": "Survived",
+        "fingerprint": "6985e99fb07ca843",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "13",
+        "line": 16,
+        "column": 30,
+        "mutator": "BooleanLiteral",
+        "replacement": "STACK_FRAME_RE.test(rawLines[0] ?? \"\")",
+        "status": "Survived",
+        "fingerprint": "eafceb229a412f98",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "14",
+        "line": 16,
+        "column": 51,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines[0] && \"\"",
+        "status": "Survived",
+        "fingerprint": "8fc3225ff9f85a87",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "16",
+        "line": 16,
+        "column": 71,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Survived",
+        "fingerprint": "0247c6c0f7691fe6",
+        "source_line": "if (rawLines.length > 0 && !STACK_FRAME_RE.test(rawLines[0] ?? \"\")) {"
+      },
+      {
+        "id": "17",
+        "line": 19,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "6829e6d370f882c9",
+        "source_line": "headerLines < messageLines.length &&"
+      },
+      {
+        "id": "18",
+        "line": 19,
+        "column": 7,
+        "mutator": "LogicalOperator",
+        "replacement": "headerLines < messageLines.length && headerLines < rawLines.length || rawLines[headerLines] === messageLines[headerLines] || !STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\")",
+        "status": "Killed",
+        "fingerprint": "544b3246c887d539",
+        "source_line": "headerLines < messageLines.length &&"
+      },
+      {
+        "id": "19",
+        "line": 19,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Survived",
+        "fingerprint": "814674d6c00a153b",
+        "source_line": "headerLines < messageLines.length &&"
+      },
+      {
+        "id": "20",
+        "line": 19,
+        "column": 7,
+        "mutator": "LogicalOperator",
+        "replacement": "headerLines < messageLines.length || headerLines < rawLines.length",
+        "status": "Survived",
+        "fingerprint": "8c91b37c5d13481d",
+        "source_line": "headerLines < messageLines.length &&"
+      },
+      {
+        "id": "21",
+        "line": 19,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Survived",
+        "fingerprint": "814674d6c00a153b",
+        "source_line": "headerLines < messageLines.length &&"
+      },
+      {
+        "id": "22",
+        "line": 19,
+        "column": 7,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines <= messageLines.length",
+        "status": "Survived",
+        "fingerprint": "6217af13c39605b1",
+        "source_line": "headerLines < messageLines.length &&"
+      },
+      {
+        "id": "24",
+        "line": 20,
+        "column": 7,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Survived",
+        "fingerprint": "ab7151466ec5854f",
+        "source_line": "headerLines < rawLines.length &&"
+      },
+      {
+        "id": "23",
+        "line": 19,
+        "column": 7,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines >= messageLines.length",
+        "status": "Killed",
+        "fingerprint": "c9501c77b5541d76",
+        "source_line": "headerLines < messageLines.length &&"
+      },
+      {
+        "id": "25",
+        "line": 20,
+        "column": 7,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines <= rawLines.length",
+        "status": "Survived",
+        "fingerprint": "3176e4e972f62267",
+        "source_line": "headerLines < rawLines.length &&"
+      },
+      {
+        "id": "26",
+        "line": 20,
+        "column": 7,
+        "mutator": "EqualityOperator",
+        "replacement": "headerLines >= rawLines.length",
+        "status": "Killed",
+        "fingerprint": "b0fdbad375cc6bfb",
+        "source_line": "headerLines < rawLines.length &&"
+      },
+      {
+        "id": "27",
+        "line": 21,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "true",
+        "status": "Killed",
+        "fingerprint": "d3ede0ef2934e8f7",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||"
+      },
+      {
+        "id": "28",
+        "line": 21,
+        "column": 8,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines[headerLines] === messageLines[headerLines] && !STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\")",
+        "status": "Killed",
+        "fingerprint": "e1250b830048e140",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||"
+      },
+      {
+        "id": "29",
+        "line": 21,
+        "column": 8,
+        "mutator": "ConditionalExpression",
+        "replacement": "false",
+        "status": "Killed",
+        "fingerprint": "b61bfcbe912af142",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||"
+      },
+      {
+        "id": "30",
+        "line": 21,
+        "column": 8,
+        "mutator": "EqualityOperator",
+        "replacement": "rawLines[headerLines] !== messageLines[headerLines]",
+        "status": "Killed",
+        "fingerprint": "52da2fc076351a07",
+        "source_line": "(rawLines[headerLines] === messageLines[headerLines] ||"
+      },
+      {
+        "id": "31",
+        "line": 22,
+        "column": 9,
+        "mutator": "BooleanLiteral",
+        "replacement": "STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\")",
+        "status": "Killed",
+        "fingerprint": "c2e3e4646343aeeb",
+        "source_line": "!STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\"))"
+      },
+      {
+        "id": "32",
+        "line": 22,
+        "column": 30,
+        "mutator": "LogicalOperator",
+        "replacement": "rawLines[headerLines] && \"\"",
+        "status": "Killed",
+        "fingerprint": "ac63eae97fbacdef",
+        "source_line": "!STACK_FRAME_RE.test(rawLines[headerLines] ?? \"\"))"
+      },
+      {
+        "id": "34",
+        "line": 23,
+        "column": 7,
+        "mutator": "BlockStatement",
+        "replacement": "{}",
+        "status": "Timeout",
+        "fingerprint": "e14cc9365a662e82",
+        "source_line": ") {"
+      },
+      {
+        "id": "35",
+        "line": 24,
+        "column": 7,
+        "mutator": "UpdateOperator",
+        "replacement": "headerLines--",
+        "status": "Timeout",
+        "fingerprint": "6ef74faa7c4624bf",
+        "source_line": "headerLines++;"
+      },
+      {
+        "id": "36",
+        "line": 28,
+        "column": 17,
+        "mutator": "MethodExpression",
+        "replacement": "rawLines",
+        "status": "Survived",
+        "fingerprint": "325b292eb481a68a",
+        "source_line": "const lines = rawLines"
+      },
+      {
+        "id": "0",
+        "line": 3,
+        "column": 24,
+        "mutator": "Regex",
+        "replacement": "/\\s*at\\s+/",
+        "status": "Survived",
+        "fingerprint": "89175f22f22cdebe",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;"
+      },
+      {
+        "id": "1",
+        "line": 3,
+        "column": 24,
+        "mutator": "Regex",
+        "replacement": "/^\\sat\\s+/",
+        "status": "Killed",
+        "fingerprint": "fb3aa3ebb9b9807c",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;"
+      },
+      {
+        "id": "2",
+        "line": 3,
+        "column": 24,
+        "mutator": "Regex",
+        "replacement": "/^\\S*at\\s+/",
+        "status": "Killed",
+        "fingerprint": "071a3cc732926737",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;"
+      },
+      {
+        "id": "3",
+        "line": 3,
+        "column": 24,
+        "mutator": "Regex",
+        "replacement": "/^\\s*at\\s/",
+        "status": "Survived",
+        "fingerprint": "1e6f894dfce10d8b",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;"
+      },
+      {
+        "id": "4",
+        "line": 3,
+        "column": 24,
+        "mutator": "Regex",
+        "replacement": "/^\\s*at\\S+/",
+        "status": "Killed",
+        "fingerprint": "8a554d27c5c839d8",
+        "source_line": "const STACK_FRAME_RE = /^\\s*at\\s+/;"
+      }
+    ]
+  },
+  "adjudication": {
+    "source": "provisional_ai",
+    "status": "provisional",
+    "reviewers": [
+      "ai-a",
+      "ai-b"
+    ],
+    "agreement": {
+      "behavior_change": {
+        "agreed": 17,
+        "total": 18
+      },
+      "contract_scope": {
+        "agreed": 18,
+        "total": 18
+      }
+    },
+    "decisions": {
+      "0": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "3": {
+        "behavior_change": "equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "7": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "disagreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "8": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "9": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "10": {
+        "behavior_change": "equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "11": {
+        "behavior_change": "equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "12": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "13": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "14": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "16": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "19": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "20": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "21": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "22": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "24": {
+        "behavior_change": "equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "25": {
+        "behavior_change": "equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      },
+      "36": {
+        "behavior_change": "non_equivalent",
+        "contract_scope": "in_scope",
+        "reviewer_agreement": {
+          "behavior_change": "agreed",
+          "contract_scope": "agreed"
+        },
+        "source": "provisional_ai"
+      }
+    },
+    "human_calibration": "pending"
+  },
+  "integrity": {
+    "adjudication_sha256": "f4e3ba3b45cba0b8a212cbe879ba5dd89113558d7a591ede8394e374126c0647",
+    "semantic_digest": "c5cd451180814f875908a655a250909043c5826cc839113c7e978cb22657eb35",
+    "report_sha256": "fed0438aacba6ef4b44bff5aa26b598528749969efba2ccfb58d9d4c1dadf420"
+  }
+}

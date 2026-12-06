@@ -1,0 +1,171 @@
+{
+  "reviewers": ["ai-a", "ai-b"],
+  "decisions": {
+    "0": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "3": {
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "7": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "disagreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "8": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "9": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "10": {
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "11": {
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "12": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "13": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "14": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "16": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "19": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "20": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "21": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "22": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "24": {
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "25": {
+      "behavior_change": "equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    },
+    "36": {
+      "behavior_change": "non_equivalent",
+      "contract_scope": "in_scope",
+      "reviewer_agreement": {
+        "behavior_change": "agreed",
+        "contract_scope": "agreed"
+      },
+      "source": "provisional_ai"
+    }
+  },
+  "notes": {
+    "disagreement": "id 7: A classified non_equivalent because replacing the whole if condition with true drops the first real frame of a frame-first stack; B classified equivalent because it read the mutation as replacing only rawLines.length > 0. The final decision keeps A's non_equivalent but marks behavior_change as disagreed, so the policy treats it as unresolved rather than inventing consensus.",
+    "agreement": "17 of 18 classifications agree. id 10 and id 7 share the same fingerprint because the adapter fingerprint omits the mutation range end; decisions are keyed by mutant id."
+  }
+}

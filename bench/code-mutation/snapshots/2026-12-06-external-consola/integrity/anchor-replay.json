@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "code": "MUTATION_ANCHOR_MISMATCH",
+  "summary": "Mutation anchor mismatch at artifact_sha256.",
+  "details": {
+    "adjudication_source": "unknown"
+  }
+}

@@ -186,6 +186,26 @@ The first foreign-repository pilot used `unjs/ufo` PR #335, a security fix that 
 
 This is the strongest evidence so far that mutation testing can expose a missing test in a security-relevant change that ordinary green tests do not reveal.
 
+## Second external pilot
+
+The second foreign-repository pilot selected `unjs/consola` PR #471 before running the adapter, using criteria recorded in [`snapshots/2026-12-06-external-consola-selection.md`](../bench/code-mutation/snapshots/2026-12-06-external-consola-selection.md). The PR preserves captured stack frames when `error.message` gains lines. It was not selected because survivors were expected.
+
+| Metric       | Value |
+| ------------ | ----: |
+| Mutants      |    37 |
+| Killed       |    15 |
+| Survived     |    18 |
+| No coverage  |     2 |
+| Timeout      |     2 |
+| Adapter time | 23.6s |
+| Check time   | 249ms |
+
+Automatic test selection used one test file with 5 tests, selected 2, and counted 3 as unnecessary. Two independent AI reviews agreed on 17/18 behavior-change classifications and 18/18 contract-scope classifications. The final provisional classification was 5 equivalent, 12 agreed non-equivalent in-scope, 1 disputed non-equivalent, and 0 out-of-scope. The disputed case (`id 7`, whole `if` condition replaced by `true`) remains unresolved; the report does not invent consensus.
+
+Vouch consumed the anchored package with `require_anchor`, `require_environment`, `timeout: error`, `no_coverage: fail`, and `indeterminate: block`. The check returned `MUTATION_TIMEOUT` and the gate failed with `BLOCKER_FAILED`; the full denominator showed 2 no-coverage and 2 timeouts. The pilot did not turn incomplete execution into a pass.
+
+Integrity tests rejected all five attempts: decision tampering with recomputed internal hashes, stale source, changed `tsconfig.json`, replay against the base source, and an anchor from another subject. The pilot also found a real adapter defect: two different mutants can share a fingerprint because the fingerprint omits the mutation range end. Decisions must be keyed by mutant id. See [`snapshots/2026-12-06-external-consola.md`](../bench/code-mutation/snapshots/2026-12-06-external-consola.md).
+
 ## Test selection
 
 The adapter can run with `--tests auto` (the default when `--tests` is omitted). Vitest per-test coverage then selects the tests that cover each mutant.

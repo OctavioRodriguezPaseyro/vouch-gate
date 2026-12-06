@@ -1,0 +1,110 @@
+[
+  {
+    "id": "7",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "For a headerless stack (`    at foo` then `    at bar`) with message `x`, the original returns both frames while the always-true test sets headerLines=1 and drops the first real frame."
+  },
+  {
+    "id": "8",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "For a normal stack (`Error: failed` then `    at foo`) with message `failed`, the original returns only the frame while the false test keeps the `Error: failed` header."
+  },
+  {
+    "id": "10",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Replacing only `rawLines.length > 0` with true is unobservable because `split` always yields at least one line, so the test is equivalent to the same `!STACK_FRAME_RE.test(...)` check."
+  },
+  {
+    "id": "12",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "`rawLines.length <= 0` is always false because `split` yields at least one line, so the branch never runs and headers such as `Error: failed` are never stripped."
+  },
+  {
+    "id": "11",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "`rawLines.length >= 0` is always true, so the condition is unchanged because `split` guarantees at least one line."
+  },
+  {
+    "id": "9",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Since `rawLines.length > 0` is always true the OR test is always true, so for a headerless stack (`    at foo` then `    at bar`) it enters the branch and drops the first real frame."
+  },
+  {
+    "id": "13",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing the negation runs the branch only for frame-first stacks, so a normal stack (`Error: failed` then `    at foo`) now returns the `Error: failed` header instead of stripping it."
+  },
+  {
+    "id": "14",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "For a non-empty first line the `&&` mutation yields an empty string, making the test always true, so a headerless stack (`    at foo` then `    at bar`) loses its first frame."
+  },
+  {
+    "id": "16",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Emptying the if body leaves headerLines=0, so a normal stack (`Error: failed` then `    at foo`) keeps the `Error: failed` header instead of stripping it."
+  },
+  {
+    "id": "19",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing both loop bounds lets the loop pass the end of a one-line stack (`Error: a` with message `a`, as produced when `Error.stackTraceLimit=0`), where `undefined === undefined` keeps it looping forever instead of returning an empty array."
+  },
+  {
+    "id": "20",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Replacing the first `&&` with `||` lets the loop continue past the message-length bound, so for stack lines `Error: a`, `b`, `    at foo` with message `a` the non-frame line `b` is stripped while the original keeps it."
+  },
+  {
+    "id": "21",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing the message-length bound over-strips non-frame lines, so for stack lines `Error: a`, `b`, `    at foo` with message `a` the result is only `at foo` instead of `b` and `at foo`."
+  },
+  {
+    "id": "22",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Changing `<` to `<=` allows one extra iteration, so for stack lines `Error: a`, `b`, `    at foo` with message `a` the line `b` is stripped while the original preserves it."
+  },
+  {
+    "id": "24",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "The raw-length bound can only become false at `headerLines >= rawLines.length`, where extra iterations still make `slice` return the empty array, so behavior is unchanged."
+  },
+  {
+    "id": "25",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "`<=` differs only at `headerLines == rawLines.length`, where further iterations only consume past-the-end lines and the returned slice is empty either way, so behavior is unchanged."
+  },
+  {
+    "id": "36",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Removing `.slice(headerLines)` keeps every line, so a normal stack (`Error: failed` then `    at foo`) returns the `Error: failed` header instead of only the frames."
+  },
+  {
+    "id": "0",
+    "behavior_change": "non_equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "Without the `^` anchor, a header containing ` at ` (e.g. `Error: failed at startup`) is misclassified as a frame, so the header is not stripped and appears in the output."
+  },
+  {
+    "id": "3",
+    "behavior_change": "equivalent",
+    "contract_scope": "in_scope",
+    "rationale": "The regex is only used with `.test()`, and the plus quantifier versus a single whitespace match both succeed whenever at least one whitespace follows `at`, so behavior is unchanged."
+  }
+]
