@@ -4,21 +4,27 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const responsesPath = process.argv[2] ?? join(here, "responses.json");
-const hashPath = join(here, "responses.sha256");
-const validationPath = join(here, "responses-validation.json");
+const reviewer = join(here, "..", "reviewer-packet");
+const responsesPath = process.argv[2] ?? join(reviewer, "responses.json");
+const hashPath = join(reviewer, "responses.sha256");
+const validationPath = join(reviewer, "responses-validation.json");
 const labelsPath = join(here, "labels-ai.json");
-const hashesPath = join(here, "hashes.json");
+const sealedHashesPath = join(here, "hashes.json");
+const reviewerHashesPath = join(reviewer, "hashes.json");
 
-if (!existsSync(hashPath) || !existsSync(validationPath)) {
+const hash = (value) => createHash("sha256").update(value).digest("hex");
+if (
+  !existsSync(hashPath) ||
+  !existsSync(validationPath) ||
+  !existsSync(responsesPath)
+) {
   console.error(
     "Refusing to unblind: run validate-responses.mjs and record responses.sha256 first.",
   );
   process.exit(2);
 }
-const actualHash = createHash("sha256")
-  .update(readFileSync(responsesPath))
-  .digest("hex");
+
+const actualHash = hash(readFileSync(responsesPath));
 const hashRecord = readFileSync(hashPath, "utf8").trim().split(/\s+/)[0];
 if (hashRecord !== actualHash) {
   console.error(
@@ -31,20 +37,61 @@ if (validation.responses_sha256 !== actualHash) {
   console.error("Refusing to unblind: validation hash does not match.");
   process.exit(2);
 }
-const hashes = JSON.parse(readFileSync(hashesPath, "utf8"));
-const labelsHash = createHash("sha256")
-  .update(readFileSync(labelsPath))
-  .digest("hex");
-if (hashes.labels_ai_sha256 !== labelsHash) {
+
+const reviewerHashesText = readFileSync(reviewerHashesPath);
+const reviewerHashes = JSON.parse(reviewerHashesText);
+const sealedHashes = JSON.parse(readFileSync(sealedHashesPath, "utf8"));
+if (hash(reviewerHashesText) !== sealedHashes.reviewer_hashes_sha256) {
+  console.error(
+    "Refusing to unblind: reviewer hashes changed since the packet was frozen.",
+  );
+  process.exit(2);
+}
+if (reviewerHashes.packet_sha256 !== sealedHashes.packet_sha256) {
+  console.error("Refusing to unblind: packet hash mismatch.");
+  process.exit(2);
+}
+const casesText = readFileSync(join(reviewer, "cases.json"));
+const casesMd = readFileSync(join(reviewer, "cases.md"));
+const template = readFileSync(join(reviewer, "responses-template.json"));
+if (
+  hash(casesText) !== reviewerHashes.cases_json_sha256 ||
+  hash(casesText) !== sealedHashes.cases_json_sha256
+) {
+  console.error("Refusing to unblind: cases.json changed since the freeze.");
+  process.exit(2);
+}
+if (
+  hash(casesMd) !== reviewerHashes.cases_md_sha256 ||
+  hash(casesMd) !== sealedHashes.cases_md_sha256
+) {
+  console.error("Refusing to unblind: cases.md changed since the freeze.");
+  process.exit(2);
+}
+if (
+  hash(template) !== reviewerHashes.responses_template_sha256 ||
+  hash(template) !== sealedHashes.responses_template_sha256
+) {
+  console.error(
+    "Refusing to unblind: responses-template.json changed since the freeze.",
+  );
+  process.exit(2);
+}
+const responses = JSON.parse(readFileSync(responsesPath, "utf8"));
+if (responses.packet_sha256 !== reviewerHashes.packet_sha256) {
+  console.error("Refusing to unblind: response packet hash mismatch.");
+  process.exit(2);
+}
+
+const labelsText = readFileSync(labelsPath);
+if (hash(labelsText) !== sealedHashes.labels_ai_sha256) {
   console.error(
     "Refusing to unblind: labels-ai.json changed since the packet was frozen.",
   );
   process.exit(2);
 }
-
-const cases = JSON.parse(readFileSync(join(here, "cases.json"), "utf8"));
-const responses = JSON.parse(readFileSync(responsesPath, "utf8"));
-const labels = JSON.parse(readFileSync(labelsPath, "utf8"));
+const labels = JSON.parse(labelsText);
+const cases = JSON.parse(casesText);
 
 function collapse(behavior, scope) {
   if (behavior === "equivalent") return "equivalent";
@@ -92,6 +139,7 @@ const rows = cases.cases.map((entry) => {
   };
 });
 
+const timeoutRow = rows.find((row) => row.timeout_match !== null);
 const counts = {
   cases: rows.length,
   behavior_match: rows.filter((row) => row.behavior_match).length,
@@ -125,7 +173,6 @@ for (const row of rows) {
     `| ${row.label} | \`${row.target}\` | ${row.ai_behavior_change} | ${row.ai_contract_scope} | ${row.human_behavior_change} | ${row.human_contract_scope} | ${row.behavior_match ? "match" : "disagree"} | ${row.scope_match ? "match" : "disagree"} |`,
   );
 }
-const timeoutRow = rows.find((row) => row.timeout_match !== null);
 if (timeoutRow) {
   lines.push(
     "",

@@ -4,8 +4,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const cases = JSON.parse(readFileSync(join(here, "cases.json"), "utf8"));
+const reviewer = join(here, "..", "reviewer-packet");
+const casesPath = join(reviewer, "cases.json");
 const labelsPath = join(here, "labels-ai.json");
+const cases = JSON.parse(readFileSync(casesPath, "utf8"));
 const labels = existsSync(labelsPath)
   ? JSON.parse(readFileSync(labelsPath, "utf8"))
   : null;
@@ -46,9 +48,9 @@ const lines = [
   "",
   `Frozen: ${cases.frozen_at}`,
   "",
-  "This is a blind calibration sample. Do not read `labels-ai.json` or the prior AI reports until you have completed and hashed `responses.json`.",
+  "This is a blind calibration sample. The custodian holds the sealed labels and the comparison. Do not seek them or the prior AI reports until you have completed and hashed `responses.json`.",
   "",
-  "The references at the end of each case are for post-unblinding provenance. Use the source/test context in this packet before hashing; do not open the pilot reports early.",
+  "Use only this packet and the public source/tests. The references at the end of each case are for post-unblinding provenance.",
   "",
   "`runner_outcome` is frozen. Answer `behavior_change` and `contract_scope` for every case. For case D, also answer `timeout_origin`.",
   "",
@@ -90,13 +92,11 @@ for (const [index, entry] of cases.cases.entries()) {
 }
 
 const casesText = `${lines.join("\n")}\n`;
-const casesJsonText = `${JSON.stringify(cases, null, 2)}\n`;
-writeFileSync(join(here, "cases.md"), casesText);
+const casesJsonText = readFileSync(casesPath, "utf8");
+writeFileSync(join(reviewer, "cases.md"), casesText);
 
-const packetSha256 = createHash("sha256")
-  .update(casesJsonText)
-  .update(casesText)
-  .digest("hex");
+const hash = (value) => createHash("sha256").update(value).digest("hex");
+const packetSha256 = hash(`${casesJsonText}${casesText}`);
 
 const template = {
   reviewer: "",
@@ -121,22 +121,31 @@ const template = {
   ),
 };
 const templateText = `${JSON.stringify(template, null, 2)}\n`;
-writeFileSync(join(here, "responses-template.json"), templateText);
+writeFileSync(join(reviewer, "responses-template.json"), templateText);
 
-const hash = (value) => createHash("sha256").update(value).digest("hex");
-const hashes = {
+const reviewerHashes = {
   frozen_at: cases.frozen_at,
   cases_json_sha256: hash(casesJsonText),
   cases_md_sha256: hash(casesText),
   packet_sha256: packetSha256,
   responses_template_sha256: hash(templateText),
+  note: "Record packet_sha256 before reviewing. The sealed labels and comparator are held by the custodian.",
+};
+const reviewerHashesText = `${JSON.stringify(reviewerHashes, null, 2)}\n`;
+writeFileSync(join(reviewer, "hashes.json"), reviewerHashesText);
+
+const sealedHashes = {
+  ...reviewerHashes,
+  reviewer_hashes_sha256: hash(reviewerHashesText),
   labels_ai_sha256: labels ? hash(readFileSync(labelsPath)) : null,
-  note: "Record packet_sha256 and the hashes before reviewing. Do not read labels-ai.json before responses.sha256 exists.",
+  note: "Custodian-only file. Do not include this directory in the reviewer packet.",
 };
 writeFileSync(
   join(here, "hashes.json"),
-  `${JSON.stringify(hashes, null, 2)}\n`,
+  `${JSON.stringify(sealedHashes, null, 2)}\n`,
 );
 
 console.log(`Wrote calibration packet: ${cases.cases.length} cases.`);
 console.log(`Packet SHA-256: ${packetSha256}`);
+console.log(`Reviewer packet: ${reviewer}`);
+console.log(`Sealed adjudication: ${here}`);

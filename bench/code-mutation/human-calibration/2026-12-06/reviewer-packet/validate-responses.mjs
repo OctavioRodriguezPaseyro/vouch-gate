@@ -91,7 +91,7 @@ writeFileSync(
       responses_sha256: hash,
       packet_sha256: responses.packet_sha256,
       cases: expected.size,
-      note: "Record this hash before unblinding labels-ai.json.",
+      note: "Record this hash before unblinding. The custodian holds the sealed labels and comparator.",
     },
     null,
     2,

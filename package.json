@@ -32,7 +32,7 @@
     "red-team": "node bench/red-team/run.mjs",
     "mutations": "node bench/mutations/run.mjs",
     "bench:code-mutation": "node bench/code-mutation/run.mjs",
-    "test:code-mutation": "node --test bench/code-mutation/fingerprint.test.mjs bench/code-mutation/review.test.mjs && node --check bench/code-mutation/human-calibration/2026-12-06/build.mjs && node --check bench/code-mutation/human-calibration/2026-12-06/validate-responses.mjs && node --check bench/code-mutation/human-calibration/2026-12-06/compare-human.mjs",
+    "test:code-mutation": "node --test bench/code-mutation/fingerprint.test.mjs bench/code-mutation/review.test.mjs && node --check bench/code-mutation/human-calibration/2026-12-06/sealed-adjudication/build.mjs && node --check bench/code-mutation/human-calibration/2026-12-06/reviewer-packet/validate-responses.mjs && node --check bench/code-mutation/human-calibration/2026-12-06/sealed-adjudication/compare-human.mjs && node bench/code-mutation/human-calibration/2026-12-06/sealed-adjudication/verify-separation.mjs",
     "test:mutation-example": "bash scripts/mutation-example-smoke.sh"
   },
   "keywords": [

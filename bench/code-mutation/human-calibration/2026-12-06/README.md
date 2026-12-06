@@ -1,57 +1,66 @@
 # Cross-pilot human calibration — 2026-12-06
 
-This is a blind five-case calibration sample drawn from the three external pilots. It measures the provisional AI adjudication and the meaning of timeouts; it does not change the original evidence or make human review a requirement for using Vouch.
+This directory separates the reviewer packet from the sealed adjudication. The five cases are unchanged; the split is a custody measure.
 
-## Cases
+```text
+2026-12-06/
+  reviewer-packet/       <- give this directory to the reviewer
+  sealed-adjudication/   <- custodian only; never give this to the reviewer
+```
 
-| Case | Subject                                        | What it calibrates                                 |
-| ---- | ---------------------------------------------- | -------------------------------------------------- |
-| A    | Antfu survivor, `step >= 0`                    | Reliability of an equivalence judgment             |
-| B    | Consola disputed `if` mutation                 | Contract interpretation and preserved disagreement |
-| C    | Consola agreed non-equivalent `.slice` removal | Quality of an agreed in-scope classification       |
-| D    | Antfu loop timeout, `current -= step`          | Meaning of a timeout                               |
-| E    | Ufo query-string regex                         | Ability to detect a relevant alteration            |
+## Reviewer packet
 
-The sample is deliberately small. It is not a population estimate and does not cover all mutants.
+Contents:
 
-## Blind protocol
-
-1. Read `REVIEW-BRIEF.md`, `CONTRACT-EVIDENCE.md`, and `cases.md`.
-2. Do **not** open `labels-ai.json`, the pilot reports, or any prior AI response.
-3. Copy `responses-template.json` to `responses.json`.
-4. Fill every response and the attestations. For case D, also choose `timeout_origin`.
-5. Run:
-
-   ```bash
-   node validate-responses.mjs responses.json
-   ```
-
-   This writes `responses.sha256` and `responses-validation.json`.
-
-6. Record the SHA-256 before unblinding.
-7. Only then run:
-
-   ```bash
-   node compare-human.mjs responses.json
-   ```
-
-   The comparator refuses to read `labels-ai.json` unless the response hash matches.
-
-8. Preserve disagreements. Do not replace the original AI or pilot classifications.
-
-## Files
-
+- `cases.md` — blind cases with source context, tests, and questions.
 - `cases.json` — structured packet.
-- `cases.md` — human-readable packet.
+- `REVIEW-BRIEF.md` — decisions, definitions, and timeout taxonomy.
+- `CONTRACT-EVIDENCE.md` — contract checklist.
 - `responses-template.json` — fill this in.
-- `labels-ai.json` — hidden labels; do not read before unblinding.
-- `hashes.json` — packet and label hashes.
-- `validate-responses.mjs` — schema validation and response hashing.
-- `compare-human.mjs` — hash-gated comparison.
+- `hashes.json` — packet, cases, and template hashes.
+- `validate-responses.mjs` — validates and hashes the responses.
 
-## Boundaries
+The reviewer must not have access to `sealed-adjudication/`.
 
-- The Ufo label is a post-hoc pilot analysis, not a normalized `provisional_ai` decision from the original run.
-- The Antfu timeout label is a provisional analysis of timeout origin, not a change to the recorded runner outcome.
-- Human calibration remains pending until a reviewer completes the packet.
-- The packet does not modify the original evidence, the gate, the trust base, or the claim graph.
+## Sealed adjudication
+
+Contents:
+
+- `labels-ai.json` — hidden AI/pilot labels.
+- `hashes.json` — labels and reviewer-packet hashes.
+- `build.mjs` — regenerates the reviewer packet and both hash manifests.
+- `compare-human.mjs` — hash-gated comparison; writes `comparison.*` here.
+- `verify-separation.mjs` — mechanical custody check.
+
+## Protocol
+
+1. Custodian sets permissions:
+
+   ```bash
+   chmod 700 sealed-adjudication
+   chmod 600 sealed-adjudication/*
+   chmod -R a+rX reviewer-packet
+   ```
+
+2. Custodian builds and verifies:
+
+   ```bash
+   node sealed-adjudication/build.mjs
+   node sealed-adjudication/verify-separation.mjs --strict
+   ```
+
+3. Reviewer receives only `reviewer-packet/` and follows its `README.md`.
+4. Reviewer returns `responses.json`, `responses.sha256`, and `responses-validation.json`.
+5. Custodian places those files in `reviewer-packet/` and runs:
+
+   ```bash
+   node sealed-adjudication/compare-human.mjs reviewer-packet/responses.json
+   ```
+
+   The comparator refuses to read the labels unless the response hash, validation hash, packet hash, and labels hash all match the frozen manifests.
+
+6. Preserve disagreements. Do not replace the original AI or pilot classifications.
+
+## Scope
+
+This is a five-case calibration sample, not a population estimate. The Ufo label is a post-hoc pilot analysis, not a normalized `provisional_ai` decision from the original run. Human calibration remains pending until a reviewer completes the packet.

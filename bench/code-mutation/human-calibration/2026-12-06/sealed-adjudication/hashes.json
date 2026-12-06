@@ -1,0 +1,10 @@
+{
+  "frozen_at": "2026-12-06",
+  "cases_json_sha256": "854ac0e1a1ac56c2e79c21d12611e5be75d3fd11fb418f2893b9c912e2c1c73a",
+  "cases_md_sha256": "f77fcb6794c61b966c7980a59915e41327748b1adc9897b48fa02b648b84b69f",
+  "packet_sha256": "f391fda40cbda907b68761f396fe23f462dd14db49e8637d849a882f56b02f6a",
+  "responses_template_sha256": "f844db1988aeffd46feadd24427fb59185e07b0f7651a7eaf8895ae70851f011",
+  "note": "Custodian-only file. Do not include this directory in the reviewer packet.",
+  "reviewer_hashes_sha256": "3350f1d65798e8248e332e703115522270b0d138d53b99ecddc6f49bf07d09c2",
+  "labels_ai_sha256": "6018b65bbff5aef771a8bd92a3174e855811e91091021db14b7bf87a725b3222"
+}

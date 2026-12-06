@@ -2,9 +2,9 @@
 
 Frozen: 2026-12-06
 
-This is a blind calibration sample. Do not read `labels-ai.json` or the prior AI reports until you have completed and hashed `responses.json`.
+This is a blind calibration sample. The custodian holds the sealed labels and the comparison. Do not seek them or the prior AI reports until you have completed and hashed `responses.json`.
 
-The references at the end of each case are for post-unblinding provenance. Use the source/test context in this packet before hashing; do not open the pilot reports early.
+Use only this packet and the public source/tests. The references at the end of each case are for post-unblinding provenance.
 
 `runner_outcome` is frozen. Answer `behavior_change` and `contract_scope` for every case. For case D, also answer `timeout_origin`.
 

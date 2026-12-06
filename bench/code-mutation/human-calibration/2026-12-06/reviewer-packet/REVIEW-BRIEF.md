@@ -45,7 +45,7 @@ Observable behavior is not automatically contractual behavior. Ask:
 
 ## Independence
 
-Do not read `labels-ai.json`, the pilot reports, or any prior AI response before completing and hashing `responses.json`. Do not treat the previous labels as votes. It is valid to disagree with all of them.
+Do not read the sealed labels, the pilot reports, or any prior AI response before completing and hashing `responses.json`. Do not treat the previous labels as votes. It is valid to disagree with all of them.
 
 ## After unblinding
 

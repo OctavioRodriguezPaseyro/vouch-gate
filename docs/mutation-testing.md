@@ -252,7 +252,7 @@ A five-case blind calibration packet is prepared in [`bench/code-mutation/human-
 - Antfu loop timeout origin;
 - Ufo query-string regex.
 
-The packet is not a human review requirement for using Vouch. It is a sample to measure the provisional AI adjudication and timeout interpretation. `labels-ai.json` is separate, `validate-responses.mjs` writes the response hash, and `compare-human.mjs` refuses to unblind unless that hash matches. The sample is not extrapolated to all mutants.
+The packet is not a human review requirement for using Vouch. It is a sample to measure the provisional AI adjudication and timeout interpretation. The reviewer receives only `reviewer-packet/`; the hidden labels and the comparator live in `sealed-adjudication/`. `validate-responses.mjs` writes the response hash, and `compare-human.mjs` refuses to read the labels unless the response, packet, cases, template, and labels hashes all match. The sample is not extrapolated to all mutants.
 
 ## Test selection
 
