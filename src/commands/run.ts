@@ -12,6 +12,7 @@ import {
   getHead,
   isDirty,
 } from "../core/git.js";
+import { isMatch } from "../core/glob.js";
 import { hashObject } from "../core/hash.js";
 import { evaluateScope } from "../core/scope.js";
 import { runCheck, type RunContext } from "../core/runner.js";
@@ -42,13 +43,23 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   const branch = await getBranch(config.repoRoot);
   const dirty = await isDirty(config.repoRoot);
   const files = await getChangedFiles(config.repoRoot, base);
-  const stats = await getDiffStats(config.repoRoot, base, files);
+  const budgetFiles = files.filter(
+    (file) =>
+      !config.policy.limits.exclude.some((pattern) => isMatch(file, pattern)),
+  );
+  const stats = await getDiffStats(config.repoRoot, base, budgetFiles);
+  const allStats =
+    config.policy.limits.exclude.length > 0
+      ? await getDiffStats(config.repoRoot, base, files)
+      : stats;
   const scope = evaluateScope(files, config.changeFile.scope);
   const budget = {
     max_files: config.policy.limits.max_files,
     files: stats.files,
     max_changed_lines: config.policy.limits.max_changed_lines,
     changed_lines: stats.changed_lines,
+    excluded_files: allStats.files - stats.files,
+    excluded_lines: allStats.changed_lines - stats.changed_lines,
     ok:
       stats.files <= config.policy.limits.max_files &&
       stats.changed_lines <= config.policy.limits.max_changed_lines,
@@ -155,7 +166,12 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   }
 
   logger(
-    `  budget: ${budget.files}/${budget.max_files} files, ${budget.changed_lines}/${budget.max_changed_lines} lines ${budget.ok ? pc.green("ok") : pc.red("exceeded")}`,
+    `  budget: ${budget.files}/${budget.max_files} files, ${budget.changed_lines}/${budget.max_changed_lines} lines ${budget.ok ? pc.green("ok") : pc.red("exceeded")}` +
+      (budget.excluded_files > 0
+        ? pc.dim(
+            ` (excluded ${budget.excluded_files} files, ${budget.excluded_lines} lines)`,
+          )
+        : ""),
   );
   logger("");
   logger(`Bundle written to ${config.bundlePath}`);

@@ -18,6 +18,7 @@ const policy: Policy = {
     max_files: 20,
     max_changed_lines: 600,
     max_bundle_age_hours: 24,
+    exclude: [],
   },
   claim_changes: {
     allow_remove: false,

@@ -194,6 +194,15 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
       `scope: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
+  try {
+    for (const pattern of config.policy.limits.exclude) {
+      validatePattern(pattern);
+    }
+  } catch (error) {
+    issues.push(
+      `limits.exclude: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
 
   const vouchDir = displayPath(config.repoRoot, config.vouchDir);
   const protectedPaths = [

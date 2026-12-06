@@ -169,6 +169,8 @@ If a bad case passes, calibration is `uncalibrated`. If all fail but a code does
     "files": 1,
     "max_changed_lines": 600,
     "changed_lines": 10,
+    "excluded_files": 2,
+    "excluded_lines": 2400,
     "ok": true
   },
   "trusted_base": [],

@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added `VOUCH_CHANGED_FILES`: a newline-delimited file of repo-relative paths from the current diff, written under the run artifact directory and exposed to checks for changed-file-scoped data checks.
 - Added `vouch claims rehash --claim <id>`: dry-run by default, shows old/new hashes and the source diff, and writes only with `--write`. It updates source hashes without changing statement, severity, check, calibration, or ownership.
 - Added `vouch gate --allow-dirty` for local review: downgrades `DIRTY_WORKTREE` to a warning, never valid for merge or deploy. The default remains strict and the warning is visible in review.
+- Added `limits.exclude` globs for the diff budget: lockfiles, generated data, and fixtures can be excluded from `max_files`/`max_changed_lines` while remaining in scope. Bundles and reviews record excluded file/line counts.
 
 ## [0.5.0] - 2026-12-05
 

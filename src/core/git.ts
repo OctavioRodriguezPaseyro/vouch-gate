@@ -113,13 +113,15 @@ export async function getDiffStats(
   base: string,
   files: string[],
 ): Promise<DiffStats> {
+  const included = new Set(files.map((path) => toPosix(path)));
   const numstat = await git(repoRoot, ["diff", "--numstat", base]);
   let changedLines = 0;
 
   for (const line of numstat.split("\n")) {
     if (!line.trim()) continue;
     const [added, deleted, ...pathParts] = line.split("\t");
-    const path = pathParts.join("\t");
+    const path = toPosix(pathParts.join("\t"));
+    if (!included.has(path)) continue;
     if (added === "-" || deleted === "-") continue;
     changedLines += Number(added) + Number(deleted);
   }
@@ -133,6 +135,7 @@ export async function getDiffStats(
   ]);
   for (const path of untracked.split("\n")) {
     if (!path.trim()) continue;
+    if (!included.has(toPosix(path))) continue;
     const absolute = resolve(repoRoot, path);
     try {
       const buffer = readFileSync(absolute);

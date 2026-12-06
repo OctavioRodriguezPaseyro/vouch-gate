@@ -23,6 +23,11 @@ const parseSeverity: Parser<Severity> = (value, path, context) =>
 const parseSeverityArray: Parser<Severity[]> = (value, path, context) =>
   expectArray(value, path, context, parseSeverity);
 
+const parseStringArray: Parser<string[]> = (value, path, context) =>
+  expectArray(value, path, context, (entry, entryPath, entryContext) =>
+    expectString(entry, entryPath, entryContext, { min: 1 }),
+  );
+
 export interface PolicyRequire {
   severities: Severity[];
   human_owned_blockers: boolean;
@@ -33,6 +38,7 @@ export interface PolicyLimits {
   max_files: number;
   max_changed_lines: number;
   max_bundle_age_hours: number;
+  exclude: string[];
 }
 
 export interface PolicyClaimChanges {
@@ -140,15 +146,24 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
       parsePositiveInteger,
       24,
     );
+    const exclude = withDefault(
+      limitsRecord.exclude,
+      [...path, "limits", "exclude"],
+      context,
+      parseStringArray,
+      () => [],
+    );
     if (
       maxFiles !== INVALID &&
       maxChangedLines !== INVALID &&
-      maxBundleAge !== INVALID
+      maxBundleAge !== INVALID &&
+      exclude !== INVALID
     ) {
       limitsSection = {
         max_files: maxFiles,
         max_changed_lines: maxChangedLines,
         max_bundle_age_hours: maxBundleAge,
+        exclude,
       };
     }
   }

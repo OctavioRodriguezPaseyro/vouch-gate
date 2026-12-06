@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { VouchError } from "../src/core/errors.js";
-import { getHead } from "../src/core/git.js";
+import { getDiffStats, getHead } from "../src/core/git.js";
 
 const dirs: string[] = [];
 
@@ -42,5 +42,23 @@ describe("git", () => {
     const dir = tempDir();
     execFileSync("git", ["init"], { cwd: dir, stdio: "ignore" });
     await expectFriendlyGitError(dir);
+  });
+
+  it("counts only the files included in the budget subset", async () => {
+    const dir = tempDir();
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, stdio: "ignore" });
+    git("init");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test");
+    writeFileSync(join(dir, "a.txt"), "a\n");
+    writeFileSync(join(dir, "b.txt"), "b\n");
+    git("add", ".");
+    git("commit", "-m", "base");
+
+    writeFileSync(join(dir, "a.txt"), "a2\n");
+    writeFileSync(join(dir, "b.txt"), "b2\n");
+    const stats = await getDiffStats(dir, "HEAD", ["a.txt"]);
+    expect(stats).toEqual({ files: 1, changed_lines: 2 });
   });
 });

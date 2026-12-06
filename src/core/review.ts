@@ -22,9 +22,14 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   lines.push(
     `**Bundle:** \`${bundle.bundle_id}\` (schema v${bundle.schema_version})`,
   );
+  const excludedFromBudget =
+    (bundle.budget.excluded_files ?? 0) > 0
+      ? `; ${bundle.budget.excluded_files} files and ${bundle.budget.excluded_lines ?? 0} lines excluded from budget`
+      : "";
   lines.push(
     `**Scope:** ${bundle.budget.files} files, ${bundle.budget.changed_lines} changed lines` +
-      (bundle.budget.ok ? " (within budget)" : " (over budget)"),
+      (bundle.budget.ok ? " (within budget)" : " (over budget)") +
+      excludedFromBudget,
   );
   lines.push(
     `**Claims:** ${bundle.claims.filter((claim) => claim.status === "pass").length}/${bundle.claims.length} pass, ` +

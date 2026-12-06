@@ -14,6 +14,9 @@ limits:
   max_files: 20
   max_changed_lines: 600
   max_bundle_age_hours: 24
+  exclude:
+    - "pnpm-lock.yaml"
+    - "data/**"
 claim_changes:
   allow_remove: false
   allow_downgrade: false
@@ -49,6 +52,8 @@ The gate also fails with `PROTECTED_SCOPE` if a scope pattern would match any tr
 ### Budget
 
 The change must stay within `max_files` and `max_changed_lines`. Small changes are easier to review and less likely to hide a regression.
+
+`limits.exclude` is a list of glob patterns for files that do not count toward the budget, such as lockfiles, generated data batches, or fixtures. Excluded files still count for scope: they must be inside `scope.allow` and cannot hide a trust-base or denied-path violation. The bundle records `excluded_files` and `excluded_lines`, and the review shows them.
 
 ### Freshness
 

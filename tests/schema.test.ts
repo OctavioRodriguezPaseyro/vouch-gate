@@ -96,6 +96,7 @@ describe("schema validators", () => {
     if (policy.success) {
       expect(policy.data.require.severities).toEqual(["blocker"]);
       expect(policy.data.limits.max_files).toBe(20);
+      expect(policy.data.limits.exclude).toEqual([]);
       expect(policy.data.waivers.max_days).toBe(7);
     }
   });

@@ -464,6 +464,8 @@ export interface BudgetResult {
   files: number;
   max_changed_lines: number;
   changed_lines: number;
+  excluded_files?: number;
+  excluded_lines?: number;
   ok: boolean;
 }
 
@@ -498,6 +500,18 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       [...path, "changed_lines"],
       context,
     );
+    const excludedFiles = optionalValue(
+      record.excluded_files,
+      [...path, "excluded_files"],
+      context,
+      parseNonNegativeInteger,
+    );
+    const excludedLines = optionalValue(
+      record.excluded_lines,
+      [...path, "excluded_lines"],
+      context,
+      parseNonNegativeInteger,
+    );
     const ok = expectBoolean(record.ok, [...path, "ok"], context);
 
     if (
@@ -505,6 +519,8 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       files === INVALID ||
       maxChangedLines === INVALID ||
       changedLines === INVALID ||
+      excludedFiles === INVALID ||
+      excludedLines === INVALID ||
       ok === INVALID
     ) {
       return INVALID;
@@ -514,6 +530,8 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       files,
       max_changed_lines: maxChangedLines,
       changed_lines: changedLines,
+      ...optionalField("excluded_files", excludedFiles),
+      ...optionalField("excluded_lines", excludedLines),
       ok,
     };
   },
