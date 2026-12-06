@@ -231,7 +231,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.5.0` removes every runtime dependency. `picocolors`, `picomatch`, `commander`, `zod`, and `yaml` now have internal replacements, and a clean install contains only `vouch-gate`. It carries the 0.4.0 claim graph and maintenance commands (`sources[]`, `vouch claims doctor`, `vouch claims graph`), the release-identity fix, and the compiled-claims work. The core local gate, calibration, claim diff, scope, and budget are in place. Signing and a first-class GitHub Action PR comment are next.
+`v0.6.0` adds the adoption and maintenance layer on top of the zero-dependency core: fail-closed claim waivers, explicit gate exit codes (`3` check error, `4` stale evidence), `vouch gate --allow-dirty` for local review, `limits.exclude` for diff budgets, `VOUCH_CHANGED_FILES`, `vouch claims rehash`, and documented trust-base bootstrap. It still carries the 0.4.0 claim graph and maintenance commands (`sources[]`, `vouch claims doctor`, `vouch claims graph`). Signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-06
 
 ### Added
 
@@ -33,12 +33,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added a roadmap audit that separates shipped work, open debt, and deferred scope. Flaky gate handling is documented as partial and v0.4 as future/not scheduled; the next release after v0.5 is v0.6 unless v0.4 is explicitly re-approved.
 - Implemented waivers: protected `.vouch/waivers.yaml`, claim-specific reason/approver/expiry, `max_days` and approver policy, bundle hash, gate enforcement, `CLAIM_WAIVED`/`WAIVER_UNUSED` visibility, and review display. Waivers only apply to failed claims; errors, artifacts, scope, stale evidence, and trust-base changes remain blocking.
 - Documented the flaky-check limitation: calibration detects nondeterminism, but the gate has no retries/quarantine/N-of-M. Flaky results are check defects, never implicit passes; implementation is tracked in issue #11.
-- Fixed CLI adoption friction: `vouch gate` now returns 3 for check errors and 4 for stale evidence, the scaffold no longer requests unused `pull-requests: write`, and the quickstart/exit-code docs match actual behavior. `vouch run` remains exit 0 after writing a bundle; use `vouch gate` for the policy result.
 - Documented trust-base bootstrap: the first `.vouch/**` PR is expected to fail its own gate, must not widen scope, and requires explicit human approval. Gate messages now mark `.vouch/**` scope violations as `trust-base bootstrap`; added `docs/bootstrap.md`.
 - Added `VOUCH_CHANGED_FILES`: a newline-delimited file of repo-relative paths from the current diff, written under the run artifact directory and exposed to checks for changed-file-scoped data checks.
 - Added `vouch claims rehash --claim <id>`: dry-run by default, shows old/new hashes and the source diff, and writes only with `--write`. It updates source hashes without changing statement, severity, check, calibration, or ownership.
 - Added `vouch gate --allow-dirty` for local review: downgrades `DIRTY_WORKTREE` to a warning, never valid for merge or deploy. The default remains strict and the warning is visible in review.
 - Added `limits.exclude` globs for the diff budget: lockfiles, generated data, and fixtures can be excluded from `max_files`/`max_changed_lines` while remaining in scope. Bundles and reviews record excluded file/line counts.
+
+### Fixed
+
+- Aligned the CLI adoption contract: `vouch gate` now returns 3 for check errors and 4 for stale evidence, the scaffold no longer requests unused `pull-requests: write`, and the quickstart/exit-code docs match actual behavior. `vouch run` remains exit 0 after writing a bundle; use `vouch gate` for the policy result.
 
 ## [0.5.0] - 2026-12-05
 
