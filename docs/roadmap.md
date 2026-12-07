@@ -2,7 +2,7 @@
 
 ## Current status — 2026-12-06
 
-- **v0.8.0 is published** on npm and GitHub with provenance.
+- **v0.9.0 is published** on npm and GitHub with provenance.
 - **Roadmap audit:** [`roadmap-audit.md`](roadmap-audit.md) separates shipped work, open debt, and deferred scope. Unchecked boxes are not automatically release blockers.
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
@@ -24,7 +24,7 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [x] Published npm package with provenance (`vouch-gate@0.8.0`).
+- [x] Published npm package with provenance (`vouch-gate@0.9.0`).
 
 ## v0.2 — compiled claims and CI (shipped)
 
@@ -91,11 +91,21 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 - [x] `STALE_MUTANT` when a patch changes after `vouch run`.
 - [x] npm and GitHub release with provenance (`v0.8.0`).
 
+## v0.9 — mutant resilience and test precision (done)
+
+- [x] Three-way mutant application with pre-fix conflict resolution.
+- [x] `MUTANT_STALE` / `MUTANT_INVALID` calibration-case codes shown by the gate.
+- [x] `vouch mutants refresh` proposes a current-context patch.
+- [x] `expect.failing` exact matching and check-result `failing` names.
+- [x] `vouch test --runner jest` with `--min-tests`; safe `claims import` Jest wrapper.
+- [x] `vouch init` writes `.prettierignore` or warns.
+- [x] npm and GitHub release with provenance (`v0.9.0`).
+
 ## Open debt
 
 These are the only items that currently block a claim of “done” for the shipped line. Details and triggers: [`roadmap-audit.md`](roadmap-audit.md).
 
-- **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.9 unless v0.4 is explicitly re-approved.
+- **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.10 unless v0.4 is explicitly re-approved.
 - **Flaky-check limitation:** documented in [`reliability.md`](reliability.md); calibration detects nondeterminism, but the gate has no retries/quarantine/N-of-M. Implement after the first real external flaky check (issue #11).
 - **Independent adoption evidence:** owner/developer runs are not independent adoption. Only an `external_user` can produce an independent verdict.
 
