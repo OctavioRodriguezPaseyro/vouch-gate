@@ -2,13 +2,15 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   computeClaimSubject,
   createApprovalTag,
   evaluateClaimApprovals,
 } from "../src/core/approvals.js";
+import { claimsApproveCommand } from "../src/commands/claims.js";
 import { evaluateGate, type GateInput } from "../src/core/gate.js";
+import { renderReview } from "../src/core/review.js";
 import { sha256File } from "../src/core/hash.js";
 import type { Claim, EvidenceBundle, Policy } from "../src/schema/index.js";
 
@@ -174,6 +176,7 @@ function gateInput(
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const dir of dirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -274,6 +277,23 @@ describe("claim approvals", () => {
     expect(report.claims[0]?.reason).toContain("approval tag is invalid");
   });
 
+  it("rejects a tag when the custom verifier fails", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const value = claim(dir);
+    const failingPolicy = policy({ approvals: { verify_command: "false" } });
+    createApprovalTag(dir, value, failingPolicy, {
+      approver: "Approver <approver@example.com>",
+      sign: false,
+    });
+
+    const report = evaluateClaimApprovals([value], failingPolicy, dir);
+    expect(report.claims[0]?.status).toBe("stale");
+    expect(
+      report.issues.some((issue) => issue.code === "APPROVAL_TAG_INVALID"),
+    ).toBe(true);
+  });
+
   it("blocks an unapproved blocker when policy requires approval", () => {
     const dir = tempRepo();
     commitAll(dir);
@@ -311,6 +331,53 @@ describe("claim approvals", () => {
         (reason) => reason.code === "CLAIM_APPROVAL_STALE",
       ),
     ).toBe(true);
+  });
+
+  it("enforces approvals for non-blockers only in all mode", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const high = claim(dir, {
+      id: "HIGH",
+      severity: "high",
+      statement: "The high-severity invariant holds.",
+    });
+    const allPolicy = policy({
+      require: {
+        ...policy().require,
+        claim_approval: "all",
+      },
+    });
+    const report = evaluateClaimApprovals([high], allPolicy, dir);
+    const blocked = evaluateGate(gateInput(high, allPolicy, report.claims));
+    expect(
+      blocked.reasons.some((reason) => reason.code === "CLAIM_NOT_APPROVED"),
+    ).toBe(true);
+
+    const offPolicy = policy({
+      require: {
+        ...policy().require,
+        claim_approval: "off",
+      },
+    });
+    const allowed = evaluateGate(gateInput(high, offPolicy, report.claims));
+    expect(
+      allowed.reasons.some((reason) => reason.code === "CLAIM_NOT_APPROVED"),
+    ).toBe(false);
+  });
+
+  it("keeps an approval after an unrelated commit", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const value = claim(dir);
+    const policyValue = policy();
+    createApprovalTag(dir, value, policyValue, {
+      approver: "Approver <approver@example.com>",
+      sign: false,
+    });
+    git(dir, ["commit", "--allow-empty", "-qm", "unrelated"]);
+
+    const report = evaluateClaimApprovals([value], policyValue, dir);
+    expect(report.claims[0]?.status).toBe("approved");
   });
 
   it("binds the subject to repository identity and configured paths", () => {
@@ -364,5 +431,104 @@ describe("claim approvals", () => {
         sign: false,
       }),
     ).toThrow(/incomplete/);
+  });
+
+  it("renders approval provenance in the review", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const value = claim(dir);
+    const policyValue = policy();
+    createApprovalTag(dir, value, policyValue, {
+      approver: "Approver <approver@example.com>",
+      sign: false,
+    });
+    const report = evaluateClaimApprovals([value], policyValue, dir);
+    const result = evaluateGate(gateInput(value, policyValue, report.claims));
+    const review = renderReview(bundle(value), result);
+
+    expect(review).toContain("## Approvals");
+    expect(review).toContain("Approver <approver@example.com>");
+    expect(review).toContain("approved");
+  });
+
+  it("does not sign silently without a TTY", async () => {
+    const dir = tempRepo();
+    mkdirSync(join(dir, ".vouch"), { recursive: true });
+    writeFileSync(
+      join(dir, ".vouch", "claims.yaml"),
+      `version: 1
+claims:
+  - id: AUTH
+    statement: "The auth invariant holds."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node check.mjs"
+    timeout_seconds: 60
+`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "policy.yaml"),
+      `version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: false
+  claim_approval: blockers
+approvals:
+  repository_id: "test/repo"
+`,
+    );
+    commitAll(dir);
+    const descriptor = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: false,
+      configurable: true,
+    });
+    try {
+      await expect(
+        claimsApproveCommand({ cwd: dir, claim: "AUTH" }),
+      ).rejects.toThrow(/interactive terminal/);
+    } finally {
+      if (descriptor) Object.defineProperty(process.stdin, "isTTY", descriptor);
+      else delete (process.stdin as { isTTY?: boolean }).isTTY;
+    }
+    expect(git(dir, ["tag", "--list", "vouch-approval/*"]).trim()).toBe("");
+  });
+
+  it("creates an approval tag through the CLI with a custom verifier", async () => {
+    const dir = tempRepo();
+    mkdirSync(join(dir, ".vouch"), { recursive: true });
+    writeFileSync(
+      join(dir, ".vouch", "claims.yaml"),
+      `version: 1
+claims:
+  - id: AUTH
+    statement: "The auth invariant holds."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node check.mjs"
+    timeout_seconds: 60
+`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "policy.yaml"),
+      `version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: false
+  claim_approval: blockers
+approvals:
+  verify_command: "true"
+`,
+    );
+    commitAll(dir);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await claimsApproveCommand({ cwd: dir, claim: "AUTH" })).toBe(0);
+    const tags = git(dir, ["tag", "--list", "vouch-approval/*"]);
+    expect(tags.trim().length).toBeGreaterThan(0);
   });
 });

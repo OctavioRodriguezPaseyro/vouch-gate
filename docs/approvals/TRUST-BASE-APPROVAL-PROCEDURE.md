@@ -196,4 +196,8 @@ If the merge is wrong:
 
 ## Replacement
 
-This procedure is temporary. Replace it with a real `NO-SELF-APPROVAL` check when approver metadata is available (GitHub review data or a local approver manifest). At that point, the gate should verify the approval instead of relying on an external exception.
+This procedure is temporary. Approval metadata is now available through signed
+`vouch-approval/*` tags and `require.claim_approval` (or a custom
+`approvals.verify_command`). Once the active `NO-SELF-APPROVAL` check is added and
+the policy enables claim approval, the gate should verify the approval instead of
+relying on this external exception.

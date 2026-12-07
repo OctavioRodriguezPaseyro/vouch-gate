@@ -83,6 +83,7 @@ vouch claims check \
 vouch claims doctor
 vouch claims doctor --json
 vouch claims doctor --strict
+vouch claims approve --claim CHECK-ERRORS
 vouch claims graph --json
 vouch claims rehash --claim CHECK-ERRORS          # dry run: hashes + source diff
 vouch claims rehash --claim CHECK-ERRORS --write  # rewrite after review
@@ -93,7 +94,11 @@ vouch claims rehash --claim CHECK-ERRORS --write  # rewrite after review
 - source: resolved, changed, missing, ambiguous, or not declared;
 - calibration: current, uncalibrated, stale, or error;
 - lifecycle: active or superseded;
-- approval: approved or pending.
+- approval: approved, pending, or stale, derived from signed approval tags.
+
+`owner` records responsibility, not authority. A human owner is `pending` until a
+valid `vouch-approval/*` tag matches the claim, policy, and check bytes. See
+[`claim-approvals.md`](claim-approvals.md).
 
 `--strict` exits non-zero when maintenance diagnostics are present. Invalid configuration, such as malformed YAML, still exits with a configuration error regardless of `--strict`.
 

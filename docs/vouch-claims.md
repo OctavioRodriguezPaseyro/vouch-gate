@@ -10,7 +10,7 @@
 | `VALIDATE-HONESTY`     | calibration | blocker  | self-host  | `vouch validate` reports calibration as configured, not as an executed result.                        | Output says configured, never “calibrated.”          | implemented                     |
 | `BUNDLE-INTEGRITY`     | evidence    | blocker  | self-host  | `vouch verify` rejects a bundle whose contents no longer match the recorded hash.                     | Tampered bundle exits non-zero.                      | implemented                     |
 | `CLAIM-CHANGE-CONTROL` | trust-base  | blocker  | first-wave | A feature PR cannot remove, downgrade, or silently change a blocker claim, check, fixture, or policy. | Gate blocks; approval is a separate human operation. | implemented                     |
-| `NO-SELF-APPROVAL`     | trust-base  | blocker  | first-wave | The author of a claim/trust-base change cannot be its only approver.                                  | A second human approval is required.                 | blocked-approver-metadata       |
+| `NO-SELF-APPROVAL`     | trust-base  | blocker  | first-wave | The author of a claim/trust-base change cannot be its only approver.                                  | A second human approval is required.                 | approval-metadata-available     |
 | `SCOPE-CONTROL`        | trust-base  | blocker  | first-wave | A PR cannot widen its own scope, edit `.vouch/**`, or edit protected workflows.                       | `PROTECTED_SCOPE` / `CHANGE_FILE_CHANGED`.           | covered-by-claim-change-control |
 | `RELEASE-IDENTITY`     | release     | blocker  | first-wave | npm, tag, CLI SHA-256, Action default, and bundle identity refer to the same build and are recorded.  | Mismatch fails; no ambiguous `0.2.3`.                | implemented                     |
 | `CHECK-ERRORS`         | runner      | blocker  | first-wave | Timeout, launch error, result/exit mismatch, and unknown exit code are errors, never pass.            | Error status blocks the gate.                        | implemented                     |
@@ -24,7 +24,7 @@
 | `DOCS-ACCURACY`        | docs        | advisory | later      | Docs match CLI, schema, and release identity.                                                         | Link/command checks; advisory.                       | advisory                        |
 | `INSTALL-UX`           | ux          | advisory | later      | A fresh install works on Node 22+ and through the Action.                                             | Smoke test; advisory.                                | advisory                        |
 
-Implemented and active: `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY` are in `.vouch/` since `04e3d98`. `SCOPE-CONTROL` is covered by the widen-scope attack in `CLAIM-CHANGE-CONTROL`; `ARTIFACT-INTEGRITY` is covered by `BUNDLE-INTEGRITY` plus runner tests; `NO-SELF-APPROVAL` is blocked on approver metadata.
+Implemented and active: `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY` are in `.vouch/` since `04e3d98`. `SCOPE-CONTROL` is covered by the widen-scope attack in `CLAIM-CHANGE-CONTROL`; `ARTIFACT-INTEGRITY` is covered by `BUNDLE-INTEGRITY` plus runner tests; `NO-SELF-APPROVAL` now has a real approval metadata mechanism (signed `vouch-approval/*` tags and `require.claim_approval`), but the active claim/check is still pending and the current trust base does not enable it.
 
 Release identity: `0.11.2` is published, tag `v0.11.2` at `79a8a2a`; the release tarball carries CLI `6f8119ca…` and tarball SHA-256 `3b9590f6…`. The 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0, 0.9.0, 0.10.0, 0.10.1, 0.11.0, and 0.11.1 identities are preserved.
 
@@ -39,7 +39,7 @@ Promotion: `self-hosting/promote-v0-clean-0.3.1` was merged locally at `04e3d98`
 The first wave is the three implemented meta-claims plus:
 
 1. `CLAIM-CHANGE-CONTROL` — implemented.
-2. `NO-SELF-APPROVAL` — blocked on approver metadata.
+2. `NO-SELF-APPROVAL` — approval metadata is available; the active check is pending.
 3. `SCOPE-CONTROL` — covered by `CLAIM-CHANGE-CONTROL` v0.
 4. `RELEASE-IDENTITY` — implemented; `0.3.1` passes; the 0.2.3 and 0.3.0 identities are preserved.
 5. `CHECK-ERRORS` — implemented.
@@ -72,7 +72,7 @@ These protect the trust base and the evidence chain. They are the minimum before
 
 **Evidence level.** Integration (GitHub metadata or a local fixture that models approvers).
 
-**Gaps.** GitHub identity and branch protection are outside Vouch; the check can only enforce what the metadata exposes.
+**Gaps.** GitHub identity and branch protection are outside Vouch; the check can only enforce what the metadata exposes. Approval tags now provide signed, subject-bound metadata; the active claim/check still needs to be added to `.vouch/**` and enabled via `require.claim_approval`.
 
 ### SCOPE-CONTROL
 
