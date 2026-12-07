@@ -210,6 +210,60 @@ describe("schema validators", () => {
     expect(gate.success).toBe(true);
   });
 
+  it("parses claim env and allow_extra", () => {
+    const result = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "C1",
+          statement: "The check runs with the declared environment.",
+          severity: "blocker",
+          owner: "human",
+          check: "node check.mjs",
+          env: { NODE_ENV: "test", FROM_PROCESS: "${REDIS_URL}" },
+          calibration: {
+            cases: [
+              {
+                name: "bad",
+                bad: "bad.json",
+                expect: {
+                  failing: ["suite > test"],
+                  allow_extra: true,
+                },
+              },
+            ],
+            good: "good.json",
+          },
+        },
+      ],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.claims[0]?.env?.NODE_ENV).toBe("test");
+      expect(
+        result.data.claims[0]?.calibration?.cases[0]?.expect?.allow_extra,
+      ).toBe(true);
+    }
+  });
+
+  it("rejects invalid environment variable names", () => {
+    const result = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "C1",
+          statement: "The check runs with the declared environment.",
+          severity: "blocker",
+          owner: "human",
+          check: "node check.mjs",
+          env: { "1BAD": "x" },
+        },
+      ],
+    });
+    expect(result.success).toBe(false);
+    expect(issueText(result)).toContain("invalid environment variable name");
+  });
+
   it("rejects missing required fields with a path", () => {
     const result = EvidenceBundleSchema.safeParse({
       schema_version: "1",

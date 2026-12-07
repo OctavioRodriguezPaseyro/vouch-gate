@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `expect.allow_extra`: require the listed failing tests while tolerating unrelated extra failures. The default remains exact.
+- Claim-level `env` with `${NAME}` expansion from the parent process, and repeatable `vouch test --env KEY=VALUE`.
+- `expect.failing` accepts Jest `fullName` spaces and `>` separators interchangeably.
+
+### Fixed
+
+- A clean three-way mutant merge no longer reports `MUTANT_STALE` when there are no conflict markers.
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

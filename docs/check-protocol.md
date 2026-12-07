@@ -90,7 +90,7 @@ calibration:
 
 The legacy form `bad: path` is still accepted; `bad: [path1, path2]` is also accepted.
 
-For test-backed checks, `expect.failing` requires the exact set of failing test names. A test that fails for an unrelated reason makes the case `unverified`:
+For test-backed checks, `expect.failing` requires the listed tests to fail. The default is an exact set: a missing or unexpected failing test makes the case `unverified`. Add `allow_extra: true` to require the listed tests while tolerating unrelated extra failures:
 
 ```yaml
 cases:
@@ -100,11 +100,12 @@ cases:
       paths: [services/legislatureReconstruction.js]
     expect:
       failing:
-        - "la corrida semanal no inventa bancas > asigna la banca existente"
-        - "la corrida semanal no inventa bancas > no crea suplencias"
+        - "la corrida semanal no inventa bancas asigna la banca existente"
+        - "la corrida semanal no inventa bancas no crea suplencias"
+      allow_extra: true
 ```
 
-The check must emit the `failing` array in its JSON result. The names are compared as strings; missing and unexpected failing tests both fail the reason check.
+The check must emit the `failing` array in its JSON result. `vouch test` uses Jest's `fullName`, which separates describe/test components with spaces. `expect.failing` also accepts `>` between components, so `"suite > test"` and `"suite test"` match. Missing required tests always fail the reason check; extra tests fail only when `allow_extra` is absent or false.
 
 Vouch runs the check once per configured run (`calibration.runs`, default `1`) with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`, which must return `pass`, and once per bad case with `VOUCH_MODE=calibration_bad`, each of which must return `fail`. If runs disagree on status or code, the case is marked `error` with code `CALIBRATION_FLAKY`; calibration fails closed.
 
@@ -140,10 +141,15 @@ When `calibration.good` is omitted, the normal `vouch run` result is used as the
 
 ```bash
 vouch test --runner jest --file __tests__/unit/services/runLegislatureSync.test.js \
-  --name "la corrida semanal no inventa bancas" --min-tests 3
+  --name "la corrida semanal no inventa bancas" --min-tests 3 \
+  --env NODE_OPTIONS=--experimental-vm-modules
 ```
 
 It runs Jest with `--json`, requires at least `--min-tests` tests to have actually run, and emits the `failing` test names. A filter that matches zero tests is an `error` with `NOT_ENOUGH_TESTS`, not a pass. `claims import --runner jest` generates this command instead of a bare `npx jest` invocation.
+
+`failing` names are whatever the check emits. `vouch test` emits Jest's `fullName` (components separated by spaces). `expect.failing` also accepts `>` between components, so both `suite test name` and `suite > test name` match.
+
+`--env KEY=VALUE` is repeatable and applies only to this test process. Claim-level `env` in `claims.yaml` applies to every check and supports `${NAME}` expansion from the parent process.
 
 If any bad case passes, the check is `uncalibrated`. If a bad case fails but the observed `code` does not match `expect.code`, the check is `unverified`. Both fail the gate by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
 

@@ -58,6 +58,9 @@ claims:
       hash: sha256:...
     artifacts: [path]
     tags: [string]
+    env:
+      KEY: value
+      FROM_PROCESS: "${NAME}"
 ```
 
 Rules:
@@ -71,6 +74,7 @@ Rules:
 - `calibration` is optional in the schema but required by default policy for blockers.
 - `calibration.runs` repeats each calibration case. If runs disagree on status or code, the case is an error (`CALIBRATION_FLAKY`) and calibration fails closed.
 - `artifacts` are paths produced by the check, relative to `VOUCH_ARTIFACT_DIR` or the repository root.
+- `env` adds environment variables to the check process. `${NAME}` is expanded from the parent process; a missing reference stays literal.
 
 ## 4. Change selection
 
@@ -151,7 +155,7 @@ For a claim with `calibration`:
 1. If `calibration.good` is present, run with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`; expect `pass`. If it is absent, the claim's normal `vouch run` result is the good baseline.
 2. Run once per fixture case with `VOUCH_MODE=calibration_bad`; each must return `fail`.
 3. Apply each mutant case in a temporary `git worktree` at the bundle commit. `revert` undoes the changes of that commit on `paths`; `patch` applies a repo-relative patch under `.vouch/mutants/`. Run the check with `VOUCH_MODE=calibration_mutant` and no fixture; it must return `fail`.
-4. If a case declares `expect.code`, the observed `code` must match and the status must be `fail`; an `error` never matches. If it declares `expect.failing`, the observed `failing` set must match exactly.
+4. If a case declares `expect.code`, the observed `code` must match and the status must be `fail`; an `error` never matches. If it declares `expect.failing`, the observed `failing` set must match exactly unless `expect.allow_extra` is true. `>` and spaces are equivalent between test-name components.
 
 Mutant calibration is for test-backed claims whose check ignores `VOUCH_FIXTURE`. The natural bad case is the code before the fix. The temporary worktree links `node_modules`, `.venv`, and `venv` from the main checkout when present; the main worktree is never modified. Mutant application uses a three-way merge when plain context no longer fits, resolving conflicts to the pre-fix side. An unappliable mutant is `error` with `MUTANT_STALE`; a missing source is `MUTANT_INVALID`. `vouch mutants refresh --claim <id>` proposes a current-context patch for a `revert` case. A patch file is trust-base: it must live under `.vouch/mutants/`, and changing it after `vouch run` fails the gate with `STALE_MUTANT`.
 

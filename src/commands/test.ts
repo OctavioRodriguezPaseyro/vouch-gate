@@ -9,7 +9,24 @@ export interface TestOptions {
   file?: string;
   name?: string;
   minTests?: number;
+  env?: string[];
   cwd?: string;
+}
+
+export function parseEnvAssignments(values: string[]): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const value of values) {
+    const index = value.indexOf("=");
+    if (index <= 0) {
+      throw new VouchError(`--env expects KEY=VALUE, got: ${value}`);
+    }
+    const key = value.slice(0, index);
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) {
+      throw new VouchError(`invalid environment variable name: ${key}`);
+    }
+    env[key] = value.slice(index + 1);
+  }
+  return env;
 }
 
 interface JestAssertion {
@@ -118,9 +135,10 @@ export async function testCommand(options: TestOptions = {}): Promise<number> {
   if (options.name) args.push("-t", options.name);
 
   const command = process.platform === "win32" ? "npx.cmd" : "npx";
+  const extraEnv = parseEnvAssignments(options.env ?? []);
   const result = await runProcess(command, args, {
     cwd: options.cwd ?? process.cwd(),
-    env: process.env,
+    env: { ...process.env, ...extraEnv },
   });
 
   let parsed: ParsedTestReport;

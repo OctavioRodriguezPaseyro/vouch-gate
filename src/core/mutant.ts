@@ -170,6 +170,9 @@ async function applyPatch(
     }
     return;
   }
+  if (threeWay.exitCode === 0) {
+    return;
+  }
 
   const detail = (threeWay.stderr || plain.stderr)
     .trim()

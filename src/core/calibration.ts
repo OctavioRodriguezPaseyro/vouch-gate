@@ -24,6 +24,7 @@ export interface NormalizedCalibrationCase {
   expectCode?: string;
   expectSummary?: string;
   expectFailing?: string[];
+  expectAllowExtra?: boolean;
 }
 
 /**
@@ -52,6 +53,7 @@ export function calibrationCases(
       expectCode: item.expect?.code,
       expectSummary: item.expect?.summary_contains,
       expectFailing: item.expect?.failing,
+      expectAllowExtra: item.expect?.allow_extra,
     });
   }
 
@@ -278,12 +280,16 @@ function checkExpectedReason(
   }
   if (expected.expectFailing) {
     const observed = result.failing ?? [];
+    const observedNames = new Set(observed.map(normalizeTestName));
+    const expectedNames = new Set(
+      expected.expectFailing.map(normalizeTestName),
+    );
     const missing = expected.expectFailing.filter(
-      (name) => !observed.includes(name),
+      (name) => !observedNames.has(normalizeTestName(name)),
     );
-    const unexpected = observed.filter(
-      (name) => !expected.expectFailing?.includes(name),
-    );
+    const unexpected = expected.expectAllowExtra
+      ? []
+      : observed.filter((name) => !expectedNames.has(normalizeTestName(name)));
     if (missing.length > 0 || unexpected.length > 0) {
       return {
         verified: false,
@@ -292,6 +298,13 @@ function checkExpectedReason(
     }
   }
   return { verified: true };
+}
+
+function normalizeTestName(name: string): string {
+  return name
+    .trim()
+    .replace(/\s*>\s*/g, " ")
+    .replace(/\s+/g, " ");
 }
 
 async function runRepeated(

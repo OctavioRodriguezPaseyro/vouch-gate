@@ -77,6 +77,7 @@ export interface CalibrationExpectation {
   code?: string;
   summary_contains?: string;
   failing?: string[];
+  allow_extra?: boolean;
 }
 
 const parseCalibrationExpectation: Parser<CalibrationExpectation> = (
@@ -119,11 +120,26 @@ const parseCalibrationExpectation: Parser<CalibrationExpectation> = (
       ),
   );
 
+  const allowExtra = optionalValue(
+    record.allow_extra,
+    [...path, "allow_extra"],
+    context,
+    expectBoolean,
+  );
+
   if (
     code === INVALID ||
     summaryContains === INVALID ||
-    failing === INVALID
+    failing === INVALID ||
+    allowExtra === INVALID
   ) {
+    return INVALID;
+  }
+  if (allowExtra === true && failing === undefined) {
+    context.add(
+      [...path, "allow_extra"],
+      "allow_extra requires expect.failing",
+    );
     return INVALID;
   }
 
@@ -131,6 +147,7 @@ const parseCalibrationExpectation: Parser<CalibrationExpectation> = (
     ...optionalField("code", code),
     ...optionalField("summary_contains", summaryContains),
     ...optionalField("failing", failing),
+    ...optionalField("allow_extra", allowExtra),
   };
 };
 
@@ -469,6 +486,7 @@ export interface Claim {
   supersedes?: ClaimId[];
   artifacts: string[];
   tags: string[];
+  env?: Record<string, string>;
 }
 
 const parseClaimIdArray: Parser<ClaimId[]> = (value, path, context) =>
@@ -482,6 +500,25 @@ const parseClaimIdArray: Parser<ClaimId[]> = (value, path, context) =>
 
 const parseStringArray: Parser<string[]> = (value, path, context) =>
   expectArray(value, path, context, parseNonEmptyString);
+
+const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+const parseEnv: Parser<Record<string, string>> = (value, path, context) => {
+  const record = expectRecord(value, path, context);
+  if (record === INVALID) return INVALID;
+
+  const env: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(record)) {
+    if (!ENV_NAME_PATTERN.test(key)) {
+      context.add([...path, key], "invalid environment variable name");
+      return INVALID;
+    }
+    const parsed = expectString(entry, [...path, key], context);
+    if (parsed === INVALID) return INVALID;
+    env[key] = parsed;
+  }
+  return env;
+};
 
 const parseClaim: Parser<Claim> = (value, path, context) => {
   const record = expectRecord(value, path, context);
@@ -586,6 +623,12 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     parseStringArray,
     () => [],
   );
+  const env = optionalValue(
+    record.env,
+    [...path, "env"],
+    context,
+    parseEnv,
+  );
 
   if (
     id === INVALID ||
@@ -601,7 +644,8 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     sources === INVALID ||
     supersedes === INVALID ||
     artifacts === INVALID ||
-    tags === INVALID
+    tags === INVALID ||
+    env === INVALID
   ) {
     return INVALID;
   }
@@ -621,6 +665,7 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     ...optionalField("supersedes", supersedes),
     artifacts,
     tags,
+    ...optionalField("env", env),
   };
 };
 

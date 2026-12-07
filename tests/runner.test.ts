@@ -71,6 +71,37 @@ describe("check runner", () => {
     expect(result.status).toBe("pass");
   });
 
+  it("applies claim env and expands ${VAR} from the process", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    const claim = config.claimsFile.claims[0]!;
+    writeFileSync(
+      join(dir, ".vouch", "checks", "env.mjs"),
+      `import { writeFileSync } from "node:fs";
+const ok = process.env.EXPLICIT === "yes" && process.env.FROM_PARENT === "from-parent";
+const result = { status: ok ? "pass" : "fail", summary: ok ? "env ok" : "env missing" };
+writeFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify(result));
+process.exit(ok ? 0 : 1);
+`,
+    );
+    process.env.VOUCH_TEST_PARENT = "from-parent";
+
+    const result = await runCheck(
+      {
+        ...claim,
+        check: "node .vouch/checks/env.mjs",
+        env: {
+          EXPLICIT: "yes",
+          FROM_PARENT: "${VOUCH_TEST_PARENT}",
+        },
+      },
+      context,
+    );
+
+    delete process.env.VOUCH_TEST_PARENT;
+    expect(result.status).toBe("pass");
+  });
+
   it("calibrates the scaffold check against good and bad fixtures", async () => {
     const { dir, context } = tempRepo();
     const config = loadConfig({ cwd: dir });

@@ -96,6 +96,41 @@ if (${dependencyCheck}${value} !== 2) {
   return { dir, fix: git(dir, "rev-parse", "HEAD"), fixed };
 }
 
+function createWideRepo(): { dir: string; fix: string; fixed: string } {
+  const dir = mkdtempSync(join(tmpdir(), "vouch-mutant-wide-"));
+  dirs.push(dir);
+  git(dir, "init");
+  git(dir, "config", "user.email", "mutant@example.com");
+  git(dir, "config", "user.name", "Mutant");
+  mkdirSync(join(dir, "lib"), { recursive: true });
+  mkdirSync(join(dir, "test"), { recursive: true });
+  mkdirSync(join(dir, ".vouch"), { recursive: true });
+  writeFileSync(
+    join(dir, ".gitignore"),
+    ".vouch/artifacts/\n.vouch/evidence.json\n.vouch/gate.json\n",
+  );
+  const lines = Array.from(
+    { length: 20 },
+    (_, index) => `export const line${index + 1} = ${index + 1};`,
+  );
+  writeFileSync(join(dir, "lib", "value.mjs"), `${lines.join("\n")}\n`);
+  writeFileSync(
+    join(dir, "test", "value.test.mjs"),
+    `import { line10 } from "../lib/value.mjs";
+if (line10 !== 100) {
+  console.error("line10 mismatch");
+  process.exit(1);
+}
+`,
+  );
+  commitAll(dir, "buggy wide value");
+  lines[9] = "export const line10 = 100;";
+  const fixed = `${lines.join("\n")}\n`;
+  writeFileSync(join(dir, "lib", "value.mjs"), fixed);
+  commitAll(dir, "fix line10");
+  return { dir, fix: git(dir, "rev-parse", "HEAD"), fixed };
+}
+
 function writeClaims(dir: string, calibration: string): void {
   writeFileSync(
     join(dir, ".vouch", "claims.yaml"),
@@ -242,6 +277,33 @@ describe("mutant calibration", () => {
     expect(calibration?.status).toBe("calibrated");
     expect(calibration?.cases[0]?.status).toBe("fail");
     expect(calibration?.cases[0]?.summary).toContain("value mismatch");
+    expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(
+      withComment,
+    );
+  });
+
+  it("accepts a clean three-way merge without conflict markers", async () => {
+    const { dir, fix, fixed } = createWideRepo();
+    const lines = fixed.split("\n");
+    lines.splice(7, 0, "// comment before the fix hunk");
+    const withComment = lines.join("\n");
+    writeFileSync(join(dir, "lib", "value.mjs"), withComment);
+    commitAll(dir, "comment before the fix hunk");
+    writeClaims(
+      dir,
+      `      cases:
+        - name: pre-fix regression
+          mutant:
+            revert: ${fix}
+            paths: [lib/value.mjs]`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.status).toBe("fail");
+    expect(calibration?.cases[0]?.summary).toContain("line10 mismatch");
     expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(
       withComment,
     );

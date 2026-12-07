@@ -59,8 +59,14 @@ export async function runCheck(
   const stderrFile = resolve(artifactDir, "stderr.log");
   const started = Date.now();
 
+  const claimEnv: NodeJS.ProcessEnv = {};
+  for (const [key, value] of Object.entries(claim.env ?? {})) {
+    claimEnv[key] = expandEnv(value);
+  }
+
   const env: NodeJS.ProcessEnv = {
     ...process.env,
+    ...claimEnv,
     VOUCH_CLAIM_ID: claim.id,
     VOUCH_COMMIT: context.commit,
     VOUCH_BASE: context.base,
@@ -254,6 +260,13 @@ function firstUsefulLine(text: string, maxLength = 240): string | undefined {
     lines[0];
   if (!line) return undefined;
   return line.length > maxLength ? `${line.slice(0, maxLength - 3)}...` : line;
+}
+
+function expandEnv(value: string): string {
+  return value.replace(
+    /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g,
+    (_, name: string) => process.env[name] ?? `\${${name}}`,
+  );
 }
 
 function isNumberRecord(value: unknown): value is Record<string, number> {

@@ -8,7 +8,10 @@ import type { RunContext } from "../src/core/runner.js";
 
 const dirs: string[] = [];
 
-function tempRepo(failing: string): string {
+function tempRepo(
+  failing: string,
+  options: { allowExtra?: boolean } = {},
+): string {
   const dir = mkdtempSync(join(tmpdir(), "vouch-failing-"));
   dirs.push(dir);
   mkdirSync(join(dir, ".vouch", "artifacts"), { recursive: true });
@@ -44,7 +47,9 @@ claims:
         - name: bad
           bad: .vouch/fixtures/bad.json
           expect:
-            failing: [suite > test a, suite > test b]
+            failing: [suite > test a, suite > test b]${
+              options.allowExtra ? "\n            allow_extra: true" : ""
+            }
 `,
   );
   writeFileSync(
@@ -127,5 +132,29 @@ describe("calibration failing tests", () => {
     expect(calibration?.status).toBe("unverified");
     expect(calibration?.cases[0]?.reason_verified).toBe(false);
     expect(calibration?.cases[0]?.summary).toContain("suite > test c");
+  });
+
+  it("allows extra failures when allow_extra is explicit", async () => {
+    const dir = tempRepo("suite > test a,suite > test b,suite > test c", {
+      allowExtra: true,
+    });
+    const config = loadConfig({ cwd: dir });
+    const calibration = await runCalibration(
+      config.claimsFile.claims[0]!,
+      context(dir),
+    );
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.reason_verified).toBe(true);
+  });
+
+  it("accepts Jest fullName spaces for a > separated expectation", async () => {
+    const dir = tempRepo("suite test a,suite test b");
+    const config = loadConfig({ cwd: dir });
+    const calibration = await runCalibration(
+      config.claimsFile.claims[0]!,
+      context(dir),
+    );
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.reason_verified).toBe(true);
   });
 });

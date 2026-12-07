@@ -128,6 +128,17 @@ Mutant application uses a three-way merge when the file context moved, resolving
 
 The test source hash covers edits to the test; the mutant covers whether the test detects the regression that motivated the fix. That is what turns “the test passes” into evidence that the test is relevant.
 
+If the test needs environment variables, put non-secrets in the claim and reference CI values with `${NAME}`:
+
+```yaml
+env:
+  NODE_OPTIONS: "--experimental-vm-modules"
+  NODE_ENV: test
+  REDIS_URL: "${REDIS_URL}"
+```
+
+`${NAME}` is expanded from the process running `vouch run`; if it is missing, the literal placeholder stays visible. Do not commit secret values directly. `vouch test --env KEY=VALUE` can also add one-off variables for a test command.
+
 ## Assumptions and gaps
 
 Record them in the human-owned `change.yaml`:

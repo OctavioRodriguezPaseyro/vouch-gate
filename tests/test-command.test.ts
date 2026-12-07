@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseJestReport } from "../src/commands/test.js";
+import { parseEnvAssignments, parseJestReport } from "../src/commands/test.js";
 
 describe("parseJestReport", () => {
   it("passes when enough tests pass", () => {
@@ -37,6 +37,15 @@ describe("parseJestReport", () => {
     const result = parseJestReport({ numPassedTests: 0, numFailedTests: 0 }, 3);
     expect(result.status).toBe("error");
     expect(result.code).toBe("NOT_ENOUGH_TESTS");
+  });
+
+  it("parses repeatable KEY=VALUE environment flags", () => {
+    expect(parseEnvAssignments(["A=1", "B=two=three"])).toEqual({
+      A: "1",
+      B: "two=three",
+    });
+    expect(() => parseEnvAssignments(["missing"])).toThrow(/KEY=VALUE/);
+    expect(() => parseEnvAssignments(["1BAD=x"])).toThrow(/invalid/);
   });
 
   it("counts pending tests separately and requires real tests", () => {

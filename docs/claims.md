@@ -146,7 +146,7 @@ The mutant runs in a temporary worktree and must make the test fail. A patch cas
 
 `expect.code` makes the reason part of the contract. A case that fails with the wrong code is `unverified`, not `calibrated`. A case that errors never satisfies `expect.code`. Checks that do not emit a code can still use the legacy status-only calibration, but that is weaker; see [`dogfood-protocol.md`](dogfood-protocol.md).
 
-`vouch test --runner jest` runs Jest with a JSON report, requires `--min-tests`, and emits `failing` test names. `expect.failing` requires the exact failing set, so a test that fails for an unrelated reason is `unverified`. `claims import --runner jest` generates this wrapper.
+`vouch test --runner jest` runs Jest with a JSON report, requires `--min-tests`, and emits `failing` test names. `expect.failing` requires the listed tests; the set is exact unless `allow_extra: true`, so a test that fails for an unrelated reason is `unverified` by default. Jest `fullName` spaces and `>` separators are both accepted. `claims import --runner jest` generates this wrapper.
 
 The next step is input mutation testing (inject known defect classes and measure which ones each check catches), then code mutation testing of the checks themselves. A green calibration is evidence, not a proof of sufficiency.
 

@@ -392,6 +392,13 @@ const root: CommandSpec = {
           valueName: "count",
           description: "minimum number of tests that must run (default 1)",
         },
+        {
+          key: "env",
+          long: "env",
+          valueName: "KEY=VALUE",
+          multiple: true,
+          description: "extra environment variable for the test process",
+        },
       ],
       action: async (options, context) => {
         const minTests = optionString(options, "minTests");
@@ -401,6 +408,7 @@ const root: CommandSpec = {
           file: optionString(options, "file"),
           name: optionString(options, "name"),
           minTests: minTests === undefined ? undefined : Number(minTests),
+          env: optionStrings(options, "env"),
         });
       },
     },
