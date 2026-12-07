@@ -196,10 +196,17 @@ export function collectClaimArtifacts(
 
   return [...paths].sort().map((path) => {
     const absolute = isAbsolute(path) ? path : resolve(repoRoot, path);
-    return {
-      path,
-      sha256: existsSync(absolute) ? `sha256:${sha256File(absolute)}` : null,
-    };
+    let sha256: string | null = null;
+    if (existsSync(absolute)) {
+      try {
+        if (statSync(absolute).isFile()) {
+          sha256 = `sha256:${sha256File(absolute)}`;
+        }
+      } catch {
+        sha256 = null;
+      }
+    }
+    return { path, sha256 };
   });
 }
 

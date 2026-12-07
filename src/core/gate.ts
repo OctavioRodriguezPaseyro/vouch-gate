@@ -198,7 +198,7 @@ export function evaluateGate(input: GateInput): GateResult {
         code: "CLAIM_NOT_APPROVED",
         severity: "blocker",
         claim_id: claim.id,
-        message: `${claim.id} has no verifiable human approval; run \`vouch claims approve --claim ${claim.id}\``,
+        message: `${claim.id} has no valid approval${approval?.reason ? `: ${approval.reason}` : ""}; run \`vouch claims approve --claim ${claim.id}\``,
       });
     } else if (approval.status === "stale") {
       reasons.push({

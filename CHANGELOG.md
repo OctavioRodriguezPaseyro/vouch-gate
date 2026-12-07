@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `approvals.subject_paths` pins lockfiles or configuration that affect a check. An opaque check without declared sources is an incomplete subject and cannot be approved.
 - `vouch claims approve --claim <id>` creates the approval tag for the clean HEAD subject.
 
+### Fixed
+
+- Approval subject hashing no longer crashes when a declared source or `subject_paths` entry is a directory; the subject is marked incomplete instead.
+- A missing or incomplete approval now includes the reason in the gate's `CLAIM_NOT_APPROVED` message.
+
 ### Changed
 
 - `vouch init` now tells the user to commit the scaffold before `vouch run`, points to `vouch gate --allow-dirty` for local review, and reminds them to protect `.vouch/**` with CODEOWNERS.

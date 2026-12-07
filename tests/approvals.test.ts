@@ -448,6 +448,21 @@ describe("claim approvals", () => {
     );
   });
 
+  it("does not throw when a declared source is a directory", () => {
+    const dir = tempRepo();
+    mkdirSync(join(dir, "sources"), { recursive: true });
+    commitAll(dir);
+    const value = claim(dir, {
+      sources: [{ kind: "code", relation: "implemented_in", path: "sources" }],
+    });
+
+    const subject = computeClaimSubject(value, policy(), dir);
+    expect(
+      subject.artifacts.find((item) => item.path === "sources")?.sha256,
+    ).toBeNull();
+    expect(subject.complete).toBe(false);
+  });
+
   it("refuses an approval when an opaque check has no declared sources", () => {
     const dir = tempRepo();
     commitAll(dir);
