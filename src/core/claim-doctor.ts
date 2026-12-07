@@ -179,7 +179,7 @@ export function diagnoseClaims(
   claims: Claim[],
   repoRoot: string,
   approvals?: Map<string, ClaimApproval>,
-  approvalRequired = true,
+  approvalRequired = approvals !== undefined,
 ): DoctorReport {
   const sortedClaims = [...claims].sort((a, b) => a.id.localeCompare(b.id));
   const supersededBy = new Map<string, string>();

@@ -228,7 +228,7 @@ describe("diagnoseClaims", () => {
 
   it("does not treat a human owner as an approval", () => {
     const dir = tempRepo();
-    const report = diagnoseClaims([claim(dir)], dir);
+    const report = diagnoseClaims([claim(dir)], dir, new Map());
 
     expect(report.claims[0]).toMatchObject({
       owner: "human",
