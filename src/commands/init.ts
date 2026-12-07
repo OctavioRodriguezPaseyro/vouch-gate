@@ -164,7 +164,7 @@ const WORKFLOW_YAML = [
   "      - uses: actions/setup-node@v4",
   "        with:",
   "          node-version: 22",
-  "      - run: npm install -g vouch-gate@0.10.1",
+  "      - run: npm install -g vouch-gate@0.11.0",
   "      - run: vouch claims check --selected",
   "      - run: vouch run",
   "      - run: vouch gate",

@@ -60,7 +60,7 @@ Vouch also runs its own gate on pull requests. The self-check has three meta-cla
 Install the published package:
 
 ```bash
-npm install -g vouch-gate@0.10.1
+npm install -g vouch-gate@0.11.0
 vouch --version
 
 mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
@@ -213,14 +213,15 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 | `vouch test`            | Run a Jest-backed check with a minimum test count and `failing` names  |
 | `vouch gate`            | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
 | `vouch review`          | Render `REVIEW.md` from the bundle and gate result                     |
-| `vouch verify`          | Verify bundle hashes, artifacts, and commit binding                    |
+| `vouch attest`          | Record a passing bundle in git notes                                   |
+| `vouch verify`          | Verify bundle hashes, artifacts, commit binding, or a git note         |
 | `vouch compare`         | Compare two bundles; classify new vs pre-existing failures             |
 
 `vouch gate` exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle. `vouch run` exits `0` after writing a bundle even when a claim fails or errors; use `vouch gate` or inspect `evidence.json` for the claim outcome.
 
 `vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` to a warning for local review only. It is never valid for merge or deploy.
 
-See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
+See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/git-notes.md`](docs/git-notes.md) for local CI and deploy attestation, [`docs/tasks.md`](docs/tasks.md) for parallel task scopes, and [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
 
 ---
 
@@ -242,7 +243,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.10.1` fixes clean three-way mutant merges and adds test-calibration precision: `expect.allow_extra` tolerates unrelated extra failures, `expect.failing` accepts Jest `fullName` spaces or `>` separators, and claims can declare `env` with `${NAME}` and `${NAME:-default}` expansion. `vouch test` also accepts repeatable `--env` flags. It builds on the v0.9.0 mutant resilience and `vouch test` minimum-count checks, the v0.8.0 mutant calibration, the v0.7.0 separate test budget, and the v0.6.0 adoption layer. Signing and Marketplace remain deferred.
+`v0.11.0` closes the remaining adoption paths: per-task change files under `.vouch/changes/`, git-notes `vouch attest` / `vouch verify --notes-ref` for local CI and deploy, and explicit N-of-M check retries that record every attempt and keep flaky passes visible. It builds on the v0.10 test-calibration precision, v0.9 mutant resilience, v0.8 mutant calibration, v0.7 separate test budget, and v0.6 adoption layer. Signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

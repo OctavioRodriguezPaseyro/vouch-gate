@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-07
+
+### Added
+
+- Per-task change files under `.vouch/changes/<task>.yaml`, selected by `--task`, branch name, or a single file. The bundle records `change_file`; the gate rejects `TASK_FILE_MISSING_AT_BASE` and ambiguous selection. See `docs/tasks.md`.
+- `vouch attest` records a passing bundle in git notes; `vouch verify --notes-ref` verifies note integrity, commit binding, and the local bundle when present. This path needs no GitHub Actions.
+- Explicit N-of-M check retries: `retry: { attempts, required_passes, on }`. Every attempt is recorded; mixed results that meet the policy pass with `flaky: true` and a `CHECK_FLAKY` warning, while mixed results that do not are `CHECK_FLAKY` errors.
+
 ## [0.10.1] - 2026-12-07
 
 ### Added
