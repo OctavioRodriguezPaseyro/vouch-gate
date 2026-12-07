@@ -182,7 +182,7 @@ The generated claim is tagged `derived`. A human reviews that narrowing in the l
 
 ## Runner inference
 
-`--runner` can be `jest`, `vitest`, `node-test`, `pytest`, or `auto`. `auto` looks at `package.json` dependencies and Python config.
+`--runner` for `claims import` can be `jest`, `vitest`, `node-test`, `pytest`, or `auto`. `auto` looks at `package.json` dependencies and Python config. `vouch test` itself currently executes Jest only; for Vitest or `node:test`, use a claim check command or a project script that emits the documented result.
 
 If inference is wrong, use `check=` in the annotation:
 

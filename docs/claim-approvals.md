@@ -122,7 +122,7 @@ repository cannot be reused in another repository with identical files.
 
 `subject_paths` adds files that are not referenced by the claim but affect its
 check, such as lockfiles or tool configuration. They are hashed exactly. A
-directory is not expanded; list the relevant files.
+directory is not expanded and makes the subject incomplete; list the relevant files.
 
 When enforcement is on, the gate reports:
 
