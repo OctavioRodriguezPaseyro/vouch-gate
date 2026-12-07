@@ -26,6 +26,8 @@ that were not designed around Vouch.
    outcome.
 6. **Do not mix claims adoption with mutation evidence.** They have separate
    registries and decisions.
+7. **Adjudicate blind.** The reference result is recorded before the reviewer
+   sees Vouch's result. Do not measure Vouch against its own oracle.
 
 ## Phases
 
@@ -40,7 +42,12 @@ For each claim record:
 - existing authority (test, ADR, contract, production invariant);
 - check command;
 - current behavior before Vouch;
-- known limitations.
+- known limitations;
+- **why this invariant was selected**;
+- **which important invariants were left out, and why**.
+
+The rationale matters because 3–5 claims can tilt the result. The pilot must
+show what it chose not to measure, not only what it measured.
 
 The first two claims in PR #216 are examples, not the full pilot catalog:
 `PRIV-CEDULA-001` and `SUPLENCIAS-001`.
@@ -78,8 +85,50 @@ Observe at least 30 real changes after the baseline. Include:
 - changes where Vouch is wrong or noisy.
 
 The sample must include normal work, not only PRs that look suitable for Vouch.
+Thirty changes is a project-specific evaluation sample, not a statistically
+representative sample of all repositories.
+
+Do not remove a change because it is outside the claims. Record
+`eligibility: not_eligible` or `partial` and keep it in the registry. Coverage
+gaps are part of the product result.
+
 Record each run in
 [`runs.csv`](../../bench/claims-adoption/presencia-soberana/2026-12-07/runs.csv).
+
+## Three results per change
+
+Record three independent dimensions:
+
+| Dimension            | Question                                                              |
+| -------------------- | --------------------------------------------------------------------- |
+| **Eligibility**      | Was the change inside the scope of the selected claims?               |
+| **Vouch result**     | What did Vouch decide, and with what evidence?                        |
+| **Reference result** | What did an independent review decide, without seeing Vouch's result? |
+
+A Vouch pass does not mean the change is correct. The reference result is how
+false negatives become visible.
+
+## Independent adjudication protocol
+
+This protocol is frozen before the observation window and must not be changed
+retroactively.
+
+1. Select changes and record eligibility without considering Vouch's verdict.
+2. A reviewer evaluates each eligible change **before seeing the Vouch result**.
+3. The reviewer records whether a selected invariant is violated, the evidence,
+   and a confidence level (`high`, `medium`, `low`).
+4. Compare the reviewer result with Vouch's result after both are recorded.
+5. Investigate every disagreement. Classify it as `false_positive`,
+   `false_negative`, `both_agree`, `disputed`, or `not_applicable`.
+6. Do not modify the criteria, claim definitions, or earlier rows after a
+   disagreement is found. Add a note and resolve it separately.
+
+The adjudicator must not be the author of the claim, the check, or Vouch. If no
+independent reviewer is available, record the adjudication as
+`author_adjudicated` and do not count it as independent evidence.
+
+A reviewer sheet is in
+[`adjudication-sheet.md`](../../bench/claims-adoption/presencia-soberana/2026-12-07/adjudication-sheet.md).
 
 ### Phase 5 — Evaluation
 
@@ -106,8 +155,31 @@ be reported.
 | Reuse                     | Whether the team keeps using Vouch after the first evaluation       |
 | Setup cost                | Time to reach the first reproducible run                            |
 | Noise                     | Findings that do not change a decision                              |
+| Eligibility               | Eligible, partial, or not eligible for the selected claims          |
+| Reference result          | Independent reviewer's violation/evidence/confidence                |
+| Adjudication              | Agreement, false positive, false negative, disputed, or unavailable |
+| Diagnosis time            | Time to understand a Vouch error or unexpected result               |
+| Developer dependency      | Whether routine operation needs the Vouch author                    |
+| Author intervention time  | Minutes the author spends interpreting, repairing, or translating   |
 
 Report medians and ranges, not only totals. Mark estimates.
+
+## The translator test
+
+The pilot must show that an operator can use Vouch without the Vouch author
+acting as a permanent translator between the two systems.
+
+Record `developer_dependency` for every change:
+
+- `none`: the operator interprets and acts without the author;
+- `author_interpretation`: the author explains a result or claim;
+- `author_repair`: the author fixes Vouch, a claim, or a check;
+- `author_setup`: the author had to perform routine setup.
+
+An occasional author repair during onboarding is expected. Routine dependence on
+the author is an adoption failure even if the gate is technically correct. It is
+also evidence for the product decision, not a reason to change the criteria
+mid-pilot.
 
 ## Success criteria
 

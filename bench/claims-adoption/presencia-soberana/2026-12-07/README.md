@@ -10,15 +10,19 @@ evidence with claims-onboarding rows.
 
 ## Files
 
-- `baseline.md` — pre-Vouch repository and workflow baseline.
-- `runs.csv` — one row per real change observed after the baseline.
+- `baseline.md` — pre-Vouch repository, claim rationale, and adjudication setup.
+- `runs.csv` — one row per real change observed after the baseline, including
+  eligibility, Vouch result, blind reference result, and adjudication.
+- `adjudication-sheet.md` — the blind reviewer sheet for one change.
 - `scorecard.md` — the seven pre-registered success criteria.
 
 ## Rules
 
 - The integration owner chooses and approves the claims.
 - Do not modify Presencia Soberana to make Vouch pass.
-- Record every observed change, including trivial, noisy, and failed runs.
+- Record every observed change, including trivial, noisy, non-eligible, and
+  failed runs.
+- Record the reference result blind, before seeing the Vouch result.
 - A negative result stays in the file.
 - Only an external operator can count as independent adoption; author and
   maintainer runs are `not_independent`.

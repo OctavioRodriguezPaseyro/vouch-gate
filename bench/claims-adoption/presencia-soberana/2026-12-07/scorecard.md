@@ -20,5 +20,8 @@ documented artifact. Do not mark it from expectation or from PR #216 alone.
 - PR #216 integration is pre-pilot context.
 - The two claims in #216 are not the full pilot catalog.
 - Negative results remain in the record.
+- Criteria 4 and 5 require a blind reference result and a completed adjudication
+  sheet, not only Vouch's own output.
+- Non-eligible changes remain in `runs.csv`; they are coverage evidence.
 - Independent adoption requires an external operator; author/maintainer runs are
   `not_independent`.

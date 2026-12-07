@@ -25,6 +25,38 @@ Fill this before starting the 30-change observation window. Values marked
 
 Do not add a claim solely to make the pilot look complete.
 
+### Why these claims
+
+| Claim              | Selection rationale | Existing authority | Owner  |
+| ------------------ | ------------------- | ------------------ | ------ |
+| `________________` | `________________`  | `________________` | `____` |
+| `________________` | `________________`  | `________________` | `____` |
+| `________________` | `________________`  | `________________` | `____` |
+
+### Important invariants left out
+
+| Invariant  | Why it was excluded  | Risk of the gap  |
+| ---------- | -------------------- | ---------------- |
+| `________` | `__________________` | `______________` |
+| `________` | `__________________` | `______________` |
+
+The excluded list is part of the pilot result. It shows what the selected claims
+cannot tell us.
+
+## Independent adjudication
+
+| Field                               | Value                               |
+| ----------------------------------- | ----------------------------------- |
+| Reviewer                            | `________________`                  |
+| Relationship to Vouch author        | `independent / maintainer / author` |
+| Relationship to claim/check author  | `independent / same`                |
+| Sees Vouch result before recording? | `no`                                |
+| Confidence scale                    | `high / medium / low`               |
+| Disagreement owner                  | `________________`                  |
+
+If the reviewer is not independent, the adjudication is recorded as
+`author_adjudicated` and does not count as independent evidence.
+
 ## Existing CI and review
 
 | Field                          | Value              |
@@ -63,6 +95,9 @@ Set these before observing the 30 changes:
 | Maximum acceptable false-positive rate         | `____` |
 | Maximum acceptable median review time          | `____` |
 | Maximum acceptable maintenance time per change | `____` |
+| Maximum acceptable diagnosis time per failure  | `____` |
+| Routine author interventions allowed           | `0`    |
+| Minimum changes with independent adjudication  | `____` |
 | Minimum controlled regressions blocked         | 1      |
 
 If a threshold is not set, report the result descriptively rather than declaring
