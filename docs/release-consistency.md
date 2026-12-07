@@ -45,7 +45,7 @@ gh workflow run release.yml --ref v<version>
 After npm publishes, verify the tarball, CLI hash, provenance, and GitHub
 release against `release.json`. See
 [`release-identity-checklist.md`](release-identity-checklist.md) and
-[`self-hosting/RELEASE-0.11.0.md`](self-hosting/RELEASE-0.11.0.md) for the
+[`self-hosting/RELEASE-0.11.1.md`](self-hosting/RELEASE-0.11.1.md) for the
 manifest format.
 
 ## What is not automated
