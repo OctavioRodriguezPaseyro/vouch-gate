@@ -76,6 +76,30 @@ The API returns 404 for unknown ids.
     );
   });
 
+  it("uses the safe Jest wrapper for imported Jest claims", () => {
+    const dir = tempDir();
+    mkdirSync(join(dir, "tests"));
+    writeFileSync(join(dir, "catalog.md"), catalog);
+    writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+    writeFileSync(
+      join(dir, "tests", "format.test.js"),
+      `// @vouch claim=C-1 severity=blocker statement="formatLabel trims whitespace." test="trims whitespace"\n`,
+    );
+
+    const result = importClaims({
+      catalogs: ["catalog.md"],
+      tests: ["tests"],
+      repoRoot: dir,
+      runner: "jest",
+    });
+
+    const check = result.claims[0]?.check ?? "";
+    expect(check).toContain("vouch test --runner jest");
+    expect(check).toContain("--file tests/format.test.js");
+    expect(check).toContain("--name 'trims whitespace'");
+    expect(check).toContain("--min-tests 1");
+  });
+
   it("builds a claim from a test annotation and hashes the source", () => {
     const dir = tempDir();
     mkdirSync(join(dir, "tests"));

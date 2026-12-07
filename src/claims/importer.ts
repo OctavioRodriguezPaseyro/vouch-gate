@@ -338,6 +338,9 @@ function buildCommand(
   const test = annotation.test
     ? ` ${runner === "pytest" ? "-k" : runner === "node-test" ? "--test-name-pattern" : "-t"} ${shellQuote(annotation.test)}`
     : "";
+  const testName = annotation.test
+    ? ` --name ${shellQuote(annotation.test)}`
+    : "";
   const env = annotation.env ? `${annotation.env} ` : "";
   const ext = extname(annotation.file);
 
@@ -350,7 +353,7 @@ function buildCommand(
   if (runner === "node-test" || ext === ".mjs" || ext === ".cjs") {
     return `${env}node --test ${quotedFile}${test}`;
   }
-  return `${env}npx jest ${quotedFile} --runInBand${test}`;
+  return `${env}vouch test --runner jest --file ${quotedFile}${testName} --min-tests 1`;
 }
 
 function detectRunner(repoRoot: string): Runner {

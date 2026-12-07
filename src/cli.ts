@@ -15,6 +15,8 @@ import { gateCommand } from "./commands/gate.js";
 import { reviewCommand } from "./commands/review.js";
 import { verifyCommand } from "./commands/verify.js";
 import { compareCommand } from "./commands/compare.js";
+import { mutantsRefreshCommand } from "./commands/mutants.js";
+import { testCommand } from "./commands/test.js";
 import { VouchError } from "./core/errors.js";
 import { VERSION } from "./version.js";
 import {
@@ -269,6 +271,53 @@ const root: CommandSpec = {
       ],
     },
     {
+      name: "mutants",
+      description: "maintain code-mutant calibration cases",
+      options: [],
+      commands: [
+        {
+          name: "refresh",
+          description:
+            "print a current-context patch for revert mutants; --write saves it for review",
+          options: [
+            {
+              key: "claim",
+              long: "claim",
+              valueName: "id",
+              description: "claim id to refresh",
+            },
+            {
+              key: "case",
+              long: "case",
+              valueName: "name",
+              description: "calibration case name to refresh",
+            },
+            {
+              key: "write",
+              long: "write",
+              description: "write the suggested patch under .vouch/mutants/",
+            },
+            {
+              key: "force",
+              long: "force",
+              description: "overwrite an existing mutant patch",
+            },
+            repoOption,
+          ],
+          action: (options, context) => {
+            process.exitCode = mutantsRefreshCommand({
+              cwd: context.cwd,
+              vouchDir: context.vouchDir,
+              claim: optionString(options, "claim"),
+              caseName: optionString(options, "case"),
+              write: optionBool(options, "write"),
+              force: optionBool(options, "force"),
+            });
+          },
+        },
+      ],
+    },
+    {
       name: "validate",
       description:
         "validate claims, change selection, policy, and fixture paths",
@@ -316,6 +365,42 @@ const root: CommandSpec = {
           claims: optionStrings(options, "claim"),
           base: optionString(options, "base"),
           json: optionBool(options, "json"),
+        });
+      },
+    },
+    {
+      name: "test",
+      description:
+        "run a test-backed check and emit Vouch evidence with failing test names",
+      options: [
+        runnerOption,
+        {
+          key: "file",
+          long: "file",
+          valueName: "path",
+          description: "test file to run",
+        },
+        {
+          key: "name",
+          long: "name",
+          valueName: "pattern",
+          description: "test name pattern",
+        },
+        {
+          key: "minTests",
+          long: "min-tests",
+          valueName: "count",
+          description: "minimum number of tests that must run (default 1)",
+        },
+      ],
+      action: async (options, context) => {
+        const minTests = optionString(options, "minTests");
+        process.exitCode = await testCommand({
+          cwd: context.cwd,
+          runner: optionString(options, "runner"),
+          file: optionString(options, "file"),
+          name: optionString(options, "name"),
+          minTests: minTests === undefined ? undefined : Number(minTests),
         });
       },
     },

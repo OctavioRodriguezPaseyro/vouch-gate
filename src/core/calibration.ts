@@ -9,7 +9,11 @@ import type {
   Claim,
   EvidenceClaim,
 } from "../schema/index.js";
-import { createMutantWorktree, mutantDescription } from "./mutant.js";
+import {
+  createMutantWorktree,
+  mutantDescription,
+  MutantApplyError,
+} from "./mutant.js";
 import { runCheck, type RunCheckOptions, type RunContext } from "./runner.js";
 
 export interface NormalizedCalibrationCase {
@@ -19,6 +23,7 @@ export interface NormalizedCalibrationCase {
   mutant?: CalibrationMutant;
   expectCode?: string;
   expectSummary?: string;
+  expectFailing?: string[];
 }
 
 /**
@@ -46,6 +51,7 @@ export function calibrationCases(
       ...(item.mutant ? { mutant: item.mutant } : { path: item.bad as string }),
       expectCode: item.expect?.code,
       expectSummary: item.expect?.summary_contains,
+      expectFailing: item.expect?.failing,
     });
   }
 
@@ -111,7 +117,7 @@ export async function runCalibration(
           runs,
         );
 
-        const reasonVerified = checkExpectedReason(result, item);
+        const reason = checkExpectedReason(result, item);
         cases.push({
           name: item.name,
           path: description,
@@ -121,16 +127,21 @@ export async function runCalibration(
           status: result.status,
           code: result.code,
           expected_code: item.expectCode,
-          reason_verified: reasonVerified,
-          summary: result.summary,
+          reason_verified: reason.verified,
+          summary: reason.note
+            ? `${result.summary} (${reason.note})`
+            : result.summary,
         });
       } catch (error) {
+        const code =
+          error instanceof MutantApplyError ? error.code : "MUTANT_ERROR";
         cases.push({
           name: item.name,
           path: description,
           kind: "mutant",
           mutant: description,
           status: "error",
+          code,
           expected_code: item.expectCode,
           reason_verified: false,
           summary: `mutant could not be applied: ${error instanceof Error ? error.message : String(error)}`,
@@ -173,7 +184,7 @@ export async function runCalibration(
       runs,
     );
 
-    const reasonVerified = checkExpectedReason(result, item);
+    const reason = checkExpectedReason(result, item);
     cases.push({
       name: item.name,
       path: fixturePath,
@@ -181,8 +192,10 @@ export async function runCalibration(
       status: result.status,
       code: result.code,
       expected_code: item.expectCode,
-      reason_verified: reasonVerified,
-      summary: result.summary,
+      reason_verified: reason.verified,
+      summary: reason.note
+        ? `${result.summary} (${reason.note})`
+        : result.summary,
     });
   }
 
@@ -230,19 +243,55 @@ function missingNormalResult(claim: Claim): EvidenceClaim {
 }
 
 function checkExpectedReason(
-  result: { status: string; code?: string; summary: string },
+  result: {
+    status: string;
+    code?: string;
+    summary: string;
+    failing?: string[];
+  },
   expected: NormalizedCalibrationCase,
-): boolean {
-  if (!expected.expectCode && !expected.expectSummary) return true;
-  if (result.status !== "fail") return false;
-  if (expected.expectCode && result.code !== expected.expectCode) return false;
+): { verified: boolean; note?: string } {
+  if (
+    !expected.expectCode &&
+    !expected.expectSummary &&
+    !expected.expectFailing
+  ) {
+    return { verified: true };
+  }
+  if (result.status !== "fail") {
+    return { verified: false, note: "expected the check to fail" };
+  }
+  if (expected.expectCode && result.code !== expected.expectCode) {
+    return {
+      verified: false,
+      note: `expected code ${expected.expectCode}, got ${result.code ?? "(none)"}`,
+    };
+  }
   if (
     expected.expectSummary &&
     !result.summary.includes(expected.expectSummary)
   ) {
-    return false;
+    return {
+      verified: false,
+      note: `summary does not contain ${expected.expectSummary}`,
+    };
   }
-  return true;
+  if (expected.expectFailing) {
+    const observed = result.failing ?? [];
+    const missing = expected.expectFailing.filter(
+      (name) => !observed.includes(name),
+    );
+    const unexpected = observed.filter(
+      (name) => !expected.expectFailing?.includes(name),
+    );
+    if (missing.length > 0 || unexpected.length > 0) {
+      return {
+        verified: false,
+        note: `expected failing [${expected.expectFailing.join(", ")}], observed [${observed.join(", ")}]`,
+      };
+    }
+  }
+  return { verified: true };
 }
 
 async function runRepeated(

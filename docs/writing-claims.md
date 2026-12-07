@@ -102,7 +102,7 @@ Test-backed claims often ignore `VOUCH_FIXTURE`. For those, omit `good`: the nor
   statement: "The weekly run does not invent seats."
   severity: blocker
   owner: human
-  check: "npx jest __tests__/unit/services/runLegislatureSync.test.js --runInBand -t 'la corrida semanal no inventa bancas'"
+  check: "vouch test --runner jest --file __tests__/unit/services/runLegislatureSync.test.js --name 'la corrida semanal no inventa bancas' --min-tests 3"
   sources:
     - kind: test
       relation: verified_by
@@ -114,9 +114,17 @@ Test-backed claims often ignore `VOUCH_FIXTURE`. For those, omit `good`: the nor
         mutant:
           revert: 20e0970
           paths: [services/legislatureReconstruction.js]
+        expect:
+          failing:
+            - "la corrida semanal no inventa bancas > ..."
+            - "la corrida semanal no inventa bancas > ..."
 ```
 
+`vouch test` runs Jest with `--json`, fails if fewer than `--min-tests` tests actually run, and emits the `failing` names. `expect.failing` requires that exact set, so a test that fails for an unrelated reason does not count. `claims import --runner jest` generates this wrapper instead of a bare `npx jest` command.
+
 `revert` undoes the changes of that commit on the listed paths in a temporary worktree. The commit must be an ancestor of the evidence commit. A `patch` case applies `.vouch/mutants/*.patch` instead. Both forms are trust-base: the patch file is protected and changing it after `vouch run` fails with `STALE_MUTANT`.
+
+Mutant application uses a three-way merge when the file context moved, resolving conflicts to the pre-fix side. If it still cannot apply, the case is `error` with `MUTANT_STALE`, and the gate names the case and code. `vouch mutants refresh --claim <id>` prints a current-context patch for a `revert` case; add `--write` to save it under `.vouch/mutants/` and review the change before switching the claim from `revert` to `patch`.
 
 The test source hash covers edits to the test; the mutant covers whether the test detects the regression that motivated the fix. That is what turns “the test passes” into evidence that the test is relevant.
 

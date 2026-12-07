@@ -131,7 +131,8 @@ Each source may carry a SHA-256. The gate verifies both hashes for the claims it
   "summary": "human-readable one-liner",
   "details": {},
   "artifacts": ["report.json"],
-  "metrics": { "checked": 1234, "failed": 0 }
+  "metrics": { "checked": 1234, "failed": 0 },
+  "failing": ["suite > test name"]
 }
 ```
 
@@ -139,6 +140,7 @@ Each source may carry a SHA-256. The gate verifies both hashes for the claims it
 - If no JSON is available, the exit code decides: `0` pass, `1` fail, `2` error, `3` not applicable.
 - If JSON and exit code disagree, the result is an error. Never a pass.
 - `code` is a stable interface. `pass` should not carry an error code; `fail` should carry one when a calibration case expects it; `error` never satisfies `expect.code`.
+- `failing` is an optional array of failing test names. `expect.failing` compares it as an exact set.
 - `not_applicable` requires a reason and is only accepted if policy allows it.
 - A check that declares an artifact but does not produce it fails the gate.
 
@@ -149,9 +151,9 @@ For a claim with `calibration`:
 1. If `calibration.good` is present, run with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`; expect `pass`. If it is absent, the claim's normal `vouch run` result is the good baseline.
 2. Run once per fixture case with `VOUCH_MODE=calibration_bad`; each must return `fail`.
 3. Apply each mutant case in a temporary `git worktree` at the bundle commit. `revert` undoes the changes of that commit on `paths`; `patch` applies a repo-relative patch under `.vouch/mutants/`. Run the check with `VOUCH_MODE=calibration_mutant` and no fixture; it must return `fail`.
-4. If a case declares `expect.code`, the observed `code` must match and the status must be `fail`; an `error` never matches.
+4. If a case declares `expect.code`, the observed `code` must match and the status must be `fail`; an `error` never matches. If it declares `expect.failing`, the observed `failing` set must match exactly.
 
-Mutant calibration is for test-backed claims whose check ignores `VOUCH_FIXTURE`. The natural bad case is the code before the fix. The temporary worktree links `node_modules`, `.venv`, and `venv` from the main checkout when present; the main worktree is never modified. A patch file is trust-base: it must live under `.vouch/mutants/`, and changing it after `vouch run` fails the gate with `STALE_MUTANT`.
+Mutant calibration is for test-backed claims whose check ignores `VOUCH_FIXTURE`. The natural bad case is the code before the fix. The temporary worktree links `node_modules`, `.venv`, and `venv` from the main checkout when present; the main worktree is never modified. Mutant application uses a three-way merge when plain context no longer fits, resolving conflicts to the pre-fix side. An unappliable mutant is `error` with `MUTANT_STALE`; a missing source is `MUTANT_INVALID`. `vouch mutants refresh --claim <id>` proposes a current-context patch for a `revert` case. A patch file is trust-base: it must live under `.vouch/mutants/`, and changing it after `vouch run` fails the gate with `STALE_MUTANT`.
 
 If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a code does not match, it is `unverified`. If a run or mutant application errors, calibration is `error`. Policy decides whether calibration is required.
 

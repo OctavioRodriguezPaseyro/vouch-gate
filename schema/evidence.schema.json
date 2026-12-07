@@ -82,6 +82,12 @@
               "type": "number"
             }
           },
+          "failing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "duration_ms": {
             "type": "integer",
             "minimum": 0,

@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `expect.failing` and the check-result `failing` array: test-backed calibration can require the exact set of failing test names.
+- `vouch test --runner jest`: runs Jest with a JSON report, enforces `--min-tests`, and emits `failing` names. `claims import --runner jest` now generates this wrapper instead of a bare `npx jest` command.
+- `vouch mutants refresh`: prints a current-context patch for a `revert` mutant and can write it under `.vouch/mutants/` for review.
+
+### Fixed
+
+- Mutant calibration uses a three-way merge when the fix context moved, resolving conflicts to the pre-fix side. An unappliable mutant is `error` with `MUTANT_STALE` and the gate names the case and code.
+- `vouch init` writes `.prettierignore` for runtime artifacts when absent, and warns instead of overwriting an existing file that does not ignore `.vouch/artifacts/`.
+
 ## [0.8.0] - 2026-12-07
 
 ### Added

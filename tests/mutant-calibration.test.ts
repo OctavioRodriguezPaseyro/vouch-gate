@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -10,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gateCommand } from "../src/commands/gate.js";
+import { mutantsRefreshCommand } from "../src/commands/mutants.js";
 import { runCommand } from "../src/commands/run.js";
 import { validateConfig } from "../src/core/config.js";
 import {
@@ -38,10 +40,15 @@ function commitAll(dir: string, message: string): void {
 
 const BUGGY = "export const value = 1;\n";
 const FIXED = "export const value = 2;\n";
+const BUGGY_FN = "export function value() {\n  return 1;\n}\n";
+const FIXED_FN = "export function value() {\n  return 2;\n}\n";
 
-function createRepo(options: { dependency?: boolean } = {}): {
+function createRepo(
+  options: { dependency?: boolean; multiline?: boolean } = {},
+): {
   dir: string;
   fix: string;
+  fixed: string;
 } {
   const dir = mkdtempSync(join(tmpdir(), "vouch-mutant-"));
   dirs.push(dir);
@@ -55,7 +62,10 @@ function createRepo(options: { dependency?: boolean } = {}): {
     join(dir, ".gitignore"),
     "node_modules/\n.vouch/artifacts/\n.vouch/evidence.json\n.vouch/gate.json\n",
   );
-  writeFileSync(join(dir, "lib", "value.mjs"), BUGGY);
+  const buggy = options.multiline ? BUGGY_FN : BUGGY;
+  const fixed = options.multiline ? FIXED_FN : FIXED;
+  const value = options.multiline ? "value()" : "value";
+  writeFileSync(join(dir, "lib", "value.mjs"), buggy);
   const dependencyImport = options.dependency
     ? 'import { ok } from "marker";\n'
     : "";
@@ -63,7 +73,7 @@ function createRepo(options: { dependency?: boolean } = {}): {
   writeFileSync(
     join(dir, "test", "value.test.mjs"),
     `${dependencyImport}import { value } from "../lib/value.mjs";
-if (${dependencyCheck}value !== 2) {
+if (${dependencyCheck}${value} !== 2) {
   console.error("value mismatch: expected 2");
   process.exit(1);
 }
@@ -81,9 +91,9 @@ if (${dependencyCheck}value !== 2) {
     );
   }
   commitAll(dir, "buggy value with failing test");
-  writeFileSync(join(dir, "lib", "value.mjs"), FIXED);
+  writeFileSync(join(dir, "lib", "value.mjs"), fixed);
   commitAll(dir, "fix value");
-  return { dir, fix: git(dir, "rev-parse", "HEAD") };
+  return { dir, fix: git(dir, "rev-parse", "HEAD"), fixed };
 }
 
 function writeClaims(dir: string, calibration: string): void {
@@ -163,7 +173,7 @@ afterEach(() => {
 
 describe("mutant calibration", () => {
   it("uses the normal run as the good baseline and reverts the fix", async () => {
-    const { dir, fix } = createRepo();
+    const { dir, fix, fixed } = createRepo();
     writeClaims(
       dir,
       `      cases:
@@ -186,7 +196,7 @@ describe("mutant calibration", () => {
     });
     expect(calibration?.cases[0]?.mutant).toContain(fix.slice(0, 12));
     expect(calibration?.cases[0]?.mutant_hash).toMatch(/^sha256:[a-f0-9]{64}$/);
-    expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(FIXED);
+    expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(fixed);
     expect(await gateCommand({ cwd: dir })).toBe(0);
   });
 
@@ -207,6 +217,34 @@ describe("mutant calibration", () => {
     expect(calibration?.status).toBe("calibrated");
     expect(calibration?.cases[0]?.status).toBe("fail");
     expect(calibration?.cases[0]?.summary).toContain("value mismatch");
+  });
+
+  it("resolves a comment inside the fix hunk with a 3-way merge", async () => {
+    const { dir, fix, fixed } = createRepo({ multiline: true });
+    const withComment = fixed.replace(
+      "}\n",
+      "  // comment inside the hunk\n}\n",
+    );
+    writeFileSync(join(dir, "lib", "value.mjs"), withComment);
+    commitAll(dir, "comment inside the fix hunk");
+    writeClaims(
+      dir,
+      `      cases:
+        - name: pre-fix regression
+          mutant:
+            revert: ${fix}
+            paths: [lib/value.mjs]`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.status).toBe("fail");
+    expect(calibration?.cases[0]?.summary).toContain("value mismatch");
+    expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(
+      withComment,
+    );
   });
 
   it("fails closed when the test does not catch the mutant", async () => {
@@ -262,6 +300,82 @@ describe("mutant calibration", () => {
     expect(await gateCommand({ cwd: dir })).toBe(1);
     expect(
       gateResult(dir).reasons.some((reason) => reason.code === "STALE_MUTANT"),
+    ).toBe(true);
+  });
+
+  it("refreshes a revert case into a current-context patch", () => {
+    const { dir, fix } = createRepo();
+    writeClaims(
+      dir,
+      `      cases:
+        - name: pre-fix regression
+          mutant:
+            revert: ${fix}
+            paths: [lib/value.mjs]`,
+    );
+
+    expect(
+      mutantsRefreshCommand({
+        cwd: dir,
+        claim: "VALUE-001",
+        write: true,
+      }),
+    ).toBe(0);
+    const patchPath = join(
+      dir,
+      ".vouch",
+      "mutants",
+      "VALUE-001-pre-fix-regression.patch",
+    );
+    expect(existsSync(patchPath)).toBe(true);
+    const patch = readFileSync(patchPath, "utf8");
+    expect(patch).toContain("--- a/lib/value.mjs");
+    expect(patch).toContain("+export const value = 1;");
+    expect(() =>
+      mutantsRefreshCommand({ cwd: dir, claim: "VALUE-001", write: true }),
+    ).toThrow(/already exists/);
+    expect(
+      mutantsRefreshCommand({
+        cwd: dir,
+        claim: "VALUE-001",
+        write: true,
+        force: true,
+      }),
+    ).toBe(0);
+  });
+
+  it("reports MUTANT_STALE when a patch no longer applies", async () => {
+    const { dir } = createRepo();
+    mkdirSync(join(dir, ".vouch", "mutants"), { recursive: true });
+    writeFileSync(
+      join(dir, ".vouch", "mutants", "stale.patch"),
+      `diff --git a/lib/value.mjs b/lib/value.mjs
+--- a/lib/value.mjs
++++ b/lib/value.mjs
+@@ -1 +1 @@
+-this line does not exist
++export const value = 1;
+`,
+    );
+    writeClaims(
+      dir,
+      `      cases:
+        - name: stale patch
+          mutant:
+            patch: .vouch/mutants/stale.patch`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.status).toBe("error");
+    expect(calibration?.cases[0]?.code).toBe("MUTANT_STALE");
+    expect(await gateCommand({ cwd: dir })).toBe(1);
+    expect(
+      gateResult(dir).reasons.some(
+        (reason) =>
+          reason.code === "UNCALIBRATED_CHECK" &&
+          reason.message.includes("MUTANT_STALE"),
+      ),
     ).toBe(true);
   });
 

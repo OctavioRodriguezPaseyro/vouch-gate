@@ -1,0 +1,58 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { initCommand } from "../src/commands/init.js";
+
+const dirs: string[] = [];
+
+function tempRepo(): string {
+  const dir = mkdtempSync(join(tmpdir(), "vouch-init-"));
+  dirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  for (const dir of dirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("init", () => {
+  it("creates a .prettierignore for runtime artifacts", () => {
+    const dir = tempRepo();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    initCommand({ cwd: dir });
+    const ignore = readFileSync(join(dir, ".prettierignore"), "utf8");
+    expect(ignore).toContain(".vouch/artifacts/");
+    expect(ignore).toContain(".vouch/evidence.json");
+  });
+
+  it("warns instead of overwriting an existing .prettierignore", () => {
+    const dir = tempRepo();
+    writeFileSync(join(dir, ".prettierignore"), "dist/\n");
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((message) => {
+      logs.push(String(message));
+    });
+
+    initCommand({ cwd: dir });
+
+    expect(readFileSync(join(dir, ".prettierignore"), "utf8")).toBe("dist/\n");
+    expect(logs.join("\n")).toContain("add .vouch/artifacts/");
+  });
+
+  it("does not warn when .vouch is already ignored", () => {
+    const dir = tempRepo();
+    writeFileSync(join(dir, ".prettierignore"), ".vouch/\n");
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((message) => {
+      logs.push(String(message));
+    });
+
+    initCommand({ cwd: dir });
+
+    expect(logs.join("\n")).not.toContain("add .vouch/artifacts/");
+  });
+});

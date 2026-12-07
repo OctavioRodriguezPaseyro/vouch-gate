@@ -1,4 +1,10 @@
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import pc from "../core/colors.js";
 import { VouchError } from "../core/errors.js";
@@ -132,6 +138,12 @@ gate.json
 REVIEW.md
 `;
 
+const PRETTIER_IGNORE = `.vouch/artifacts/
+.vouch/evidence.json
+.vouch/gate.json
+.vouch/REVIEW.md
+`;
+
 const WORKFLOW_YAML = [
   "name: vouch",
   "on:",
@@ -207,7 +219,34 @@ export function initCommand(options: InitOptions = {}): void {
     writeFileSync(workflowPath, WORKFLOW_YAML);
   }
 
+  const prettierIgnorePath = join(cwd, ".prettierignore");
+  let prettierNote: string | undefined;
+  if (!existsSync(prettierIgnorePath)) {
+    writeFileSync(prettierIgnorePath, PRETTIER_IGNORE);
+    prettierNote = "Created .prettierignore for Vouch runtime artifacts.";
+  } else {
+    const lines = readFileSync(prettierIgnorePath, "utf8")
+      .split(/\r?\n/)
+      .map((line) => line.trim());
+    const ignored =
+      lines.includes(".vouch/artifacts/") ||
+      lines.includes(".vouch/artifacts") ||
+      lines.includes(".vouch/") ||
+      lines.includes(".vouch/**");
+    if (!ignored) {
+      prettierNote =
+        "Warning: add .vouch/artifacts/ to .prettierignore; Prettier only reads repository-root ignore files.";
+    }
+  }
+
   console.log(pc.green("Created .vouch/ configuration."));
+  if (prettierNote) {
+    console.log(
+      prettierNote.startsWith("Warning")
+        ? pc.yellow(prettierNote)
+        : pc.dim(prettierNote),
+    );
+  }
   console.log("");
   console.log("Next:");
   console.log("  1. Edit .vouch/claims.yaml and .vouch/change.yaml");

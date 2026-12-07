@@ -139,11 +139,17 @@ export function evaluateGate(input: GateInput): GateResult {
           message: `${claim.id} has no calibration fixtures; add a good/bad pair`,
         });
       } else if (claim.calibration?.status !== "calibrated") {
+        const issue = claim.calibration?.cases.find(
+          (item) => item.status === "error" || !item.reason_verified,
+        );
+        const detail = issue
+          ? `; ${issue.name}${issue.code ? ` ${issue.code}` : ""}: ${issue.summary ?? issue.status}`
+          : "";
         reasons.push({
           code: "UNCALIBRATED_CHECK",
           severity: "blocker",
           claim_id: claim.id,
-          message: `${claim.id} is not calibrated (${claim.calibration?.status ?? "missing"}): good=${claim.calibration?.good ?? "?"}, bad=${claim.calibration?.bad ?? "?"}`,
+          message: `${claim.id} is not calibrated (${claim.calibration?.status ?? "missing"}): good=${claim.calibration?.good ?? "?"}, bad=${claim.calibration?.bad ?? "?"}${detail}`,
         });
       }
     }

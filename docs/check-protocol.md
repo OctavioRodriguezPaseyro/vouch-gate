@@ -38,7 +38,8 @@ Write JSON to `VOUCH_RESULT_FILE`, or print it to stdout:
   "metrics": {
     "checked": 1234,
     "failed": 0
-  }
+  },
+  "failing": ["suite > test name"]
 }
 ```
 
@@ -48,6 +49,7 @@ Write JSON to `VOUCH_RESULT_FILE`, or print it to stdout:
 - `details` is free-form JSON for machines.
 - `artifacts` are paths relative to `VOUCH_ARTIFACT_DIR` or the repository root.
 - `metrics` must be a flat object of finite numbers.
+- `failing` is an optional array of test names that failed. Test-backed checks use it so a calibration case can require specific tests with `expect.failing`.
 
 If JSON is absent, the exit code is the verdict:
 
@@ -88,6 +90,22 @@ calibration:
 
 The legacy form `bad: path` is still accepted; `bad: [path1, path2]` is also accepted.
 
+For test-backed checks, `expect.failing` requires the exact set of failing test names. A test that fails for an unrelated reason makes the case `unverified`:
+
+```yaml
+cases:
+  - name: pre-fix regression
+    mutant:
+      revert: 20e0970
+      paths: [services/legislatureReconstruction.js]
+    expect:
+      failing:
+        - "la corrida semanal no inventa bancas > asigna la banca existente"
+        - "la corrida semanal no inventa bancas > no crea suplencias"
+```
+
+The check must emit the `failing` array in its JSON result. The names are compared as strings; missing and unexpected failing tests both fail the reason check.
+
 Vouch runs the check once per configured run (`calibration.runs`, default `1`) with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`, which must return `pass`, and once per bad case with `VOUCH_MODE=calibration_bad`, each of which must return `fail`. If runs disagree on status or code, the case is marked `error` with code `CALIBRATION_FLAKY`; calibration fails closed.
 
 ### Mutant calibration for test-backed claims
@@ -110,7 +128,22 @@ calibration:
 
 Vouch creates a temporary `git worktree` at the bundle commit, links `node_modules`, `.venv`, and `venv` from the main checkout when present, applies the mutant, and runs the check with `VOUCH_MODE=calibration_mutant` and `VOUCH_MUTANT` set. The check must return `fail`; if it passes, calibration is `uncalibrated`. The main worktree is never modified.
 
+Mutant application uses a three-way merge when the plain patch no longer fits. If context changed near the fix, Vouch resolves conflicts to the pre-fix side. If the patch still cannot be applied, the case is `error` with code `MUTANT_STALE`; the gate names the case and code instead of only saying “not calibrated”. A missing commit, a non-ancestor, or a missing patch is `MUTANT_INVALID`.
+
+`vouch mutants refresh --claim <id>` prints a current-context patch for each `revert` case. Add `--write` to save it under `.vouch/mutants/` for review. Vouch does not edit `claims.yaml`; replace the `revert` case with the printed `patch` case yourself.
+
 When `calibration.good` is omitted, the normal `vouch run` result is used as the good baseline. A mutant patch is trust-base: changing it after `vouch run` fails the gate with `STALE_MUTANT`.
+
+### Test-backed checks
+
+`vouch test` is a thin wrapper for Jest-backed claims:
+
+```bash
+vouch test --runner jest --file __tests__/unit/services/runLegislatureSync.test.js \
+  --name "la corrida semanal no inventa bancas" --min-tests 3
+```
+
+It runs Jest with `--json`, requires at least `--min-tests` tests to have actually run, and emits the `failing` test names. A filter that matches zero tests is an `error` with `NOT_ENOUGH_TESTS`, not a pass. `claims import --runner jest` generates this command instead of a bare `npx jest` invocation.
 
 If any bad case passes, the check is `uncalibrated`. If a bad case fails but the observed `code` does not match `expect.code`, the check is `unverified`. Both fail the gate by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
 

@@ -13,6 +13,16 @@ import type { CalibrationMutant } from "../schema/index.js";
 import { VouchError } from "./errors.js";
 import { runProcess } from "./process.js";
 
+export class MutantApplyError extends VouchError {
+  constructor(
+    readonly code: "MUTANT_STALE" | "MUTANT_INVALID",
+    message: string,
+  ) {
+    super(message);
+    this.name = "MutantApplyError";
+  }
+}
+
 export interface MutantWorktree {
   dir: string;
   description: string;
@@ -87,6 +97,91 @@ function sha256Text(text: string): string {
   return `sha256:${createHash("sha256").update(text).digest("hex")}`;
 }
 
+function patchPaths(patch: string): string[] {
+  const paths = new Set<string>();
+  for (const line of patch.split("\n")) {
+    if (line.startsWith("+++ b/")) paths.add(line.slice(6));
+  }
+  return [...paths];
+}
+
+function resolveConflictsToTheirs(filePath: string): boolean {
+  if (!existsSync(filePath)) return false;
+  const text = readFileSync(filePath, "utf8");
+  if (!text.includes("<<<<<<<")) return false;
+
+  const lines = text.split("\n");
+  const resolved: string[] = [];
+  let section: "normal" | "ours" | "theirs" = "normal";
+  for (const line of lines) {
+    if (line.startsWith("<<<<<<<")) {
+      section = "ours";
+      continue;
+    }
+    if (section === "ours" && line.startsWith("=======")) {
+      section = "theirs";
+      continue;
+    }
+    if (section === "theirs" && line.startsWith(">>>>>>>")) {
+      section = "normal";
+      continue;
+    }
+    if (section === "normal" || section === "theirs") resolved.push(line);
+  }
+
+  const output = resolved.join("\n");
+  if (output.includes("<<<<<<<") || output.includes(">>>>>>>")) return false;
+  writeFileSync(filePath, output);
+  return true;
+}
+
+async function applyPatch(
+  worktreeDir: string,
+  patchPath: string,
+  patchText: string,
+  label: string,
+  reverse: boolean,
+): Promise<void> {
+  const args = ["apply", "--whitespace=nowarn", ...(reverse ? ["-R"] : [])];
+  const plain = await git(worktreeDir, [...args, "--check", patchPath], true);
+  if (plain.exitCode === 0) {
+    await git(worktreeDir, [...args, patchPath]);
+    return;
+  }
+
+  const threeWay = await git(worktreeDir, [...args, "-3", patchPath], true);
+  let resolved = 0;
+  for (const path of patchPaths(patchText)) {
+    const absolute = resolveRepoPath(worktreeDir, path, "patch path");
+    if (resolveConflictsToTheirs(absolute)) resolved += 1;
+  }
+  if (resolved > 0) {
+    for (const path of patchPaths(patchText)) {
+      const absolute = resolveRepoPath(worktreeDir, path, "patch path");
+      if (
+        existsSync(absolute) &&
+        readFileSync(absolute, "utf8").includes("<<<<<<<")
+      ) {
+        throw new MutantApplyError(
+          "MUTANT_STALE",
+          `${label} left unresolved conflicts`,
+        );
+      }
+    }
+    return;
+  }
+
+  const detail = (threeWay.stderr || plain.stderr)
+    .trim()
+    .split("\n")
+    .slice(-3)
+    .join(" ");
+  throw new MutantApplyError(
+    "MUTANT_STALE",
+    `${label} no longer applies to the current code${detail ? `: ${detail}` : ""}`,
+  );
+}
+
 async function applyMutant(
   repoRoot: string,
   worktreeDir: string,
@@ -100,16 +195,26 @@ async function applyMutant(
     if (patchRoot) {
       const rel = relative(patchRoot, patchPath);
       if (rel.startsWith("..") || isAbsolute(rel)) {
-        throw new VouchError(
+        throw new MutantApplyError(
+          "MUTANT_INVALID",
           `mutant patch must live under ${patchRoot}: ${mutant.patch}`,
         );
       }
     }
     if (!existsSync(patchPath)) {
-      throw new VouchError(`mutant patch not found: ${mutant.patch}`);
+      throw new MutantApplyError(
+        "MUTANT_INVALID",
+        `mutant patch not found: ${mutant.patch}`,
+      );
     }
     const patch = readFileSync(patchPath, "utf8");
-    await git(worktreeDir, ["apply", "--whitespace=nowarn", patchPath]);
+    await applyPatch(
+      worktreeDir,
+      patchPath,
+      patch,
+      `mutant patch ${mutant.patch}`,
+      false,
+    );
     return {
       description: `patch ${mutant.patch}`,
       mutantHash: sha256Text(patch),
@@ -126,7 +231,10 @@ async function applyMutant(
     true,
   );
   if (parentExists.exitCode !== 0) {
-    throw new VouchError(`mutant revert ${mutant.revert} has no parent commit`);
+    throw new MutantApplyError(
+      "MUTANT_INVALID",
+      `mutant revert ${mutant.revert} has no parent commit`,
+    );
   }
   const ancestor = await git(
     repoRoot,
@@ -134,7 +242,8 @@ async function applyMutant(
     true,
   );
   if (ancestor.exitCode !== 0) {
-    throw new VouchError(
+    throw new MutantApplyError(
+      "MUTANT_INVALID",
       `mutant revert ${mutant.revert} is not an ancestor of ${commit.slice(0, 12)}`,
     );
   }
@@ -147,13 +256,20 @@ async function applyMutant(
     ...mutant.paths,
   ]);
   if (diff.stdout.trim() === "") {
-    throw new VouchError(
+    throw new MutantApplyError(
+      "MUTANT_INVALID",
       `mutant revert ${mutant.revert} changed none of the declared paths`,
     );
   }
   const patchPath = join(parentDir, "revert.patch");
   writeFileSync(patchPath, diff.stdout);
-  await git(worktreeDir, ["apply", "-R", "--whitespace=nowarn", patchPath]);
+  await applyPatch(
+    worktreeDir,
+    patchPath,
+    diff.stdout,
+    `mutant revert ${mutant.revert.slice(0, 12)}`,
+    true,
+  );
   return {
     description: `revert ${mutant.revert.slice(0, 12)} (${mutant.paths.join(", ")})`,
     mutantHash: sha256Text(diff.stdout),

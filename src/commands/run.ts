@@ -148,6 +148,16 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
       logger(
         `  calibration: ${result.calibration.status} ${pc.dim(`(good=${result.calibration.good}, ${badSummary})`)}`,
       );
+      const failedCase = result.calibration.cases.find(
+        (item) => item.status === "error" || !item.reason_verified,
+      );
+      if (failedCase) {
+        logger(
+          pc.red(
+            `  calibration case ${failedCase.name}${failedCase.code ? ` ${failedCase.code}` : ""}: ${failedCase.summary ?? failedCase.status}`,
+          ),
+        );
+      }
     }
   }
 

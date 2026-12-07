@@ -76,6 +76,7 @@ export const ClaimSourceRelationSchema = defineSchema<ClaimSourceRelation>(
 export interface CalibrationExpectation {
   code?: string;
   summary_contains?: string;
+  failing?: string[];
 }
 
 const parseCalibrationExpectation: Parser<CalibrationExpectation> = (
@@ -100,12 +101,36 @@ const parseCalibrationExpectation: Parser<CalibrationExpectation> = (
     (entry, entryPath, entryContext) =>
       expectString(entry, entryPath, entryContext, { min: 1 }),
   );
+  const failing = optionalValue(
+    record.failing,
+    [...path, "failing"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectArray(
+        entry,
+        entryPath,
+        entryContext,
+        (item, itemPath, itemContext) =>
+          expectString(item, itemPath, itemContext, { min: 1 }),
+        {
+          min: 1,
+          minMessage: "expect.failing must contain at least one test name",
+        },
+      ),
+  );
 
-  if (code === INVALID || summaryContains === INVALID) return INVALID;
+  if (
+    code === INVALID ||
+    summaryContains === INVALID ||
+    failing === INVALID
+  ) {
+    return INVALID;
+  }
 
   return {
     ...optionalField("code", code),
     ...optionalField("summary_contains", summaryContains),
+    ...optionalField("failing", failing),
   };
 };
 

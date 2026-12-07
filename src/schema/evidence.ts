@@ -290,6 +290,7 @@ export interface EvidenceClaim {
   summary: string;
   details?: unknown;
   metrics?: Record<string, number>;
+  failing?: string[];
   duration_ms: number;
   artifacts: EvidenceArtifact[];
   missing_artifacts: string[];
@@ -353,6 +354,12 @@ export const EvidenceClaimSchema = defineSchema<EvidenceClaim>(
       context,
       parseNumberRecord,
     );
+    const failing = optionalValue(
+      record.failing,
+      [...path, "failing"],
+      context,
+      parseStringArray,
+    );
     const duration = expectNumber(
       record.duration_ms,
       [...path, "duration_ms"],
@@ -407,6 +414,7 @@ export const EvidenceClaimSchema = defineSchema<EvidenceClaim>(
       code === INVALID ||
       summary === INVALID ||
       metrics === INVALID ||
+      failing === INVALID ||
       duration === INVALID ||
       artifacts === INVALID ||
       missingArtifacts === INVALID ||
@@ -427,6 +435,7 @@ export const EvidenceClaimSchema = defineSchema<EvidenceClaim>(
       summary,
       ...optionalField("details", details),
       ...optionalField("metrics", metrics),
+      ...optionalField("failing", failing),
       duration_ms: duration,
       artifacts,
       missing_artifacts: missingArtifacts,

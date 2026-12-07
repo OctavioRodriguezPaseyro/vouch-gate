@@ -34,6 +34,7 @@ interface ParsedResult {
   details?: unknown;
   artifacts?: string[];
   metrics?: Record<string, number>;
+  failing?: string[];
 }
 
 const STATUS_BY_EXIT: Record<number, CheckStatus> = {
@@ -161,6 +162,7 @@ export async function runCheck(
     summary,
     details: parsed.details,
     metrics: parsed.metrics,
+    ...(parsed.failing ? { failing: parsed.failing } : {}),
     duration_ms: Date.now() - started,
     artifacts: dedupeArtifacts([...logArtifacts, ...artifacts]),
     missing_artifacts: missing,
@@ -209,6 +211,11 @@ function readResult(
               )
             : undefined,
           metrics: isNumberRecord(raw.metrics) ? raw.metrics : undefined,
+          failing: Array.isArray(raw.failing)
+            ? raw.failing.filter(
+                (item): item is string => typeof item === "string",
+              )
+            : undefined,
           fromJson: true,
         };
       }

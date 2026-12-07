@@ -142,9 +142,11 @@ calibration:
         paths: [services/legislatureReconstruction.js]
 ```
 
-The mutant runs in a temporary worktree and must make the test fail. A patch case points to `.vouch/mutants/`. The test hash in `sources[]` covers edits to the test; the mutant covers that the test catches the regression. See [`check-protocol.md`](check-protocol.md) and [`writing-claims.md`](writing-claims.md).
+The mutant runs in a temporary worktree and must make the test fail. A patch case points to `.vouch/mutants/`. The test hash in `sources[]` covers edits to the test; the mutant covers that the test catches the regression. Context drift uses a three-way merge; an unappliable mutant is `MUTANT_STALE`, and `vouch mutants refresh --claim <id> --write` proposes a current-context patch for review. See [`check-protocol.md`](check-protocol.md) and [`writing-claims.md`](writing-claims.md).
 
 `expect.code` makes the reason part of the contract. A case that fails with the wrong code is `unverified`, not `calibrated`. A case that errors never satisfies `expect.code`. Checks that do not emit a code can still use the legacy status-only calibration, but that is weaker; see [`dogfood-protocol.md`](dogfood-protocol.md).
+
+`vouch test --runner jest` runs Jest with a JSON report, requires `--min-tests`, and emits `failing` test names. `expect.failing` requires the exact failing set, so a test that fails for an unrelated reason is `unverified`. `claims import --runner jest` generates this wrapper.
 
 The next step is input mutation testing (inject known defect classes and measure which ones each check catches), then code mutation testing of the checks themselves. A green calibration is evidence, not a proof of sufficiency.
 

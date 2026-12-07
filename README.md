@@ -95,6 +95,7 @@ npm link
   fixtures/            # good/bad calibration data
   .gitignore
 .github/workflows/vouch.yml
+.prettierignore        # created if absent; ignores Vouch runtime artifacts
 ```
 
 Adding Vouch to an existing repository is a trust-base bootstrap: the first PR usually fails its own gate with `SCOPE_VIOLATION` on `.vouch/**`. That is expected. Do not widen the scope to make it green; follow [`docs/bootstrap.md`](docs/bootstrap.md) and merge with explicit human approval.
@@ -198,20 +199,22 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 
 ## Commands
 
-| Command               | Purpose                                                                |
-| --------------------- | ---------------------------------------------------------------------- |
-| `vouch init`          | Scaffold `.vouch/` and a GitHub Actions workflow                       |
-| `vouch claims import` | Compile a claim lock from a catalog, ADRs, and tests                   |
-| `vouch claims check`  | Verify the lock and its source hashes                                  |
-| `vouch claims doctor` | Diagnose sources, calibration, lifecycle, and approval                 |
-| `vouch claims graph`  | Inspect the derived claim graph                                        |
-| `vouch claims rehash` | Refresh source hashes; dry-run unless `--write`                        |
-| `vouch validate`      | Validate claims, change selection, policy, and fixtures                |
-| `vouch run`           | Run selected claims and write `.vouch/evidence.json`                   |
-| `vouch gate`          | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
-| `vouch review`        | Render `REVIEW.md` from the bundle and gate result                     |
-| `vouch verify`        | Verify bundle hashes, artifacts, and commit binding                    |
-| `vouch compare`       | Compare two bundles; classify new vs pre-existing failures             |
+| Command                 | Purpose                                                                |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `vouch init`            | Scaffold `.vouch/` and a GitHub Actions workflow                       |
+| `vouch claims import`   | Compile a claim lock from a catalog, ADRs, and tests                   |
+| `vouch claims check`    | Verify the lock and its source hashes                                  |
+| `vouch claims doctor`   | Diagnose sources, calibration, lifecycle, and approval                 |
+| `vouch claims graph`    | Inspect the derived claim graph                                        |
+| `vouch claims rehash`   | Refresh source hashes; dry-run unless `--write`                        |
+| `vouch mutants refresh` | Propose a current-context patch for a `revert` mutant                  |
+| `vouch validate`        | Validate claims, change selection, policy, and fixtures                |
+| `vouch run`             | Run selected claims and write `.vouch/evidence.json`                   |
+| `vouch test`            | Run a Jest-backed check with a minimum test count and `failing` names  |
+| `vouch gate`            | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
+| `vouch review`          | Render `REVIEW.md` from the bundle and gate result                     |
+| `vouch verify`          | Verify bundle hashes, artifacts, and commit binding                    |
+| `vouch compare`         | Compare two bundles; classify new vs pre-existing failures             |
 
 `vouch gate` exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle. `vouch run` exits `0` after writing a bundle even when a claim fails or errors; use `vouch gate` or inspect `evidence.json` for the claim outcome.
 
