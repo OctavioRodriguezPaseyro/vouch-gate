@@ -8,6 +8,18 @@ Can Vouch vouch for something stronger than “the tests pass”? Mutation testi
 
 Vouch’s role is not to be the mutation engine. It is the voucher around the run: commit-bound evidence, diff scope, calibration, baseline comparison, and adjudicated survivors.
 
+## When to use it
+
+Mutation testing is optional and risk-based, not a universal requirement. It is
+most defensible for security, authorization, migrations, money, identity, and
+other changes where the cost of a missed behavior is high. It is usually poor
+value for copy, documentation, styling, or mechanical dependency updates.
+
+A surviving mutant is a question, not a defect. It may be equivalent, redundant,
+out of scope, or blocked by a test that is already covered elsewhere. Record the
+adjudication and the limitation; do not turn a raw survivor count into a gate
+policy without a concrete decision.
+
 ## Experiment
 
 - Tool: StrykerJS `10.1.1`, command test runner.

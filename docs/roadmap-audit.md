@@ -45,7 +45,7 @@ Everything else is either deferred scope or post-adoption work. It is not a reas
 ## Priority
 
 1. Roadmap and flaky documentation: done.
-2. Continue adoption measurement; it is the main product debt.
+2. **Presencia Soberana pilot:** evaluate real changes, not prepared demos. Feature freeze until the 0/7 criteria produce evidence. See [`pilot/presencia-soberana.md`](pilot/presencia-soberana.md).
 3. Explicit N-of-M retries are implemented; quarantine remains deferred until a real external case needs it.
 4. Revisit v0.4/P1/P2/Sigstore/adapters only with a concrete trigger.
 

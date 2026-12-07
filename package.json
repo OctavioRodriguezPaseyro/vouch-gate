@@ -22,6 +22,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "schema": "tsx scripts/check-schemas.ts",
+    "release:check": "tsx scripts/check-release-docs.ts",
     "bench": "node bench/run.mjs",
     "bench:keep": "node bench/run.mjs --keep",
     "claims:import": "tsx src/cli.ts claims import",

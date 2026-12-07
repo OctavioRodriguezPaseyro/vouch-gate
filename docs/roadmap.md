@@ -3,6 +3,9 @@
 ## Current status — 2026-12-07
 
 - **v0.11.0 is published** on npm and GitHub with provenance.
+- **Current focus: the Presencia Soberana pilot.** No new product capabilities until the pilot produces evidence. Only adoption blockers get fixes. Protocol: [`pilot/presencia-soberana.md`](pilot/presencia-soberana.md).
+- **Product tiers:** [`product-tiers.md`](product-tiers.md) separates Core, Assurance, and Research. Core must be useful without the other two.
+- **Release consistency is automated:** `npm run release:check` runs in CI, and tag pushes run the release-identity check. See [`release-consistency.md`](release-consistency.md).
 - **Roadmap audit:** [`roadmap-audit.md`](roadmap-audit.md) separates shipped work, open debt, and deferred scope. Unchecked boxes are not automatically release blockers.
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
@@ -120,8 +123,10 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 
 These are the only items that currently block a claim of “done” for the shipped line. Details and triggers: [`roadmap-audit.md`](roadmap-audit.md).
 
-- **Roadmap/version truth:** v0.4 is not shipped; the next release is v0.12 unless v0.4 is explicitly re-approved.
-- **Independent adoption evidence:** owner/developer runs are not independent adoption. Only an `external_user` can produce an independent verdict.
+- **Product focus:** the Presencia Soberana pilot is the next evaluation. Do not schedule a v0.12 feature release; release only adoption blockers.
+- **Independent adoption evidence:** owner/developer runs are not independent adoption. The Presencia pilot is at 0/7 criteria and does not yet count as independent evidence.
+- **Roadmap/version truth:** v0.4 is not shipped; do not relabel it without explicit re-approval.
+- **Publication checks:** version/doc consistency is automated; npm provenance, published tarball hashes, GitHub release, and a clean consumer install remain explicit post-publish checks.
 
 ## Experiments
 

@@ -1,5 +1,9 @@
 # Vouch pilot
 
+**Active real-world pilot:** [Presencia Soberana](presencia-soberana.md). The
+protocol and scorecard are pre-registered; the integration is not yet pilot
+evidence.
+
 We are looking for a small number of teams that already use coding agents on real pull requests, with CI and human review in place.
 
 We are **not** trying to prove that Vouch is necessary. We are trying to find out whether it helps, and where it does not.

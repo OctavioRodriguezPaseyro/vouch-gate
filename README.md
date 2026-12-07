@@ -102,6 +102,18 @@ Adding Vouch to an existing repository is a trust-base bootstrap: the first PR u
 
 Edit `claims.yaml` and `change.yaml` as the human owner, then run the loop again. The generated check is a working example; replace it with a check that reads your real data.
 
+### Start with Core
+
+Vouch is layered. Core is claims, checks, evidence, scope, budget, gate, and
+review. Calibration, compare, and attestations are Assurance; mutation testing
+and adoption measurement are Research. You do not need the upper layers to get
+value.
+
+See [`docs/product-tiers.md`](docs/product-tiers.md) for the Core-only path and
+the trade-offs. The active real-world evaluation is
+[`docs/pilot/presencia-soberana.md`](docs/pilot/presencia-soberana.md); it is a
+pilot, not a prepared demonstration.
+
 ---
 
 ## What a claim looks like
@@ -243,7 +255,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.11.0` closes the remaining adoption paths: per-task change files under `.vouch/changes/`, git-notes `vouch attest` / `vouch verify --notes-ref` for local CI and deploy, and explicit N-of-M check retries that record every attempt and keep flaky passes visible. It builds on the v0.10 test-calibration precision, v0.9 mutant resilience, v0.8 mutant calibration, v0.7 separate test budget, and v0.6 adoption layer. Signing and Marketplace remain deferred.
+`v0.11.0` closes the remaining adoption paths: per-task change files under `.vouch/changes/`, git-notes `vouch attest` / `vouch verify --notes-ref` for local CI and deploy, and explicit N-of-M check retries that record every attempt and keep flaky passes visible. It builds on the v0.10 test-calibration precision, v0.9 mutant resilience, v0.8 mutant calibration, v0.7 separate test budget, and v0.6 adoption layer. The current focus is the [Presencia Soberana pilot](docs/pilot/presencia-soberana.md); new features are frozen until it produces evidence. Signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

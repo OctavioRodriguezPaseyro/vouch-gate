@@ -22,7 +22,7 @@
 | Tag `v0.10.1`            | `342229e`, CLI `f8b56edd…`  |
 | Tag `v0.11.0`            | `80005ff`, CLI `9f9054ac…`  |
 
-The `0.11.0` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.11.0.md`](self-hosting/RELEASE-0.11.0.md) for the manifest. The `0.10.1`, `0.10.0`, `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. Marketplace remains deferred.
+The `0.11.0` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.11.0.md`](self-hosting/RELEASE-0.11.0.md) for the manifest. The `0.10.1`, `0.10.0`, `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. `npm run release:check` runs in CI, and tag pushes run the full release-identity check; see [`release-consistency.md`](release-consistency.md). Marketplace remains deferred.
 
 ## Required release identity
 

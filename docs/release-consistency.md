@@ -1,0 +1,59 @@
+# Release consistency
+
+A release is a single identity across the package, tag, commit, docs, Action,
+CLI, and artifacts. Vouch checks this automatically instead of relying on a
+manual checklist.
+
+## What runs
+
+`npm run release:check` verifies that these all refer to the same version:
+
+- `package.json` and `package-lock.json` (npm version);
+- `release.json` version and tag;
+- `src/version.ts`;
+- `action.yml` default;
+- the `vouch init` workflow template;
+- README, quickstart, and pilot install snippets;
+- the GitHub Action example;
+- `CHANGELOG.md`.
+
+The regular CI job runs it on every push and pull request.
+
+On a tag push, `.github/workflows/release-identity.yml` additionally checks the
+tag, commit, and recorded release manifest with
+`.vouch/checks/release-identity.mjs`.
+
+## Full release sequence
+
+```bash
+npm version <version> --no-git-tag-version
+# update docs and changelog
+npm run release:check
+npm run ci
+npm run schema
+npm run smoke
+npm run build
+# write release.json with the CLI, dist, and tarball hashes
+git add ...
+git commit -m "release: v<version>"
+git tag -a v<version> -m "v<version>"
+git push origin main
+git push origin v<version>
+gh workflow run release.yml --ref v<version>
+```
+
+After npm publishes, verify the tarball, CLI hash, provenance, and GitHub
+release against `release.json`. See
+[`release-identity-checklist.md`](release-identity-checklist.md) and
+[`self-hosting/RELEASE-0.11.0.md`](self-hosting/RELEASE-0.11.0.md) for the
+manifest format.
+
+## What is not automated
+
+- npm provenance and registry availability;
+- the published tarball hash;
+- the GitHub release creation;
+- a clean consumer install.
+
+Those remain explicit post-publish checks. The goal is to remove silent version
+drift, not to claim that publication is complete because CI is green.

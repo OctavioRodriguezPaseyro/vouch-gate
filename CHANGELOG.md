@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- Added the Core / Assurance / Research product tiers and a Core-only adoption path.
+- Pre-registered the Presencia Soberana pilot protocol, baseline, run registry, and 0/7 scorecard.
+- Added `npm run release:check` and a tag-push release-identity workflow; README, changelog, version, Action, CLI, and install docs now have an automated consistency check.
+- Declared a feature freeze until the Presencia pilot produces evidence; only adoption blockers are in scope.
+
 ## [0.11.0] - 2026-12-07
 
 ### Added

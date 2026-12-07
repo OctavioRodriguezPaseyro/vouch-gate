@@ -1,0 +1,1 @@
+run_id,date,repository,pr,commit,change_type,claim_ids,gate_result,detected_defect,false_positive,false_negative,review_minutes,maintenance_minutes,manual_interventions,operator_relationship,assistance_level,adoption_verdict,notes
