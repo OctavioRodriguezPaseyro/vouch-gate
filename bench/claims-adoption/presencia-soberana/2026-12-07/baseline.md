@@ -10,7 +10,9 @@ Fill this before starting the 30-change observation window. Values marked
 | Repository        | Presencia Soberana backend              |
 | Integrator        | Integration owner                       |
 | Vouch version     | Pin the version used by the integration |
-| Integration PR    | #216                                    |
+| Integration PRs   | #216 bootstrap; #217 CI/notes/deploy    |
+| Integration merge | `78c40e9`                               |
+| Integration note  | `refs/notes/vouch` at `d1ba1af`         |
 | Baseline commit   | `________________`                      |
 | Observation start | `________________`                      |
 | Observation end   | `________________`                      |

@@ -10,6 +10,8 @@ evidence with claims-onboarding rows.
 
 ## Files
 
+- `integration.md` — the completed integration (PR #217), explicitly not pilot
+  detection evidence.
 - `baseline.md` — pre-Vouch repository, claim rationale, and adjudication setup.
 - `runs.csv` — one row per real change observed after the baseline, including
   eligibility, Vouch result, blind reference result, and adjudication.
@@ -31,5 +33,9 @@ evidence with claims-onboarding rows.
 ## Pre-pilot context
 
 PR #216 integrated Vouch with two calibrated claims and a manual bootstrap.
-That is useful integration context, not pilot detection evidence. The 30-change
-sample and the seven success criteria start after the baseline is recorded.
+PR #217 (`78c40e9`) completed the CI/notes/deploy path: two calibrated claims,
+6262 tests, gate pass, a real note at `refs/notes/vouch` (`d1ba1af`), and a
+successful `vouch verify --notes-ref` check. No deployment was performed.
+
+That is integration context, not pilot detection evidence. The 30-change sample
+and the seven success criteria start after the baseline is recorded.

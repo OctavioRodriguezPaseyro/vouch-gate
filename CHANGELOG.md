@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- Recorded the Presencia Soberana integration merge `78c40e9` (PR #217): two calibrated claims, gate pass, real note `d1ba1af`, and successful `verify --notes-ref`. It remains integration context, not pilot detection evidence; the scorecard is still 0/7.
+
 ## [0.11.1] - 2026-12-07
 
 ### Fixed

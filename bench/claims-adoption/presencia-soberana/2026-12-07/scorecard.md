@@ -17,8 +17,10 @@ documented artifact. Do not mark it from expectation or from PR #216 alone.
 
 ## Notes
 
-- PR #216 integration is pre-pilot context.
+- PR #216 and PR #217 (`78c40e9`) are pre-pilot integration context.
 - The two claims in #216 are not the full pilot catalog.
+- The real note at `refs/notes/vouch` (`d1ba1af`) proves the integration path,
+  not detection or utility.
 - Negative results remain in the record.
 - Criteria 4 and 5 require a blind reference result and a completed adjudication
   sheet, not only Vouch's own output.

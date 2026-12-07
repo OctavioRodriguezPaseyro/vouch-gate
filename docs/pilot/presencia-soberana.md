@@ -1,7 +1,9 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; evaluation not started.  
+**Status:** protocol prepared; integration completed; evaluation not started.  
 **Progress:** 0/7 success criteria.  
+**Integration:** PR #217 (`78c40e9`); note `refs/notes/vouch` at `d1ba1af`,
+verified. [Integration record](../../bench/claims-adoption/presencia-soberana/2026-12-07/integration.md).  
 **Repository:** Presencia Soberana backend, owned by its integration owner.  
 **Vouch version:** pin the version used by the integration; do not upgrade merely
 to make the pilot look better.
