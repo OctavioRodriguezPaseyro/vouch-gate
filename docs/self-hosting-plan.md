@@ -1,5 +1,10 @@
 # Vouch self-hosting plan
 
+> **Historical plan (2026-12-05).** The current release is `0.11.2`. Claim
+> approvals (`require.claim_approval`, signed `vouch-approval/*` tags) are merged
+> and unreleased; the `NO-SELF-APPROVAL` active check is still pending. See
+> [`roadmap.md`](roadmap.md) and [`claim-approvals.md`](claim-approvals.md).
+
 **Status:** first-wave promotion merged locally. `main` has seven active claims at `04e3d98`; the approval record is committed under `docs/approvals/`. `0.3.1` is not pushed or published. Shadow mode is pending separate authorization.
 
 ## 1. Goal

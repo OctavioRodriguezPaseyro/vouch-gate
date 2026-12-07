@@ -26,18 +26,26 @@ We also observe, without scoring, whether the reviewer can explain the claim, th
 evidence, and its limits. That is a separate question from whether the gate passes;
 see [`background.md`](background.md).
 
+The generic protocol below uses three claims and ten PRs. The active Presencia
+Soberana backend pilot amended that before its baseline to a frozen 20-claim
+portfolio and 30 changes; see
+[`presencia-soberana.md`](presencia-soberana.md). Do not treat the generic
+numbers as the protocol for every pilot.
+
 ## What it involves
 
-- **One repository, one team, three claims**, defined and calibrated before the pilot PRs.
+- **One repository, one team, a small claim portfolio** (three in the generic
+  protocol), defined and calibrated before the pilot PRs.
 - **Five matched control PRs** before enabling Vouch.
-- **Ten representative PRs** with Vouch, evaluated prospectively.
+- **Ten representative PRs** with Vouch, evaluated prospectively (30 changes in
+  Presencia).
 - 20–30 minutes of setup, a few minutes of data entry per PR, and one reviewer interview.
 - One short [reviewer sheet](reviewer-sheet.md) per PR.
 - Two to four weeks, depending on your PR flow.
 
 The full protocol is [`docs/dogfood-protocol.md`](../dogfood-protocol.md). The data template is [`bench/dogfood-template.csv`](../../bench/dogfood-template.csv). The one-page sheet is [`reviewer-sheet.md`](reviewer-sheet.md); the background is [`background.md`](background.md). The public call is [`public-call.md`](public-call.md).
 
-Accepting the pilot is not validation. The signal is whether the team keeps using it after the ten PRs.
+Accepting the pilot is not validation. The signal is whether the team keeps using it after the observation window (ten PRs in the generic protocol; 30 changes in Presencia).
 
 ## What we ask from the team
 
@@ -49,7 +57,7 @@ Accepting the pilot is not validation. The signal is whether the team keeps usin
 
 ## What the team gets
 
-- Help designing the first three claims and checks.
+- Help designing the first 3–5 claims and checks.
 - The raw CSV and an anonymized report.
 - A clear recommendation: keep it, change it, or stop.
 - No cost and no obligation to continue.
@@ -58,7 +66,7 @@ Accepting the pilot is not validation. The signal is whether the team keeps usin
 
 - Teams already opening agent-authored PRs.
 - A stable CI and human review process.
-- Ten PRs that are not all identical.
+- Ten changes that are not all identical for the generic pilot (30 in Presencia).
 - Willingness to report when the gate is wrong, ignored, or bypassed.
 
 ## The commitment

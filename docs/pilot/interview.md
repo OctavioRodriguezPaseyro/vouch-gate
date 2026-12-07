@@ -1,6 +1,8 @@
 # Reviewer interview
 
-Run this after the ten PRs. Keep it short; the CSV is the quantitative data, this is the interpretation.
+Run this after the observation window (ten PRs in the generic protocol; 30
+changes in Presencia). Keep it short; the CSV is the quantitative data, this is
+the interpretation.
 
 ## Context
 
@@ -18,7 +20,7 @@ Run this after the ten PRs. Keep it short; the CSV is the quantitative data, thi
 6. How much time did the gate add per PR? How much review time did it save, if any?
 7. For the blocked PRs: would tests, a human, both, or neither have caught the issue? How confident are you?
 8. For the passed PRs: did the post-merge audit find anything Vouch missed?
-9. Would you keep it for another ten PRs? Under what conditions?
+9. Would you keep it for another observation window (ten PRs in the generic protocol; 30 changes in Presencia)? Under what conditions?
 10. What would make you turn it off?
 
 ## Comprehension (observation, not a score)

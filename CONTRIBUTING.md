@@ -33,7 +33,7 @@ Every commit must be signed off:
 git commit -s -m "feat: add dbt adapter"
 ```
 
-The sign-off certifies that you wrote the contribution or have the right to submit it under Apache-2.0. There is no CLA.
+The sign-off certifies that you wrote the contribution or have the right to submit it under Apache-2.0. There is no CLA. The CI checks the commits on the PR branch, including manual merge commits; see [`docs/dco.md`](docs/dco.md).
 
 ## What to work on
 

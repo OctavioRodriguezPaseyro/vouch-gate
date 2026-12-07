@@ -1,5 +1,11 @@
 # Three claims for the pilot
 
+> **Generic starting point.** This is the default shape for a new pilot. The
+> active Presencia Soberana backend pilot amended it to a frozen 20-claim
+> portfolio before its baseline; see
+> [`presencia-soberana.md`](presencia-soberana.md). Do not copy the 20-claim
+> shape into a new repository without the same amendment and review.
+
 Do not start with a catalog rewrite. Pick three claims that the team already cares about:
 
 1. one behaviour claim,

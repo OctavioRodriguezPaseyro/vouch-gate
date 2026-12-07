@@ -174,7 +174,7 @@ Three sources feed the lock:
 - structured ADR blocks (`<!-- vouch:claim ... -->`),
 - `@vouch` annotations on existing tests.
 
-The generated `.vouch/claims.yaml` records a SHA-256 for each source. If an agent edits the test or the ADR to fit the code, the gate fails with `STALE_CLAIM_SOURCE` until the lock is regenerated and reviewed. See [`docs/claims.md`](docs/claims.md) and the runnable [`examples/lean`](examples/lean/).
+The generated `.vouch/claims.yaml` records a SHA-256 for each source. If an agent edits the test or the ADR to fit the code, the gate fails with `STALE_CLAIM_SOURCE` until the lock is regenerated and reviewed. See [`docs/claims.md`](docs/claims.md), [`docs/claim-approvals.md`](docs/claim-approvals.md), and the runnable [`examples/lean`](examples/lean/).
 
 ## Check protocol
 
@@ -266,7 +266,7 @@ The published package has zero runtime dependencies. See [`docs/roadmap.md`](doc
 
 ## Pilot
 
-We are looking for a small number of teams that already use coding agents on real PRs and have CI plus human review. The pilot is one repository, three claims, five control PRs, ten pilot PRs, and a short reviewer interview. We will publish the result even if Vouch does not help.
+We are looking for a small number of teams that already use coding agents on real PRs and have CI plus human review. The generic pilot is one repository, a small claim portfolio, five control PRs, ten pilot PRs, and a short reviewer interview. The active Presencia Soberana backend pilot amended that to a frozen 20-claim portfolio and 30 changes. We will publish the result even if Vouch does not help.
 
 Start at [`docs/pilot/README.md`](docs/pilot/README.md), or open a [pilot application](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/new?template=pilot.md).
 
