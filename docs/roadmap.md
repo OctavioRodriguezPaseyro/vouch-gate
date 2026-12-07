@@ -2,7 +2,7 @@
 
 ## Current status — 2026-12-06
 
-- **v0.10.0 is published** on npm and GitHub with provenance.
+- **v0.10.1 is published** on npm and GitHub with provenance.
 - **Roadmap audit:** [`roadmap-audit.md`](roadmap-audit.md) separates shipped work, open debt, and deferred scope. Unchecked boxes are not automatically release blockers.
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
@@ -24,7 +24,7 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [x] Published npm package with provenance (`vouch-gate@0.10.0`).
+- [x] Published npm package with provenance (`vouch-gate@0.10.1`).
 
 ## v0.2 — compiled claims and CI (shipped)
 
@@ -106,8 +106,8 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 - [x] Clean three-way mutant merges no longer report `MUTANT_STALE`.
 - [x] `expect.allow_extra` tolerates unrelated extra failures.
 - [x] Jest `fullName` spaces and `>` separators normalize for matching.
-- [x] Claim-level `env` with `${NAME}` expansion and `vouch test --env`.
-- [x] npm and GitHub release with provenance (`v0.10.0`).
+- [x] Claim-level `env` with `${NAME}` and `${NAME:-default}` expansion, plus `vouch test --env`.
+- [x] npm and GitHub release with provenance (`v0.10.0`, `v0.10.1`).
 
 ## Open debt
 

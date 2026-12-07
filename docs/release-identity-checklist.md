@@ -6,11 +6,11 @@
 
 | Element                  | Current state               |
 | ------------------------ | --------------------------- |
-| `action.yml` default     | `0.10.0`                    |
-| Documentation references | `0.10.0` / tag `v0.10.0`    |
-| npm `latest`             | `0.10.0`                    |
+| `action.yml` default     | `0.10.1`                    |
+| Documentation references | `0.10.1` / tag `v0.10.1`    |
+| npm `latest`             | `0.10.1`                    |
 | Frozen pilot build       | `35c0d43`, CLI `ddc6a404…`  |
-| Release base             | `78b6e9d`, version `0.10.0` |
+| Release base             | `07504fd`, version `0.10.1` |
 | Tag `v0.3.0`             | `7ace507`, CLI `f2551540…`  |
 | Tag `v0.3.1`             | `23368e8`, CLI `8667691f…`  |
 | Tag `v0.5.0`             | `cb24d24`, CLI `aaaff5e4…`  |
@@ -19,8 +19,9 @@
 | Tag `v0.8.0`             | `6734780`, CLI `b79474bf…`  |
 | Tag `v0.9.0`             | `bdb1c26`, CLI `cc85392d…`  |
 | Tag `v0.10.0`            | `d6d46e3`, CLI `f8b56edd…`  |
+| Tag `v0.10.1`            | `342229e`, CLI `f8b56edd…`  |
 
-The `0.10.0` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.10.0.md`](self-hosting/RELEASE-0.10.0.md) for the manifest. The `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. Marketplace remains deferred.
+The `0.10.1` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.10.1.md`](self-hosting/RELEASE-0.10.1.md) for the manifest. The `0.10.0`, `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. Marketplace remains deferred.
 
 ## Required release identity
 
