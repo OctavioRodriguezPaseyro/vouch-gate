@@ -12,6 +12,10 @@ evidence with claims-onboarding rows.
 
 - `integration.md` — the completed integration (PR #217), explicitly not pilot
   detection evidence.
+- `claim-candidates.md` — draft assessment of the 2026-12-07 candidate list;
+  selection is not frozen.
+- `claim-design/` — draft definitions for the first wave (`GENERO-001` and
+  `DUP-EVIDENCIA-001A`).
 - `baseline.md` — pre-Vouch repository, claim rationale, and adjudication setup.
 - `runs.csv` — one row per real change observed after the baseline, including
   eligibility, Vouch result, blind reference result, and adjudication.

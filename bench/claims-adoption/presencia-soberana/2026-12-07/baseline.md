@@ -19,6 +19,9 @@ Fill this before starting the 30-change observation window. Values marked
 
 ## Claims before the window
 
+Candidate assessment: [`claim-candidates.md`](claim-candidates.md). The final
+five-claim portfolio is not frozen until the integration owner approves it.
+
 | Claim              | Existing authority                  | Check              | Known limitations  |
 | ------------------ | ----------------------------------- | ------------------ | ------------------ |
 | `PRIV-CEDULA-001`  | Fill from the repository or PR #216 | Fill exact command | Fill               |

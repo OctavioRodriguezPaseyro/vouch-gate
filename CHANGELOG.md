@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Documentation
 
 - Recorded the Presencia Soberana integration merge `78c40e9` (PR #217): two calibrated claims, gate pass, real note `d1ba1af`, and successful `verify --notes-ref`. It remains integration context, not pilot detection evidence; the scorecard is still 0/7.
+- Added the backend claim-candidate assessment and draft first-wave designs. The pilot freezes only the existing two plus `GENERO-001` and `DUP-EVIDENCIA-001A`; the rest remain backlog, and static scanners require separate fixture calibration.
 
 ## [0.11.1] - 2026-12-07
 
