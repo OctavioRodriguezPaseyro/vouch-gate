@@ -24,6 +24,8 @@ documented artifact. Do not mark it from expectation or from PR #216 alone.
 - [Amendment 2](protocol-amendment-2.md) revised the text of `TOOLS-PROD` and
   `CARGO-DERIVADOS-002` during merge review, still before the baseline. The
   count and criteria did not change.
+- The `CARGO-DERIVADOS-002` backfill-wipe finding is a design-time code finding,
+  not a row in the 30-change sample. It does not satisfy criterion 4.
 - The 4 frontend claims (#136) are a separate pilot; they do not count toward
   this backend scorecard.
 - The real note at `refs/notes/vouch` (`d1ba1af`) proves the integration path,

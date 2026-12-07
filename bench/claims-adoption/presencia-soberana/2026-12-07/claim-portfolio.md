@@ -40,13 +40,13 @@ revert no longer applies. The merged catalog must record which six and why.
 
 ## New static claims (5 total)
 
-| Claim                 | Type   | Calibration                                             | Notes                                                                                                                     |
-| --------------------- | ------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `TOOLS-PROD`          | static | real tree + new-file fixture; legacy ratchet 84/107     | Covers 20 service-mediated `--apply` writes and ignores 6 staging-only tools; 1 known false positive.                     |
-| `CARGO-DERIVADOS-002` | static | per-call; real tree + new-file fixture; 14 legacy calls | Catches `Role.deleteMany(filter)` in `legislatureReconstruction.js` near line 4783; orphan-data hypothesis is unverified. |
-| `LOCK-DEPLOY`         | static | fixture                                                 | 5 lock versions in the history pass; no false positives reported.                                                         |
-| `COVERAGE`            | static | fixture                                                 | 0 false positives reported.                                                                                               |
-| `NGINX`               | static | fixture                                                 | 0 false positives reported.                                                                                               |
+| Claim                 | Type   | Calibration                                             | Notes                                                                                                                                                          |
+| --------------------- | ------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TOOLS-PROD`          | static | real tree + new-file fixture; legacy ratchet 84/107     | Covers 20 service-mediated `--apply` writes and ignores 6 staging-only tools; 1 known false positive.                                                          |
+| `CARGO-DERIVADOS-002` | static | per-call; real tree + new-file fixture; 14 legacy calls | Confirmed true positive: `Role.deleteMany(filter)` in `legislatureReconstruction.js` near line 4783 leaves role-linked derivatives orphaned; frozen as legacy. |
+| `LOCK-DEPLOY`         | static | fixture                                                 | 5 lock versions in the history pass; no false positives reported.                                                                                              |
+| `COVERAGE`            | static | fixture                                                 | 0 false positives reported.                                                                                                                                    |
+| `NGINX`               | static | fixture                                                 | 0 false positives reported.                                                                                                                                    |
 
 The two ratchets were calibrated on the real tree with the fixture added as a new
 file: the good fixture passes and the bad fixtures fail. The baseline must still
@@ -56,10 +56,17 @@ record the exact fixture paths and a synthetic new violation for each ratchet.
 baseline must state which write paths remain unprotected; a green gate does not
 mean every tool is guarded.
 
-For `CARGO-DERIVADOS-002`, confirm that the claim statement covers orphan
-affiliations and evidence. If the statement is only about derived records, the
-backfill-period deletion is out of scope and should be treated as a false
-positive, not a catch.
+For `CARGO-DERIVADOS-002`, the backfill-period deletion is a confirmed true
+positive at the code level, not a false positive. The claim text requires the
+path to go through `services/roleDerived.js`, whose list includes
+`PartyAffiliation`, `RoleInstitution`, `RoleOrganization`, `RoleInstitutionGap`,
+`EvidenceAssertion`, and `CoverageGap`. The wipe deletes `Role` rows only; the
+derivatives keep their old role ids or `subjectType: "ROLE"`, and the
+reconstruction does not relink them. The call is frozen in the legacy list, so
+the gate does not block it today. The owner has not verified production data;
+the finding is from code reading. Fixing it is outside the pilot: delete the
+derivatives with the wipe (minimal), or preserve and relink them to the
+reconstructed roles (correct if hand-loaded evidence matters).
 
 ## Revision 2 — static claim changes
 
@@ -74,10 +81,14 @@ during merge review, before the baseline:
   temporary database.
 - **`CARGO-DERIVADOS-002`:** the first version inspected files instead of calls.
   The revised version catches the backfill period deletion
-  `Role.deleteMany(filter)` in `legislatureReconstruction.js` (near line 4783),
-  which deletes a period rather than derived offices. The owner suspects this
-  leaves orphan affiliations and evidence, but has not verified it with data.
-  Fourteen legacy calls remain.
+  `Role.deleteMany(filter)` in `legislatureReconstruction.js` (near line 4783).
+  This is a confirmed true positive at the code level: the wipe deletes `Role`
+  rows but leaves `PartyAffiliation.roleId` and
+  `EvidenceAssertion`/`CoverageGap` with `subjectType: "ROLE"`, and the
+  reconstruction creates new ids without relinking them. The claim text covers
+  this through the `services/roleDerived.js` list. The call is frozen as legacy,
+  so the gate does not block it. Production data was not checked; the fix is an
+  owner decision outside the pilot. Fourteen legacy calls remain.
 - **`FE-SVG` (frontend):** the same real-tree-plus-new-file calibration was
   applied. Of 183 SVGs, 33 use `className` or `style` and may be sized by CSS;
   those are known false-positive candidates in the separate frontend pilot.

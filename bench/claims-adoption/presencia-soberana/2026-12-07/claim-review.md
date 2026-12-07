@@ -41,7 +41,9 @@ pilot).
   blocking the bootstrap on the whole backlog. The revised versions were
   calibrated on the real tree plus a new-file fixture: the good fixture passes
   and the bad fixtures fail. That is stronger than a list-only ratchet, but the
-  known false positives still have to be tracked.
+  known false positives still have to be tracked. The `CARGO-DERIVADOS-002`
+  backfill wipe is a real code-level violation, not scanner noise, even though
+  it is frozen as legacy.
 - The 4 frontend claims are kept in a separate repository and pilot, not mixed
   into the backend 30-change sample.
 - Claims that need a safe data export were not invented. Deferring them is
@@ -63,10 +65,17 @@ The integration owner resolved the first three review points in #218:
    fixtures fail. `TOOLS-PROD` now covers 20 service-mediated `--apply` writes
    that the first version missed and stops flagging 6 staging-only tools; 84 of
    107 tools remain in the legacy list. `CARGO-DERIVADOS-002` now inspects each
-   call instead of each file; it catches `Role.deleteMany(filter)` in
-   `legislatureReconstruction.js` near line 4783, which deletes a backfill
-   period, not derived offices. The owner suspects orphan affiliations and
-   evidence but has not verified it with data. Fourteen legacy calls remain.
+   call instead of each file. It catches `Role.deleteMany(filter)` in
+   `legislatureReconstruction.js` near line 4783; this is a confirmed true
+   positive at the code level, not a false positive. The path is reachable from
+   `tools/backfillLegislature.js --wipe --apply` and from the admin sync endpoint
+   (`wipe: true`, with approval). The wipe deletes `Role` rows only;
+   `PartyAffiliation.roleId` and `EvidenceAssertion`/`CoverageGap` with
+   `subjectType: "ROLE"` remain, and the reconstruction creates new ids without
+   relinking. The claim text covers this through the `services/roleDerived.js`
+   list. The call is frozen as legacy, so the gate does not block it. Production
+   data was not verified; the fix is outside the pilot. Fourteen legacy calls
+   remain.
 3. **False positives:** recorded in `docs/vouch.md`. `TOOLS-PROD` has one known
    false positive, `verifyRolePartyLinkBackup.js`, which writes to a temporary
    database. `LOCK-DEPLOY` passes with the 5 lock versions in the history.
@@ -78,10 +87,10 @@ The two static claim texts changed during merge review, before the baseline. Thi
 is recorded in [Amendment 2](protocol-amendment-2.md); the 20-claim count and the
 0/7 criteria are unchanged.
 
-**Still open:** `vouch test --runner vitest` does not work in 0.11.2. The
-frontend uses `.vouch/checks/vitest-test.mjs` as a workaround, so this is not a
-merge blocker. It remains product feedback for after the freeze; the published
-`vouch test --help` correctly advertises Jest only.
+**Still open:** `vouch test --runner vitest` does not work in 0.11.2. The owner
+confirmed this is not blocking: `.vouch/checks/vitest-test.mjs` is sufficient for
+the frontend pilot. It remains product feedback for after the freeze; the
+published `vouch test --help` correctly advertises Jest only.
 
 ## Merge checks
 
@@ -99,8 +108,8 @@ merge blocker. It remains product feedback for after the freeze; the published
 4. **Catalog integrity:** confirm unique IDs, exact statements, severities,
    owners, and check commands. Run `vouch claims check` (or the repo's
    equivalent) against the merged catalog. Confirm `TOOLS-PROD` states the
-   84/107 exemption and `CARGO-DERIVADOS-002` states whether orphan affiliations
-   and evidence are in scope; otherwise the check and statement disagree.
+   84/107 exemption and `CARGO-DERIVADOS-002` records the backfill wipe as a
+   known legacy violation, not as a scanner false positive.
 5. **Source hashes:** confirm each hash covers the deciding source, and that no
    hash was copied from an older revision. Use `claims rehash` only with the
    reviewed source diff.
@@ -117,6 +126,9 @@ merge blocker. It remains product feedback for after the freeze; the published
 ## What this review does not prove
 
 - It does not show that any claim catches a relevant regression in normal work.
+- The `CARGO-DERIVADOS-002` backfill violation is a design-time finding from the
+  claim work, not one of the 30 pilot observations. It does not mark criterion 4
+  and is not counted as detection evidence.
 - It does not make the 22 claims independent adoption evidence.
 - It does not fill the baseline, choose the reviewer, or set the thresholds.
 - It does not change the scorecard: still **0/7** until a real observation

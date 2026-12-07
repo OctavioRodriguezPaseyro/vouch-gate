@@ -128,7 +128,7 @@ These are the only items that currently block a claim of “done” for the ship
 - **Independent adoption evidence:** owner/developer runs are not independent adoption. The Presencia pilot is at 0/7 criteria and does not yet count as independent evidence.
 - **Roadmap/version truth:** v0.4 is not shipped; do not relabel it without explicit re-approval.
 - **Publication checks:** version/doc consistency is automated; npm provenance, published tarball hashes, GitHub release, and a clean consumer install remain explicit post-publish checks.
-- **Vitest in `vouch test`:** `vouch test` runs Jest only. The Presencia frontend uses a custom `.vouch/checks/vitest-test.mjs`; `vouch test --runner vitest` is not implemented. It is not a merge blocker; revisit after the pilot rather than adding it during the freeze.
+- **Vitest in `vouch test`:** `vouch test` runs Jest only. The Presencia frontend uses a custom `.vouch/checks/vitest-test.mjs`, and the owner confirmed it is sufficient for that pilot; `vouch test --runner vitest` is not implemented. It is not a merge blocker; revisit after the pilot rather than adding it during the freeze.
 
 ## Experiments
 

@@ -36,11 +36,24 @@ production.
 The first version inspected whole files; the revised version inspects each call.
 
 - **What changed:** per-call inspection catches the backfill period deletion
-  `Role.deleteMany(filter)` in `legislatureReconstruction.js` (near line 4783),
-  which deletes a backfill period rather than derived offices. The owner
-  suspects this can leave orphan affiliations and evidence, but has **not**
-  verified it with data. Treat that as a hypothesis, not a confirmed defect.
-- **Legacy ratchet:** 14 old calls remain in the frozen legacy list.
+  `Role.deleteMany(filter)` in `legislatureReconstruction.js` (near line 4783).
+- **It is a true positive, not a false positive.** The path is reachable from
+  `tools/backfillLegislature.js --wipe --apply` and from the admin sync endpoint
+  (`wipe: true` in `adminSyncController`, with approval), so it is not dead code.
+  The wipe deletes `Role` rows only. `PartyAffiliation` keeps `roleId`, and
+  `EvidenceAssertion`/`CoverageGap` keep `subjectType: "ROLE"`; the
+  reconstruction creates new role ids and does not relink them.
+- **The claim text covers it.** The statement requires the path to go through
+  `services/roleDerived.js`, whose list is `PartyAffiliation`, `RoleInstitution`,
+  `RoleOrganization`, `RoleInstitutionGap`, `EvidenceAssertion`, and
+  `CoverageGap`.
+- **Current gate behavior:** the call is frozen in the legacy list (14 calls), so
+  the gate does not block it. It is a known violation, not a scanner false
+  positive.
+- **Limitation:** the owner has not verified orphaned production data; this is a
+  code reading. Fixing it is an owner decision outside the pilot: delete the
+  derivatives with the wipe (minimal) or preserve and relink them (correct if
+  hand-loaded evidence matters).
 - **Calibration:** real tree plus fixture as a new file; good passes, bad fails.
 
 ## Frontend `FE-SVG`

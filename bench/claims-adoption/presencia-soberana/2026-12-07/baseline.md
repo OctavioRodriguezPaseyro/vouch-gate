@@ -101,9 +101,12 @@ counterfactual, not a Vouch run.
   (temporary database). It also exempts 84 of 107 tools; record the unprotected
   write paths as a coverage gap, not as a pass.
 - `CARGO-DERIVADOS-002` catches `Role.deleteMany(filter)` in
-  `legislatureReconstruction.js` near line 4783; orphan affiliations/evidence are
-  suspected but not verified with data. Confirm the claim statement covers that
-  case, or treat it as a false positive.
+  `legislatureReconstruction.js` near line 4783; it is a confirmed true positive
+  at the code level, not a false positive. The wipe leaves `PartyAffiliation`
+  and `EvidenceAssertion`/`CoverageGap` linked to deleted roles, and the
+  reconstruction does not relink them. The call is frozen as legacy, so the gate
+  does not block it. Production data was not verified; fixing it is outside the
+  pilot.
 - The two static claims were revised during merge review (Amendment 2). The
   original texts must not be used for the pilot.
 - `vouch test --runner vitest` is unsupported in 0.11.2; the frontend uses a
