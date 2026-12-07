@@ -134,10 +134,10 @@ If the test needs environment variables, put non-secrets in the claim and refere
 env:
   NODE_OPTIONS: "--experimental-vm-modules"
   NODE_ENV: test
-  REDIS_URL: "${REDIS_URL}"
+  REDIS_URL: "${CI_REDIS_URL:-redis://localhost:6379}"
 ```
 
-`${NAME}` is expanded from the process running `vouch run`; if it is missing, the literal placeholder stays visible. Do not commit secret values directly. `vouch test --env KEY=VALUE` can also add one-off variables for a test command.
+`${NAME}` is expanded from the process running `vouch run`. `${NAME:-default}` uses the fallback when the variable is missing or empty, so a local run works without the CI secret. Without a fallback, a missing reference stays literal and visible. Do not commit secret values directly. `vouch test --env KEY=VALUE` can also add one-off variables for a test command.
 
 ## Assumptions and gaps
 

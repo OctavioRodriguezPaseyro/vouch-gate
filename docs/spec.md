@@ -74,7 +74,7 @@ Rules:
 - `calibration` is optional in the schema but required by default policy for blockers.
 - `calibration.runs` repeats each calibration case. If runs disagree on status or code, the case is an error (`CALIBRATION_FLAKY`) and calibration fails closed.
 - `artifacts` are paths produced by the check, relative to `VOUCH_ARTIFACT_DIR` or the repository root.
-- `env` adds environment variables to the check process. `${NAME}` is expanded from the parent process; a missing reference stays literal.
+- `env` adds environment variables to the check process. `${NAME}` is expanded from the parent process; `${NAME:-default}` uses the fallback when the variable is missing or empty. A reference with no fallback stays literal when missing.
 
 ## 4. Change selection
 

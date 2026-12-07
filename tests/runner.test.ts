@@ -71,20 +71,26 @@ describe("check runner", () => {
     expect(result.status).toBe("pass");
   });
 
-  it("applies claim env and expands ${VAR} from the process", async () => {
+  it("applies claim env, expands ${VAR}, and supports ${VAR:-default}", async () => {
     const { dir, context } = tempRepo();
     const config = loadConfig({ cwd: dir });
     const claim = config.claimsFile.claims[0]!;
     writeFileSync(
       join(dir, ".vouch", "checks", "env.mjs"),
       `import { writeFileSync } from "node:fs";
-const ok = process.env.EXPLICIT === "yes" && process.env.FROM_PARENT === "from-parent";
+const ok =
+  process.env.EXPLICIT === "yes" &&
+  process.env.FROM_PARENT === "from-parent" &&
+  process.env.DEFAULTED === "fallback" &&
+  process.env.OVERRIDDEN === "from-process";
 const result = { status: ok ? "pass" : "fail", summary: ok ? "env ok" : "env missing" };
 writeFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify(result));
 process.exit(ok ? 0 : 1);
 `,
     );
     process.env.VOUCH_TEST_PARENT = "from-parent";
+    process.env.VOUCH_TEST_PRESENT = "from-process";
+    delete process.env.VOUCH_TEST_ABSENT;
 
     const result = await runCheck(
       {
@@ -93,12 +99,15 @@ process.exit(ok ? 0 : 1);
         env: {
           EXPLICIT: "yes",
           FROM_PARENT: "${VOUCH_TEST_PARENT}",
+          DEFAULTED: "${VOUCH_TEST_ABSENT:-fallback}",
+          OVERRIDDEN: "${VOUCH_TEST_PRESENT:-fallback}",
         },
       },
       context,
     );
 
     delete process.env.VOUCH_TEST_PARENT;
+    delete process.env.VOUCH_TEST_PRESENT;
     expect(result.status).toBe("pass");
   });
 

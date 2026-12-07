@@ -149,7 +149,7 @@ It runs Jest with `--json`, requires at least `--min-tests` tests to have actual
 
 `failing` names are whatever the check emits. `vouch test` emits Jest's `fullName` (components separated by spaces). `expect.failing` also accepts `>` between components, so both `suite test name` and `suite > test name` match.
 
-`--env KEY=VALUE` is repeatable and applies only to this test process. Claim-level `env` in `claims.yaml` applies to every check and supports `${NAME}` expansion from the parent process.
+`--env KEY=VALUE` is repeatable and applies only to this test process. Claim-level `env` in `claims.yaml` applies to every check and supports `${NAME}` expansion from the parent process, plus `${NAME:-default}` for a local fallback.
 
 If any bad case passes, the check is `uncalibrated`. If a bad case fails but the observed `code` does not match `expect.code`, the check is `unverified`. Both fail the gate by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
 

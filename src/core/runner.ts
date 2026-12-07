@@ -264,8 +264,13 @@ function firstUsefulLine(text: string, maxLength = 240): string | undefined {
 
 function expandEnv(value: string): string {
   return value.replace(
-    /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g,
-    (_, name: string) => process.env[name] ?? `\${${name}}`,
+    /\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g,
+    (_, name: string, fallback: string | undefined) => {
+      const current = process.env[name];
+      if (current !== undefined && current !== "") return current;
+      if (fallback !== undefined) return fallback;
+      return `\${${name}}`;
+    },
   );
 }
 
