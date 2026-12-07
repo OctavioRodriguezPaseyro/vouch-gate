@@ -98,7 +98,9 @@ merge blocker. It remains product feedback for after the freeze; the published
    report 0. Record these in the baseline and check that they do not grow.
 4. **Catalog integrity:** confirm unique IDs, exact statements, severities,
    owners, and check commands. Run `vouch claims check` (or the repo's
-   equivalent) against the merged catalog.
+   equivalent) against the merged catalog. Confirm `TOOLS-PROD` states the
+   84/107 exemption and `CARGO-DERIVADOS-002` states whether orphan affiliations
+   and evidence are in scope; otherwise the check and statement disagree.
 5. **Source hashes:** confirm each hash covers the deciding source, and that no
    hash was copied from an older revision. Use `claims rehash` only with the
    reviewed source diff.

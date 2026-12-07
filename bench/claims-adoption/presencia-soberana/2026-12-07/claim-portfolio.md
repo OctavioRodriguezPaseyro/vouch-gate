@@ -52,6 +52,15 @@ The two ratchets were calibrated on the real tree with the fixture added as a ne
 file: the good fixture passes and the bad fixtures fail. The baseline must still
 record the exact fixture paths and a synthetic new violation for each ratchet.
 
+`TOOLS-PROD` exempts 84 of 107 tools, so it is a ratchet, not full coverage. The
+baseline must state which write paths remain unprotected; a green gate does not
+mean every tool is guarded.
+
+For `CARGO-DERIVADOS-002`, confirm that the claim statement covers orphan
+affiliations and evidence. If the statement is only about derived records, the
+backfill-period deletion is out of scope and should be treated as a false
+positive, not a catch.
+
 ## Revision 2 — static claim changes
 
 [Amendment 2](protocol-amendment-2.md) revised the text of two static claims

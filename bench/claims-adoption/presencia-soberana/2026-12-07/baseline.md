@@ -98,10 +98,12 @@ counterfactual, not a Vouch run.
 - Mutation testing is optional and not part of this baseline.
 - A green gate is not evidence of practical utility.
 - `TOOLS-PROD` has one known false positive, `verifyRolePartyLinkBackup.js`
-  (temporary database). Track whether it grows.
+  (temporary database). It also exempts 84 of 107 tools; record the unprotected
+  write paths as a coverage gap, not as a pass.
 - `CARGO-DERIVADOS-002` catches `Role.deleteMany(filter)` in
   `legislatureReconstruction.js` near line 4783; orphan affiliations/evidence are
-  suspected but not verified with data.
+  suspected but not verified with data. Confirm the claim statement covers that
+  case, or treat it as a false positive.
 - The two static claims were revised during merge review (Amendment 2). The
   original texts must not be used for the pilot.
 - `vouch test --runner vitest` is unsupported in 0.11.2; the frontend uses a
