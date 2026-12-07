@@ -26,7 +26,7 @@
 
 Implemented and active: `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY` are in `.vouch/` since `04e3d98`. `SCOPE-CONTROL` is covered by the widen-scope attack in `CLAIM-CHANGE-CONTROL`; `ARTIFACT-INTEGRITY` is covered by `BUNDLE-INTEGRITY` plus runner tests; `NO-SELF-APPROVAL` is blocked on approver metadata.
 
-Release identity: `0.9.0` is published, tag `v0.9.0` at `90ff657`; the release tarball carries CLI `cc85392d…` and tarball SHA-256 `32fcb5b3…`. The 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.5.0, 0.6.0, 0.7.0, and 0.8.0 identities are preserved.
+Release identity: `0.10.0` is published, tag `v0.10.0` at `78b6e9d`; the release tarball carries CLI `f8b56edd…` and tarball SHA-256 `4c7fb2a9…`. The 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0, and 0.9.0 identities are preserved.
 
 Promotion dry run 0.2.3 (historical): 6/7 pass, 7/7 calibrated; the gate failed only on `RELEASE-IDENTITY`. See `self-hosting/PROMOTION-DRY-RUN.md`.
 
