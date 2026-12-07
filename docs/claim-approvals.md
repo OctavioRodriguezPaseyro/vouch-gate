@@ -154,6 +154,20 @@ The verifier should decide who is authorized; it may print JSON with
 command is part of the protected policy/trust base; an agent that can edit it can
 bypass approval, so protect `.vouch/policy.yaml` and the verifier itself.
 
+## Reproducible security smoke
+
+With `gpg` available:
+
+```bash
+npm run build
+node scripts/approval-security-smoke.mjs
+```
+
+It generates an ephemeral signing key and checks: authorized signer → approved;
+unauthorized signer → stale; changed check/claim/policy/repository → stale;
+unrelated commit → still approved. The smoke is separate from the unit suite so
+CI does not depend on a local GPG installation.
+
 ## What this does not solve
 
 - It does not make the signing key trustworthy. Protect the key and the tag ref.
