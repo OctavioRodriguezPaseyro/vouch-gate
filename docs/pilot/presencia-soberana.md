@@ -1,15 +1,19 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio frozen; static texts revised during merge review; evaluation not started.
+**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio merged (#218); baseline recorded; observation window open; evaluation not started.
 
 **Progress:** 0/7 success criteria.
 
 **Integration:** PR #217 (`78c40e9`); note `refs/notes/vouch` at `d1ba1af`,
 verified. [Integration record](../../bench/claims-adoption/presencia-soberana/2026-12-07/integration.md).
 
-**Pending integration:** backend #218 (20-claim catalog) and frontend #136
-(4-claim separate pilot) are on `vouch-gate@0.11.2` with local CI green; they
-await manual merge and `--record`. Only the bootstrap `SCOPE_VIOLATION` remains.
+**Portfolio merges:** backend #218 at `a890568`; frontend #136 at `46c9634`
+(separate pilot). The 20-claim backend catalog is the one at `a890568`.
+
+**Baseline:** [`baseline.md`](../../bench/claims-adoption/presencia-soberana/2026-12-07/baseline.md)
+records the catalog, CI, thresholds, and the adjudication limitation. Observation
+opened on 2026-12-07; `runs.csv` has no rows yet. The first observed change is
+pending.
 
 **Portfolio amendments:** [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
 freezes the 20 backend claims before the baseline; [Amendment 2](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-2.md)

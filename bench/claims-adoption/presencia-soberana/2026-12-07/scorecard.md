@@ -18,6 +18,11 @@ documented artifact. Do not mark it from expectation or from PR #216 alone.
 ## Notes
 
 - PR #216 and PR #217 (`78c40e9`) are pre-pilot integration context.
+- The backend portfolio #218 merged at `a890568`; frontend #136 merged at
+  `46c9634` (separate pilot). The baseline is recorded and the observation window
+  opened on 2026-12-07.
+- The author is the current adjudicator (`author_adjudicated`); rows are not
+  independent evidence until a separate reviewer is named.
 - The backend catalog is frozen by [Amendment 1](protocol-amendment-1.md): 20
   claims in #218, replacing the original 3–5-claim target. The change was made
   before the baseline and before any row. The 0/7 criteria did not change.

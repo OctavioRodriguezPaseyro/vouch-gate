@@ -1,7 +1,8 @@
 # Claims adoption — Presencia Soberana
 
-**Status:** protocol prepared; 20-claim backend portfolio frozen; two static
-claim texts revised during merge review; no pilot rows recorded.
+**Status:** protocol prepared; backend portfolio #218 merged at `a890568`;
+baseline recorded; observation window open; no pilot rows recorded;
+`author_adjudicated` until an independent reviewer is named.
 
 **Protocol:** [`docs/pilot/presencia-soberana.md`](../../../../docs/pilot/presencia-soberana.md)
 
@@ -54,6 +55,10 @@ PR #216 integrated Vouch with two calibrated claims and a manual bootstrap.
 PR #217 (`78c40e9`) completed the CI/notes/deploy path: two calibrated claims,
 6262 tests, gate pass, a real note at `refs/notes/vouch` (`d1ba1af`), and a
 successful `vouch verify --notes-ref` check. No deployment was performed.
+
+PR #218 merged the 20-claim backend portfolio at `a890568`; the frontend #136
+merged 4 claims at `46c9634` as a separate pilot. The backend baseline is
+recorded and the observation window is open; no pilot row exists yet.
 
 That is integration context, not pilot detection evidence. The 30-change sample
 and the seven success criteria start after the baseline is recorded.

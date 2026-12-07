@@ -21,6 +21,19 @@
 The integration was exercised on the integration owner's machine with system
 load 2.3. The session ended without changing the working directory.
 
+## Portfolio merge — pre-pilot
+
+| PR   | Repository | Merge commit                               | Scope                           |
+| ---- | ---------- | ------------------------------------------ | ------------------------------- |
+| #218 | backend    | `a890568e38e57c36bd11b9edbd92ad91273e6c98` | 18 new claims + 2 original = 20 |
+| #136 | frontend   | `46c9634e7fef8fe19701a5b6b3b999c58fb92cfe` | 4 claims, separate pilot        |
+
+The backend portfolio is the baseline at `a890568`. Local CI was green after the
+merge, with the expected bootstrap `SCOPE_VIOLATION`. No newer portfolio note is
+published at `refs/notes/vouch` (only #217's `d1ba1af` is visible), so the first
+observed run must record and verify one. This is integration context, not pilot
+detection evidence.
+
 ## What this proves
 
 - The repository can reach a passing gate with two real claims.

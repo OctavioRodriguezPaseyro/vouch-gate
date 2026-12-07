@@ -1,8 +1,11 @@
 # Backend claim portfolio — frozen by amendment 1
 
-**Status:** frozen before the baseline; exact IDs and checks must be transcribed
-from the #218 merge commit.  
-**Protocol:** [`protocol-amendment-1.md`](protocol-amendment-1.md)  
+**Status:** frozen before the baseline; transcribed into the
+[`baseline.md`](baseline.md) from #218 at `a890568`. Full source hashes are in
+[`claim-hashes.csv`](claim-hashes.csv).
+
+**Protocol:** [`protocol-amendment-1.md`](protocol-amendment-1.md)
+
 **Scope:** backend repository only. The 4 frontend claims are a separate pilot.
 
 Source: integration owner's report of PR #218, 2026-12-07. The labels below are
