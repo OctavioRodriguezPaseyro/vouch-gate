@@ -99,7 +99,7 @@ vouch claims rehash --claim CHECK-ERRORS --write  # rewrite after review
 
 `graph` is derived from the claim lock and its references. It does not create or update an index. Use `--dot` or `--markdown` for other output formats.
 
-`rehash` is a dry run unless `--write` is passed. It refreshes the SHA-256 of the claim's `sources[]`, `source`, and `statement_source`, shows the old/new hash and the source diff, and refuses missing sources or conflicting hashes. It does not change the statement, severity, check, calibration, or ownership. Review the diff, then run `vouch validate` and commit the lock separately.
+`rehash` is a dry run unless `--write` is passed. It refreshes the SHA-256 of the claim's `sources[]`, `source`, and `statement_source`, shows the old/new hash and the source diff, and refuses missing sources or conflicting hashes. `--write` changes only the matching `hash:` lines; comments, quoting, and unrelated formatting are preserved. It does not change the statement, severity, check, calibration, or ownership. Review the diff, then run `vouch validate` and commit the lock separately.
 
 ## Manual claims
 

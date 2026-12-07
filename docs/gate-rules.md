@@ -61,6 +61,8 @@ The change must stay within `max_files` and `max_changed_lines`. Small changes a
 
 `limits.exclude` is a list of glob patterns for files that do not count toward the budget, such as lockfiles or generated data batches. Excluded files still count for scope: they must be inside `scope.allow` and cannot hide a trust-base or denied-path violation. The bundle records `excluded_files` and `excluded_lines`, and the review shows them.
 
+The trust base (`.vouch/**` or the configured Vouch directory) is automatically excluded from the code budget. It still counts for scope, so a bootstrap PR still fails with `SCOPE_VIOLATION`; it does not also fail `BUDGET_EXCEEDED` just because the new checks and fixtures are large.
+
 `limits.tests` gives test files their own budget instead of hiding them in `exclude`. Files that match `tests.include` count only toward the test budget; every other non-excluded file counts toward the code budget. Test files remain in scope and remain visible in the review. If any test file does not match `include`, it counts against the code budget, which fails closed toward more review rather than less.
 
 The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. Without `limits.tests`, all non-excluded files count toward the single budget, as before.

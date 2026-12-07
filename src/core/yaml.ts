@@ -200,7 +200,17 @@ class YamlParser {
 
       const rest = split.rest.trim();
       if (rest === "") {
-        result[split.key] = this.parseChild(indent);
+        const child = this.peek();
+        if (
+          child &&
+          child.indent > indent &&
+          (child.content.startsWith("[") || child.content.startsWith("{"))
+        ) {
+          this.index = child.index + 1;
+          result[split.key] = this.parseScalar(child.content, child.index);
+        } else {
+          result[split.key] = this.parseChild(indent);
+        }
       } else if (BLOCK_SCALAR.test(rest)) {
         result[split.key] = this.parseBlockScalar(indent, rest, sourceLine);
       } else {

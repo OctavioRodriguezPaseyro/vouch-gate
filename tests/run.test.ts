@@ -104,6 +104,28 @@ waivers:
     expect(bundle.scope.violations).toEqual([]);
   });
 
+  it("keeps the trust base out of the budget but still in scope", async () => {
+    const dir = tempRepo();
+    mkdirSync(join(dir, ".vouch", "checks"), { recursive: true });
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "a.ts"), "export const a = 1;\n");
+    writeFileSync(
+      join(dir, ".vouch", "checks", "new-check.mjs"),
+      "export const check = true;\n",
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+
+    const bundle = evidence(dir);
+    expect(bundle.budget.files).toBe(1);
+    expect(bundle.budget.excluded_files).toBe(1);
+    expect(
+      bundle.scope.violations.some(
+        (violation) => violation.path === ".vouch/checks/new-check.mjs",
+      ),
+    ).toBe(true);
+  });
+
   it("keeps an excluded file in scope", async () => {
     const dir = tempRepo();
     writeFileSync(

@@ -20,7 +20,7 @@ import {
   type ClaimSource,
   type ClaimsFile,
 } from "../schema/index.js";
-import { parseYamlText, stringifyYaml } from "../core/yaml.js";
+import { parseYamlText } from "../core/yaml.js";
 
 export interface ClaimsOptions {
   cwd?: string;
@@ -295,11 +295,124 @@ export function claimsRehashCommand(options: ClaimsOptions = {}): number {
     return 0;
   }
 
-  const text = `# Updated by \`vouch claims rehash\`.\n# Review the source diff; statements, severity, and checks are unchanged.\n\n${stringifyYaml({ version: 1, claims: claimsFile.claims })}`;
-  writeFileSync(outPath, text);
+  const updated = rewriteSourceHashes(
+    readFileSync(outPath, "utf8"),
+    claimId,
+    changes,
+  );
+  const reparsed = parseYamlText(updated, ClaimsFileSchema, outPath);
+  const reparsedClaim = reparsed.claims.find((entry) => entry.id === claimId);
+  for (const source of [
+    ...(reparsedClaim?.sources ?? []),
+    reparsedClaim?.source,
+    reparsedClaim?.statement_source,
+  ]) {
+    if (!source) continue;
+    const expected = changes.get(source.path);
+    if (expected && source.hash !== expected.newHash) {
+      throw new VouchError(
+        `Could not rewrite the hash for ${source.path}; the claims file layout is not supported.`,
+      );
+    }
+  }
+  writeFileSync(outPath, updated);
   console.log(pc.green(`Updated ${outPath}.`));
   console.log(pc.dim("Run `vouch validate` and review the lock diff."));
   return 0;
+}
+
+function rewriteSourceHashes(
+  text: string,
+  claimId: string,
+  changes: Map<string, { oldHash?: string; newHash: string }>,
+): string {
+  const lines = text.split("\n");
+  const claimStart = lines.findIndex((line) => {
+    const match = /^(\s*)-\s+id:\s*(.+?)\s*$/.exec(line);
+    return match !== null && unquoteYamlValue(match[2] as string) === claimId;
+  });
+  if (claimStart < 0) {
+    throw new VouchError(
+      `Could not locate claim ${claimId} in the claims file.`,
+    );
+  }
+
+  const claimIndent = leadingSpaces(lines[claimStart] as string);
+  let claimEnd = lines.length;
+  for (let index = claimStart + 1; index < lines.length; index += 1) {
+    const line = lines[index] as string;
+    const trimmed = line.trim();
+    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    const indent = leadingSpaces(line);
+    if (indent < claimIndent) {
+      claimEnd = index;
+      break;
+    }
+    if (indent === claimIndent && /^-\s+/.test(trimmed)) {
+      claimEnd = index;
+      break;
+    }
+  }
+
+  for (let index = claimStart; index < claimEnd; index += 1) {
+    const line = lines[index] as string;
+    const match = /^(\s*)(-\s+)?path:\s*(.+?)\s*$/.exec(line);
+    if (!match) continue;
+    const path = unquoteYamlValue(match[3] as string);
+    const change = changes.get(path);
+    if (!change) continue;
+
+    const pathIndent = (match[1] as string).length;
+    const hashIndent = match[2] ? `${match[1]}  ` : (match[1] as string);
+    let hashIndex = -1;
+    for (let probe = index + 1; probe < claimEnd; probe += 1) {
+      const candidate = lines[probe] as string;
+      const candidateTrimmed = candidate.trim();
+      if (candidateTrimmed === "" || candidateTrimmed.startsWith("#")) {
+        continue;
+      }
+      const candidateIndent = leadingSpaces(candidate);
+      if (candidateIndent < pathIndent) break;
+      if (candidateIndent === pathIndent && /^-\s+/.test(candidateTrimmed)) {
+        break;
+      }
+      if (/^\s*hash:\s*/.test(candidate)) {
+        hashIndex = probe;
+        break;
+      }
+    }
+
+    if (hashIndex >= 0) {
+      lines[hashIndex] = (lines[hashIndex] as string).replace(
+        /^(\s*hash:\s*)[^\s#]+(.*)$/,
+        `$1${change.newHash}$2`,
+      );
+    } else {
+      lines.splice(index + 1, 0, `${hashIndent}hash: ${change.newHash}`);
+      index += 1;
+      claimEnd += 1;
+    }
+  }
+
+  return lines.join("\n");
+}
+
+function leadingSpaces(value: string): number {
+  let count = 0;
+  while (value[count] === " ") count += 1;
+  return count;
+}
+
+function unquoteYamlValue(value: string): string {
+  const trimmed = value.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
 }
 
 export function claimsDoctorCommand(options: ClaimsDoctorOptions = {}): number {

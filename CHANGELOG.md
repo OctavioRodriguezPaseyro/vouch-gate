@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `vouch claims rehash --write` now updates only the matching source `hash:` lines, preserving comments, quoting, and formatting.
+- The internal YAML parser accepts flow sequences and mappings on the line after a key, including Prettier's trailing commas.
+- `vouch test --help` advertises only Jest, matching the implemented runner.
+- Mutant calibration copies the working-tree `.vouch/` trust base into the temporary worktree, so an uncommitted new check no longer fails with a misleading module error.
+- The trust base (`.vouch/**` or the configured Vouch directory) is excluded from the diff budget; it still counts for scope, so bootstrap PRs fail `SCOPE_VIOLATION` without also failing `BUDGET_EXCEEDED`.
+
 ### Documentation
 
 - Recorded the Presencia Soberana integration merge `78c40e9` (PR #217): two calibrated claims, gate pass, real note `d1ba1af`, and successful `verify --notes-ref`. It remains integration context, not pilot detection evidence; the scorecard is still 0/7.

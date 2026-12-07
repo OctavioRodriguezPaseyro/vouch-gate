@@ -67,18 +67,31 @@ describe("claims doctor and graph commands", () => {
     const claimsPath = join(dir, ".vouch", "claims.yaml");
     writeFileSync(
       claimsPath,
-      `version: 1
+      `# keep this comment
+version: 1
 claims:
   - id: SOURCE-1
     statement: "A source-backed claim is rehashed explicitly."
     severity: blocker
     owner: human
     check: "true"
+    # source comment
     sources:
       - kind: code
         relation: implemented_in
         path: source.js
         hash: ${oldHash}
+
+  - id: SOURCE-2
+    statement: "Another claim remains untouched."
+    severity: high
+    owner: human
+    check: "true"
+    sources:
+      - kind: code
+        relation: implemented_in
+        path: other.js
+        hash: sha256:${"a".repeat(64)}
 `,
     );
     writeFileSync(sourcePath, "two\n");
@@ -94,6 +107,10 @@ claims:
     const updated = readFileSync(claimsPath, "utf8");
     expect(updated).toContain(newHash);
     expect(updated).not.toContain(oldHash);
+    expect(updated).toContain("# keep this comment");
+    expect(updated).toContain("# source comment");
+    expect(updated).toContain(`sha256:${"a".repeat(64)}`);
+    expect(updated).not.toContain("runs: 1");
   });
 
   it("fails on malformed config regardless of strict mode", () => {

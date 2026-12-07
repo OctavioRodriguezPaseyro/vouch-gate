@@ -85,6 +85,13 @@ const taskOption: OptionSpec = {
   description: "task change file under .vouch/changes/",
 };
 
+const testRunnerOption: OptionSpec = {
+  key: "runner",
+  long: "runner",
+  valueName: "runner",
+  description: "jest (other runners are not supported yet)",
+};
+
 const bundleOption: OptionSpec = {
   key: "bundle",
   long: "bundle",
@@ -393,7 +400,7 @@ const root: CommandSpec = {
       description:
         "run a test-backed check and emit Vouch evidence with failing test names",
       options: [
-        runnerOption,
+        testRunnerOption,
         {
           key: "file",
           long: "file",

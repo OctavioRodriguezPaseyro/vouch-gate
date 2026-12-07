@@ -71,6 +71,19 @@ plain: value # trailing comment
     });
   });
 
+  it("parses flow collections on the following line with trailing commas", () => {
+    const parsed = parseYamlDocument(`
+failing:
+  ["suite test a", "suite test b",]
+mapping:
+  {a: 1, b: 2,}
+`);
+    expect(parsed).toEqual({
+      failing: ["suite test a", "suite test b"],
+      mapping: { a: 1, b: 2 },
+    });
+  });
+
   it("round-trips the emitted claim structure", () => {
     const value = {
       version: 1,

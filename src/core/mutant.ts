@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import {
+  cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -90,6 +92,31 @@ function linkDependencies(repoRoot: string, worktreeDir: string): void {
     } catch {
       // The check will fail with a clear error if it needs the dependency tree.
     }
+  }
+}
+
+function copyTrustBase(repoRoot: string, worktreeDir: string): void {
+  const source = join(repoRoot, ".vouch");
+  if (!existsSync(source)) return;
+  const target = join(worktreeDir, ".vouch");
+  mkdirSync(target, { recursive: true });
+  for (const name of [
+    "claims.yaml",
+    "change.yaml",
+    "policy.yaml",
+    "waivers.yaml",
+    "checks",
+    "fixtures",
+    "mutants",
+    "changes",
+  ]) {
+    const from = join(source, name);
+    if (!existsSync(from)) continue;
+    const to = join(target, name);
+    if (["checks", "fixtures", "mutants", "changes"].includes(name)) {
+      rmSync(to, { recursive: true, force: true });
+    }
+    cpSync(from, to, { recursive: true, force: true });
   }
 }
 
@@ -302,6 +329,7 @@ export async function createMutantWorktree(
     await git(repoRoot, ["worktree", "add", "--detach", worktreeDir, commit]);
     created = true;
     linkDependencies(repoRoot, worktreeDir);
+    copyTrustBase(repoRoot, worktreeDir);
     const applied = await applyMutant(
       repoRoot,
       worktreeDir,

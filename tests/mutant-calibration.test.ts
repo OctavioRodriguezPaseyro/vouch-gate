@@ -131,7 +131,11 @@ if (line10 !== 100) {
   return { dir, fix: git(dir, "rev-parse", "HEAD"), fixed };
 }
 
-function writeClaims(dir: string, calibration: string): void {
+function writeClaims(
+  dir: string,
+  calibration: string,
+  check = "node test/value.test.mjs",
+): void {
   writeFileSync(
     join(dir, ".vouch", "claims.yaml"),
     `version: 1
@@ -141,7 +145,7 @@ claims:
     severity: blocker
     owner: human
     always_run: true
-    check: "node test/value.test.mjs"
+    check: "${check}"
     timeout_seconds: 60
     calibration:
 ${calibration}
@@ -307,6 +311,36 @@ describe("mutant calibration", () => {
     expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(
       withComment,
     );
+  });
+
+  it("copies an uncommitted local trust base into the mutant worktree", async () => {
+    const { dir, fix } = createRepo();
+    writeClaims(
+      dir,
+      `      cases:
+        - name: pre-fix regression
+          mutant:
+            revert: ${fix}
+            paths: [lib/value.mjs]`,
+      "node .vouch/checks/uncommitted.mjs",
+    );
+    mkdirSync(join(dir, ".vouch", "checks"), { recursive: true });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "uncommitted.mjs"),
+      `import { value } from "../../lib/value.mjs";
+if (value !== 2) {
+  console.error("value mismatch");
+  process.exit(1);
+}
+`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.status).toBe("fail");
+    expect(calibration?.cases[0]?.summary).toContain("value mismatch");
   });
 
   it("fails closed when the test does not catch the mutant", async () => {

@@ -227,6 +227,7 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
 - `bundle_id = sha256(canonical JSON excluding bundle_id and signatures)`.
 - Artifacts record `path`, `sha256`, and `bytes`.
 - A claim with `retry` records every `attempt`, plus `flaky` when a mixed result passes.
+- The configured Vouch directory (`.vouch/**`) is excluded from the diff budget but still counts for scope.
 - `commit` must equal the checked-out HEAD at merge time.
 - `base` must be an ancestor of HEAD.
 - Bundles are stored as CI artifacts. They may be committed to the PR branch for audit, but generated bundles should not be committed to `main`.

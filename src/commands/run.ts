@@ -44,8 +44,12 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   const branch = await getBranch(config.repoRoot);
   const dirty = await isDirty(config.repoRoot);
   const files = await getChangedFiles(config.repoRoot, base);
+  const vouchDirPath = displayPath(config.repoRoot, config.vouchDir);
+  const isTrustBase = (file: string): boolean =>
+    file === vouchDirPath || file.startsWith(`${vouchDirPath}/`);
   const budgetFiles = files.filter(
     (file) =>
+      !isTrustBase(file) &&
       !config.policy.limits.exclude.some((pattern) => isMatch(file, pattern)),
   );
   const testConfig = config.policy.limits.tests;
@@ -60,9 +64,9 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     ? await getDiffStats(config.repoRoot, base, testFiles)
     : null;
   const allStats =
-    config.policy.limits.exclude.length > 0
-      ? await getDiffStats(config.repoRoot, base, files)
-      : null;
+    files.length === budgetFiles.length
+      ? null
+      : await getDiffStats(config.repoRoot, base, files);
   const countedFiles = stats.files + (testStats?.files ?? 0);
   const countedLines = stats.changed_lines + (testStats?.changed_lines ?? 0);
   const codeOk =
