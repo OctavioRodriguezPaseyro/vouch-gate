@@ -1,6 +1,6 @@
 # Roadmap audit — 2026-12-06
 
-The roadmap shipped v0.7.0 while v0.2, v0.3, and v0.4 still contain unchecked items. That is real debt, but not all of it is technical debt. This audit separates:
+The roadmap shipped v0.8.0 while v0.2, v0.3, and v0.4 still contain unchecked items. That is real debt, but not all of it is technical debt. This audit separates:
 
 - **roadmap/release debt** — the document or version sequence is misleading;
 - **contract debt** — a public schema/policy promises something the runtime does not enforce;
@@ -13,7 +13,7 @@ Do not treat every unchecked box as a release blocker.
 
 | Item                                                                                            | Current state                                                                                                        | Class                    | Impact                                                                             | Trigger / action                                                                                      |
 | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Version order (`v0.5`–`v0.7` before `v0.4`)                                                     | v0.4 has no implementation; v0.7 is published                                                                        | Roadmap/release debt     | Users and contributors cannot tell what is shipped, deferred, or next              | Fix the roadmap now; do not publish a v0.4 label without v0.4 scope                                   |
+| Version order (`v0.5`–`v0.8` before `v0.4`)                                                     | v0.4 has no implementation; v0.8 is published                                                                        | Roadmap/release debt     | Users and contributors cannot tell what is shipped, deferred, or next              | Fix the roadmap now; do not publish a v0.4 label without v0.4 scope                                   |
 | Waivers                                                                                         | Implemented: `.vouch/waivers.yaml`, approver/reason/expiry validation, bundle hash, gate enforcement, review display | Shipped                  | Risk acceptance is explicit, time-limited, and visible                             | Keep the file protected; do not waive errors, artifacts, scope, stale evidence, or trust-base changes |
 | Flaky checks                                                                                    | Documented: calibration detects nondeterminism; gate has no retries, quarantine, or N-of-M                           | Partial reliability debt | A flaky external check can block or pass unpredictably; the limitation is explicit | Implement retries/quarantine/N-of-M after the first real external flaky check (issue #11)             |
 | Dogfooding 10–25 PRs                                                                            | Not done                                                                                                             | Validation debt          | v1.0 has no population evidence                                                    | Adoption measurement; not a v0.5 code blocker                                                         |
@@ -37,9 +37,9 @@ Everything else is either deferred scope or post-adoption work. It is not a reas
 
 ## Version recommendation
 
-- Keep **v0.1, v0.2, v0.3, v0.5, v0.6, v0.7** as shipped history.
+- Keep **v0.1, v0.2, v0.3, v0.5, v0.6, v0.7, v0.8** as shipped history.
 - Move **v0.4** under **Future / not scheduled** unless the data/reports scope is explicitly re-approved.
-- The next release after v0.7 is **v0.8**, not v0.4, unless v0.4 is actually built.
+- The next release after v0.8 is **v0.9**, not v0.4, unless v0.4 is actually built.
 - Do not publish a roadmap checkbox as a commitment without an owner and a trigger.
 
 ## Priority
@@ -54,7 +54,7 @@ Everything else is either deferred scope or post-adoption work. It is not a reas
 Opened from the Presencia Soberana PR #216 feedback and this audit:
 
 - [#1](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/1) — per-task change scopes
-- [#2](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/2) — calibration per claim/source type; test-backed claims
+- [#2](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/2) — fixed: test-backed mutant calibration
 - [#3](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/3) — fixed: `limits.exclude` and excluded budget counts
 - [#4](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/4) — git-notes attest/verify without Actions
 - [#5](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/5) — fixed: `vouch gate --allow-dirty` local mode
