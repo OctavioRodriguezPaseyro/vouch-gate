@@ -60,7 +60,7 @@ Vouch also runs its own gate on pull requests. The self-check has three meta-cla
 Install the published package:
 
 ```bash
-npm install -g vouch-gate@0.11.1
+npm install -g vouch-gate@0.11.2
 vouch --version
 
 mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
@@ -255,7 +255,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.11.1` fixes gate-bound attestation: `vouch attest` requires a passing gate for the same bundle, the note carries both bundle and gate, and `vouch verify --notes-ref` rechecks the gate and works without local Vouch configuration. It builds on v0.11.0's per-task change files, git-notes workflow, and explicit N-of-M retries; the v0.10 test-calibration precision; and the v0.9–v0.6 adoption layers. The current focus is the [Presencia Soberana pilot](docs/pilot/presencia-soberana.md); new features are frozen until it produces evidence. Signing and Marketplace remain deferred.
+`v0.11.2` fixes claim-authoring friction: `claims rehash --write` preserves comments and formatting, the YAML parser accepts Prettier's trailing-comma flow lists, mutant calibration copies the local `.vouch/` trust base, the trust base is excluded from the diff budget but not scope, and `vouch test --help` advertises only Jest. It builds on v0.11.1 gate-bound attestation, v0.11.0 task scopes/notes/retries, v0.10 test-calibration precision, and the v0.9–v0.6 adoption layers. The current focus is the [Presencia Soberana pilot](docs/pilot/presencia-soberana.md); new features are frozen until it produces evidence. Signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 
