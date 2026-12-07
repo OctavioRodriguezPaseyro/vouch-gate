@@ -119,6 +119,9 @@ Observe at least 30 real changes after the baseline. Include:
 - changes where Vouch is wrong or noisy.
 
 The sample must include normal work, not only PRs that look suitable for Vouch.
+The 30 changes are normal repository work, not changes authored to fill the
+sample. If fewer real changes occur, record the smaller sample and report it as
+incomplete; do not fabricate rows.
 Thirty changes is a project-specific evaluation sample, not a statistically
 representative sample of all repositories.
 

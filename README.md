@@ -256,7 +256,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.11.2` fixes claim-authoring friction: `claims rehash --write` preserves comments and formatting, the YAML parser accepts Prettier's trailing-comma flow lists, mutant calibration copies the local `.vouch/` trust base, the trust base is excluded from the diff budget but not scope, and `vouch test --help` advertises only Jest. It builds on v0.11.1 gate-bound attestation, v0.11.0 task scopes/notes/retries, v0.10 test-calibration precision, and the v0.9–v0.6 adoption layers. The current focus is the [Presencia Soberana pilot](docs/pilot/presencia-soberana.md); new features are frozen until it produces evidence. Signing and Marketplace remain deferred.
+`v0.11.2` fixes claim-authoring friction: `claims rehash --write` preserves comments and formatting, the YAML parser accepts Prettier's trailing-comma flow lists, mutant calibration copies the local `.vouch/` trust base, the trust base is excluded from the diff budget but not scope, and `vouch test --help` advertises only Jest. It builds on v0.11.1 gate-bound attestation, v0.11.0 task scopes/notes/retries, v0.10 test-calibration precision, and the v0.9–v0.6 adoption layers. The current focus is the [Presencia Soberana pilot](docs/pilot/presencia-soberana.md); new features are frozen until it produces evidence. Claim approvals are merged on `main` but unreleased and off by default; release signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 
