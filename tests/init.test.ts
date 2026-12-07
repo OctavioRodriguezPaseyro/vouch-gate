@@ -43,6 +43,21 @@ describe("init", () => {
     expect(logs.join("\n")).toContain("add .vouch/artifacts/");
   });
 
+  it("tells the user to commit before running", () => {
+    const dir = tempRepo();
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((message) => {
+      logs.push(String(message));
+    });
+
+    initCommand({ cwd: dir });
+
+    const output = logs.join("\n");
+    expect(output).toContain("Commit the scaffold before `vouch run`");
+    expect(output).toContain("vouch gate --allow-dirty");
+    expect(output).toContain("CODEOWNERS");
+  });
+
   it("does not warn when .vouch is already ignored", () => {
     const dir = tempRepo();
     writeFileSync(join(dir, ".prettierignore"), ".vouch/\n");

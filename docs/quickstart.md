@@ -30,7 +30,7 @@ git init
 vouch init
 ```
 
-`vouch init` writes `.vouch/` and `.github/workflows/vouch.yml`. The example claim checks that every row in a fixture has an `id`.
+`vouch init` writes `.vouch/` and `.github/workflows/vouch.yml`. The example claim checks that every row in a fixture has an `id`. It does not commit; the scaffold is committed in step 4.
 
 ## 3. Validate the scaffold
 
