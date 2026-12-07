@@ -75,6 +75,11 @@ The manifest is covered by the tag signature. A modified claim file, a changed
 check, or a policy change makes the tag stale without requiring any field in
 `claims.yaml` to be trusted.
 
+`approver` is a readable identity label; the signature or external verifier is
+what authenticates the signer. Map keys to people with your git trust policy
+(GPG keyring, SSH allowed signers, or the external verifier). Do not treat the
+label alone as proof of identity.
+
 ## Enabling enforcement
 
 ```yaml
@@ -93,6 +98,9 @@ When enforcement is on, the gate reports:
 
 - `CLAIM_NOT_APPROVED`: no valid approval tag;
 - `CLAIM_APPROVAL_STALE`: an approval exists but no longer matches the subject.
+
+CI must fetch the approval tags (`git fetch --tags`) before running the gate; a
+shallow checkout that omits tags will treat every claim as `proposed`.
 
 `vouch claims doctor` always shows the derived approval state, including when
 enforcement is off. `vouch review` includes the approval table for a gate run.
@@ -121,4 +129,7 @@ can bypass approval, so protect `.vouch/policy.yaml` and the verifier itself.
 - It does not discover unclaimed invariants.
 - It does not prevent an agent from changing check files; it makes the change
   visible as a stale approval.
+- `vouch attest` records the gate result, and `vouch verify --notes-ref` verifies
+  that recorded result; it does not re-read approval tags after attestation.
+  Protect the approval tags and the notes ref.
 - A custom verifier that always returns success is not an approval mechanism.

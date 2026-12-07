@@ -9,7 +9,7 @@
 - **Roadmap audit:** [`roadmap-audit.md`](roadmap-audit.md) separates shipped work, open debt, and deferred scope. Unchecked boxes are not automatically release blockers.
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
-- **`require_label` was retired**: the CLI rejects it explicitly until approver metadata exists.
+- **`require_label` was retired**: the CLI rejects it explicitly. Claim approval now uses signed `vouch-approval/*` tags behind `require.claim_approval`; the `NO-SELF-APPROVAL` check is still pending activation.
 - **Self-hosting evidence is archived**: 7/7 claims pass, gate and review pass, bundle verified.
 - **Shadow mode is documented but not active**: `docs/shadow-mode/PROTOCOL.md`; activation requires owner authorization and a real PR stream.
 - **RFC 0002 P0 is merged**: typed `sources[]`, deterministic claim graph, read-only `claims doctor`, and `claims graph`.

@@ -211,6 +211,20 @@ describe("diagnoseClaims", () => {
     ).toBe(true);
   });
 
+  it("keeps pending approvals informational when enforcement is off", () => {
+    const dir = tempRepo();
+    const report = diagnoseClaims([claim(dir)], dir, undefined, false);
+
+    expect(report.claims[0]).toMatchObject({
+      approval: "pending",
+      summary: "fresh",
+    });
+    expect(
+      report.diagnostics.find((item) => item.code === "APPROVAL_PENDING")
+        ?.severity,
+    ).toBe("info");
+  });
+
   it("does not treat a human owner as an approval", () => {
     const dir = tempRepo();
     const report = diagnoseClaims([claim(dir)], dir);

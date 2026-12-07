@@ -179,6 +179,7 @@ export function diagnoseClaims(
   claims: Claim[],
   repoRoot: string,
   approvals?: Map<string, ClaimApproval>,
+  approvalRequired = true,
 ): DoctorReport {
   const sortedClaims = [...claims].sort((a, b) => a.id.localeCompare(b.id));
   const supersededBy = new Map<string, string>();
@@ -284,14 +285,14 @@ export function diagnoseClaims(
     if (approval === "pending") {
       claimDiagnostics.push({
         code: "APPROVAL_PENDING",
-        severity: "warning",
+        severity: approvalRequired ? "warning" : "info",
         message: `${claim.id}: no verifiable approval tag; owner is ${claim.owner}`,
         claim_id: claim.id,
       });
     } else if (approval === "stale") {
       claimDiagnostics.push({
         code: "APPROVAL_STALE",
-        severity: "warning",
+        severity: approvalRequired ? "warning" : "info",
         message: `${claim.id}: ${approvalState?.reason ?? "approval is stale"}`,
         claim_id: claim.id,
       });
@@ -300,9 +301,9 @@ export function diagnoseClaims(
     let summary: DoctorSummary;
     if (lifecycle === "superseded") {
       summary = "superseded";
-    } else if (approval === "pending") {
+    } else if (approval === "pending" && approvalRequired) {
       summary = "pending";
-    } else if (approval === "stale") {
+    } else if (approval === "stale" && approvalRequired) {
       summary = "needs-review";
     } else if (source === "missing" || calibration.health === "error") {
       summary = "unsupported";

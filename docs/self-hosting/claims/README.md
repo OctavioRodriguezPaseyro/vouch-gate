@@ -17,7 +17,7 @@
 
 - `SCOPE-CONTROL` v0 is covered by the `widen-scope` attack in `CLAIM-CHANGE-CONTROL`. Keep it as a separate claim only if a narrower scope policy is needed.
 - `ARTIFACT-INTEGRITY` is covered by `BUNDLE-INTEGRITY` (tamper detection) and the runner's missing-artifact tests. No duplicate check yet.
-- `NO-SELF-APPROVAL` is blocked on approver metadata. It needs GitHub review/approval data or a local approver manifest; a fixture-only check would not be real.
+- `NO-SELF-APPROVAL` has approval metadata available via signed `vouch-approval/*` tags and `require.claim_approval`; the active check is still pending. A fixture-only check would not be real.
 
 ## Promotion dry run
 

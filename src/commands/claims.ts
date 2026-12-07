@@ -526,7 +526,12 @@ export function claimsDoctorCommand(options: ClaimsDoctorOptions = {}): number {
   const approvals = new Map(
     approvalReport.claims.map((approval) => [approval.claim_id, approval]),
   );
-  const report = diagnoseClaims(config.claimsFile.claims, repoRoot, approvals);
+  const report = diagnoseClaims(
+    config.claimsFile.claims,
+    repoRoot,
+    approvals,
+    (config.policy.require.claim_approval ?? "off") !== "off",
+  );
   for (const issue of approvalReport.issues) {
     report.diagnostics.push({
       code: issue.code,
