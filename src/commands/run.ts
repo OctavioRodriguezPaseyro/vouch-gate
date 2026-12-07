@@ -14,8 +14,9 @@ import {
 } from "../core/git.js";
 import { isMatch, matchesAny } from "../core/glob.js";
 import { hashObject } from "../core/hash.js";
+import { displayPath } from "../core/paths.js";
 import { evaluateScope } from "../core/scope.js";
-import { runCheck, type RunContext } from "../core/runner.js";
+import { runCheckWithRetry, type RunContext } from "../core/runner.js";
 import { VouchError } from "../core/errors.js";
 import type {
   Claim,
@@ -131,7 +132,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   const results: EvidenceClaim[] = [];
   for (const claim of selected) {
     logger(pc.dim(`RUN ${claim.id} — ${claim.statement}`));
-    const result = await runCheck(claim, context);
+    const result = await runCheckWithRetry(claim, context);
     if (claim.calibration) {
       result.calibration = await runCalibration(claim, context, result);
     }
@@ -139,6 +140,13 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     logger(
       `  ${statusColor(result.status)} ${pc.dim(`(${result.duration_ms}ms)`)} ${result.summary}`,
     );
+    if (result.flaky) {
+      logger(
+        pc.yellow(
+          `  flaky: ${result.attempts?.map((attempt) => attempt.status).join(", ") ?? "attempts disagree"}`,
+        ),
+      );
+    }
     if (result.calibration) {
       const cases = result.calibration.cases ?? [];
       const badSummary =
@@ -167,6 +175,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     branch,
     task: config.changeFile.task,
     title: config.changeFile.title,
+    changeFile: displayPath(config.repoRoot, config.changePath),
     catalogHash: hashObject(config.claimsFile),
     changeHash: hashObject(config.changeFile),
     claims: results,

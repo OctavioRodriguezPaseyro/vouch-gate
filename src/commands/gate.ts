@@ -1,13 +1,13 @@
-import { writeFileSync } from "node:fs";
-import { isAbsolute, relative, resolve } from "node:path";
+import { existsSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import pc from "../core/colors.js";
-import { loadConfig, type ConfigOptions } from "../core/config.js";
+import { configPaths, loadConfig, type ConfigOptions } from "../core/config.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { evaluateGate } from "../core/gate.js";
 import { getFileAtRef, getHead, isAncestor } from "../core/git.js";
 import { hashObject } from "../core/hash.js";
-import { displayPath } from "../core/paths.js";
-import { parseYamlText } from "../core/yaml.js";
+import { displayPath, resolveVouchDir } from "../core/paths.js";
+import { parseYamlText, readYamlFile } from "../core/yaml.js";
 import { VouchError } from "../core/errors.js";
 import {
   ChangeFileSchema,
@@ -24,14 +24,27 @@ export interface GateOptions extends ConfigOptions {
 }
 
 export async function gateCommand(options: GateOptions = {}): Promise<number> {
-  const config = loadConfig(options);
+  const { vouchDir, repoRoot } = resolveVouchDir(options);
+  const paths = configPaths(repoRoot, vouchDir);
   const bundlePath = options.bundle
     ? isAbsolute(options.bundle)
       ? options.bundle
-      : resolve(config.repoRoot, options.bundle)
-    : config.bundlePath;
+      : resolve(repoRoot, options.bundle)
+    : paths.bundlePath;
 
   const { bundle, raw } = readBundle(bundlePath);
+  const changeFile = bundle.change_file
+    ? bundle.change_file
+    : existsSync(join(vouchDir, "change.yaml"))
+      ? displayPath(repoRoot, join(vouchDir, "change.yaml"))
+      : undefined;
+  const config = loadConfig({
+    ...options,
+    cwd: repoRoot,
+    vouchDir,
+    changeFile,
+  });
+
   const verification = verifyBundle(bundle, raw, config.repoRoot);
   if (!verification.ok) {
     console.error(pc.red("Evidence bundle failed verification:"));
@@ -48,11 +61,16 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     config.vouchDir,
   );
   const baseIsAncestor = await isAncestor(config.repoRoot, bundle.base, head);
+  const changeRelative = displayPath(config.repoRoot, config.changePath);
   const baseChange = await loadBaseChange(
     config.repoRoot,
     bundle.base,
-    config.vouchDir,
+    changeRelative,
   );
+  const taskFile =
+    bundle.change_file?.startsWith(
+      `${displayPath(config.repoRoot, config.vouchDir)}/changes/`,
+    ) ?? false;
 
   const result = evaluateGate({
     bundle,
@@ -66,6 +84,8 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     currentWaivers: config.waiversFile.waivers,
     currentWaiversHash: hashObject(config.waiversFile),
     baseChangeHash: baseChange ? hashObject(baseChange) : null,
+    changeFilePath: changeRelative,
+    taskFileMissingAtBase: taskFile && baseChange === null,
     protectedPaths: protectedPaths(config),
     repoRoot: config.repoRoot,
     allowDirty: options.allowDirty,
@@ -127,6 +147,7 @@ function protectedPaths(config: ReturnType<typeof loadConfig>): string[] {
   return [
     displayPath(config.repoRoot, config.claimsPath),
     displayPath(config.repoRoot, config.changePath),
+    `${vouchDir}/changes/**`,
     displayPath(config.repoRoot, config.policyPath),
     displayPath(config.repoRoot, config.waiversPath),
     `${vouchDir}/checks/**`,
@@ -168,11 +189,8 @@ async function loadBaseClaims(
 async function loadBaseChange(
   repoRoot: string,
   base: string,
-  vouchDir: string,
+  relativePath: string,
 ): Promise<ChangeFile | null> {
-  const relativePath = relative(repoRoot, resolve(vouchDir, "change.yaml"))
-    .split("\\")
-    .join("/");
   const text = await getFileAtRef(repoRoot, base, relativePath);
   if (!text) return null;
 

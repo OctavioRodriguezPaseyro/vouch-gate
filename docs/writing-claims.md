@@ -84,6 +84,19 @@ The important asymmetry: the agent can implement against the claim, but it canno
 
 Do not make everything `always_run`. The gate should finish in minutes, not hours.
 
+## Retries and flaky checks
+
+By default a check runs once. For a known, bounded external flake, declare an explicit N-of-M policy:
+
+```yaml
+retry:
+  attempts: 3
+  required_passes: 2
+  on: [fail, error]
+```
+
+Every attempt is recorded in the bundle. A mixed result that meets the policy passes with `flaky: true` and a gate warning. A mixed result that does not meet it is `CHECK_FLAKY`, not a pass. Retrying is a trust-base decision; prefer fixing the check.
+
 ## Calibration
 
 For every blocker, provide a good baseline and at least one bad case.

@@ -38,6 +38,10 @@ claims:
     always_run: boolean
     check: string
     timeout_seconds: integer
+    retry:
+      attempts: integer
+      required_passes: integer
+      on: [fail, error]
     calibration:
       good: path # optional when a mutant case provides the baseline
       bad: path | [path] # legacy, optional
@@ -71,6 +75,7 @@ Rules:
 - `owner: human` means the claim and its check are in a human-owned path. A blocker must be human-owned by default.
 - `always_run: true` means the claim runs on every PR, even if not selected. This is the regression set.
 - `check` is a shell command or executable path, run from the repository root.
+- `retry` is an explicit N-of-M policy for the normal run: run `attempts`, require `required_passes`, and retry only the statuses listed in `on`. A mixed result that meets the policy passes with `flaky: true` and a gate warning; a mixed result that does not meet it is `CHECK_FLAKY`. Calibration is not retried; use `calibration.runs`.
 - `calibration` is optional in the schema but required by default policy for blockers.
 - `calibration.runs` repeats each calibration case. If runs disagree on status or code, the case is an error (`CALIBRATION_FLAKY`) and calibration fails closed.
 - `artifacts` are paths produced by the check, relative to `VOUCH_ARTIFACT_DIR` or the repository root.
@@ -172,6 +177,7 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
   "branch": "...",
   "task": "...",
   "title": "...",
+  "change_file": ".vouch/change.yaml",
   "catalog_hash": "sha256:...",
   "change_hash": "sha256:...",
   "claims": [],
@@ -220,6 +226,7 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
 - Canonical JSON follows RFC 8785 for the subset Vouch emits.
 - `bundle_id = sha256(canonical JSON excluding bundle_id and signatures)`.
 - Artifacts record `path`, `sha256`, and `bytes`.
+- A claim with `retry` records every `attempt`, plus `flaky` when a mixed result passes.
 - `commit` must equal the checked-out HEAD at merge time.
 - `base` must be an ancestor of HEAD.
 - Bundles are stored as CI artifacts. They may be committed to the PR branch for audit, but generated bundles should not be committed to `main`.
@@ -240,6 +247,8 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
 | Blocker checks calibrated                     | on      | `UNCALIBRATED_CHECK`                                                                                                           |
 | Blocker claims human-owned                    | on      | `HUMAN_OWNED_BLOCKER`                                                                                                          |
 | Human-owned change file unchanged             | on      | `CHANGE_FILE_CHANGED`                                                                                                          |
+| Task file exists at the base commit           | on      | `TASK_FILE_MISSING_AT_BASE`                                                                                                    |
+| Flaky N-of-M pass remains visible             | on      | `CHECK_FLAKY` (warning)                                                                                                        |
 | Claim removals/downgrades blocked             | on      | `CLAIM_REMOVED`, `CLAIM_DOWNGRADED`                                                                                            |
 | Statement/check changes blocked               | on      | `CLAIM_CHANGED`, `CHECK_CHANGED`                                                                                               |
 | Artifacts present and hashed                  | on      | `ARTIFACT_MISSING`                                                                                                             |

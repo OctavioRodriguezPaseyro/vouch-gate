@@ -154,7 +154,9 @@ function gate(overrides: Partial<GateInput> = {}) {
     currentWaivers: [waiver()],
     currentWaiversHash: "sha256:waivers",
     baseChangeHash: "sha256:change",
-    protectedPaths: [".vouch/waivers.yaml"],
+    changeFilePath: ".vouch/change.yaml",
+    taskFileMissingAtBase: false,
+    protectedPaths: [".vouch/waivers.yaml", ".vouch/changes/**"],
     repoRoot: process.cwd(),
     ...overrides,
   });

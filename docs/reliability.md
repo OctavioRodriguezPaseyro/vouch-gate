@@ -39,15 +39,25 @@ Mutant cases run in a temporary `git worktree` at the bundle commit. Vouch links
 
 ## Flaky checks
 
-Calibration can detect nondeterminism, but the gate does **not** retry, quarantine, or use N-of-M. A flaky check can therefore pass or fail across runs, and Vouch does not convert that instability into a pass.
+Calibration can detect nondeterminism. For a check with bounded external flakiness, a claim can declare an explicit N-of-M policy:
 
-Current guidance:
+```yaml
+retry:
+  attempts: 3
+  required_passes: 2
+  on: [fail, error]
+```
 
-- Treat a flaky check as a check defect, not as evidence for or against the claim.
-- Fix the input, mock the unstable dependency, or narrow the check.
-- If bounded nondeterminism is unavoidable, document it in the claim's `not_covered`/assumptions and use `calibration.runs` to measure it.
-- Do not add a waiver for an `error`; waivers only apply to failed claims.
-- Retries, quarantine, and N-of-M are tracked in issue #11 and will be implemented after the first real external flaky check.
+The normal run executes every attempt and records each status in the evidence. The claim passes only when:
+
+- at least `required_passes` attempts pass;
+- every non-pass status is listed in `on`.
+
+A passing mixed result is marked `flaky: true` and produces a `CHECK_FLAKY` gate warning. A mixed result that does not meet the policy is an `error` with code `CHECK_FLAKY`, never a pass. An all-fail result stays `fail`; an all-error result stays `error`.
+
+The default is no retry. Retrying a check is an explicit trust-base decision, not a way to hide a real failure. Prefer fixing the input, mocking the unstable dependency, or narrowing the check. Quarantine is not implemented.
+
+Calibration has its own `calibration.runs` and still fails closed with `CALIBRATION_FLAKY` when runs disagree. Do not use a waiver for an `error`; waivers only apply to failed claims.
 
 ## Diagnosing a failure
 

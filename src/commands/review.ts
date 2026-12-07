@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import pc from "../core/colors.js";
-import { loadConfig, type ConfigOptions } from "../core/config.js";
+import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { renderReview } from "../core/review.js";
 import { VouchError } from "../core/errors.js";
@@ -14,7 +14,7 @@ export interface ReviewOptions extends ConfigOptions {
 }
 
 export function reviewCommand(options: ReviewOptions = {}): number {
-  const config = loadConfig(options);
+  const config = loadBaseConfig(options);
   const bundlePath = options.bundle
     ? isAbsolute(options.bundle)
       ? options.bundle

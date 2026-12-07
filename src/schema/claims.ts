@@ -471,6 +471,57 @@ export const ClaimIdSchema = defineSchema<ClaimId>((value, path, context) =>
   }),
 );
 
+export type RetryStatus = "fail" | "error";
+
+export interface ClaimRetry {
+  attempts: number;
+  required_passes: number;
+  on: RetryStatus[];
+}
+
+const RETRY_STATUSES = ["fail", "error"] as const;
+
+const parseRetry: Parser<ClaimRetry> = (value, path, context) => {
+  const record = expectRecord(value, path, context);
+  if (record === INVALID) return INVALID;
+
+  const attempts = expectNumber(record.attempts, [...path, "attempts"], context, {
+    integer: true,
+    min: 1,
+    max: 10,
+  });
+  const requiredPasses = expectNumber(
+    record.required_passes,
+    [...path, "required_passes"],
+    context,
+    { integer: true, min: 1, max: 10 },
+  );
+  const on = expectArray(
+    record.on,
+    [...path, "on"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectEnum(entry, entryPath, entryContext, RETRY_STATUSES),
+    { min: 1, minMessage: "retry.on must contain at least one status" },
+  );
+
+  if (
+    attempts === INVALID ||
+    requiredPasses === INVALID ||
+    on === INVALID
+  ) {
+    return INVALID;
+  }
+  if (requiredPasses > attempts) {
+    context.add(
+      [...path, "required_passes"],
+      "required_passes cannot exceed attempts",
+    );
+    return INVALID;
+  }
+  return { attempts, required_passes: requiredPasses, on };
+};
+
 export interface Claim {
   id: ClaimId;
   statement: string;
@@ -479,6 +530,7 @@ export interface Claim {
   always_run: boolean;
   check: string;
   timeout_seconds: number;
+  retry?: ClaimRetry;
   calibration?: Calibration;
   source?: ClaimSource;
   statement_source?: ClaimSource;
@@ -573,6 +625,12 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
       }),
     120,
   );
+  const retry = optionalValue(
+    record.retry,
+    [...path, "retry"],
+    context,
+    parseRetry,
+  );
   const calibration = optionalValue(
     record.calibration,
     [...path, "calibration"],
@@ -638,6 +696,7 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     alwaysRun === INVALID ||
     check === INVALID ||
     timeout === INVALID ||
+    retry === INVALID ||
     calibration === INVALID ||
     source === INVALID ||
     statementSource === INVALID ||
@@ -658,6 +717,7 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     always_run: alwaysRun,
     check,
     timeout_seconds: timeout,
+    ...optionalField("retry", retry),
     ...optionalField("calibration", calibration),
     ...optionalField("source", source),
     ...optionalField("statement_source", statementSource),

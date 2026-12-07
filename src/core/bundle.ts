@@ -18,6 +18,7 @@ export interface BuildBundleInput {
   branch: string;
   task: string;
   title?: string;
+  changeFile?: string;
   catalogHash: string;
   changeHash: string;
   claims: EvidenceClaim[];
@@ -52,6 +53,7 @@ export function buildBundle(input: BuildBundleInput): EvidenceBundle {
     branch: input.branch,
     task: input.task,
     ...(input.title ? { title: input.title } : {}),
+    ...(input.changeFile ? { change_file: input.changeFile } : {}),
     catalog_hash: input.catalogHash,
     change_hash: input.changeHash,
     claims: input.claims,

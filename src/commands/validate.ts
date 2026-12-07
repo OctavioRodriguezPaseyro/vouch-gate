@@ -1,5 +1,6 @@
 import pc from "../core/colors.js";
 import { validateConfig, type ConfigOptions } from "../core/config.js";
+import { displayPath } from "../core/paths.js";
 
 export function validateCommand(options: ConfigOptions = {}): number {
   const { config, issues } = validateConfig(options);
@@ -23,6 +24,9 @@ export function validateCommand(options: ConfigOptions = {}): number {
   ).length;
 
   console.log(pc.green("Vouch configuration is valid."));
+  console.log(
+    `  task file:   ${displayPath(config.repoRoot, config.changePath)}`,
+  );
   console.log(`  claims:      ${config.claimsFile.claims.length}`);
   console.log(`  selected:    ${selected.size}`);
   console.log(

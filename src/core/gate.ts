@@ -34,6 +34,8 @@ export interface GateInput {
   currentWaivers: Waiver[];
   currentWaiversHash: string;
   baseChangeHash: string | null;
+  changeFilePath: string;
+  taskFileMissingAtBase: boolean;
   protectedPaths: string[];
   repoRoot: string;
   allowDirty?: boolean;
@@ -108,6 +110,14 @@ export function evaluateGate(input: GateInput): GateResult {
         severity: "blocker",
         claim_id: claim.id,
         message: `${claim.id} declared artifacts that were not produced: ${claim.missing_artifacts.join(", ")}`,
+      });
+    }
+    if (claim.flaky && claim.status === "pass") {
+      reasons.push({
+        code: "CHECK_FLAKY",
+        severity: "warning",
+        claim_id: claim.id,
+        message: `${claim.id} passed through an explicit N-of-M retry; attempts: ${claim.attempts?.map((attempt) => attempt.status).join(", ") ?? "unknown"}`,
       });
     }
 
@@ -354,6 +364,16 @@ export function evaluateGate(input: GateInput): GateResult {
   }
 
   if (
+    input.taskFileMissingAtBase &&
+    !input.policy.claim_changes.allow_change_file
+  ) {
+    reasons.push({
+      code: "TASK_FILE_MISSING_AT_BASE",
+      severity: "blocker",
+      message: `the task change file ${input.changeFilePath} did not exist at the base commit; add it in a separate human-approved commit before the task PR`,
+    });
+  }
+  if (
     input.baseChangeHash !== null &&
     input.baseChangeHash !== input.currentChangeHash &&
     !input.policy.claim_changes.allow_change_file
@@ -361,8 +381,7 @@ export function evaluateGate(input: GateInput): GateResult {
     reasons.push({
       code: "CHANGE_FILE_CHANGED",
       severity: "blocker",
-      message:
-        "the human-owned .vouch/change.yaml changed; task scope and claim selection must be approved separately",
+      message: `the human-owned ${input.changeFilePath} changed; task scope and claim selection must be approved separately`,
     });
   }
 

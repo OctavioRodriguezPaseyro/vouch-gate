@@ -17,6 +17,8 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   lines.push("");
   lines.push(`**Verdict:** ${gate.verdict === "pass" ? "PASS" : "FAIL"}`);
   if (bundle.title) lines.push(`**Task:** ${bundle.title}`);
+  if (bundle.change_file)
+    lines.push(`**Task file:** \`${bundle.change_file}\``);
   lines.push(`**Commit:** \`${bundle.commit.slice(0, 12)}\``);
   lines.push(`**Base:** \`${bundle.base.slice(0, 12)}\``);
   lines.push(

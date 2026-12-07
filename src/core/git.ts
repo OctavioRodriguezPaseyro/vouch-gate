@@ -42,6 +42,13 @@ export async function getBranch(repoRoot: string): Promise<string> {
   return git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]);
 }
 
+export async function getCommit(
+  repoRoot: string,
+  ref: string,
+): Promise<string> {
+  return git(repoRoot, ["rev-parse", "--verify", `${ref}^{commit}`]);
+}
+
 export async function isDirty(repoRoot: string): Promise<boolean> {
   const status = await git(repoRoot, ["status", "--porcelain"]);
   return status.length > 0;

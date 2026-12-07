@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import pc from "../core/colors.js";
 import { importClaims, renderClaims, type Runner } from "../claims/importer.js";
 import { checkClaimSources } from "../core/sources.js";
-import { loadConfig } from "../core/config.js";
+import { loadBaseConfig, loadConfig } from "../core/config.js";
 import { diagnoseClaims, type DoctorReport } from "../core/claim-doctor.js";
 import { sha256File } from "../core/hash.js";
 import {
@@ -32,6 +32,7 @@ export interface ClaimsOptions {
   out?: string;
   runner?: Runner;
   selected?: boolean;
+  task?: string;
   claim?: string;
   write?: boolean;
 }
@@ -149,6 +150,7 @@ export function claimsCheckCommand(options: ClaimsOptions): number {
     const config = loadConfig({
       cwd: options.repo ?? options.cwd,
       vouchDir: options.vouchDir,
+      task: options.task,
     });
     selectedIds = new Set([
       ...config.changeFile.claims,
@@ -302,7 +304,7 @@ export function claimsRehashCommand(options: ClaimsOptions = {}): number {
 
 export function claimsDoctorCommand(options: ClaimsDoctorOptions = {}): number {
   const { repoRoot } = resolveRoot(options);
-  const config = loadConfig({
+  const config = loadBaseConfig({
     cwd: options.repo ?? options.cwd,
     vouchDir: options.vouchDir,
   });
@@ -324,7 +326,7 @@ export function claimsDoctorCommand(options: ClaimsDoctorOptions = {}): number {
 
 export function claimsGraphCommand(options: ClaimsGraphOptions = {}): number {
   const { repoRoot } = resolveRoot(options);
-  const config = loadConfig({
+  const config = loadBaseConfig({
     cwd: options.repo ?? options.cwd,
     vouchDir: options.vouchDir,
   });

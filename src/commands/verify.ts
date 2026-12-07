@@ -1,17 +1,27 @@
+import { existsSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import pc from "../core/colors.js";
-import { loadConfig, type ConfigOptions } from "../core/config.js";
-import { readBundle, verifyBundle } from "../core/bundle.js";
-import { getHead } from "../core/git.js";
+import { computeBundleId, readBundle, verifyBundle } from "../core/bundle.js";
+import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
+import { getCommit, getHead } from "../core/git.js";
+import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
+import { EvidenceBundleSchema, type EvidenceBundle } from "../schema/index.js";
+import { formatSchemaIssues } from "../core/yaml.js";
 
 export interface VerifyOptions extends ConfigOptions {
   bundle?: string;
+  notesRef?: string;
+  commit?: string;
 }
 
 export async function verifyCommand(
   options: VerifyOptions = {},
 ): Promise<number> {
-  const config = loadConfig(options);
+  const config = loadBaseConfig(options);
+  if (options.notesRef) {
+    return verifyFromNotes(options, config.repoRoot, config.bundlePath);
+  }
+
   const bundlePath = options.bundle
     ? isAbsolute(options.bundle)
       ? options.bundle
@@ -41,5 +51,92 @@ export async function verifyCommand(
   console.log(`  bundle: ${bundle.bundle_id}`);
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  claims: ${bundle.claims.length}`);
+  return 0;
+}
+
+async function verifyFromNotes(
+  options: VerifyOptions,
+  repoRoot: string,
+  defaultBundlePath: string,
+): Promise<number> {
+  const notesRef = options.notesRef ?? DEFAULT_NOTES_REF;
+  const target = options.commit
+    ? await getCommit(repoRoot, options.commit)
+    : await getHead(repoRoot);
+  const note = await readNote(repoRoot, notesRef, target);
+  if (!note) {
+    console.error(pc.red("No Vouch evidence note found."));
+    console.error(pc.red(`  notes:  ${notesRef}`));
+    console.error(pc.red(`  commit: ${target}`));
+    return 5;
+  }
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(note);
+  } catch {
+    console.error(pc.red("Evidence note is not valid JSON."));
+    return 5;
+  }
+  const parsed = EvidenceBundleSchema.safeParse(raw);
+  if (!parsed.success) {
+    console.error(pc.red("Evidence note does not match schema v1."));
+    for (const issue of formatSchemaIssues(parsed.error)) {
+      console.error(pc.red(`  - ${issue}`));
+    }
+    return 5;
+  }
+  const bundle = parsed.data;
+  const issues: string[] = [];
+  const expected = computeBundleId(raw as EvidenceBundle);
+  if (bundle.bundle_id !== expected) {
+    issues.push(
+      `bundle_id mismatch: recorded ${bundle.bundle_id}, computed ${expected}`,
+    );
+  }
+  if (bundle.commit !== target) {
+    issues.push(
+      `note is bound to ${bundle.commit.slice(0, 12)} but target is ${target.slice(0, 12)}`,
+    );
+  }
+  if (bundle.verdict !== "pass") {
+    issues.push(`attested bundle verdict is ${bundle.verdict}, not pass`);
+  }
+  if (bundle.worktree_dirty) {
+    issues.push("attested bundle was produced from a dirty worktree");
+  }
+
+  const localPath = options.bundle
+    ? isAbsolute(options.bundle)
+      ? options.bundle
+      : resolve(repoRoot, options.bundle)
+    : defaultBundlePath;
+  if (existsSync(localPath)) {
+    const local = readBundle(localPath);
+    if (local.bundle.bundle_id !== bundle.bundle_id) {
+      issues.push(
+        `local bundle ${local.bundle.bundle_id} differs from note ${bundle.bundle_id}`,
+      );
+    }
+  }
+
+  if (issues.length > 0) {
+    console.error(pc.red("Evidence note verification failed:"));
+    for (const issue of issues) {
+      console.error(pc.red(`  - ${issue}`));
+    }
+    return 5;
+  }
+
+  console.log(pc.green("Evidence note verified."));
+  console.log(`  notes:  ${notesRef}`);
+  console.log(`  commit: ${target}`);
+  console.log(`  bundle: ${bundle.bundle_id}`);
+  console.log(`  claims: ${bundle.claims.length}`);
+  if (!existsSync(localPath)) {
+    console.log(
+      pc.dim("  artifacts not checked: no local evidence bundle present"),
+    );
+  }
   return 0;
 }

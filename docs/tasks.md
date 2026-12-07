@@ -1,0 +1,88 @@
+# Per-task change scopes
+
+A single `.vouch/change.yaml` is fine for one task at a time. When several
+branches or work threads run in parallel, use `.vouch/changes/<task>.yaml`
+instead. The old file remains the default for existing repositories.
+
+## Layout
+
+```
+.vouch/
+  change.yaml                 # default, optional when changes/ is used
+  changes/
+    PS-1.yaml
+    PS-2.yaml
+```
+
+Each task file has the same schema as `change.yaml`:
+
+```yaml
+version: 1
+task: PS-1
+title: "Sincronización semanal"
+scope:
+  allow: ["services/**", "tests/**"]
+  deny: ["data/**"]
+claims: [SUPLENCIAS-001]
+assumptions:
+  - "The weekly run is the only scheduler path."
+not_covered:
+  - "Backfill is out of scope."
+trusted_base:
+  - "The fix commit used by the mutant calibration."
+rollback: "Revert the commit."
+```
+
+## Selection
+
+`vouch run`, `vouch validate`, `vouch gate`, and `vouch claims check --selected`
+select the task file in this order:
+
+1. `--task <name>`: `.vouch/changes/<name>.yaml`.
+2. The current branch name, or its final component. For branch `feat/PS-1`,
+   both `changes/feat/PS-1.yaml` and `changes/PS-1.yaml` match.
+3. If `.vouch/changes/` contains exactly one file, that file.
+4. `.vouch/change.yaml`.
+
+If more than one file exists and the branch matches none (or more than one),
+Vouch fails with `Ambiguous task selection` and asks for `--task`.
+
+## Approval
+
+`.vouch/changes/**` is trust-base. A task file must exist at the base commit
+before the feature PR starts:
+
+- Add or change the task file in a separate human-approved commit on `main`.
+- If the selected task file did not exist at the base commit, the gate fails
+  with `TASK_FILE_MISSING_AT_BASE`.
+- If it changed relative to the base, the gate fails with
+  `CHANGE_FILE_CHANGED`.
+- Only an explicit `policy.claim_changes.allow_change_file` permits either case;
+  use it for task-setup PRs, not feature PRs.
+
+`scope.allow` must never include `.vouch/changes/**`.
+
+## Evidence and review
+
+The bundle records `change_file`, the repo-relative task file that produced the
+evidence. `vouch gate` loads that exact file instead of guessing from the
+current branch, and the review shows both the task and task file. A task file
+cannot be swapped after `vouch run` without failing `STALE_CHANGE_FILE`.
+
+## Example
+
+```bash
+git switch -c feat/PS-1
+vouch run --task PS-1
+vouch gate
+vouch review
+```
+
+```bash
+git switch -c feat/PS-2
+vouch run --task PS-2
+vouch gate
+vouch review
+```
+
+Both tasks keep independent scopes and claim selections.

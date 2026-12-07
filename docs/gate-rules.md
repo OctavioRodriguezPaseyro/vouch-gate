@@ -73,6 +73,10 @@ The bundle records `budget.tests` with its own `max_files`, `files`, `max_change
 
 A stale bundle is a failed gate, not a warning. The catalog and task declaration must also match the hashes recorded in the bundle; if either changed after `run`, the gate fails with `STALE_CATALOG` or `STALE_CHANGE_FILE`.
 
+### Retries
+
+A claim may declare `retry: { attempts, required_passes, on }`. Every attempt is recorded. The claim passes only if enough attempts pass and every non-pass status is explicitly retryable. A mixed result that meets the policy produces a `CHECK_FLAKY` warning; one that does not is `CHECK_FLAKY` error. No retry configuration means one attempt, as before.
+
 ### Calibration
 
 For required severities, the claim must declare calibration and the calibration must be `calibrated`: the good baseline passes, and every bad fixture or mutant case fails. Test-backed claims can omit `good` and use the normal run as the baseline; their bad case is a `revert` or a versioned `.vouch/mutants/*.patch`. A missing calibration is `UNCALIBRATED_CHECK`. A mutant that can no longer be applied is `MUTANT_STALE`; a missing commit or patch is `MUTANT_INVALID`. A mutant patch that changes after the bundle is `STALE_MUTANT`.
@@ -83,9 +87,9 @@ Blockers must be `owner: human` by default. This is the separation between the a
 
 ### Change file
 
-`change.yaml` is the human-owned task declaration. If it differs from the base commit, the gate fails with `CHANGE_FILE_CHANGED` unless `claim_changes.allow_change_file` is explicitly enabled. A feature PR must not widen its own scope.
+`change.yaml` or `.vouch/changes/<task>.yaml` is the human-owned task declaration. The bundle records `change_file`; the gate loads that exact file. If it differs from the base commit, the gate fails with `CHANGE_FILE_CHANGED`. If a task file under `.vouch/changes/` did not exist at the base commit, it fails with `TASK_FILE_MISSING_AT_BASE`. `claim_changes.allow_change_file` must be explicitly enabled to allow either case. A feature PR must not widen its own scope.
 
-Task-setup PRs that change the declaration are a separate, human-reviewed operation. Enable `allow_change_file` only for that policy, and turn it off again afterward.
+Task-setup PRs that add or change the declaration are a separate, human-reviewed operation. Add the task file to `main` before the feature work; enable `allow_change_file` only for the setup policy, then turn it off. See [`tasks.md`](tasks.md).
 
 ### Claim diff
 

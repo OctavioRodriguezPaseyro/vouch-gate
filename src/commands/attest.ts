@@ -1,0 +1,80 @@
+import { existsSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
+import pc from "../core/colors.js";
+import { readBundle, verifyBundle } from "../core/bundle.js";
+import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
+import { VouchError } from "../core/errors.js";
+import { getHead } from "../core/git.js";
+import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
+import { displayPath } from "../core/paths.js";
+
+export interface AttestOptions extends ConfigOptions {
+  bundle?: string;
+  notesRef?: string;
+}
+
+export async function attestCommand(
+  options: AttestOptions = {},
+): Promise<number> {
+  const config = loadBaseConfig(options);
+  const bundlePath = options.bundle
+    ? isAbsolute(options.bundle)
+      ? options.bundle
+      : resolve(config.repoRoot, options.bundle)
+    : config.bundlePath;
+  const notesRef = options.notesRef ?? DEFAULT_NOTES_REF;
+
+  if (!existsSync(bundlePath)) {
+    throw new VouchError(
+      `Evidence bundle not found: ${bundlePath}. Run \`vouch run\` first.`,
+    );
+  }
+
+  const { bundle, raw } = readBundle(bundlePath);
+  const verification = verifyBundle(bundle, raw, config.repoRoot);
+  if (!verification.ok) {
+    throw new VouchError(
+      "Evidence bundle failed verification; refusing to attest.",
+      5,
+      verification.issues,
+    );
+  }
+  if (bundle.verdict !== "pass") {
+    throw new VouchError(
+      "Refusing to attest a failed evidence bundle. Run the gate and fix the findings first.",
+      2,
+    );
+  }
+  if (bundle.worktree_dirty) {
+    throw new VouchError(
+      "Refusing to attest a bundle produced from a dirty worktree. Commit and rerun.",
+      2,
+    );
+  }
+
+  const head = await getHead(config.repoRoot);
+  if (bundle.commit !== head) {
+    throw new VouchError(
+      `Bundle is bound to ${bundle.commit.slice(0, 12)} but HEAD is ${head.slice(0, 12)}. Check out the bundle commit before attesting.`,
+      2,
+    );
+  }
+
+  await writeNote(
+    config.repoRoot,
+    notesRef,
+    bundle.commit,
+    `${JSON.stringify(bundle, null, 2)}\n`,
+  );
+
+  console.log(pc.green("Evidence attested to git notes."));
+  console.log(`  notes:  ${notesRef}`);
+  console.log(`  commit: ${bundle.commit}`);
+  console.log(`  bundle: ${bundle.bundle_id}`);
+  console.log(
+    pc.dim(
+      `  file:   ${displayPath(config.repoRoot, bundlePath)} (not committed)`,
+    ),
+  );
+  return 0;
+}

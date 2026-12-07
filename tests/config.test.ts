@@ -1,4 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -92,6 +99,75 @@ claim_changes:
     const { issues } = validateConfig({ cwd: dir });
     expect(issues.join("\n")).toContain(
       "require_label is declared but not enforced",
+    );
+  });
+});
+
+describe("task change files", () => {
+  function taskRepo(branch: string, tasks: string[]): string {
+    const dir = tempRepo();
+    initCommand({ cwd: dir });
+    rmSync(join(dir, ".vouch", "change.yaml"));
+    mkdirSync(join(dir, ".vouch", "changes"), { recursive: true });
+    for (const task of tasks) {
+      writeFileSync(
+        join(dir, ".vouch", "changes", `${task}.yaml`),
+        `version: 1
+task: ${task}
+scope:
+  allow: ["src/**"]
+  deny: []
+claims: [EXAMPLE-001]
+`,
+      );
+    }
+    execFileSync("git", ["init", "-b", branch], {
+      cwd: dir,
+      stdio: "ignore",
+    });
+    return dir;
+  }
+
+  it("selects an explicit task file", () => {
+    const dir = taskRepo("main", ["PS-1", "PS-2"]);
+    const config = loadConfig({ cwd: dir, task: "PS-2" });
+    expect(config.changeFile.task).toBe("PS-2");
+    expect(config.changePath.endsWith("changes/PS-2.yaml")).toBe(true);
+  });
+
+  it("selects a task file by branch name", () => {
+    const dir = taskRepo("PS-1", ["PS-1", "PS-2"]);
+    const config = loadConfig({ cwd: dir });
+    expect(config.changeFile.task).toBe("PS-1");
+  });
+
+  it("rejects an ambiguous task selection", () => {
+    const dir = taskRepo("main", ["PS-1", "PS-2"]);
+    expect(() => loadConfig({ cwd: dir })).toThrow(/Ambiguous task selection/);
+  });
+
+  it("rejects a missing task file", () => {
+    const dir = taskRepo("main", ["PS-1"]);
+    expect(() => loadConfig({ cwd: dir, task: "NOPE" })).toThrow(
+      /Task change file not found/,
+    );
+  });
+
+  it("protects the changes directory from scope.allow", () => {
+    const dir = taskRepo("main", ["PS-1"]);
+    writeFileSync(
+      join(dir, ".vouch", "changes", "PS-1.yaml"),
+      `version: 1
+task: PS-1
+scope:
+  allow: [".vouch/changes/**"]
+  deny: []
+claims: [EXAMPLE-001]
+`,
+    );
+    const { issues } = validateConfig({ cwd: dir, task: "PS-1" });
+    expect(issues.join("\n")).toContain(
+      "scope.allow must not include protected path .vouch/changes/**",
     );
   });
 });

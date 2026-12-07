@@ -109,9 +109,12 @@ function gate(overrides: Partial<GateInput> = {}) {
     currentWaivers: [],
     currentWaiversHash: "sha256:waivers",
     baseChangeHash: "sha256:change",
+    changeFilePath: ".vouch/change.yaml",
+    taskFileMissingAtBase: false,
     protectedPaths: [
       ".vouch/claims.yaml",
       ".vouch/change.yaml",
+      ".vouch/changes/**",
       ".vouch/policy.yaml",
       ".vouch/checks/**",
       ".vouch/fixtures/**",
@@ -262,6 +265,55 @@ describe("evaluateGate", () => {
     expect(review).toContain("within code budget");
     expect(review).toContain("**Tests:**");
     expect(review).toContain("over test budget");
+  });
+
+  it("warns when a claim passes through an explicit retry", () => {
+    const b = bundle();
+    b.claims[0]!.flaky = true;
+    b.claims[0]!.attempts = [
+      { status: "pass", summary: "ok", duration_ms: 1 },
+      { status: "fail", summary: "bad", duration_ms: 1 },
+      { status: "pass", summary: "ok", duration_ms: 1 },
+    ];
+    const result = gate({ bundle: b });
+    expect(result.verdict).toBe("pass");
+    const reason = result.reasons.find((item) => item.code === "CHECK_FLAKY");
+    expect(reason?.severity).toBe("warning");
+  });
+
+  it("shows the selected task file in the review", () => {
+    const b = bundle({ change_file: ".vouch/changes/PS-1.yaml" });
+    const review = renderReview(b, gate({ bundle: b }));
+    expect(review).toContain("**Task file:** `.vouch/changes/PS-1.yaml`");
+  });
+
+  it("fails a task file that did not exist at the base commit", () => {
+    const result = gate({
+      taskFileMissingAtBase: true,
+      changeFilePath: ".vouch/changes/PS-1.yaml",
+    });
+    expect(result.verdict).toBe("fail");
+    const reason = result.reasons.find(
+      (item) => item.code === "TASK_FILE_MISSING_AT_BASE",
+    );
+    expect(reason?.message).toContain(".vouch/changes/PS-1.yaml");
+  });
+
+  it("allows a new task file only when policy allow_change_file is explicit", () => {
+    const result = gate({
+      policy: {
+        ...policy,
+        claim_changes: {
+          ...policy.claim_changes,
+          allow_change_file: true,
+        },
+      },
+      taskFileMissingAtBase: true,
+      changeFilePath: ".vouch/changes/PS-1.yaml",
+    });
+    expect(
+      result.reasons.some((item) => item.code === "TASK_FILE_MISSING_AT_BASE"),
+    ).toBe(false);
   });
 
   it("fails when the human-owned change file changes", () => {

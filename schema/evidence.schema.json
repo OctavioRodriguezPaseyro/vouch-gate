@@ -24,6 +24,10 @@
     "title": {
       "type": "string"
     },
+    "change_file": {
+      "type": "string",
+      "minLength": 1
+    },
     "catalog_hash": {
       "type": "string"
     },
@@ -87,6 +91,43 @@
             "items": {
               "type": "string"
             }
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "error",
+                    "not_applicable"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "status",
+                "summary",
+                "duration_ms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "flaky": {
+            "type": "boolean"
           },
           "duration_ms": {
             "type": "integer",

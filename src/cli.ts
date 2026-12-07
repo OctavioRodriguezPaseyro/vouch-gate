@@ -13,6 +13,7 @@ import { validateCommand } from "./commands/validate.js";
 import { runCommand } from "./commands/run.js";
 import { gateCommand } from "./commands/gate.js";
 import { reviewCommand } from "./commands/review.js";
+import { attestCommand } from "./commands/attest.js";
 import { verifyCommand } from "./commands/verify.js";
 import { compareCommand } from "./commands/compare.js";
 import { mutantsRefreshCommand } from "./commands/mutants.js";
@@ -77,11 +78,25 @@ const runnerOption: OptionSpec = {
   description: "jest, vitest, node-test, pytest, or auto",
 };
 
+const taskOption: OptionSpec = {
+  key: "task",
+  long: "task",
+  valueName: "name",
+  description: "task change file under .vouch/changes/",
+};
+
 const bundleOption: OptionSpec = {
   key: "bundle",
   long: "bundle",
   valueName: "path",
   description: "path to an evidence bundle",
+};
+
+const notesRefOption: OptionSpec = {
+  key: "notesRef",
+  long: "notes-ref",
+  valueName: "ref",
+  description: "git notes ref (default refs/notes/vouch)",
 };
 
 const root: CommandSpec = {
@@ -161,8 +176,9 @@ const root: CommandSpec = {
             {
               key: "selected",
               long: "selected",
-              description: "only check claims selected by change.yaml",
+              description: "only check claims selected by the task change file",
             },
+            taskOption,
           ],
           action: (options, context) => {
             process.exitCode = claimsCheckCommand({
@@ -175,6 +191,7 @@ const root: CommandSpec = {
               repo: optionString(options, "repo"),
               runner: optionString(options, "runner") as Runner | undefined,
               selected: optionBool(options, "selected"),
+              task: optionString(options, "task"),
             });
           },
         },
@@ -321,11 +338,12 @@ const root: CommandSpec = {
       name: "validate",
       description:
         "validate claims, change selection, policy, and fixture paths",
-      options: [],
-      action: (_options, context) => {
+      options: [taskOption],
+      action: (options, context) => {
         process.exitCode = validateCommand({
           cwd: context.cwd,
           vouchDir: context.vouchDir,
+          task: optionString(options, "task"),
         });
       },
     },
@@ -356,6 +374,7 @@ const root: CommandSpec = {
           long: "json",
           description: "print the evidence bundle as JSON",
         },
+        taskOption,
       ],
       action: async (options, context) => {
         await runCommand({
@@ -365,6 +384,7 @@ const root: CommandSpec = {
           claims: optionStrings(options, "claim"),
           base: optionString(options, "base"),
           json: optionBool(options, "json"),
+          task: optionString(options, "task"),
         });
       },
     },
@@ -417,6 +437,7 @@ const root: CommandSpec = {
       description: "evaluate the policy against the latest evidence bundle",
       options: [
         bundleOption,
+        taskOption,
         {
           key: "allowDirty",
           long: "allow-dirty",
@@ -429,6 +450,7 @@ const root: CommandSpec = {
           cwd: context.cwd,
           vouchDir: context.vouchDir,
           bundle: optionString(options, "bundle"),
+          task: optionString(options, "task"),
           allowDirty: optionBool(options, "allowDirty"),
         });
       },
@@ -455,14 +477,39 @@ const root: CommandSpec = {
       },
     },
     {
+      name: "attest",
+      description: "record a passing evidence bundle in git notes",
+      options: [bundleOption, notesRefOption],
+      action: async (options, context) => {
+        process.exitCode = await attestCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          bundle: optionString(options, "bundle"),
+          notesRef: optionString(options, "notesRef"),
+        });
+      },
+    },
+    {
       name: "verify",
-      description: "verify bundle hashes, artifacts, and commit binding",
-      options: [bundleOption],
+      description:
+        "verify bundle hashes, artifacts, commit binding, or a git-notes attestation",
+      options: [
+        bundleOption,
+        notesRefOption,
+        {
+          key: "commit",
+          long: "commit",
+          valueName: "ref",
+          description: "commit to verify from git notes (default HEAD)",
+        },
+      ],
       action: async (options, context) => {
         process.exitCode = await verifyCommand({
           cwd: context.cwd,
           vouchDir: context.vouchDir,
           bundle: optionString(options, "bundle"),
+          notesRef: optionString(options, "notesRef"),
+          commit: optionString(options, "commit"),
         });
       },
     },

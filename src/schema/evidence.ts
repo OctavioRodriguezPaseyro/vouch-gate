@@ -59,6 +59,53 @@ export const CalibrationStatusSchema = defineSchema<CalibrationStatus>(
     expectEnum(value, path, context, CALIBRATION_STATUSES),
 );
 
+export interface CheckAttempt {
+  status: CheckStatus;
+  code?: string;
+  summary: string;
+  duration_ms: number;
+}
+
+export const CheckAttemptSchema = defineSchema<CheckAttempt>(
+  (value, path, context) => {
+    const record = expectRecord(value, path, context);
+    if (record === INVALID) return INVALID;
+    const status = parserFor(CheckStatusSchema)(
+      record.status,
+      [...path, "status"],
+      context,
+    );
+    const code = optionalValue(
+      record.code,
+      [...path, "code"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext),
+    );
+    const summary = expectString(record.summary, [...path, "summary"], context);
+    const duration = expectNumber(
+      record.duration_ms,
+      [...path, "duration_ms"],
+      context,
+      { integer: true, min: 0 },
+    );
+    if (
+      status === INVALID ||
+      code === INVALID ||
+      summary === INVALID ||
+      duration === INVALID
+    ) {
+      return INVALID;
+    }
+    return {
+      status,
+      ...optionalField("code", code),
+      summary,
+      duration_ms: duration,
+    };
+  },
+);
+
 export interface EvidenceArtifact {
   path: string;
   sha256: string;
@@ -291,6 +338,8 @@ export interface EvidenceClaim {
   details?: unknown;
   metrics?: Record<string, number>;
   failing?: string[];
+  attempts?: CheckAttempt[];
+  flaky?: boolean;
   duration_ms: number;
   artifacts: EvidenceArtifact[];
   missing_artifacts: string[];
@@ -360,6 +409,24 @@ export const EvidenceClaimSchema = defineSchema<EvidenceClaim>(
       context,
       parseStringArray,
     );
+    const attempts = optionalValue(
+      record.attempts,
+      [...path, "attempts"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectArray(
+          entry,
+          entryPath,
+          entryContext,
+          parserFor(CheckAttemptSchema),
+        ),
+    );
+    const flaky = optionalValue(
+      record.flaky,
+      [...path, "flaky"],
+      context,
+      expectBoolean,
+    );
     const duration = expectNumber(
       record.duration_ms,
       [...path, "duration_ms"],
@@ -415,6 +482,8 @@ export const EvidenceClaimSchema = defineSchema<EvidenceClaim>(
       summary === INVALID ||
       metrics === INVALID ||
       failing === INVALID ||
+      attempts === INVALID ||
+      flaky === INVALID ||
       duration === INVALID ||
       artifacts === INVALID ||
       missingArtifacts === INVALID ||
@@ -436,6 +505,8 @@ export const EvidenceClaimSchema = defineSchema<EvidenceClaim>(
       ...optionalField("details", details),
       ...optionalField("metrics", metrics),
       ...optionalField("failing", failing),
+      ...optionalField("attempts", attempts),
+      ...optionalField("flaky", flaky),
       duration_ms: duration,
       artifacts,
       missing_artifacts: missingArtifacts,
@@ -653,6 +724,7 @@ export interface EvidenceBundle {
   branch: string;
   task: string;
   title?: string;
+  change_file?: string;
   catalog_hash: string;
   change_hash: string;
   claims: EvidenceClaim[];
@@ -698,6 +770,13 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       context,
       (entry, entryPath, entryContext) =>
         expectString(entry, entryPath, entryContext),
+    );
+    const changeFile = optionalValue(
+      record.change_file,
+      [...path, "change_file"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, { min: 1 }),
     );
     const catalogHash = expectString(
       record.catalog_hash,
@@ -808,6 +887,7 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       branch === INVALID ||
       task === INVALID ||
       title === INVALID ||
+      changeFile === INVALID ||
       catalogHash === INVALID ||
       changeHash === INVALID ||
       claims === INVALID ||
@@ -835,6 +915,7 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       branch,
       task,
       ...optionalField("title", title),
+      ...optionalField("change_file", changeFile),
       catalog_hash: catalogHash,
       change_hash: changeHash,
       claims,

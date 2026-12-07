@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { runProcess } from "./process.js";
 import type {
+  CheckAttempt,
   CheckStatus,
   Claim,
   EvidenceArtifact,
@@ -176,6 +177,81 @@ export async function runCheck(
     ...(claim.statement_source
       ? { statement_source: claim.statement_source }
       : {}),
+  };
+}
+
+export async function runCheckWithRetry(
+  claim: Claim,
+  context: RunContext,
+): Promise<EvidenceClaim> {
+  const retry = claim.retry;
+  if (!retry) return runCheck(claim, context);
+
+  const baseDir = resolve(context.artifactRoot, safeArtifactName(claim.id));
+  const results: EvidenceClaim[] = [];
+  const attempts: CheckAttempt[] = [];
+  for (let index = 1; index <= retry.attempts; index++) {
+    const result = await runCheck(claim, context, {
+      artifactDir: resolve(baseDir, `attempt-${index}`),
+    });
+    results.push(result);
+    attempts.push({
+      status: result.status,
+      ...(result.code ? { code: result.code } : {}),
+      summary: result.summary,
+      duration_ms: result.duration_ms,
+    });
+  }
+
+  const passes = attempts.filter((item) => item.status === "pass").length;
+  const fails = attempts.filter((item) => item.status === "fail").length;
+  const errors = attempts.filter((item) => item.status === "error").length;
+  const retryable = attempts
+    .filter((item) => item.status !== "pass")
+    .every((item) =>
+      item.status === "fail" || item.status === "error"
+        ? retry.on.includes(item.status)
+        : false,
+    );
+
+  let status: CheckStatus;
+  let code: string | undefined;
+  let flaky = false;
+  let summary: string;
+  if (passes >= retry.required_passes && retryable) {
+    status = "pass";
+    flaky = passes < attempts.length;
+    summary = `${passes}/${attempts.length} attempts passed (required ${retry.required_passes})`;
+  } else if (passes > 0 && (fails > 0 || errors > 0)) {
+    status = "error";
+    code = "CHECK_FLAKY";
+    summary = `flaky across ${attempts.length} attempts: ${attempts
+      .map((item) => `${item.status}${item.code ? `/${item.code}` : ""}`)
+      .join(", ")}; required ${retry.required_passes} pass`;
+  } else if (errors > 0) {
+    status = "error";
+    code = "CHECK_ERROR";
+    summary = `${errors}/${attempts.length} attempts errored`;
+  } else if (fails > 0) {
+    status = "fail";
+    code = "CHECK_FAILED";
+    summary = `${fails}/${attempts.length} attempts failed`;
+  } else {
+    status = "error";
+    code = "CHECK_ERROR";
+    summary = "no retry attempt produced a result";
+  }
+
+  const last = { ...results[results.length - 1]! };
+  delete last.code;
+  return {
+    ...last,
+    status,
+    ...(code ? { code } : {}),
+    summary,
+    attempts,
+    flaky,
+    duration_ms: attempts.reduce((sum, item) => sum + item.duration_ms, 0),
   };
 }
 

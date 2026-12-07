@@ -1,5 +1,6 @@
-import { existsSync, statSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { isMatch, validatePattern } from "./glob.js";
 import {
   ClaimsFileSchema,
@@ -19,32 +20,38 @@ import { checkClaimSources } from "./sources.js";
 import { calibrationCases } from "./calibration.js";
 import { activeWaiversAt, waiverStructureIssues } from "./waivers.js";
 
-export interface LoadedConfig {
+export interface BaseConfig {
   vouchDir: string;
   repoRoot: string;
   claimsPath: string;
-  changePath: string;
+  changesDir: string;
   policyPath: string;
   waiversPath: string;
   artifactsDir: string;
   bundlePath: string;
   gatePath: string;
   claimsFile: ClaimsFile;
-  changeFile: ChangeFile;
   policy: Policy;
   waiversFile: WaiversFile;
   claimsById: Map<string, Claim>;
 }
 
+export interface LoadedConfig extends BaseConfig {
+  changePath: string;
+  changeFile: ChangeFile;
+}
+
 export interface ConfigOptions {
   cwd?: string;
   vouchDir?: string;
+  task?: string;
+  changeFile?: string;
 }
 
 export function configPaths(repoRoot: string, vouchDir: string) {
   return {
     claimsPath: join(vouchDir, "claims.yaml"),
-    changePath: join(vouchDir, "change.yaml"),
+    changesDir: join(vouchDir, "changes"),
     policyPath: join(vouchDir, "policy.yaml"),
     waiversPath: join(vouchDir, "waivers.yaml"),
     artifactsDir: join(vouchDir, "artifacts"),
@@ -53,11 +60,125 @@ export function configPaths(repoRoot: string, vouchDir: string) {
   };
 }
 
-export function loadConfig(options: ConfigOptions = {}): LoadedConfig {
+function currentBranch(repoRoot: string): string | null {
+  const symbolic = spawnSync("git", ["symbolic-ref", "--short", "HEAD"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  const symbolicBranch = symbolic.status === 0 ? symbolic.stdout.trim() : "";
+  if (symbolicBranch && symbolicBranch !== "HEAD") return symbolicBranch;
+
+  const result = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  const branch = result.status === 0 ? result.stdout.trim() : "";
+  return branch && branch !== "HEAD" ? branch : null;
+}
+
+function listChangeFiles(changesDir: string): string[] {
+  if (!existsSync(changesDir)) return [];
+  const files: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (/\.ya?ml$/.test(entry.name)) files.push(path);
+    }
+  };
+  walk(changesDir);
+  return files.sort();
+}
+
+function taskStem(changesDir: string, file: string): string {
+  return relative(changesDir, file)
+    .replace(/\.ya?ml$/, "")
+    .split("\\")
+    .join("/");
+}
+
+function ensureInside(root: string, path: string, label: string): string {
+  const absolute = isAbsolute(path) ? path : resolve(root, path);
+  const rel = relative(root, absolute);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new VouchError(`${label} escapes ${root}: ${path}`, 2);
+  }
+  return absolute;
+}
+
+export function resolveChangePath(
+  options: ConfigOptions,
+  vouchDir: string,
+  repoRoot: string,
+): string {
+  const changesDir = join(vouchDir, "changes");
+  if (options.changeFile) {
+    const absolute = isAbsolute(options.changeFile)
+      ? options.changeFile
+      : resolve(repoRoot, options.changeFile);
+    const rel = relative(vouchDir, absolute);
+    if (rel.startsWith("..") || isAbsolute(rel)) {
+      throw new VouchError(
+        `change file escapes ${vouchDir}: ${options.changeFile}`,
+        2,
+      );
+    }
+    if (!existsSync(absolute)) {
+      throw new VouchError(
+        `Change file not found: ${displayPath(repoRoot, absolute)}`,
+        2,
+      );
+    }
+    return absolute;
+  }
+
+  if (options.task) {
+    const name = /\.ya?ml$/.test(options.task)
+      ? options.task
+      : `${options.task}.yaml`;
+    const path = ensureInside(changesDir, name, "task");
+    if (!existsSync(path)) {
+      throw new VouchError(
+        `Task change file not found: ${displayPath(repoRoot, path)}`,
+        2,
+      );
+    }
+    return path;
+  }
+
+  const files = listChangeFiles(changesDir);
+  if (files.length > 0) {
+    if (files.length === 1) return files[0]!;
+    const branch = currentBranch(repoRoot);
+    const matches = branch
+      ? files.filter((file) => {
+          const stem = taskStem(changesDir, file);
+          return stem === branch || basename(stem) === branch.split("/").pop();
+        })
+      : [];
+    if (matches.length === 1) return matches[0]!;
+    throw new VouchError(
+      `Ambiguous task selection: ${files.length} files under ${displayPath(repoRoot, changesDir)}. Pass --task <name>.`,
+      2,
+      matches.length > 1
+        ? matches.map((file) => displayPath(repoRoot, file))
+        : undefined,
+    );
+  }
+
+  const fallback = join(vouchDir, "change.yaml");
+  if (existsSync(fallback)) return fallback;
+  throw new VouchError(
+    `No change file found. Add ${displayPath(repoRoot, join(vouchDir, "change.yaml"))} or a task file under ${displayPath(repoRoot, changesDir)}.`,
+    2,
+  );
+}
+
+export function loadBaseConfig(options: ConfigOptions = {}): BaseConfig {
   const { vouchDir, repoRoot } = resolveVouchDir(options);
   const paths = configPaths(repoRoot, vouchDir);
 
-  const missing = [paths.claimsPath, paths.changePath, paths.policyPath].filter(
+  const missing = [paths.claimsPath, paths.policyPath].filter(
     (path) => !existsSync(path),
   );
   if (missing.length > 0) {
@@ -69,7 +190,6 @@ export function loadConfig(options: ConfigOptions = {}): LoadedConfig {
   }
 
   const claimsFile = readYamlFile(paths.claimsPath, ClaimsFileSchema, repoRoot);
-  const changeFile = readYamlFile(paths.changePath, ChangeFileSchema, repoRoot);
   const policy = readYamlFile(paths.policyPath, PolicySchema, repoRoot);
   const waiversFile = existsSync(paths.waiversPath)
     ? readYamlFile(paths.waiversPath, WaiversFileSchema, repoRoot)
@@ -90,24 +210,37 @@ export function loadConfig(options: ConfigOptions = {}): LoadedConfig {
       waiverIssues.map((issue) => issue.message),
     );
   }
-  const unknownClaims = changeFile.claims.filter((id) => !claimsById.has(id));
-  if (unknownClaims.length > 0) {
-    throw new VouchError(
-      "change.yaml references claims that are not in the catalog.",
-      2,
-      unknownClaims.map((id) => `unknown claim: ${id}`),
-    );
-  }
 
   return {
     ...paths,
     vouchDir,
     repoRoot,
     claimsFile,
-    changeFile,
     policy,
     waiversFile,
     claimsById,
+  };
+}
+
+export function loadConfig(options: ConfigOptions = {}): LoadedConfig {
+  const base = loadBaseConfig(options);
+  const changePath = resolveChangePath(options, base.vouchDir, base.repoRoot);
+  const changeFile = readYamlFile(changePath, ChangeFileSchema, base.repoRoot);
+  const unknownClaims = changeFile.claims.filter(
+    (id) => !base.claimsById.has(id),
+  );
+  if (unknownClaims.length > 0) {
+    throw new VouchError(
+      `${displayPath(base.repoRoot, changePath)} references claims that are not in the catalog.`,
+      2,
+      unknownClaims.map((id) => `unknown claim: ${id}`),
+    );
+  }
+
+  return {
+    ...base,
+    changePath,
+    changeFile,
   };
 }
 
@@ -247,6 +380,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
   const protectedPaths = [
     displayPath(config.repoRoot, config.claimsPath),
     displayPath(config.repoRoot, config.changePath),
+    `${vouchDir}/changes/**`,
     displayPath(config.repoRoot, config.policyPath),
     displayPath(config.repoRoot, config.waiversPath),
     `${vouchDir}/checks/**`,

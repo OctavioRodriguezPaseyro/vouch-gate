@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import pc from "../core/colors.js";
 import { calibrationCases } from "../core/calibration.js";
-import { loadConfig, type ConfigOptions } from "../core/config.js";
+import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
 import { displayPath } from "../core/paths.js";
 
@@ -17,7 +17,10 @@ export interface MutantsRefreshOptions extends ConfigOptions {
 export function mutantsRefreshCommand(
   options: MutantsRefreshOptions = {},
 ): number {
-  const config = loadConfig({ cwd: options.cwd, vouchDir: options.vouchDir });
+  const config = loadBaseConfig({
+    cwd: options.cwd,
+    vouchDir: options.vouchDir,
+  });
   const claims = options.claim
     ? config.claimsFile.claims.filter((claim) => claim.id === options.claim)
     : config.claimsFile.claims;
