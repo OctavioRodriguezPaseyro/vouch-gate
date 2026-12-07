@@ -15,14 +15,17 @@ vouch attest
 ```
 
 `vouch attest` reads `.vouch/evidence.json`, verifies the bundle hash and
-artifacts, requires `verdict: pass` and a clean worktree, and writes the full
-bundle as a note at the bundle commit under `refs/notes/vouch`.
+artifacts, requires `verdict: pass` and a clean worktree, then requires
+`.vouch/gate.json` to be a **pass for the same `bundle_id`**. It writes both the
+bundle and the gate result as a note at the bundle commit under
+`refs/notes/vouch`.
 
 ```bash
 vouch attest --notes-ref refs/notes/vouch --bundle .vouch/evidence.json
 ```
 
-The bundle file itself stays ignored. The note is the durable record.
+The bundle and gate files stay ignored. The note is the durable record. A pass
+bundle with a failed, missing, or different gate result is refused.
 
 ## Verify from deploy
 
@@ -40,14 +43,23 @@ vouch verify --notes-ref refs/notes/vouch --commit "$DEPLOY_COMMIT"
 Verification checks:
 
 - the note exists at the target commit;
-- the note is valid evidence-schema JSON;
+- the note is valid attestation JSON containing both `bundle` and `gate`;
 - `bundle_id` matches the recomputed canonical hash;
 - the bundle commit equals the target commit;
-- the attested verdict is `pass`;
-- the attested bundle was not produced from a dirty worktree;
+- the bundle verdict is `pass` and was not produced from a dirty worktree;
+- the gate result is a `pass`, has no blocker findings, and has the same
+  `bundle_id`;
 - if a local evidence bundle exists, its `bundle_id` matches the note.
 
 Any missing, malformed, stale, mismatched, or tampered note exits `5`.
+
+`vouch verify --notes-ref` does **not** load `.vouch/claims.yaml`,
+`.vouch/policy.yaml`, or any other local configuration. It only needs a git
+checkout and the notes ref, so a deploy host can verify the target commit before
+pulling it.
+
+Notes created by `0.11.0` contain only the bundle. They are rejected as legacy;
+reattest with `0.11.1` or later so the gate result is covered.
 
 ## Push and fetch notes
 

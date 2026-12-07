@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `vouch attest` now requires `.vouch/gate.json` to be a pass for the same `bundle_id`, and records both the bundle and gate in the note.
+- `vouch verify --notes-ref` validates the attested gate result and no longer loads `.vouch/claims.yaml` or `policy.yaml`, so deploy hosts can verify before pulling config.
+- Legacy 0.11.0 notes without a gate result are rejected; reattest with 0.11.1 or later.
+
 ### Documentation
 
 - Added the Core / Assurance / Research product tiers and a Core-only adoption path.

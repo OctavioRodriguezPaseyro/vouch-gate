@@ -49,6 +49,19 @@ export async function getCommit(
   return git(repoRoot, ["rev-parse", "--verify", `${ref}^{commit}`]);
 }
 
+export async function getRepoRoot(cwd: string): Promise<string> {
+  const result = await runProcess("git", ["rev-parse", "--show-toplevel"], {
+    cwd,
+  });
+  if (result.exitCode !== 0) {
+    throw new VouchError(
+      `Not a git repository: ${cwd}. Vouch requires git for note verification.`,
+      2,
+    );
+  }
+  return result.stdout.trim();
+}
+
 export async function isDirty(repoRoot: string): Promise<boolean> {
   const status = await git(repoRoot, ["status", "--porcelain"]);
   return status.length > 0;

@@ -225,7 +225,7 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 | `vouch test`            | Run a Jest-backed check with a minimum test count and `failing` names  |
 | `vouch gate`            | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
 | `vouch review`          | Render `REVIEW.md` from the bundle and gate result                     |
-| `vouch attest`          | Record a passing bundle in git notes                                   |
+| `vouch attest`          | Record a passing bundle and gate result in git notes                   |
 | `vouch verify`          | Verify bundle hashes, artifacts, commit binding, or a git note         |
 | `vouch compare`         | Compare two bundles; classify new vs pre-existing failures             |
 

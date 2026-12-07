@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { attestCommand } from "../src/commands/attest.js";
 import { verifyCommand } from "../src/commands/verify.js";
 import { buildBundle, writeBundle } from "../src/core/bundle.js";
-import type { EvidenceBundle, EvidenceClaim } from "../src/schema/index.js";
+import { readNote, writeNote } from "../src/core/notes.js";
+import type {
+  EvidenceBundle,
+  EvidenceClaim,
+  GateResult,
+} from "../src/schema/index.js";
 
 const dirs: string[] = [];
 
@@ -125,6 +130,21 @@ function writeLocalBundle(dir: string, bundle: EvidenceBundle): void {
   writeBundle(join(dir, ".vouch", "evidence.json"), bundle);
 }
 
+function writeLocalGate(
+  dir: string,
+  bundle: EvidenceBundle,
+  overrides: Partial<GateResult> = {},
+): void {
+  const gate: GateResult = {
+    verdict: "pass",
+    reasons: [],
+    checked_at: "2026-12-07T00:00:02.000Z",
+    bundle_id: bundle.bundle_id,
+    ...overrides,
+  };
+  writeFileSync(join(dir, ".vouch", "gate.json"), JSON.stringify(gate));
+}
+
 beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -138,13 +158,53 @@ afterEach(() => {
 });
 
 describe("git notes attestation", () => {
-  it("attests and verifies a passing bundle", async () => {
+  it("attests and verifies a passing bundle with its gate result", async () => {
     const dir = tempRepo();
-    writeLocalBundle(dir, bundleFor(dir));
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
     expect(await attestCommand({ cwd: dir })).toBe(0);
     expect(
       await verifyCommand({ cwd: dir, notesRef: "refs/notes/vouch" }),
     ).toBe(0);
+  });
+
+  it("refuses to attest without a gate result", async () => {
+    const dir = tempRepo();
+    writeLocalBundle(dir, bundleFor(dir));
+    await expect(attestCommand({ cwd: dir })).rejects.toThrow(
+      /Gate result not found/,
+    );
+  });
+
+  it("refuses to attest a failed gate result", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle, {
+      verdict: "fail",
+      reasons: [
+        {
+          code: "UNCALIBRATED_CHECK",
+          severity: "blocker",
+          claim_id: "C1",
+          message: "not calibrated",
+        },
+      ],
+    });
+    await expect(attestCommand({ cwd: dir })).rejects.toThrow(
+      /gate result is not a pass/,
+    );
+  });
+
+  it("refuses to attest a gate result for another bundle", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle, { bundle_id: "sha256:other" });
+    await expect(attestCommand({ cwd: dir })).rejects.toThrow(
+      /belongs to sha256:other/,
+    );
   });
 
   it("fails verification when the note is missing", async () => {
@@ -156,7 +216,9 @@ describe("git notes attestation", () => {
 
   it("fails verification when the note is tampered", async () => {
     const dir = tempRepo();
-    writeLocalBundle(dir, bundleFor(dir));
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
     await attestCommand({ cwd: dir });
     git(
       dir,
@@ -174,9 +236,28 @@ describe("git notes attestation", () => {
     ).toBe(5);
   });
 
+  it("fails verification when the attested gate result is changed", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    await attestCommand({ cwd: dir });
+    const head = git(dir, "rev-parse", "HEAD");
+    const note = JSON.parse(
+      (await readNote(dir, "refs/notes/vouch", head)) ?? "{}",
+    ) as { gate: GateResult };
+    note.gate.verdict = "fail";
+    await writeNote(dir, "refs/notes/vouch", head, JSON.stringify(note));
+    expect(
+      await verifyCommand({ cwd: dir, notesRef: "refs/notes/vouch" }),
+    ).toBe(5);
+  });
+
   it("fails verification when the target commit differs", async () => {
     const dir = tempRepo();
-    writeLocalBundle(dir, bundleFor(dir));
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
     await attestCommand({ cwd: dir });
     writeFileSync(join(dir, "next"), "next\n");
     git(dir, "add", "-A");
@@ -192,13 +273,42 @@ describe("git notes attestation", () => {
 
   it("fails verification when the local bundle differs from the note", async () => {
     const dir = tempRepo();
-    writeLocalBundle(dir, bundleFor(dir));
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
     await attestCommand({ cwd: dir });
     writeLocalBundle(
       dir,
       bundleFor(dir, {
         claims: [{ ...passClaim(), summary: "different" }],
       }),
+    );
+    expect(
+      await verifyCommand({ cwd: dir, notesRef: "refs/notes/vouch" }),
+    ).toBe(5);
+  });
+
+  it("verifies notes without local Vouch configuration", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    await attestCommand({ cwd: dir });
+    git(dir, "mv", ".vouch", ".vouch-hidden");
+    expect(
+      await verifyCommand({ cwd: dir, notesRef: "refs/notes/vouch" }),
+    ).toBe(0);
+    git(dir, "mv", ".vouch-hidden", ".vouch");
+  });
+
+  it("rejects a legacy note without a gate result", async () => {
+    const dir = tempRepo();
+    const head = git(dir, "rev-parse", "HEAD");
+    await writeNote(
+      dir,
+      "refs/notes/vouch",
+      head,
+      JSON.stringify(bundleFor(dir)),
     );
     expect(
       await verifyCommand({ cwd: dir, notesRef: "refs/notes/vouch" }),

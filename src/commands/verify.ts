@@ -1,11 +1,14 @@
 import { existsSync } from "node:fs";
-import { isAbsolute, resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import pc from "../core/colors.js";
 import { computeBundleId, readBundle, verifyBundle } from "../core/bundle.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
-import { getCommit, getHead } from "../core/git.js";
+import { getCommit, getHead, getRepoRoot } from "../core/git.js";
 import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
-import { EvidenceBundleSchema, type EvidenceBundle } from "../schema/index.js";
+import {
+  EvidenceAttestationSchema,
+  EvidenceBundleSchema,
+} from "../schema/index.js";
 import { formatSchemaIssues } from "../core/yaml.js";
 
 export interface VerifyOptions extends ConfigOptions {
@@ -17,11 +20,12 @@ export interface VerifyOptions extends ConfigOptions {
 export async function verifyCommand(
   options: VerifyOptions = {},
 ): Promise<number> {
-  const config = loadBaseConfig(options);
   if (options.notesRef) {
-    return verifyFromNotes(options, config.repoRoot, config.bundlePath);
+    const repoRoot = await getRepoRoot(options.cwd ?? process.cwd());
+    return verifyFromNotes(options, repoRoot);
   }
 
+  const config = loadBaseConfig(options);
   const bundlePath = options.bundle
     ? isAbsolute(options.bundle)
       ? options.bundle
@@ -57,7 +61,6 @@ export async function verifyCommand(
 async function verifyFromNotes(
   options: VerifyOptions,
   repoRoot: string,
-  defaultBundlePath: string,
 ): Promise<number> {
   const notesRef = options.notesRef ?? DEFAULT_NOTES_REF;
   const target = options.commit
@@ -78,17 +81,25 @@ async function verifyFromNotes(
     console.error(pc.red("Evidence note is not valid JSON."));
     return 5;
   }
-  const parsed = EvidenceBundleSchema.safeParse(raw);
+  const parsed = EvidenceAttestationSchema.safeParse(raw);
   if (!parsed.success) {
+    if (EvidenceBundleSchema.safeParse(raw).success) {
+      console.error(
+        pc.red(
+          "Evidence note is a legacy 0.11.0 note without a gate result. Re-attest with `vouch attest` 0.11.1 or later.",
+        ),
+      );
+      return 5;
+    }
     console.error(pc.red("Evidence note does not match schema v1."));
     for (const issue of formatSchemaIssues(parsed.error)) {
       console.error(pc.red(`  - ${issue}`));
     }
     return 5;
   }
-  const bundle = parsed.data;
+  const { bundle, gate } = parsed.data;
   const issues: string[] = [];
-  const expected = computeBundleId(raw as EvidenceBundle);
+  const expected = computeBundleId(bundle);
   if (bundle.bundle_id !== expected) {
     issues.push(
       `bundle_id mismatch: recorded ${bundle.bundle_id}, computed ${expected}`,
@@ -105,12 +116,29 @@ async function verifyFromNotes(
   if (bundle.worktree_dirty) {
     issues.push("attested bundle was produced from a dirty worktree");
   }
+  if (gate.bundle_id !== bundle.bundle_id) {
+    issues.push(
+      `gate result is for ${gate.bundle_id || "(no bundle)"}, not ${bundle.bundle_id}`,
+    );
+  }
+  if (gate.verdict !== "pass") {
+    issues.push(`attested gate verdict is ${gate.verdict}, not pass`);
+  }
+  if (gate.reasons.some((reason) => reason.severity === "blocker")) {
+    issues.push("attested gate result contains blocker findings");
+  }
+  if (!Number.isFinite(Date.parse(gate.checked_at))) {
+    issues.push("attested gate result has an invalid checked_at timestamp");
+  }
 
+  const vouchDir = options.vouchDir
+    ? resolve(options.cwd ?? process.cwd(), options.vouchDir)
+    : join(repoRoot, ".vouch");
   const localPath = options.bundle
     ? isAbsolute(options.bundle)
       ? options.bundle
       : resolve(repoRoot, options.bundle)
-    : defaultBundlePath;
+    : join(vouchDir, "evidence.json");
   if (existsSync(localPath)) {
     const local = readBundle(localPath);
     if (local.bundle.bundle_id !== bundle.bundle_id) {
@@ -132,6 +160,7 @@ async function verifyFromNotes(
   console.log(`  notes:  ${notesRef}`);
   console.log(`  commit: ${target}`);
   console.log(`  bundle: ${bundle.bundle_id}`);
+  console.log(`  gate:   pass`);
   console.log(`  claims: ${bundle.claims.length}`);
   if (!existsSync(localPath)) {
     console.log(

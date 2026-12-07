@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import pc from "../core/colors.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
@@ -7,6 +7,8 @@ import { VouchError } from "../core/errors.js";
 import { getHead } from "../core/git.js";
 import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
+import { formatSchemaIssues } from "../core/yaml.js";
+import { GateResultSchema, type GateResult } from "../schema/index.js";
 
 export interface AttestOptions extends ConfigOptions {
   bundle?: string;
@@ -52,6 +54,17 @@ export async function attestCommand(
     );
   }
 
+  const gate = loadGateResult(config.gatePath, bundle.bundle_id);
+  if (
+    gate.verdict !== "pass" ||
+    gate.reasons.some((reason) => reason.severity === "blocker")
+  ) {
+    throw new VouchError(
+      "Refusing to attest: the gate result is not a pass for this bundle. Run `vouch gate` and fix the findings first.",
+      2,
+    );
+  }
+
   const head = await getHead(config.repoRoot);
   if (bundle.commit !== head) {
     throw new VouchError(
@@ -64,17 +77,48 @@ export async function attestCommand(
     config.repoRoot,
     notesRef,
     bundle.commit,
-    `${JSON.stringify(bundle, null, 2)}\n`,
+    `${JSON.stringify({ schema_version: "1", bundle, gate }, null, 2)}\n`,
   );
 
   console.log(pc.green("Evidence attested to git notes."));
   console.log(`  notes:  ${notesRef}`);
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  bundle: ${bundle.bundle_id}`);
+  console.log(`  gate:   pass (${gate.reasons.length} finding(s))`);
   console.log(
     pc.dim(
       `  file:   ${displayPath(config.repoRoot, bundlePath)} (not committed)`,
     ),
   );
   return 0;
+}
+
+function loadGateResult(gatePath: string, bundleId: string): GateResult {
+  if (!existsSync(gatePath)) {
+    throw new VouchError(
+      `Gate result not found: ${gatePath}. Run \`vouch gate\` before \`vouch attest\`.`,
+      2,
+    );
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(gatePath, "utf8"));
+  } catch {
+    throw new VouchError(`Gate result is not valid JSON: ${gatePath}`, 2);
+  }
+  const parsed = GateResultSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new VouchError(
+      "Gate result does not match schema v1.",
+      2,
+      formatSchemaIssues(parsed.error),
+    );
+  }
+  if (parsed.data.bundle_id !== bundleId) {
+    throw new VouchError(
+      `Gate result belongs to ${parsed.data.bundle_id ?? "(no bundle)"}, not ${bundleId}. Run \`vouch gate\` for the current bundle.`,
+      2,
+    );
+  }
+  return parsed.data;
 }
