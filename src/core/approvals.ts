@@ -272,10 +272,8 @@ export function claimApprovalRequired(policy: Policy, claim: Claim): boolean {
 }
 
 function normalizeFingerprint(value: string): string {
-  const trimmed = value.trim();
-  return /^[0-9a-fA-F]{16,}$/.test(trimmed)
-    ? trimmed.toUpperCase().replace(/^0X/, "")
-    : trimmed.replace(/^0x/, "");
+  const trimmed = value.trim().replace(/^0x/i, "");
+  return /^[0-9a-f]{16,}$/i.test(trimmed) ? trimmed.toUpperCase() : trimmed;
 }
 
 function verifyTag(
@@ -300,7 +298,9 @@ function verifyTag(
     }
     const result = git(repoRoot, ["verify-tag", "--raw", tag]);
     const output = `${result.stdout}\n${result.stderr}`;
-    const fingerprint = /\[GNUPG:\] VALIDSIG ([^\s]+)/.exec(output)?.[1];
+    const fingerprint =
+      /\[GNUPG:\] VALIDSIG ([^\s]+)/.exec(output)?.[1] ??
+      /Good "git" signature .* with \w+ key (SHA256:\S+)/.exec(output)?.[1];
     if (result.status !== 0 || !fingerprint) {
       return {
         ok: false,
