@@ -60,7 +60,7 @@ Vouch also runs its own gate on pull requests. The self-check has three meta-cla
 Install the published package:
 
 ```bash
-npm install -g vouch-gate@0.8.0
+npm install -g vouch-gate@0.9.0
 vouch --version
 
 mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
@@ -242,7 +242,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.8.0` adds test-backed calibration with code mutants: a test claim can omit the `good` fixture, use the normal run as its baseline, and prove it catches the regression by running against a reverted fix or a trusted `.vouch/mutants/*.patch` in a temporary worktree. It builds on the v0.7.0 separate test budget and the v0.6.0 adoption layer: fail-closed waivers, gate exit codes (`3` check error, `4` stale evidence), `gate --allow-dirty`, `limits.exclude`, `VOUCH_CHANGED_FILES`, `vouch claims rehash`, and trust-base bootstrap. It still carries the 0.4.0 claim graph and maintenance commands (`sources[]`, `vouch claims doctor`, `vouch claims graph`). Signing and Marketplace remain deferred.
+`v0.9.0` hardens test-backed calibration: mutants survive context drift with a three-way merge, `MUTANT_STALE` names an unappliable mutant, and `vouch mutants refresh` proposes a current-context patch. `expect.failing` requires the exact failing tests, while `vouch test --runner jest` enforces a minimum test count and emits those names. `vouch init` writes `.prettierignore` for runtime artifacts. It builds on the v0.8.0 mutant calibration, v0.7.0 separate test budget, and v0.6.0 adoption layer. Signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 
