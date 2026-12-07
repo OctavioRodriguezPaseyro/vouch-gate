@@ -1,6 +1,6 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; integration completed; 20-claim backend portfolio frozen; static texts revised during merge review; evaluation not started.
+**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio frozen; static texts revised during merge review; evaluation not started.
 
 **Progress:** 0/7 success criteria.
 
