@@ -13,6 +13,7 @@ Fill this before starting the 30-change observation window. Values marked
 | Integration PRs   | #216 bootstrap; #217 CI/notes/deploy; #218 backend claims; #136 frontend (separate pilot) |
 | Integration merge | `78c40e9`                                                                                 |
 | Integration note  | `refs/notes/vouch` at `d1ba1af`                                                           |
+| Bootstrap gate    | local CI green; only `SCOPE_VIOLATION` on `.vouch/**` remains                             |
 | Baseline commit   | `________________`                                                                        |
 | Observation start | `________________`                                                                        |
 | Observation end   | `________________`                                                                        |
@@ -20,10 +21,11 @@ Fill this before starting the 30-change observation window. Values marked
 ## Claims before the window
 
 Candidate assessment: [`claim-candidates.md`](claim-candidates.md). The backend
-portfolio is frozen by [Amendment 1](protocol-amendment-1.md): the 20 claims in
-#218. The 4 frontend claims are a separate pilot. Transcribe the exact IDs,
-statements, checks, and source hashes from the #218 merge commit before the first
-pilot row; the portfolio table in [`claim-portfolio.md`](claim-portfolio.md)
+portfolio is frozen by [Amendment 1](protocol-amendment-1.md), with the two
+static claim texts revised by [Amendment 2](protocol-amendment-2.md): the 20
+claims in #218. The 4 frontend claims are a separate pilot. Transcribe the exact
+IDs, statements, checks, and source hashes from the #218 merge commit before the
+first pilot row; the portfolio table in [`claim-portfolio.md`](claim-portfolio.md)
 lists the intended set.
 
 | Claim             | Existing authority                  | Check              | Known limitations |
@@ -95,6 +97,15 @@ counterfactual, not a Vouch run.
 - The author of Vouch is not an independent operator.
 - Mutation testing is optional and not part of this baseline.
 - A green gate is not evidence of practical utility.
+- `TOOLS-PROD` has one known false positive, `verifyRolePartyLinkBackup.js`
+  (temporary database). Track whether it grows.
+- `CARGO-DERIVADOS-002` catches `Role.deleteMany(filter)` in
+  `legislatureReconstruction.js` near line 4783; orphan affiliations/evidence are
+  suspected but not verified with data.
+- The two static claims were revised during merge review (Amendment 2). The
+  original texts must not be used for the pilot.
+- `vouch test --runner vitest` is unsupported in 0.11.2; the frontend uses a
+  custom check. This is a product gap, not a backend merge blocker.
 
 ## Pre-registered thresholds
 

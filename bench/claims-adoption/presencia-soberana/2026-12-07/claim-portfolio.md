@@ -40,17 +40,40 @@ revert no longer applies. The merged catalog must record which six and why.
 
 ## New static claims (5 total)
 
-| Claim                 | Type   | Calibration               | Notes                                              |
-| --------------------- | ------ | ------------------------- | -------------------------------------------------- |
-| `TOOLS-PROD`          | static | fixtures + legacy ratchet | 70 legacy tools frozen in `.vouch/checks/legacy/`. |
-| `CARGO-DERIVADOS-002` | static | fixtures + legacy ratchet | 12 legacy delete paths frozen.                     |
-| `LOCK-DEPLOY`         | static | fixture                   | Deploy lockfile/container check.                   |
-| `COVERAGE`            | static | fixture                   | Coverage configuration guard.                      |
-| `NGINX`               | static | fixture                   | Deploy configuration check.                        |
+| Claim                 | Type   | Calibration                                             | Notes                                                                                                                     |
+| --------------------- | ------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `TOOLS-PROD`          | static | real tree + new-file fixture; legacy ratchet 84/107     | Covers 20 service-mediated `--apply` writes and ignores 6 staging-only tools; 1 known false positive.                     |
+| `CARGO-DERIVADOS-002` | static | per-call; real tree + new-file fixture; 14 legacy calls | Catches `Role.deleteMany(filter)` in `legislatureReconstruction.js` near line 4783; orphan-data hypothesis is unverified. |
+| `LOCK-DEPLOY`         | static | fixture                                                 | 5 lock versions in the history pass; no false positives reported.                                                         |
+| `COVERAGE`            | static | fixture                                                 | 0 false positives reported.                                                                                               |
+| `NGINX`               | static | fixture                                                 | 0 false positives reported.                                                                                               |
 
-The two ratchets must be tested against a synthetic new violation, not only
-against the frozen legacy list. A ratchet that only documents old exceptions is
-inventory, not a blocking claim.
+The two ratchets were calibrated on the real tree with the fixture added as a new
+file: the good fixture passes and the bad fixtures fail. The baseline must still
+record the exact fixture paths and a synthetic new violation for each ratchet.
+
+## Revision 2 — static claim changes
+
+[Amendment 2](protocol-amendment-2.md) revised the text of two static claims
+during merge review, before the baseline:
+
+- **`TOOLS-PROD`:** the first version missed 20 tools that write through a
+  service with `--apply` and flagged 6 tools that only write to staging
+  (`assertStagingDb`). The revised version covers the service writes, ignores
+  the staging-only tools, and leaves 84 of 107 tools in the legacy list. Its one
+  known false positive is `verifyRolePartyLinkBackup.js`, which writes to a
+  temporary database.
+- **`CARGO-DERIVADOS-002`:** the first version inspected files instead of calls.
+  The revised version catches the backfill period deletion
+  `Role.deleteMany(filter)` in `legislatureReconstruction.js` (near line 4783),
+  which deletes a period rather than derived offices. The owner suspects this
+  leaves orphan affiliations and evidence, but has not verified it with data.
+  Fourteen legacy calls remain.
+- **`FE-SVG` (frontend):** the same real-tree-plus-new-file calibration was
+  applied. Of 183 SVGs, 33 use `className` or `style` and may be sized by CSS;
+  those are known false-positive candidates in the separate frontend pilot.
+
+The count remains 20 backend claims. No claim was added or removed.
 
 ## First-wave subgroup
 

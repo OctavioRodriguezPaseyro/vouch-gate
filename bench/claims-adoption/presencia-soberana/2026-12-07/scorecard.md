@@ -21,6 +21,9 @@ documented artifact. Do not mark it from expectation or from PR #216 alone.
 - The backend catalog is frozen by [Amendment 1](protocol-amendment-1.md): 20
   claims in #218, replacing the original 3–5-claim target. The change was made
   before the baseline and before any row. The 0/7 criteria did not change.
+- [Amendment 2](protocol-amendment-2.md) revised the text of `TOOLS-PROD` and
+  `CARGO-DERIVADOS-002` during merge review, still before the baseline. The
+  count and criteria did not change.
 - The 4 frontend claims (#136) are a separate pilot; they do not count toward
   this backend scorecard.
 - The real note at `refs/notes/vouch` (`d1ba1af`) proves the integration path,

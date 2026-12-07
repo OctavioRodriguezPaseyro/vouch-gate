@@ -1,8 +1,14 @@
 # Protocol amendment 1 — backend claim portfolio
 
-**Date:** 2026-12-07  
+**Date:** 2026-12-07
+
 **Status:** approved by the integration owner before the baseline and before any
-pilot row was recorded.  
+pilot row was recorded.
+
+**Revision:** [Amendment 2](protocol-amendment-2.md) revised the text of
+`TOOLS-PROD` and `CARGO-DERIVADOS-002` during merge review, still before the
+baseline. The portfolio count and criteria are unchanged.
+
 **Affects:** Phase 1 claim selection only. The seven success criteria, the
 30-change window, the blind adjudication, and the negative-result rules are
 unchanged.
@@ -40,7 +46,8 @@ existed. No result was seen before the decision.
 
 ## Frozen portfolio
 
-The authoritative list is the merged catalog from #218. The portfolio file
+The authoritative list is the merged catalog from #218, with the two static
+claim texts revised by [Amendment 2](protocol-amendment-2.md). The portfolio file
 [`claim-portfolio.md`](claim-portfolio.md) records the intended 20 claims and
 their type; the exact IDs, statements, checks, and source hashes must be
 transcribed from the #218 merge commit into the baseline before the first row.

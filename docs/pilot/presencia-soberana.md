@@ -1,6 +1,6 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; integration completed; 20-claim backend portfolio frozen; evaluation not started.
+**Status:** protocol prepared; integration completed; 20-claim backend portfolio frozen; static texts revised during merge review; evaluation not started.
 
 **Progress:** 0/7 success criteria.
 
@@ -8,11 +8,13 @@
 verified. [Integration record](../../bench/claims-adoption/presencia-soberana/2026-12-07/integration.md).
 
 **Pending integration:** backend #218 (20-claim catalog) and frontend #136
-(4-claim separate pilot) await manual merge and `--record`.
+(4-claim separate pilot) are on `vouch-gate@0.11.2` with local CI green; they
+await manual merge and `--record`. Only the bootstrap `SCOPE_VIOLATION` remains.
 
-**Portfolio amendment:** [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
-freezes the 20 backend claims before the baseline. The frontend remains a
-separate pilot.
+**Portfolio amendments:** [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
+freezes the 20 backend claims before the baseline; [Amendment 2](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-2.md)
+revises the text of `TOOLS-PROD` and `CARGO-DERIVADOS-002` during merge review.
+The frontend remains a separate pilot.
 
 **Repository:** Presencia Soberana backend, owned by its integration owner.
 
@@ -55,8 +57,11 @@ to fill a catalog.
 > is the 20 claims implemented in #218, not 3–5. This is a pre-window amendment:
 > no pilot row existed when it was approved. The 3–5 target remains the original
 > design rationale and the first four claims remain a named subgroup. The
-> frontend 4-claim set is a separate pilot. See
-> [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
+> frontend 4-claim set is a separate pilot. Amendment 2 then revised the text of
+> `TOOLS-PROD` and `CARGO-DERIVADOS-002` during merge review, still before the
+> baseline. See
+> [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md),
+> [Amendment 2](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-2.md),
 > and the [portfolio](../../bench/claims-adoption/presencia-soberana/2026-12-07/claim-portfolio.md).
 > The 0/7 criteria and the blind adjudication are unchanged.
 

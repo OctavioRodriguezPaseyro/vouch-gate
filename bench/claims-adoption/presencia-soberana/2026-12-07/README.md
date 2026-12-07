@@ -1,11 +1,13 @@
 # Claims adoption — Presencia Soberana
 
-**Status:** protocol prepared; 20-claim backend portfolio frozen; no pilot rows
-recorded.
+**Status:** protocol prepared; 20-claim backend portfolio frozen; two static
+claim texts revised during merge review; no pilot rows recorded.
 
 **Protocol:** [`docs/pilot/presencia-soberana.md`](../../../../docs/pilot/presencia-soberana.md)
 
-**Amendment:** [`protocol-amendment-1.md`](protocol-amendment-1.md)
+**Amendments:** [`protocol-amendment-1.md`](protocol-amendment-1.md) (portfolio
+freeze), [`protocol-amendment-2.md`](protocol-amendment-2.md) (static claim text
+revisions).
 
 **Started:** not yet. Do not treat PR #216 or PR #217 as a completed pilot.
 
@@ -19,6 +21,8 @@ evidence with claims-onboarding rows.
   detection evidence.
 - `protocol-amendment-1.md` — pre-window freeze of the 20-claim backend
   portfolio, approved before the baseline.
+- `protocol-amendment-2.md` — revisions to `TOOLS-PROD` and
+  `CARGO-DERIVADOS-002` during merge review, before the baseline.
 - `claim-portfolio.md` — the intended 20 backend claims and their calibration;
   exact IDs and hashes are transcribed from the #218 merge commit.
 - `claim-review.md` — desk review of the reported 22 claims and the checks to
