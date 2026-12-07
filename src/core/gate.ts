@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { isMatch } from "./glob.js";
 import type {
   Claim,
+  ClaimApproval,
   EvidenceBundle,
   GateReason,
   GateResult,
@@ -11,6 +12,7 @@ import type {
   Waiver,
 } from "../schema/index.js";
 import { calibrationCases } from "./calibration.js";
+import { claimApprovalRequired } from "./approvals.js";
 import { sha256File } from "./hash.js";
 import { checkClaimSources } from "./sources.js";
 import { activeWaiversAt } from "./waivers.js";
@@ -38,6 +40,7 @@ export interface GateInput {
   taskFileMissingAtBase: boolean;
   protectedPaths: string[];
   repoRoot: string;
+  claimApprovals?: ClaimApproval[];
   allowDirty?: boolean;
 }
 
@@ -179,6 +182,32 @@ export function evaluateGate(input: GateInput): GateResult {
       claim_id: waiver.claim_id,
       message: `waiver ${waiver.id} for ${waiver.claim_id} was not applied; the claim did not fail or was not required`,
     });
+  }
+
+  const approvalById = new Map(
+    (input.claimApprovals ?? []).map((approval) => [
+      approval.claim_id,
+      approval,
+    ]),
+  );
+  for (const claim of input.currentClaims) {
+    if (!claimApprovalRequired(input.policy, claim)) continue;
+    const approval = approvalById.get(claim.id);
+    if (!approval || approval.status === "proposed") {
+      reasons.push({
+        code: "CLAIM_NOT_APPROVED",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} has no verifiable human approval; run \`vouch claims approve --claim ${claim.id}\``,
+      });
+    } else if (approval.status === "stale") {
+      reasons.push({
+        code: "CLAIM_APPROVAL_STALE",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} approval is stale: ${approval.reason ?? "the approved subject changed"}; reapprove the current subject`,
+      });
+    }
   }
 
   const usedIds = new Set(input.bundle.claims.map((claim) => claim.id));
@@ -392,6 +421,7 @@ export function evaluateGate(input: GateInput): GateResult {
     reasons,
     checked_at: new Date().toISOString(),
     bundle_id: input.bundle.bundle_id,
+    approvals: input.claimApprovals ?? [],
   };
 }
 

@@ -6,6 +6,11 @@ import { importClaims, renderClaims, type Runner } from "../claims/importer.js";
 import { checkClaimSources } from "../core/sources.js";
 import { loadBaseConfig, loadConfig } from "../core/config.js";
 import { diagnoseClaims, type DoctorReport } from "../core/claim-doctor.js";
+import {
+  createApprovalTag,
+  deleteApprovalTag,
+  evaluateClaimApprovals,
+} from "../core/approvals.js";
 import { sha256File } from "../core/hash.js";
 import {
   buildClaimGraph,
@@ -43,6 +48,15 @@ export interface ClaimsDoctorOptions {
   repo?: string;
   json?: boolean;
   strict?: boolean;
+}
+
+export interface ClaimsApproveOptions {
+  cwd?: string;
+  vouchDir?: string;
+  repo?: string;
+  claim?: string;
+  approver?: string;
+  sign?: boolean;
 }
 
 export interface ClaimsGraphOptions {
@@ -415,13 +429,113 @@ function unquoteYamlValue(value: string): string {
   return trimmed;
 }
 
+export function claimsApproveCommand(
+  options: ClaimsApproveOptions = {},
+): number {
+  const { repoRoot } = resolveRoot({
+    cwd: options.cwd,
+    vouchDir: options.vouchDir,
+    repo: options.repo,
+  });
+  const config = loadBaseConfig({
+    cwd: options.repo ?? options.cwd,
+    vouchDir: options.vouchDir,
+  });
+  if (!options.claim) {
+    throw new VouchError("claims approve requires --claim <id>.");
+  }
+  const claim = config.claimsFile.claims.find(
+    (entry) => entry.id === options.claim,
+  );
+  if (!claim) {
+    throw new VouchError(`Unknown claim: ${options.claim}`);
+  }
+
+  const status = spawnSync("git", ["status", "--porcelain"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  if (status.status !== 0) {
+    throw new VouchError(
+      `Could not inspect the worktree: ${status.stderr.trim()}`,
+    );
+  }
+  if (status.stdout.trim().length > 0) {
+    throw new VouchError(
+      "claims approve requires a clean worktree; commit the claim, check, and policy before approving.",
+    );
+  }
+
+  const name = spawnSync("git", ["config", "user.name"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  }).stdout.trim();
+  const email = spawnSync("git", ["config", "user.email"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  }).stdout.trim();
+  const approver =
+    options.approver ?? (name && email ? `${name} <${email}>` : "");
+  if (!approver) {
+    throw new VouchError(
+      "No approver identity. Set git user.name/user.email or pass --approver.",
+    );
+  }
+
+  const sign = options.sign ?? !config.policy.approvals?.verify_command;
+  let created: ReturnType<typeof createApprovalTag>;
+  try {
+    created = createApprovalTag(repoRoot, claim, config.policy, {
+      approver,
+      sign,
+    });
+  } catch (error) {
+    throw new VouchError(
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+  const report = evaluateClaimApprovals([claim], config.policy, repoRoot);
+  const approval = report.claims[0];
+  if (approval?.status !== "approved") {
+    deleteApprovalTag(repoRoot, created.tag);
+    throw new VouchError(
+      `The approval tag was created but did not verify: ${approval?.reason ?? "unknown error"}. The tag was removed.`,
+    );
+  }
+
+  console.log(pc.green(`Approved ${claim.id}.`));
+  console.log(`  subject: ${created.subject.subject_hash}`);
+  console.log(`  tag:     ${created.tag}`);
+  console.log(`  approver: ${created.manifest.approver}`);
+  console.log("");
+  console.log(pc.dim(`Push the tag: git push origin refs/tags/${created.tag}`));
+  return 0;
+}
+
 export function claimsDoctorCommand(options: ClaimsDoctorOptions = {}): number {
   const { repoRoot } = resolveRoot(options);
   const config = loadBaseConfig({
     cwd: options.repo ?? options.cwd,
     vouchDir: options.vouchDir,
   });
-  const report = diagnoseClaims(config.claimsFile.claims, repoRoot);
+  const approvalReport = evaluateClaimApprovals(
+    config.claimsFile.claims,
+    config.policy,
+    repoRoot,
+  );
+  const approvals = new Map(
+    approvalReport.claims.map((approval) => [approval.claim_id, approval]),
+  );
+  const report = diagnoseClaims(config.claimsFile.claims, repoRoot, approvals);
+  for (const issue of approvalReport.issues) {
+    report.diagnostics.push({
+      code: issue.code,
+      severity: "warning",
+      message: issue.message,
+      ...(issue.claim_id ? { claim_id: issue.claim_id } : {}),
+    });
+  }
+  report.counts.diagnostics += approvalReport.issues.length;
 
   if (options.json) {
     console.log(JSON.stringify(report, null, 2));

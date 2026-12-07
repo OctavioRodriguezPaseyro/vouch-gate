@@ -4,7 +4,25 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { diagnoseClaims } from "../src/core/claim-doctor.js";
 import { sha256File } from "../src/core/hash.js";
-import type { Claim } from "../src/schema/index.js";
+import type { Claim, ClaimApproval } from "../src/schema/index.js";
+
+const APPROVAL_HASH = `sha256:${"a".repeat(64)}`;
+
+function approved(...claimIds: string[]): Map<string, ClaimApproval> {
+  return new Map(
+    claimIds.map((claimId) => [
+      claimId,
+      {
+        claim_id: claimId,
+        status: "approved" as const,
+        subject_hash: APPROVAL_HASH,
+        claim_hash: APPROVAL_HASH,
+        policy_hash: APPROVAL_HASH,
+        artifacts_hash: APPROVAL_HASH,
+      },
+    ]),
+  );
+}
 
 const dirs: string[] = [];
 
@@ -61,7 +79,7 @@ function claim(dir: string, overrides: Partial<Claim> = {}): Claim {
 describe("diagnoseClaims", () => {
   it("reports a fresh claim", () => {
     const dir = tempRepo();
-    const report = diagnoseClaims([claim(dir)], dir);
+    const report = diagnoseClaims([claim(dir)], dir, approved("AUTH"));
 
     expect(report.claims[0]).toMatchObject({
       source: "resolved",
@@ -78,7 +96,7 @@ describe("diagnoseClaims", () => {
     const current = claim(dir);
     writeFileSync(join(dir, "src", "auth.ts"), "export const auth = false;\n");
 
-    const report = diagnoseClaims([current], dir);
+    const report = diagnoseClaims([current], dir, approved("AUTH"));
     expect(report.claims[0]).toMatchObject({
       source: "changed",
       calibration: "stale",
@@ -94,7 +112,7 @@ describe("diagnoseClaims", () => {
     const current = claim(dir);
     rmSync(join(dir, "src", "auth.ts"));
 
-    const report = diagnoseClaims([current], dir);
+    const report = diagnoseClaims([current], dir, approved("AUTH"));
     expect(report.claims[0]).toMatchObject({
       source: "missing",
       summary: "unsupported",
@@ -115,6 +133,7 @@ describe("diagnoseClaims", () => {
         }),
       ],
       dir,
+      approved("AUTH"),
     );
 
     expect(report.claims[0]).toMatchObject({
@@ -125,7 +144,11 @@ describe("diagnoseClaims", () => {
 
   it("reports an undeclared source without pretending it is resolved", () => {
     const dir = tempRepo();
-    const report = diagnoseClaims([claim(dir, { sources: [] })], dir);
+    const report = diagnoseClaims(
+      [claim(dir, { sources: [] })],
+      dir,
+      approved("AUTH"),
+    );
 
     expect(report.claims[0]?.source).toBe("not_declared");
     expect(report.claims[0]?.summary).toBe("fresh");
@@ -138,7 +161,7 @@ describe("diagnoseClaims", () => {
     const dir = tempRepo();
     rmSync(join(dir, "fixtures", "bad.json"));
 
-    const report = diagnoseClaims([claim(dir)], dir);
+    const report = diagnoseClaims([claim(dir)], dir, approved("AUTH"));
     expect(report.claims[0]).toMatchObject({
       calibration: "error",
       summary: "unsupported",
@@ -155,6 +178,7 @@ describe("diagnoseClaims", () => {
     const report = diagnoseClaims(
       [claim(dir, { calibration: undefined })],
       dir,
+      approved("AUTH"),
     );
 
     expect(report.claims[0]).toMatchObject({
@@ -167,7 +191,7 @@ describe("diagnoseClaims", () => {
     const dir = tempRepo();
     const a = claim(dir, { id: "A" });
     const b = claim(dir, { id: "B", supersedes: ["A"] });
-    const report = diagnoseClaims([a, b], dir);
+    const report = diagnoseClaims([a, b], dir, approved("A", "B"));
     const aReport = report.claims.find((item) => item.claim_id === "A");
 
     expect(aReport).toMatchObject({
@@ -177,9 +201,27 @@ describe("diagnoseClaims", () => {
 
     const cycleA = claim(dir, { id: "A", supersedes: ["B"] });
     const cycleB = claim(dir, { id: "B", supersedes: ["A"] });
-    const cycleReport = diagnoseClaims([cycleA, cycleB], dir);
+    const cycleReport = diagnoseClaims(
+      [cycleA, cycleB],
+      dir,
+      approved("A", "B"),
+    );
     expect(
       cycleReport.diagnostics.some((item) => item.code === "SUPERSEDES_CYCLE"),
+    ).toBe(true);
+  });
+
+  it("does not treat a human owner as an approval", () => {
+    const dir = tempRepo();
+    const report = diagnoseClaims([claim(dir)], dir);
+
+    expect(report.claims[0]).toMatchObject({
+      owner: "human",
+      approval: "pending",
+      summary: "pending",
+    });
+    expect(
+      report.diagnostics.some((item) => item.code === "APPROVAL_PENDING"),
     ).toBe(true);
   });
 
@@ -188,6 +230,7 @@ describe("diagnoseClaims", () => {
     const report = diagnoseClaims(
       [claim(dir, { id: "A", supersedes: ["MISSING"] })],
       dir,
+      approved("A"),
     );
 
     expect(

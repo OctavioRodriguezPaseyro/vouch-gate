@@ -7,6 +7,10 @@ import {
   type Severity,
 } from "./claims.js";
 import {
+  ClaimApprovalSchema,
+  type ClaimApproval,
+} from "./approvals.js";
+import {
   defineSchema,
   expectArray,
   expectBoolean,
@@ -991,6 +995,7 @@ export interface GateResult {
   reasons: GateReason[];
   checked_at: string;
   bundle_id: string;
+  approvals?: ClaimApproval[];
 }
 
 const GATE_VERDICTS = ["pass", "fail"] as const;
@@ -1022,15 +1027,35 @@ export const GateResultSchema = defineSchema<GateResult>(
       [...path, "bundle_id"],
       context,
     );
+    const approvals = withDefault(
+      record.approvals,
+      [...path, "approvals"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectArray(
+          entry,
+          entryPath,
+          entryContext,
+          parserFor(ClaimApprovalSchema),
+        ),
+      () => [],
+    );
 
     if (
       verdict === INVALID ||
       reasons === INVALID ||
       checkedAt === INVALID ||
-      bundleId === INVALID
+      bundleId === INVALID ||
+      approvals === INVALID
     ) {
       return INVALID;
     }
-    return { verdict, reasons, checked_at: checkedAt, bundle_id: bundleId };
+    return {
+      verdict,
+      reasons,
+      checked_at: checkedAt,
+      bundle_id: bundleId,
+      approvals,
+    };
   },
 );

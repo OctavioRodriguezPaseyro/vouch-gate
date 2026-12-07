@@ -14,20 +14,23 @@ Vouch can enforce that rule only inside the repository it can see. The rest is b
 - A test, catalog, or ADR that backs a claim is hashed; editing it makes the claim stale: `STALE_CLAIM_SOURCE`.
 - Evidence is bound to a commit and a base; stale or dirty evidence fails: `STALE_EVIDENCE`, `DIRTY_WORKTREE`.
 - Artifacts are hashed; `vouch verify` detects drift.
+- Claim approval tags are bound to the claim, the approval-relevant policy, and check/fixture bytes; a changed subject becomes `stale`: `CLAIM_NOT_APPROVED`, `CLAIM_APPROVAL_STALE`.
 - The gate fails closed on a missing result, a check error, an uncalibrated blocker, or a missing artifact.
 
 ## What Vouch does not enforce
 
-| Risk                                                     | Why Vouch cannot stop it                                | Required control                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
-| Agent edits `.github/workflows/**` and disables the gate | Vouch does not run if the workflow is changed           | CODEOWNERS, branch protection, protected workflows                |
-| Agent edits the gate command in CI                       | CI configuration is outside the evidence bundle         | Protected workflow files, required checks, environment protection |
-| Compromised CI runner or token                           | It can rewrite both evidence and source                 | Least privilege, isolated runners, OIDC, signed releases          |
-| Malicious check code                                     | Checks run with the CI job’s permissions                | Review checks as code, least privilege, sandboxed checks (future) |
-| Check always passes                                      | Calibration catches known-bad fixtures, not all defects | Calibration + mutation testing + red team                         |
-| Source document is wrong                                 | A hash proves integrity, not truth                      | Source authority review, trusted base                             |
-| Human rubber-stamps the review                           | The gate is not a substitute for judgment               | Sampled post-merge audits, review SLAs                            |
-| Compromised dependency or package                        | It can run at install or check time                     | Lockfiles, provenance, SBOM, pinned actions                       |
+| Risk                                                     | Why Vouch cannot stop it                                                        | Required control                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Agent edits `.github/workflows/**` and disables the gate | Vouch does not run if the workflow is changed                                   | CODEOWNERS, branch protection, protected workflows                  |
+| Agent edits the gate command in CI                       | CI configuration is outside the evidence bundle                                 | Protected workflow files, required checks, environment protection   |
+| Compromised CI runner or token                           | It can rewrite both evidence and source                                         | Least privilege, isolated runners, OIDC, signed releases            |
+| Malicious check code                                     | Checks run with the CI job’s permissions                                        | Review checks as code, least privilege, sandboxed checks (future)   |
+| Check always passes                                      | Calibration catches known-bad fixtures, not all defects                         | Calibration + mutation testing + red team                           |
+| Agent edits an approval tag or manifest                  | Tag content is not a signature; only a valid signature/verifier proves approval | Protect approval tags, signing keys, and `approvals.verify_command` |
+| Approval tag is valid but the signer is not trusted      | Vouch delegates trust to git/Sigstore/the external verifier                     | Key trust policy, allowed signers, protected tag refs               |
+| Source document is wrong                                 | A hash proves integrity, not truth                                              | Source authority review, trusted base                               |
+| Human rubber-stamps the review                           | The gate is not a substitute for judgment                                       | Sampled post-merge audits, review SLAs                              |
+| Compromised dependency or package                        | It can run at install or check time                                             | Lockfiles, provenance, SBOM, pinned actions                         |
 
 ## The minimum production setup
 
@@ -44,6 +47,11 @@ Vouch can enforce that rule only inside the repository it can see. The rest is b
 6. Pin GitHub Actions by commit SHA and pin the `vouch-gate` version.
 7. Treat check code as production code: review it, test it, and keep it small.
 8. Run `vouch claims check` in CI so a stale source fails before the gate.
+9. If `require.claim_approval` is enabled, protect `refs/tags/vouch-approval/*`,
+   the signing key, and the custom verifier. Push approvals from a protected
+   procedure, not from the agent's feature branch.
+10. Keep `.vouch/policy.yaml` and the verifier in CODEOWNERS; an agent that can
+    edit the verifier can approve itself.
 
 ## What the hash means
 

@@ -1,5 +1,9 @@
 import type { Severity } from "./claims.js";
 import {
+  ClaimApprovalModeSchema,
+  type ClaimApprovalMode,
+} from "./approvals.js";
+import {
   defineSchema,
   expectArray,
   expectBoolean,
@@ -11,6 +15,7 @@ import {
   INVALID,
   optionalField,
   optionalValue,
+  parserFor,
   withDefault,
   type Parser,
 } from "./validate.js";
@@ -78,6 +83,11 @@ export interface PolicyRequire {
   severities: Severity[];
   human_owned_blockers: boolean;
   calibration: boolean;
+  claim_approval?: ClaimApprovalMode;
+}
+
+export interface PolicyApprovals {
+  verify_command?: string;
 }
 
 export interface PolicyLimits {
@@ -107,6 +117,7 @@ export interface Policy {
   limits: PolicyLimits;
   claim_changes: PolicyClaimChanges;
   waivers: PolicyWaivers;
+  approvals?: PolicyApprovals;
 }
 
 export const PolicySchema = defineSchema<Policy>((value, path, context) => {
@@ -150,15 +161,24 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
       expectBoolean,
       true,
     );
+    const claimApproval = withDefault(
+      requireRecord.claim_approval,
+      [...path, "require", "claim_approval"],
+      context,
+      parserFor(ClaimApprovalModeSchema),
+      "off" as ClaimApprovalMode,
+    );
     if (
       severities !== INVALID &&
       humanOwned !== INVALID &&
-      calibration !== INVALID
+      calibration !== INVALID &&
+      claimApproval !== INVALID
     ) {
       requireSection = {
         severities,
         human_owned_blockers: humanOwned,
         calibration,
+        claim_approval: claimApproval,
       };
     }
   }
@@ -314,12 +334,36 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     }
   }
 
+  const approvalsRecord = withDefault<Record<string, unknown>>(
+    record.approvals,
+    [...path, "approvals"],
+    context,
+    expectRecord,
+    () => ({}),
+  );
+  let approvalsSection: PolicyApprovals | typeof INVALID = INVALID;
+  if (approvalsRecord !== INVALID) {
+    const verifyCommand = optionalValue(
+      approvalsRecord.verify_command,
+      [...path, "approvals", "verify_command"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, { min: 1 }),
+    );
+    if (verifyCommand !== INVALID) {
+      approvalsSection = {
+        ...optionalField("verify_command", verifyCommand),
+      };
+    }
+  }
+
   if (
     version === INVALID ||
     requireSection === INVALID ||
     limitsSection === INVALID ||
     claimChangesSection === INVALID ||
-    waiversSection === INVALID
+    waiversSection === INVALID ||
+    approvalsSection === INVALID
   ) {
     return INVALID;
   }
@@ -330,6 +374,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     limits: limitsSection,
     claim_changes: claimChangesSection,
     waivers: waiversSection,
+    approvals: approvalsSection,
   };
 });
 

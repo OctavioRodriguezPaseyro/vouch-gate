@@ -44,6 +44,61 @@
     },
     "bundle_id": {
       "type": "string"
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "proposed",
+              "stale"
+            ]
+          },
+          "subject_hash": {
+            "type": "string"
+          },
+          "claim_hash": {
+            "type": "string"
+          },
+          "policy_hash": {
+            "type": "string"
+          },
+          "artifacts_hash": {
+            "type": "string"
+          },
+          "approver": {
+            "type": "string"
+          },
+          "approved_commit": {
+            "type": "string"
+          },
+          "approved_at": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_id",
+          "status",
+          "subject_hash",
+          "claim_hash",
+          "policy_hash",
+          "artifacts_hash"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

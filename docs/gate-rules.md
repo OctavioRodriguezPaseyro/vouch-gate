@@ -10,6 +10,8 @@ require:
   severities: [blocker]
   human_owned_blockers: true
   calibration: true
+  claim_approval: off
+approvals: {}
 limits:
   max_files: 20
   max_changed_lines: 600
@@ -85,7 +87,11 @@ For required severities, the claim must declare calibration and the calibration 
 
 ### Human ownership
 
-Blockers must be `owner: human` by default. This is the separation between the agent that writes the proof and the human who writes the theorem.
+Blockers must be `owner: human` by default. This is the separation between the
+agent that writes the proof and the human who writes the theorem. `owner` is a
+declaration of responsibility; it is **not** proof that a human approved the
+claim. For verifiable authority, enable `require.claim_approval` and use signed
+`vouch-approval/*` tags. See [`claim-approvals.md`](claim-approvals.md).
 
 ### Change file
 
@@ -108,9 +114,27 @@ The gate compares the base catalog to the head catalog:
 
 This is the rule that stops an agent from “fixing” a red gate by deleting the red claim.
 
+### Claim approvals
+
+`require.claim_approval` is `off` by default for compatibility. When set to
+`blockers` or `all`, every matching claim in the current catalog needs a valid
+approval tag whose subject matches the claim definition, the approval-relevant
+policy, and the check/fixture/source bytes.
+
+| Condition                       | Reason                 |
+| ------------------------------- | ---------------------- |
+| No approval tag                 | `CLAIM_NOT_APPROVED`   |
+| Claim, policy, or check changed | `CLAIM_APPROVAL_STALE` |
+| Invalid signature or verifier   | `CLAIM_APPROVAL_STALE` |
+
+Approval is derived from git tags, not from `owner` or a YAML field. Use
+`vouch claims approve --claim <id>` and push the tag. A custom
+`approvals.verify_command` can delegate authentication to a protected workflow,
+Sigstore, or another service. See [`claim-approvals.md`](claim-approvals.md).
+
 ### Approval metadata
 
-Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced; if it is present, `vouch validate` fails explicitly. Approval must be enforced outside the gate: branch protection, `CODEOWNERS`, or a one-time audited admin bypass for a trust-base change. Do not treat a declared label as an active control until approver metadata is implemented.
+Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced; if it is present, `vouch validate` fails explicitly. GitHub labels, branch protection, and `CODEOWNERS` remain useful external controls, but they are not a substitute for a verifiable claim approval when `require.claim_approval` is enabled.
 
 ### Claim sources
 
@@ -144,6 +168,8 @@ A dirty worktree is a **blocker**. The evidence must describe the committed tree
 ```
 
 Exit codes: `0` pass, `1` fail, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered or unverifiable bundle.
+
+When claim approvals are enforced, `gate.json` also includes an `approvals` array with the derived `approved` / `proposed` / `stale` state, subject hashes, approver, commit, tag, and stale reason.
 
 ## Waivers
 

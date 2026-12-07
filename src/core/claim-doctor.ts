@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import type {
   Claim,
+  ClaimApproval,
   ClaimEvidenceSource,
   ClaimOwner,
   Severity,
@@ -14,7 +15,7 @@ export type SourceHealth =
   "resolved" | "changed" | "missing" | "ambiguous" | "not_declared";
 export type CalibrationHealth = "current" | "uncalibrated" | "stale" | "error";
 export type LifecycleHealth = "active" | "superseded";
-export type ApprovalHealth = "approved" | "pending";
+export type ApprovalHealth = "approved" | "pending" | "stale";
 export type DoctorSummary =
   "fresh" | "needs-review" | "unsupported" | "superseded" | "pending";
 
@@ -44,6 +45,10 @@ export interface ClaimDoctorReport {
   calibration: CalibrationHealth;
   lifecycle: LifecycleHealth;
   approval: ApprovalHealth;
+  approval_tag?: string;
+  approver?: string;
+  approved_commit?: string;
+  approval_reason?: string;
   summary: DoctorSummary;
   sources: SourceDiagnostic[];
   diagnostics: DoctorDiagnostic[];
@@ -173,6 +178,7 @@ function findSupersedesCycles(claims: Claim[]): Set<string> {
 export function diagnoseClaims(
   claims: Claim[],
   repoRoot: string,
+  approvals?: Map<string, ClaimApproval>,
 ): DoctorReport {
   const sortedClaims = [...claims].sort((a, b) => a.id.localeCompare(b.id));
   const supersededBy = new Map<string, string>();
@@ -268,13 +274,25 @@ export function diagnoseClaims(
     const lifecycle: LifecycleHealth = supersededBy.has(claim.id)
       ? "superseded"
       : "active";
+    const approvalState = approvals?.get(claim.id);
     const approval: ApprovalHealth =
-      claim.owner === "human" ? "approved" : "pending";
+      approvalState?.status === "approved"
+        ? "approved"
+        : approvalState?.status === "stale"
+          ? "stale"
+          : "pending";
     if (approval === "pending") {
       claimDiagnostics.push({
         code: "APPROVAL_PENDING",
         severity: "warning",
-        message: `${claim.id}: claim owner is ${claim.owner}, not human`,
+        message: `${claim.id}: no verifiable approval tag; owner is ${claim.owner}`,
+        claim_id: claim.id,
+      });
+    } else if (approval === "stale") {
+      claimDiagnostics.push({
+        code: "APPROVAL_STALE",
+        severity: "warning",
+        message: `${claim.id}: ${approvalState?.reason ?? "approval is stale"}`,
         claim_id: claim.id,
       });
     }
@@ -284,6 +302,8 @@ export function diagnoseClaims(
       summary = "superseded";
     } else if (approval === "pending") {
       summary = "pending";
+    } else if (approval === "stale") {
+      summary = "needs-review";
     } else if (source === "missing" || calibration.health === "error") {
       summary = "unsupported";
     } else if (
@@ -307,6 +327,14 @@ export function diagnoseClaims(
       calibration: calibration.health,
       lifecycle,
       approval,
+      ...(approvalState?.tag ? { approval_tag: approvalState.tag } : {}),
+      ...(approvalState?.approver ? { approver: approvalState.approver } : {}),
+      ...(approvalState?.approved_commit
+        ? { approved_commit: approvalState.approved_commit }
+        : {}),
+      ...(approvalState?.reason
+        ? { approval_reason: approvalState.reason }
+        : {}),
       summary,
       sources,
       diagnostics: claimDiagnostics,

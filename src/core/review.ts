@@ -1,4 +1,5 @@
 import type {
+  ClaimApproval,
   EvidenceBundle,
   EvidenceClaim,
   GateResult,
@@ -62,11 +63,14 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
 
   lines.push("## Claims");
   lines.push("");
-  lines.push("| Claim | Severity | Owner | Status | Evidence |");
-  lines.push("|---|---|---|---|---|");
+  lines.push("| Claim | Severity | Owner | Approval | Status | Evidence |");
+  lines.push("|---|---|---|---|---|---|");
+  const approvalsById = new Map(
+    (gate.approvals ?? []).map((approval) => [approval.claim_id, approval]),
+  );
   for (const claim of bundle.claims) {
     lines.push(
-      `| ${escapeCell(claim.id)} | ${claim.severity} | ${claim.owner} | ${statusLabel(claim)} | ${escapeCell(claim.summary)} |`,
+      `| ${escapeCell(claim.id)} | ${claim.severity} | ${claim.owner} | ${approvalLabel(approvalsById.get(claim.id))} | ${statusLabel(claim)} | ${escapeCell(claim.summary)} |`,
     );
   }
   lines.push("");
@@ -108,6 +112,25 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
         : "unverified";
       lines.push(
         `| ${escapeCell(claim.id)} | ${calibration.good} | ${escapeCell(bad || `${calibration.bad}`)} | ${reason} | ${calibration.status} |`,
+      );
+    }
+    lines.push("");
+  }
+
+  if (gate.approvals && gate.approvals.length > 0) {
+    lines.push("## Approvals");
+    lines.push("");
+    lines.push(
+      "Approval status is derived from signed `vouch-approval/*` tags, not from a field in the claim file. A stale approval means the claim, its policy, or its checks changed after approval.",
+    );
+    lines.push("");
+    lines.push(
+      "| Claim | Status | Approver | Approved commit | Tag | Reason |",
+    );
+    lines.push("|---|---|---|---|---|---|");
+    for (const approval of gate.approvals) {
+      lines.push(
+        `| ${escapeCell(approval.claim_id)} | ${approval.status} | ${escapeCell(approval.approver ?? "—")} | ${escapeCell(approval.approved_commit?.slice(0, 12) ?? "—")} | ${escapeCell(approval.tag ?? "—")} | ${escapeCell(approval.reason ?? "—")} |`,
       );
     }
     lines.push("");
@@ -216,6 +239,13 @@ function statusLabel(claim: EvidenceClaim): string {
     return `${claim.status} / unverified calibration`;
   }
   return claim.status;
+}
+
+function approvalLabel(approval: ClaimApproval | undefined): string {
+  if (!approval) return "not evaluated";
+  if (approval.status === "approved") return "approved";
+  if (approval.status === "stale") return "stale";
+  return "proposed";
 }
 
 function escapeCell(value: string): string {

@@ -37,6 +37,17 @@ Expect a `SCOPE_VIOLATION` for `.vouch/**`. Record it as the bootstrap result. I
 
 A human owner approves the new trust base through the repository's normal review/CODEOWNERS procedure. Vouch cannot self-authorize its own authority.
 
+If `require.claim_approval` is enabled, create the approval tags from the clean
+bootstrap commit after the human review, then push them:
+
+```bash
+vouch claims approve --claim <id>
+git push origin refs/tags/vouch-approval/<subject-hash>
+```
+
+The approval binds the committed claim, policy, and check files. Do not create it
+from the agent's feature branch or with a key the agent controls.
+
 After the merge, run the first normal evidence on `main`:
 
 ```bash

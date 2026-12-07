@@ -2,6 +2,7 @@
 import pc from "./core/colors.js";
 import { initCommand } from "./commands/init.js";
 import {
+  claimsApproveCommand,
   claimsCheckCommand,
   claimsDoctorCommand,
   claimsGraphCommand,
@@ -83,6 +84,20 @@ const taskOption: OptionSpec = {
   long: "task",
   valueName: "name",
   description: "task change file under .vouch/changes/",
+};
+
+const claimOption: OptionSpec = {
+  key: "claim",
+  long: "claim",
+  valueName: "id",
+  description: "claim id",
+};
+
+const approverOption: OptionSpec = {
+  key: "approver",
+  long: "approver",
+  valueName: "identity",
+  description: "approver identity (default: git user.name/email)",
 };
 
 const testRunnerOption: OptionSpec = {
@@ -229,6 +244,32 @@ const root: CommandSpec = {
               write: optionBool(options, "write"),
               repo: optionString(options, "repo"),
               out: optionString(options, "out"),
+            });
+          },
+        },
+        {
+          name: "approve",
+          description:
+            "create a signed approval tag for the exact claim, policy, and check files at HEAD",
+          options: [
+            claimOption,
+            approverOption,
+            {
+              key: "sign",
+              long: "sign",
+              description:
+                "force a git-signed tag even when a custom verifier is configured",
+            },
+            repoOption,
+          ],
+          action: (options, context) => {
+            process.exitCode = claimsApproveCommand({
+              cwd: context.cwd,
+              vouchDir: context.vouchDir,
+              claim: optionString(options, "claim"),
+              approver: optionString(options, "approver"),
+              sign: optionBool(options, "sign") || undefined,
+              repo: optionString(options, "repo"),
             });
           },
         },
