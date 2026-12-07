@@ -14,6 +14,7 @@ function approved(...claimIds: string[]): Map<string, ClaimApproval> {
       claimId,
       {
         claim_id: claimId,
+        repository_id: "test/repo",
         status: "approved" as const,
         subject_hash: APPROVAL_HASH,
         claim_hash: APPROVAL_HASH,

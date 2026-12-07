@@ -128,9 +128,14 @@ policy, and the check/fixture/source bytes.
 | Invalid signature or verifier   | `CLAIM_APPROVAL_STALE` |
 
 Approval is derived from git tags, not from `owner` or a YAML field. Use
-`vouch claims approve --claim <id>` and push the tag. A custom
-`approvals.verify_command` can delegate authentication to a protected workflow,
-Sigstore, or another service. See [`claim-approvals.md`](claim-approvals.md).
+`vouch claims approve --claim <id>` and push the tag. Local signing requires an
+interactive confirmation; CI should use an external `approvals.verify_command`.
+The default git verifier also requires the signer fingerprint in
+`approvals.allowed_signers`; a valid signature from an unauthorized key is
+rejected. The subject includes a stable `repository_id`, the claim, the
+approval-relevant policy, check/fixture/source bytes, and any
+`approvals.subject_paths`. An opaque check without declared sources is
+incomplete and cannot be approved. See [`claim-approvals.md`](claim-approvals.md).
 
 ### Approval metadata
 

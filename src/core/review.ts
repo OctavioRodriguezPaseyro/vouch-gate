@@ -124,13 +124,20 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
       "Approval status is derived from signed `vouch-approval/*` tags, not from a field in the claim file. A stale approval means the claim, its policy, or its checks changed after approval.",
     );
     lines.push("");
+    const repositoryId = gate.approvals.find(
+      (approval) => approval.repository_id,
+    )?.repository_id;
+    if (repositoryId) {
+      lines.push(`**Approval repository:** \`${repositoryId}\``);
+      lines.push("");
+    }
     lines.push(
-      "| Claim | Status | Approver | Approved commit | Tag | Reason |",
+      "| Claim | Status | Approver | Signer | Approved commit | Tag | Reason |",
     );
-    lines.push("|---|---|---|---|---|---|");
+    lines.push("|---|---|---|---|---|---|---|");
     for (const approval of gate.approvals) {
       lines.push(
-        `| ${escapeCell(approval.claim_id)} | ${approval.status} | ${escapeCell(approval.approver ?? "—")} | ${escapeCell(approval.approved_commit?.slice(0, 12) ?? "—")} | ${escapeCell(approval.tag ?? "—")} | ${escapeCell(approval.reason ?? "—")} |`,
+        `| ${escapeCell(approval.claim_id)} | ${approval.status} | ${escapeCell(approval.approver ?? "—")} | ${escapeCell(approval.signer ?? "—")} | ${escapeCell(approval.approved_commit?.slice(0, 12) ?? "—")} | ${escapeCell(approval.tag ?? "—")} | ${escapeCell(approval.reason ?? "—")} |`,
       );
     }
     lines.push("");

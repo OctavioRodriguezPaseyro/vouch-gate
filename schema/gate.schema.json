@@ -53,6 +53,9 @@
           "claim_id": {
             "type": "string"
           },
+          "repository_id": {
+            "type": "string"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -76,6 +79,9 @@
           "approver": {
             "type": "string"
           },
+          "signer": {
+            "type": "string"
+          },
           "approved_commit": {
             "type": "string"
           },
@@ -91,6 +97,7 @@
         },
         "required": [
           "claim_id",
+          "repository_id",
           "status",
           "subject_hash",
           "claim_hash",

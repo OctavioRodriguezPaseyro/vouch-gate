@@ -262,8 +262,8 @@ const root: CommandSpec = {
             },
             repoOption,
           ],
-          action: (options, context) => {
-            process.exitCode = claimsApproveCommand({
+          action: async (options, context) => {
+            process.exitCode = await claimsApproveCommand({
               cwd: context.cwd,
               vouchDir: context.vouchDir,
               claim: optionString(options, "claim"),

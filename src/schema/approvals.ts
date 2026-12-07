@@ -37,6 +37,7 @@ export const ClaimApprovalStatusSchema = defineSchema<ClaimApprovalStatus>(
 export interface ClaimApprovalManifest {
   schema_version: 1;
   claim_id: string;
+  repository_id: string;
   subject_hash: string;
   claim_hash: string;
   policy_hash: string;
@@ -60,6 +61,12 @@ export const ClaimApprovalManifestSchema = defineSchema<ClaimApprovalManifest>(
     const claimId = expectString(record.claim_id, [...path, "claim_id"], context, {
       min: 1,
     });
+    const repositoryId = expectString(
+      record.repository_id,
+      [...path, "repository_id"],
+      context,
+      { min: 1 },
+    );
     const subjectHash = expectString(
       record.subject_hash,
       [...path, "subject_hash"],
@@ -109,6 +116,7 @@ export const ClaimApprovalManifestSchema = defineSchema<ClaimApprovalManifest>(
     if (
       schemaVersion === INVALID ||
       claimId === INVALID ||
+      repositoryId === INVALID ||
       subjectHash === INVALID ||
       claimHash === INVALID ||
       policyHash === INVALID ||
@@ -123,6 +131,7 @@ export const ClaimApprovalManifestSchema = defineSchema<ClaimApprovalManifest>(
     return {
       schema_version: schemaVersion,
       claim_id: claimId,
+      repository_id: repositoryId,
       subject_hash: subjectHash,
       claim_hash: claimHash,
       policy_hash: policyHash,
@@ -140,12 +149,14 @@ export const ClaimApprovalManifestSchema = defineSchema<ClaimApprovalManifest>(
  */
 export interface ClaimApproval {
   claim_id: string;
+  repository_id: string;
   status: ClaimApprovalStatus;
   subject_hash: string;
   claim_hash: string;
   policy_hash: string;
   artifacts_hash: string;
   approver?: string;
+  signer?: string;
   approved_commit?: string;
   approved_at?: string;
   tag?: string;
@@ -163,6 +174,12 @@ export const ClaimApprovalSchema = defineSchema<ClaimApproval>(
     const claimId = expectString(record.claim_id, [...path, "claim_id"], context, {
       min: 1,
     });
+    const repositoryId = expectString(
+      record.repository_id,
+      [...path, "repository_id"],
+      context,
+      { min: 1 },
+    );
     const status = parserFor(ClaimApprovalStatusSchema)(
       record.status,
       [...path, "status"],
@@ -201,6 +218,12 @@ export const ClaimApprovalSchema = defineSchema<ClaimApproval>(
       context,
       optionalString,
     );
+    const signer = optionalValue(
+      record.signer,
+      [...path, "signer"],
+      context,
+      optionalString,
+    );
     const approvedCommit = optionalValue(
       record.approved_commit,
       [...path, "approved_commit"],
@@ -223,12 +246,14 @@ export const ClaimApprovalSchema = defineSchema<ClaimApproval>(
 
     if (
       claimId === INVALID ||
+      repositoryId === INVALID ||
       status === INVALID ||
       subjectHash === INVALID ||
       claimHash === INVALID ||
       policyHash === INVALID ||
       artifactsHash === INVALID ||
       approver === INVALID ||
+      signer === INVALID ||
       approvedCommit === INVALID ||
       approvedAt === INVALID ||
       tag === INVALID ||
@@ -239,12 +264,14 @@ export const ClaimApprovalSchema = defineSchema<ClaimApproval>(
 
     return {
       claim_id: claimId,
+      repository_id: repositoryId,
       status,
       subject_hash: subjectHash,
       claim_hash: claimHash,
       policy_hash: policyHash,
       artifacts_hash: artifactsHash,
       ...optionalField("approver", approver),
+      ...optionalField("signer", signer),
       ...optionalField("approved_commit", approvedCommit),
       ...optionalField("approved_at", approvedAt),
       ...optionalField("tag", tag),

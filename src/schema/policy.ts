@@ -88,6 +88,9 @@ export interface PolicyRequire {
 
 export interface PolicyApprovals {
   verify_command?: string;
+  allowed_signers?: string[];
+  repository_id?: string;
+  subject_paths?: string[];
 }
 
 export interface PolicyLimits {
@@ -350,9 +353,38 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
       (entry, entryPath, entryContext) =>
         expectString(entry, entryPath, entryContext, { min: 1 }),
     );
-    if (verifyCommand !== INVALID) {
+    const allowedSigners = optionalValue(
+      approvalsRecord.allowed_signers,
+      [...path, "approvals", "allowed_signers"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectArray(entry, entryPath, entryContext, parseNonEmptyString),
+    );
+    const repositoryId = optionalValue(
+      approvalsRecord.repository_id,
+      [...path, "approvals", "repository_id"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, { min: 1 }),
+    );
+    const subjectPaths = optionalValue(
+      approvalsRecord.subject_paths,
+      [...path, "approvals", "subject_paths"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectArray(entry, entryPath, entryContext, parseNonEmptyString),
+    );
+    if (
+      verifyCommand !== INVALID &&
+      allowedSigners !== INVALID &&
+      repositoryId !== INVALID &&
+      subjectPaths !== INVALID
+    ) {
       approvalsSection = {
         ...optionalField("verify_command", verifyCommand),
+        ...optionalField("allowed_signers", allowedSigners),
+        ...optionalField("repository_id", repositoryId),
+        ...optionalField("subject_paths", subjectPaths),
       };
     }
   }

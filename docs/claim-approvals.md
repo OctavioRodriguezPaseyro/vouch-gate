@@ -26,20 +26,27 @@ covers the current subject and must be renewed after review.
 
 Each approval binds a subject hash:
 
+- a stable repository identity (`approvals.repository_id`, the normalized
+  `origin` remote, or the root commit as a fallback);
 - the canonical claim object (`hashObject(claim)`);
 - the approval-relevant policy (`require`, `claim_changes`, `waivers`, and
   `approvals`);
 - the bytes of declared sources, calibration fixtures, mutant patches, and file
-  paths referenced by the check command.
+  paths referenced by the check command;
+- `approvals.subject_paths`, for lockfiles or configuration that affect the
+  check even though it is not part of the claim.
 
-This catches a changed statement, severity, check command, fixture, source, or
-approval policy. Limits and other operational policy settings are intentionally
-not part of the subject.
+This catches a changed statement, severity, check command, fixture, source,
+repository, or approval policy. Limits and other operational policy settings are
+intentionally not part of the subject.
 
 The check-command scan is conservative: it hashes existing file paths that
-appear as arguments (for example `node .vouch/checks/auth.mjs`). A check hidden
-behind an opaque runner cannot be hashed generically; declare its implementation
-in `sources[]` or pin it in the protected trust base.
+appear as arguments (for example `node .vouch/checks/auth.mjs`). An **opaque**
+runner such as `npm test`, `pytest`, `jest`, or `vitest` is incomplete unless the
+claim declares `sources[]` or the command includes a file path. Missing declared
+artifacts, fixtures, or sources also make the subject incomplete. `vouch claims
+approve` refuses an incomplete subject; without that rule a partial hash would be
+presented as a complete approval.
 
 ## Creating an approval
 
@@ -51,9 +58,12 @@ git push origin refs/tags/vouch-approval/<subject-hash>
 ```
 
 By default the command creates a **git-signed tag** and verifies it with
-`git verify-tag`. Configure git signing first (GPG or SSH). If the policy sets
-`approvals.verify_command`, the command creates an annotated tag and lets that
-external verifier authenticate it; use `--sign` to force a git signature anyway.
+`git verify-tag` plus `approvals.allowed_signers`. Configure git signing first
+(GPG or SSH). Local signing **requires an interactive terminal** and an explicit
+confirmation, so an agent cannot silently turn its own proposal into an approval
+with an unlocked key. If the policy sets `approvals.verify_command`, the command
+creates an annotated tag and lets that external verifier authenticate it; use
+`--sign` to force a git signature anyway.
 
 The tag message is a JSON manifest:
 
@@ -61,6 +71,7 @@ The tag message is a JSON manifest:
 {
   "schema_version": 1,
   "claim_id": "AUTH-001",
+  "repository_id": "github.com/org/repo",
   "subject_hash": "sha256:…",
   "claim_hash": "sha256:…",
   "policy_hash": "sha256:…",
@@ -86,6 +97,11 @@ label alone as proof of identity.
 require:
   claim_approval: blockers # off | blockers | all
 approvals:
+  allowed_signers:
+    - "F309075C7324796FFE412BB0E837A3092AC6A219" # GPG fingerprint or SSH SHA256:...
+  repository_id: "github.com/org/repo" # optional; stable identity
+  subject_paths:
+    - package-lock.json # optional; lockfiles/config that affect the check
   verify_command: "..." # optional external verifier
 ```
 
@@ -93,6 +109,20 @@ approvals:
 - `blockers`: every blocker claim in the current catalog needs an approved
   subject.
 - `all`: every claim needs an approved subject.
+
+With the default git verifier, a valid signature is not enough: the signer
+fingerprint must appear in `approvals.allowed_signers`. If neither
+`allowed_signers` nor `verify_command` is configured, Vouch **denies** the
+approval rather than trusting any valid key. The `approver` text in the manifest
+is not used for authorization.
+
+`repository_id` should be stable across clones and CI. If it is omitted, Vouch
+uses the normalized `origin` URL or the root commit. An approval from one
+repository cannot be reused in another repository with identical files.
+
+`subject_paths` adds files that are not referenced by the claim but affect its
+check, such as lockfiles or tool configuration. They are hashed exactly. A
+directory is not expanded; list the relevant files.
 
 When enforcement is on, the gate reports:
 
@@ -119,14 +149,23 @@ another attestation mechanism, set `approvals.verify_command`. Vouch runs it wit
 | `VOUCH_APPROVAL_MANIFEST_FILE` | manifest JSON in a temporary file |
 
 Exit `0` means the approval is authentic. Any other exit marks the tag invalid.
-The command is part of the protected policy/trust base; an agent that can edit it
-can bypass approval, so protect `.vouch/policy.yaml` and the verifier itself.
+The verifier should decide who is authorized; it may print JSON with
+`{"signer":"<identity>"}` to show the authenticated signer in the review. The
+command is part of the protected policy/trust base; an agent that can edit it can
+bypass approval, so protect `.vouch/policy.yaml` and the verifier itself.
 
 ## What this does not solve
 
 - It does not make the signing key trustworthy. Protect the key and the tag ref.
+  Local signing requires an interactive terminal, but an agent with a live TTY
+  and an unlocked key is still inside the trust boundary. Keep approval keys out
+  of agent environments; an actor with direct key access can create a tag
+  outside Vouch.
 - It does not prove the claim is complete or that the check is adequate.
 - It does not discover unclaimed invariants.
+- An opaque check is not approvable until it declares `sources[]` or a file
+  path; this is deliberate fail-closed behavior, not automatic dependency
+  resolution.
 - It does not prevent an agent from changing check files; it makes the change
   visible as a stale approval.
 - `vouch attest` records the gate result, and `vouch verify --notes-ref` verifies

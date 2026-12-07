@@ -1,12 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { createInterface } from "node:readline/promises";
 import pc from "../core/colors.js";
 import { importClaims, renderClaims, type Runner } from "../claims/importer.js";
 import { checkClaimSources } from "../core/sources.js";
 import { loadBaseConfig, loadConfig } from "../core/config.js";
 import { diagnoseClaims, type DoctorReport } from "../core/claim-doctor.js";
 import {
+  computeClaimSubject,
   createApprovalTag,
   deleteApprovalTag,
   evaluateClaimApprovals,
@@ -429,9 +431,9 @@ function unquoteYamlValue(value: string): string {
   return trimmed;
 }
 
-export function claimsApproveCommand(
+export async function claimsApproveCommand(
   options: ClaimsApproveOptions = {},
-): number {
+): Promise<number> {
   const { repoRoot } = resolveRoot({
     cwd: options.cwd,
     vouchDir: options.vouchDir,
@@ -483,6 +485,31 @@ export function claimsApproveCommand(
   }
 
   const sign = options.sign ?? !config.policy.approvals?.verify_command;
+  const subject = computeClaimSubject(claim, config.policy, repoRoot);
+  if (!subject.complete) {
+    throw new VouchError(
+      `Approval subject is incomplete: ${subject.gaps.join("; ")}. Declare sources[] or use a check command with a file path.`,
+    );
+  }
+  if (sign) {
+    if (!process.stdin.isTTY) {
+      throw new VouchError(
+        "Local signing requires an interactive terminal. Use an external approvals.verify_command in CI, or run the command as the human owner.",
+      );
+    }
+    const readline = createInterface({
+      input: process.stdin,
+      output: process.stdout,
+    });
+    const answer = await readline.question(
+      `Type "approve ${claim.id}" to sign this claim with the local git key: `,
+    );
+    readline.close();
+    if (answer.trim() !== `approve ${claim.id}`) {
+      throw new VouchError("Approval cancelled.");
+    }
+  }
+
   let created: ReturnType<typeof createApprovalTag>;
   try {
     created = createApprovalTag(repoRoot, claim, config.policy, {
@@ -504,9 +531,11 @@ export function claimsApproveCommand(
   }
 
   console.log(pc.green(`Approved ${claim.id}.`));
+  console.log(`  repository: ${created.subject.repository_id}`);
   console.log(`  subject: ${created.subject.subject_hash}`);
   console.log(`  tag:     ${created.tag}`);
   console.log(`  approver: ${created.manifest.approver}`);
+  console.log(`  signer:  ${approval.signer ?? "(external verifier)"}`);
   console.log("");
   console.log(pc.dim(`Push the tag: git push origin refs/tags/${created.tag}`));
   return 0;

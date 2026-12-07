@@ -365,6 +365,74 @@ describe("claim approvals", () => {
     ).toBe(false);
   });
 
+  it("keeps an approval after an unrelated commit", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const value = claim(dir);
+    const policyValue = policy();
+    createApprovalTag(dir, value, policyValue, {
+      approver: "Approver <approver@example.com>",
+      sign: false,
+    });
+    git(dir, ["commit", "--allow-empty", "-qm", "unrelated"]);
+
+    const report = evaluateClaimApprovals([value], policyValue, dir);
+    expect(report.claims[0]?.status).toBe("approved");
+  });
+
+  it("binds the subject to repository identity and configured paths", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    writeFileSync(join(dir, "lock.json"), "{}\n");
+    const value = claim(dir);
+    const basePolicy = policy({
+      approvals: {
+        verify_command: "true",
+        repository_id: "repo-a",
+        subject_paths: ["lock.json"],
+      },
+    });
+    const before = computeClaimSubject(value, basePolicy, dir);
+
+    const otherRepo = policy({
+      approvals: {
+        verify_command: "true",
+        repository_id: "repo-b",
+        subject_paths: ["lock.json"],
+      },
+    });
+    expect(computeClaimSubject(value, otherRepo, dir).subject_hash).not.toBe(
+      before.subject_hash,
+    );
+
+    writeFileSync(join(dir, "lock.json"), '{"changed":true}\n');
+    expect(computeClaimSubject(value, basePolicy, dir).subject_hash).not.toBe(
+      before.subject_hash,
+    );
+  });
+
+  it("refuses an approval when an opaque check has no declared sources", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const value = claim(dir, { check: "npm test", sources: [] });
+    const policyValue = policy();
+    const subject = computeClaimSubject(value, policyValue, dir);
+    expect(subject.complete).toBe(false);
+    expect(subject.gaps[0]).toContain("opaque");
+
+    const report = evaluateClaimApprovals([value], policyValue, dir);
+    expect(report.claims[0]).toMatchObject({
+      status: "proposed",
+    });
+    expect(report.claims[0]?.reason).toContain("incomplete");
+    expect(() =>
+      createApprovalTag(dir, value, policyValue, {
+        approver: "Approver <approver@example.com>",
+        sign: false,
+      }),
+    ).toThrow(/incomplete/);
+  });
+
   it("renders approval provenance in the review", () => {
     const dir = tempRepo();
     commitAll(dir);
@@ -383,7 +451,52 @@ describe("claim approvals", () => {
     expect(review).toContain("approved");
   });
 
-  it("creates an approval tag through the CLI with a custom verifier", () => {
+  it("does not sign silently without a TTY", async () => {
+    const dir = tempRepo();
+    mkdirSync(join(dir, ".vouch"), { recursive: true });
+    writeFileSync(
+      join(dir, ".vouch", "claims.yaml"),
+      `version: 1
+claims:
+  - id: AUTH
+    statement: "The auth invariant holds."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node check.mjs"
+    timeout_seconds: 60
+`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "policy.yaml"),
+      `version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: false
+  claim_approval: blockers
+approvals:
+  repository_id: "test/repo"
+`,
+    );
+    commitAll(dir);
+    const descriptor = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: false,
+      configurable: true,
+    });
+    try {
+      await expect(
+        claimsApproveCommand({ cwd: dir, claim: "AUTH" }),
+      ).rejects.toThrow(/interactive terminal/);
+    } finally {
+      if (descriptor) Object.defineProperty(process.stdin, "isTTY", descriptor);
+      else delete (process.stdin as { isTTY?: boolean }).isTTY;
+    }
+    expect(git(dir, ["tag", "--list", "vouch-approval/*"]).trim()).toBe("");
+  });
+
+  it("creates an approval tag through the CLI with a custom verifier", async () => {
     const dir = tempRepo();
     mkdirSync(join(dir, ".vouch"), { recursive: true });
     writeFileSync(
@@ -414,7 +527,7 @@ approvals:
     commitAll(dir);
     vi.spyOn(console, "log").mockImplementation(() => {});
 
-    expect(claimsApproveCommand({ cwd: dir, claim: "AUTH" })).toBe(0);
+    expect(await claimsApproveCommand({ cwd: dir, claim: "AUTH" })).toBe(0);
     const tags = git(dir, ["tag", "--list", "vouch-approval/*"]);
     expect(tags.trim().length).toBeGreaterThan(0);
   });

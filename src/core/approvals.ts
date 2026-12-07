@@ -24,11 +24,14 @@ export interface ApprovalArtifact {
 }
 
 export interface ClaimSubject {
+  repository_id: string;
   claim_hash: string;
   policy_hash: string;
   artifacts_hash: string;
   subject_hash: string;
   artifacts: ApprovalArtifact[];
+  complete: boolean;
+  gaps: string[];
 }
 
 export interface ApprovalTag {
@@ -36,6 +39,7 @@ export interface ApprovalTag {
   target: string;
   manifest?: ClaimApprovalManifest;
   valid: boolean;
+  signer?: string;
   error?: string;
 }
 
@@ -109,6 +113,51 @@ function checkCommandFiles(repoRoot: string, command: string): string[] {
   return paths;
 }
 
+function isOpaqueCheck(command: string): boolean {
+  return /\b(npm|pnpm|yarn|npx|make|pytest|jest|vitest|node\s+--test|python\s+-m\s+pytest)\b/.test(
+    command,
+  );
+}
+
+function normalizeRemote(url: string): string | null {
+  let value = url.trim().replace(/\.git$/i, "");
+  if (!value) return null;
+  if (
+    value.startsWith("/") ||
+    value.startsWith("./") ||
+    value.startsWith("../") ||
+    value.startsWith("file:")
+  ) {
+    return null;
+  }
+  value = value.replace(/^git@([^:]+):/, "$1/");
+  value = value.replace(/^(https?|ssh|git):\/\//, "");
+  value = value.replace(/^[^@/]+@/, "");
+  value = value.replace(/\/+$/, "");
+  return value ? value.toLowerCase() : null;
+}
+
+/**
+ * A stable identity for the approval subject. The policy can pin it explicitly
+ * for CI or mirror clones; otherwise Vouch derives it from origin and falls
+ * back to the root commit. A path fallback is deliberately not portable.
+ */
+export function repositoryIdentity(repoRoot: string, policy: Policy): string {
+  const configured = policy.approvals?.repository_id?.trim();
+  if (configured) return configured;
+  const remote = git(repoRoot, ["config", "--get", "remote.origin.url"]);
+  if (remote.status === 0) {
+    const normalized = normalizeRemote(remote.stdout);
+    if (normalized) return normalized;
+  }
+  const root = git(repoRoot, ["rev-list", "--max-parents=0", "HEAD"]);
+  if (root.status === 0) {
+    const commit = root.stdout.split("\n")[0]?.trim();
+    if (commit) return `root:${commit}`;
+  }
+  return `path:${repoRoot}`;
+}
+
 /**
  * The files that implement a claim's check. The claim JSON pins the command and
  * the declared sources/fixtures; this list pins their bytes as well.
@@ -120,6 +169,7 @@ function checkCommandFiles(repoRoot: string, command: string): string[] {
  */
 export function collectClaimArtifacts(
   claim: Claim,
+  policy: Policy,
   repoRoot: string,
 ): ApprovalArtifact[] {
   const paths = new Set<string>();
@@ -127,6 +177,9 @@ export function collectClaimArtifacts(
   addPath(repoRoot, paths, claim.statement_source?.path);
   for (const source of claim.sources ?? []) {
     addPath(repoRoot, paths, source.path);
+  }
+  for (const path of policy.approvals?.subject_paths ?? []) {
+    addPath(repoRoot, paths, path);
   }
   if (claim.calibration) {
     addPath(repoRoot, paths, claim.calibration.good);
@@ -169,22 +222,45 @@ export function computeClaimSubject(
   policy: Policy,
   repoRoot: string,
 ): ClaimSubject {
+  const repositoryId = repositoryIdentity(repoRoot, policy);
   const claimHash = hashObject(claim);
   const policyHash = hashObject(approvalPolicy(policy));
-  const artifacts = collectClaimArtifacts(claim, repoRoot);
+  const artifacts = collectClaimArtifacts(claim, policy, repoRoot);
   const artifactsHash = hashObject(artifacts);
+  const checkFiles = checkCommandFiles(repoRoot, claim.check);
+  const hasSources = (claim.sources?.length ?? 0) > 0;
+  const missingArtifacts = artifacts
+    .filter((artifact) => artifact.sha256 === null)
+    .map((artifact) => artifact.path);
+  const checkComplete =
+    !isOpaqueCheck(claim.check) || checkFiles.length > 0 || hasSources;
+  const complete = checkComplete && missingArtifacts.length === 0;
+  const gaps: string[] = [];
+  if (!checkComplete) {
+    gaps.push(
+      `check command is opaque (${claim.check}); declare sources[] or use a file path to cover its implementation`,
+    );
+  }
+  if (missingArtifacts.length > 0) {
+    gaps.push(`declared artifacts are missing: ${missingArtifacts.join(", ")}`);
+  }
   const subjectHash = hashObject({
     schema_version: 1,
+    repository_id: repositoryId,
     claim_hash: claimHash,
     policy_hash: policyHash,
     artifacts_hash: artifactsHash,
+    complete,
   });
   return {
+    repository_id: repositoryId,
     claim_hash: claimHash,
     policy_hash: policyHash,
     artifacts_hash: artifactsHash,
     subject_hash: subjectHash,
     artifacts,
+    complete,
+    gaps,
   };
 }
 
@@ -195,25 +271,54 @@ export function claimApprovalRequired(policy: Policy, claim: Claim): boolean {
   return claim.severity === "blocker";
 }
 
+function normalizeFingerprint(value: string): string {
+  const trimmed = value.trim();
+  return /^[0-9a-fA-F]{16,}$/.test(trimmed)
+    ? trimmed.toUpperCase().replace(/^0X/, "")
+    : trimmed.replace(/^0x/, "");
+}
+
 function verifyTag(
   repoRoot: string,
   tag: string,
   target: string,
   manifest: ClaimApprovalManifest,
   verifyCommand: string | undefined,
-): { ok: boolean; error?: string } {
+  allowedSigners: string[] | undefined,
+): { ok: boolean; signer?: string; error?: string } {
   const manifestJson = JSON.stringify(manifest);
   if (!verifyCommand) {
-    const result = git(repoRoot, ["verify-tag", tag]);
-    return result.status === 0
-      ? { ok: true }
-      : {
-          ok: false,
-          error:
-            result.stderr.trim() ||
-            result.stdout.trim() ||
-            "git verify-tag failed",
-        };
+    const allowed = (allowedSigners ?? [])
+      .map(normalizeFingerprint)
+      .filter(Boolean);
+    if (allowed.length === 0) {
+      return {
+        ok: false,
+        error:
+          "no authorized approval signers: set approvals.allowed_signers or approvals.verify_command",
+      };
+    }
+    const result = git(repoRoot, ["verify-tag", "--raw", tag]);
+    const output = `${result.stdout}\n${result.stderr}`;
+    const fingerprint = /\[GNUPG:\] VALIDSIG ([^\s]+)/.exec(output)?.[1];
+    if (result.status !== 0 || !fingerprint) {
+      return {
+        ok: false,
+        error:
+          result.stderr.trim() ||
+          result.stdout.trim() ||
+          "git verify-tag did not report a valid signature",
+      };
+    }
+    const signer = normalizeFingerprint(fingerprint);
+    if (!allowed.includes(signer)) {
+      return {
+        ok: false,
+        signer,
+        error: `signer ${signer} is not in approvals.allowed_signers`,
+      };
+    }
+    return { ok: true, signer };
   }
 
   const dir = mkdtempSync(resolve(tmpdir(), "vouch-approval-"));
@@ -237,14 +342,25 @@ function verifyTag(
         VOUCH_APPROVAL_MANIFEST_FILE: manifestFile,
       },
     });
-    if (result.status === 0) return { ok: true };
-    return {
-      ok: false,
-      error:
-        result.stderr?.trim() ||
-        result.stdout?.trim() ||
-        `approval verifier exited ${result.status ?? "unknown"}`,
-    };
+    if (result.status !== 0) {
+      return {
+        ok: false,
+        error:
+          result.stderr?.trim() ||
+          result.stdout?.trim() ||
+          `approval verifier exited ${result.status ?? "unknown"}`,
+      };
+    }
+    let signer: string | undefined;
+    try {
+      const parsed = JSON.parse(result.stdout ?? "") as { signer?: unknown };
+      if (typeof parsed.signer === "string" && parsed.signer.trim()) {
+        signer = parsed.signer.trim();
+      }
+    } catch {
+      // A verifier may exit 0 without a machine-readable signer.
+    }
+    return { ok: true, ...(signer ? { signer } : {}) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -271,6 +387,7 @@ function readApprovalTag(
   repoRoot: string,
   tag: string,
   verifyCommand: string | undefined,
+  allowedSigners: string[] | undefined,
 ): ApprovalTag {
   const tagObject = git(repoRoot, ["cat-file", "-p", tag]);
   if (tagObject.status !== 0) {
@@ -320,12 +437,14 @@ function readApprovalTag(
     parsed.target,
     manifest.data,
     verifyCommand,
+    allowedSigners,
   );
   return {
     tag,
     target: parsed.target,
     manifest: manifest.data,
     valid: verified.ok,
+    ...(verified.signer ? { signer: verified.signer } : {}),
     ...(verified.error ? { error: verified.error } : {}),
   };
 }
@@ -333,6 +452,7 @@ function readApprovalTag(
 export function readApprovalTags(
   repoRoot: string,
   verifyCommand?: string,
+  allowedSigners?: string[],
 ): ApprovalTag[] {
   const listed = git(repoRoot, [
     "for-each-ref",
@@ -345,13 +465,18 @@ export function readApprovalTags(
     .map((line) => line.trim())
     .filter(Boolean)
     .sort()
-    .map((tag) => readApprovalTag(repoRoot, tag, verifyCommand));
+    .map((tag) =>
+      readApprovalTag(repoRoot, tag, verifyCommand, allowedSigners),
+    );
 }
 
 function staleReason(
   manifest: ClaimApprovalManifest,
   subject: ClaimSubject,
 ): string {
+  if (manifest.repository_id !== subject.repository_id) {
+    return "the repository identity changed after approval";
+  }
   if (manifest.claim_hash !== subject.claim_hash) {
     return "the claim definition changed after approval";
   }
@@ -378,7 +503,11 @@ export function evaluateClaimApprovals(
   policy: Policy,
   repoRoot: string,
 ): ClaimApprovalReport {
-  const tags = readApprovalTags(repoRoot, policy.approvals?.verify_command);
+  const tags = readApprovalTags(
+    repoRoot,
+    policy.approvals?.verify_command,
+    policy.approvals?.allowed_signers,
+  );
   const issues: ApprovalIssue[] = [];
   for (const tag of tags) {
     if (tag.valid) continue;
@@ -402,6 +531,21 @@ export function evaluateClaimApprovals(
 
   const approvals = claims.map<ClaimApproval>((claim) => {
     const subject = computeClaimSubject(claim, policy, repoRoot);
+    const base = {
+      claim_id: claim.id,
+      repository_id: subject.repository_id,
+      subject_hash: subject.subject_hash,
+      claim_hash: subject.claim_hash,
+      policy_hash: subject.policy_hash,
+      artifacts_hash: subject.artifacts_hash,
+    };
+    if (!subject.complete) {
+      return {
+        ...base,
+        status: "proposed",
+        reason: `approval subject is incomplete: ${subject.gaps.join("; ")}`,
+      };
+    }
     const candidates = byClaim.get(claim.id) ?? [];
     const matching = candidates.filter(
       (tag) => tag.manifest?.subject_hash === subject.subject_hash,
@@ -409,13 +553,10 @@ export function evaluateClaimApprovals(
     const selected = latestTag(matching);
     if (selected?.manifest) {
       return {
-        claim_id: claim.id,
+        ...base,
         status: "approved",
-        subject_hash: subject.subject_hash,
-        claim_hash: subject.claim_hash,
-        policy_hash: subject.policy_hash,
-        artifacts_hash: subject.artifacts_hash,
         approver: selected.manifest.approver,
+        ...(selected.signer ? { signer: selected.signer } : {}),
         approved_commit: selected.manifest.approved_commit,
         approved_at: selected.manifest.approved_at,
         tag: selected.tag,
@@ -425,13 +566,10 @@ export function evaluateClaimApprovals(
     const known = latestTag(candidates);
     if (known?.manifest) {
       return {
-        claim_id: claim.id,
+        ...base,
         status: "stale",
-        subject_hash: subject.subject_hash,
-        claim_hash: subject.claim_hash,
-        policy_hash: subject.policy_hash,
-        artifacts_hash: subject.artifacts_hash,
         approver: known.manifest.approver,
+        ...(known.signer ? { signer: known.signer } : {}),
         approved_commit: known.manifest.approved_commit,
         approved_at: known.manifest.approved_at,
         tag: known.tag,
@@ -442,12 +580,8 @@ export function evaluateClaimApprovals(
     const invalid = latestTag(invalidByClaim.get(claim.id) ?? []);
     if (invalid) {
       return {
-        claim_id: claim.id,
+        ...base,
         status: "stale",
-        subject_hash: subject.subject_hash,
-        claim_hash: subject.claim_hash,
-        policy_hash: subject.policy_hash,
-        artifacts_hash: subject.artifacts_hash,
         ...(invalid.manifest
           ? {
               approver: invalid.manifest.approver,
@@ -455,18 +589,15 @@ export function evaluateClaimApprovals(
               approved_at: invalid.manifest.approved_at,
             }
           : {}),
+        ...(invalid.signer ? { signer: invalid.signer } : {}),
         tag: invalid.tag,
         reason: `approval tag is invalid: ${invalid.error ?? "unknown error"}`,
       };
     }
 
     return {
-      claim_id: claim.id,
+      ...base,
       status: "proposed",
-      subject_hash: subject.subject_hash,
-      claim_hash: subject.claim_hash,
-      policy_hash: subject.policy_hash,
-      artifacts_hash: subject.artifacts_hash,
       reason: "no signed approval tag for this claim",
     };
   });
@@ -487,6 +618,11 @@ export function createApprovalTag(
   options: { approver: string; sign: boolean },
 ): CreatedApproval {
   const subject = computeClaimSubject(claim, policy, repoRoot);
+  if (!subject.complete) {
+    throw new Error(
+      `approval subject is incomplete: ${subject.gaps.join("; ")}`,
+    );
+  }
   const head = git(repoRoot, ["rev-parse", "HEAD"]);
   if (head.status !== 0) {
     throw new Error("cannot approve a claim without a git HEAD");
@@ -499,6 +635,7 @@ export function createApprovalTag(
   const manifest: ClaimApprovalManifest = {
     schema_version: 1,
     claim_id: claim.id,
+    repository_id: subject.repository_id,
     subject_hash: subject.subject_hash,
     claim_hash: subject.claim_hash,
     policy_hash: subject.policy_hash,
