@@ -17,6 +17,7 @@ import {
   type EvidenceBundle,
   type GateResult,
 } from "../schema/index.js";
+import { evaluateClaimApprovals } from "../core/approvals.js";
 
 export interface GateOptions extends ConfigOptions {
   bundle?: string;
@@ -72,6 +73,16 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
       `${displayPath(config.repoRoot, config.vouchDir)}/changes/`,
     ) ?? false;
 
+  const approvalMode = config.policy.require.claim_approval ?? "off";
+  const approvalReport =
+    approvalMode === "off"
+      ? null
+      : evaluateClaimApprovals(
+          config.claimsFile.claims,
+          config.policy,
+          config.repoRoot,
+        );
+
   const result = evaluateGate({
     bundle,
     policy: config.policy,
@@ -88,8 +99,15 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     taskFileMissingAtBase: taskFile && baseChange === null,
     protectedPaths: protectedPaths(config),
     repoRoot: config.repoRoot,
+    claimApprovals: approvalReport?.claims,
     allowDirty: options.allowDirty,
   });
+
+  if (approvalReport && approvalReport.issues.length > 0) {
+    for (const issue of approvalReport.issues) {
+      console.log(pc.yellow(`  WARN ${issue.code}: ${issue.message}`));
+    }
+  }
 
   writeFileSync(config.gatePath, `${JSON.stringify(result, null, 2)}\n`);
 
