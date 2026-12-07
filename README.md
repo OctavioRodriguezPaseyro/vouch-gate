@@ -21,7 +21,7 @@ claim catalog  →  change selection  →  checks  →  evidence bundle  →  ga
    (human)           (agent)          (any)         (machine)        (policy)  (human)
 ```
 
-- **Claims and task scope are human-owned.** They live in `.vouch/claims.yaml` and `.vouch/change.yaml`, protected by CODEOWNERS. The human selects the claims and the allowed paths; the agent implements against them. It cannot rewrite the theorem or widen its own scope.
+- **Claims and task scope are human-owned.** They live in `.vouch/claims.yaml` and `.vouch/change.yaml`, protected by CODEOWNERS. The human selects the claims and the allowed paths; the agent implements against them. It cannot rewrite the theorem or widen its own scope. `owner: human` declares responsibility but is not proof of approval; enable `require.claim_approval` to enforce signed approval tags bound to the exact claim, policy, and check bytes.
 - **Checks are language-agnostic.** Any executable can be a check. It receives `VOUCH_*` environment variables and returns JSON.
 - **Calibration checks the check.** A blocker check declares a good fixture and one or more bad cases. It must pass the good one and fail every bad case. A check that cannot fail is not a check.
 - **The gate fails closed.** Blockers, scope, diff budget, evidence freshness, claim removals and downgrades, and calibration are enforced.
@@ -217,6 +217,7 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 | `vouch claims import`   | Compile a claim lock from a catalog, ADRs, and tests                   |
 | `vouch claims check`    | Verify the lock and its source hashes                                  |
 | `vouch claims doctor`   | Diagnose sources, calibration, lifecycle, and approval                 |
+| `vouch claims approve`  | Create a signed approval tag for the exact claim/policy/check subject  |
 | `vouch claims graph`    | Inspect the derived claim graph                                        |
 | `vouch claims rehash`   | Refresh source hashes; dry-run unless `--write`                        |
 | `vouch mutants refresh` | Propose a current-context patch for a `revert` mutant                  |

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Verifiable claim approvals: signed `vouch-approval/*` tags bind a claim, the approval-relevant policy, a stable repository identity, and check/fixture/source bytes to an approver and commit. `require.claim_approval` supports `off`, `blockers`, or `all`; the gate reports `CLAIM_NOT_APPROVED` and `CLAIM_APPROVAL_STALE`. `owner` remains responsibility, not authority. The default git verifier requires the signer fingerprint in `approvals.allowed_signers`; local signing requires an interactive confirmation. A custom `approvals.verify_command` can delegate authentication to a protected workflow or attestation service.
+- `approvals.subject_paths` pins lockfiles or configuration that affect a check. An opaque check without declared sources is an incomplete subject and cannot be approved.
+- `vouch claims approve --claim <id>` creates the approval tag for the clean HEAD subject.
+
 ### Changed
 
 - `vouch init` now tells the user to commit the scaffold before `vouch run`, points to `vouch gate --allow-dirty` for local review, and reminds them to protect `.vouch/**` with CODEOWNERS.

@@ -247,6 +247,7 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
 | Catalog and task declaration match the bundle | on      | `STALE_CATALOG`, `STALE_CHANGE_FILE`                                                                                           |
 | Blocker checks calibrated                     | on      | `UNCALIBRATED_CHECK`                                                                                                           |
 | Blocker claims human-owned                    | on      | `HUMAN_OWNED_BLOCKER`                                                                                                          |
+| Claim approvals match the subject             | off     | `CLAIM_NOT_APPROVED`, `CLAIM_APPROVAL_STALE`                                                                                   |
 | Human-owned change file unchanged             | on      | `CHANGE_FILE_CHANGED`                                                                                                          |
 | Task file exists at the base commit           | on      | `TASK_FILE_MISSING_AT_BASE`                                                                                                    |
 | Flaky N-of-M pass remains visible             | on      | `CHECK_FLAKY` (warning)                                                                                                        |

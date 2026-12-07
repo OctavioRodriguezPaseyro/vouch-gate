@@ -421,6 +421,7 @@ export function evaluateGate(input: GateInput): GateResult {
     reasons,
     checked_at: new Date().toISOString(),
     bundle_id: input.bundle.bundle_id,
+    approvals: input.claimApprovals ?? [],
   };
 }
 
