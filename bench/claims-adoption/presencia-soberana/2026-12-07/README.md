@@ -21,6 +21,8 @@ evidence with claims-onboarding rows.
   portfolio, approved before the baseline.
 - `claim-portfolio.md` — the intended 20 backend claims and their calibration;
   exact IDs and hashes are transcribed from the #218 merge commit.
+- `claim-review.md` — desk review of the reported 22 claims and the checks to
+  resolve at merge.
 - `claim-candidates.md` — original candidate assessment and first-wave
   rationale; superseded by the amendment but kept for the excluded list.
 - `claim-design/` — draft definitions for the original first wave.
