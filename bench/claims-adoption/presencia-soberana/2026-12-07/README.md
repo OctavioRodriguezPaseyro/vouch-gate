@@ -1,8 +1,13 @@
 # Claims adoption — Presencia Soberana
 
-**Status:** protocol prepared; no pilot rows recorded.  
-**Protocol:** [`docs/pilot/presencia-soberana.md`](../../../../docs/pilot/presencia-soberana.md)  
-**Started:** not yet. Do not treat PR #216 as a completed pilot.
+**Status:** protocol prepared; 20-claim backend portfolio frozen; no pilot rows
+recorded.
+
+**Protocol:** [`docs/pilot/presencia-soberana.md`](../../../../docs/pilot/presencia-soberana.md)
+
+**Amendment:** [`protocol-amendment-1.md`](protocol-amendment-1.md)
+
+**Started:** not yet. Do not treat PR #216 or PR #217 as a completed pilot.
 
 This registry is separate from `bench/code-mutation/adoption/` and from the
 generic `bench/claims-adoption/2026-12-06/` experiment. Do not mix mutation
@@ -12,10 +17,13 @@ evidence with claims-onboarding rows.
 
 - `integration.md` — the completed integration (PR #217), explicitly not pilot
   detection evidence.
-- `claim-candidates.md` — draft assessment of the 2026-12-07 candidate list;
-  selection is not frozen.
-- `claim-design/` — draft definitions for the first wave (`GENERO-001` and
-  `DUP-EVIDENCIA-001A`).
+- `protocol-amendment-1.md` — pre-window freeze of the 20-claim backend
+  portfolio, approved before the baseline.
+- `claim-portfolio.md` — the intended 20 backend claims and their calibration;
+  exact IDs and hashes are transcribed from the #218 merge commit.
+- `claim-candidates.md` — original candidate assessment and first-wave
+  rationale; superseded by the amendment but kept for the excluded list.
+- `claim-design/` — draft definitions for the original first wave.
 - `baseline.md` — pre-Vouch repository, claim rationale, and adjudication setup.
 - `runs.csv` — one row per real change observed after the baseline, including
   eligibility, Vouch result, blind reference result, and adjudication.

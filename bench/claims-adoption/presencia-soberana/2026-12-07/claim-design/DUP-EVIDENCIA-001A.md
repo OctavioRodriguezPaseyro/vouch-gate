@@ -1,6 +1,8 @@
 # DUP-EVIDENCIA-001A — a name match is not evidence
 
-**Status:** draft; owner approval required. Not active.  
+**Status:** implemented in #218 as part of the frozen 20-claim portfolio (the
+merged catalog may have a different final ID). Retained for the narrow-rule
+rationale; see [`../protocol-amendment-1.md`](../protocol-amendment-1.md).
 **Type:** behavioral test + revert mutant.  
 **Severity:** blocker candidate.  
 **Owner:** human (integration owner).

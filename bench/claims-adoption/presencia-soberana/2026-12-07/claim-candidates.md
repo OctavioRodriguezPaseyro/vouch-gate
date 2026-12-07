@@ -1,7 +1,9 @@
 # Claim candidates — Presencia Soberana
 
-**Status:** draft for integration-owner approval. Not frozen, not part of the
-0/7 scorecard yet.
+**Status:** superseded by [Amendment 1](protocol-amendment-1.md). The operative
+backend portfolio is the 20 claims implemented in #218; this file remains the
+selection rationale and the record of what was deliberately left out. The
+frontend is a separate pilot.
 
 Source: `fix:` commits on `main`, project memory, audits, PR audits, and Trello
 cards supplied on 2026-12-07. Existing claims: `PRIV-CEDULA-001` and
@@ -20,6 +22,11 @@ cards supplied on 2026-12-07. Existing claims: `PRIV-CEDULA-001` and
 | Observable         | Normal PRs will exercise it, not only rare tooling changes.          |
 
 ## First wave — proposed freeze
+
+> **Historical.** Amendment 1 replaced this four-claim first wave with the
+> 20-claim backend portfolio. The four claims below remain a named subgroup for
+> reporting; the options and phasing text below is kept as the original
+> rationale, not as the operative plan.
 
 Do **not** implement the full candidate list before the 30-change window. That
 would recreate catalog bloat and make attribution, review time, and maintenance
@@ -166,6 +173,11 @@ cost would dominate the first evaluation. The excluded list is part of the
 result: it shows what these five claims cannot tell us.
 
 ## Owner decision
+
+> **Resolved 2026-12-07:** the owner froze the 20-claim backend portfolio in
+> [Amendment 1](protocol-amendment-1.md). The list below is kept as the original
+> decision request; items 1–3 are superseded, item 4 (baseline and reviewer)
+> remains required before the window.
 
 Before the 30-change window, the integration owner must:
 

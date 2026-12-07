@@ -1,6 +1,7 @@
 # GENERO-001 — inferred gender never decides a duplicate
 
-**Status:** draft; owner approval required. Not active.  
+**Status:** implemented in #218 as part of the frozen 20-claim portfolio. Retained
+for rationale; see [`../protocol-amendment-1.md`](../protocol-amendment-1.md).
 **Type:** behavioral test + revert mutant. Static scanner is a separate follow-up
 claim.  
 **Severity:** blocker candidate.  

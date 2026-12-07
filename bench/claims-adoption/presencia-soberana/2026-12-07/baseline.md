@@ -5,45 +5,51 @@ Fill this before starting the 30-change observation window. Values marked
 
 ## Repository
 
-| Field             | Value                                   |
-| ----------------- | --------------------------------------- |
-| Repository        | Presencia Soberana backend              |
-| Integrator        | Integration owner                       |
-| Vouch version     | Pin the version used by the integration |
-| Integration PRs   | #216 bootstrap; #217 CI/notes/deploy    |
-| Integration merge | `78c40e9`                               |
-| Integration note  | `refs/notes/vouch` at `d1ba1af`         |
-| Baseline commit   | `________________`                      |
-| Observation start | `________________`                      |
-| Observation end   | `________________`                      |
+| Field             | Value                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| Repository        | Presencia Soberana backend                                                                |
+| Integrator        | Integration owner                                                                         |
+| Vouch version     | `0.11.2` for the claim bootstrap; record any later upgrade                                |
+| Integration PRs   | #216 bootstrap; #217 CI/notes/deploy; #218 backend claims; #136 frontend (separate pilot) |
+| Integration merge | `78c40e9`                                                                                 |
+| Integration note  | `refs/notes/vouch` at `d1ba1af`                                                           |
+| Baseline commit   | `________________`                                                                        |
+| Observation start | `________________`                                                                        |
+| Observation end   | `________________`                                                                        |
 
 ## Claims before the window
 
-Candidate assessment: [`claim-candidates.md`](claim-candidates.md). The final
-five-claim portfolio is not frozen until the integration owner approves it.
+Candidate assessment: [`claim-candidates.md`](claim-candidates.md). The backend
+portfolio is frozen by [Amendment 1](protocol-amendment-1.md): the 20 claims in
+#218. The 4 frontend claims are a separate pilot. Transcribe the exact IDs,
+statements, checks, and source hashes from the #218 merge commit before the first
+pilot row; the portfolio table in [`claim-portfolio.md`](claim-portfolio.md)
+lists the intended set.
 
-| Claim              | Existing authority                  | Check              | Known limitations  |
-| ------------------ | ----------------------------------- | ------------------ | ------------------ |
-| `PRIV-CEDULA-001`  | Fill from the repository or PR #216 | Fill exact command | Fill               |
-| `SUPLENCIAS-001`   | Fill from the repository or PR #216 | `vouch test …`     | Fill               |
-| `________________` | `________________`                  | `________________` | `________________` |
+| Claim             | Existing authority                  | Check              | Known limitations |
+| ----------------- | ----------------------------------- | ------------------ | ----------------- |
+| `PRIV-CEDULA-001` | Fill from the repository or PR #216 | Fill exact command | Fill              |
+| `SUPLENCIAS-001`  | Fill from the repository or PR #216 | `vouch test …`     | Fill              |
+| 18 more from #218 | See `claim-portfolio.md`            | Per claim          | Per claim         |
 
-Do not add a claim solely to make the pilot look complete.
+Do not add a claim solely to make the pilot look complete. The portfolio is
+already frozen; the baseline transcribes it, it does not renegotiate it.
 
 ### Why these claims
 
-| Claim              | Selection rationale | Existing authority | Owner  |
-| ------------------ | ------------------- | ------------------ | ------ |
-| `________________` | `________________`  | `________________` | `____` |
-| `________________` | `________________`  | `________________` | `____` |
-| `________________` | `________________`  | `________________` | `____` |
+| Claim             | Selection rationale      | Existing authority | Owner |
+| ----------------- | ------------------------ | ------------------ | ----- |
+| `PRIV-CEDULA-001` | Privacy invariant        | PR #216            | Owner |
+| `SUPLENCIAS-001`  | Sync invariant           | PR #216            | Owner |
+| 18 more from #218 | See `claim-portfolio.md` | Per claim          | Owner |
 
 ### Important invariants left out
 
-| Invariant  | Why it was excluded  | Risk of the gap  |
-| ---------- | -------------------- | ---------------- |
-| `________` | `__________________` | `______________` |
-| `________` | `__________________` | `______________` |
+| Invariant                                                  | Why it was excluded                                      | Risk of the gap                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| `ROLE-PARTY`, `COMPOSICION`, `JUTEP`, `PRIV-TEXTO-PUBLICO` | Need a safe roles/comments export; no data means no test | Privacy and seat-composition gaps remain unmeasured |
+| Frontend redirect, private routes, lockfile libc, SVG size | Separate repository and separate pilot (#136)            | Frontend regressions are outside this sample        |
+| Candidates not implemented in #218                         | Not selected; catalog cost                               | Those invariants remain unprotected by Vouch        |
 
 The excluded list is part of the pilot result. It shows what the selected claims
 cannot tell us.

@@ -1,12 +1,25 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; integration completed; evaluation not started.  
-**Progress:** 0/7 success criteria.  
+**Status:** protocol prepared; integration completed; 20-claim backend portfolio frozen; evaluation not started.
+
+**Progress:** 0/7 success criteria.
+
 **Integration:** PR #217 (`78c40e9`); note `refs/notes/vouch` at `d1ba1af`,
-verified. [Integration record](../../bench/claims-adoption/presencia-soberana/2026-12-07/integration.md).  
-**Repository:** Presencia Soberana backend, owned by its integration owner.  
+verified. [Integration record](../../bench/claims-adoption/presencia-soberana/2026-12-07/integration.md).
+
+**Pending integration:** backend #218 (20-claim catalog) and frontend #136
+(4-claim separate pilot) await manual merge and `--record`.
+
+**Portfolio amendment:** [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
+freezes the 20 backend claims before the baseline. The frontend remains a
+separate pilot.
+
+**Repository:** Presencia Soberana backend, owned by its integration owner.
+
 **Vouch version:** pin the version used by the integration; do not upgrade merely
-to make the pilot look better.
+to make the pilot look better. The claim-bootstrap runs use `0.11.2`; patch
+upgrades that fix adoption blockers are recorded as maintenance, not as
+evaluation results.
 
 This is a real-world pilot, not a demonstration. The goal is to learn whether
 Vouch is useful in a repository with existing debt, real workflows, and changes
@@ -38,6 +51,15 @@ that were not designed around Vouch.
 Select 3–5 invariants that already matter to the repository. Do not add claims
 to fill a catalog.
 
+> **Amended 2026-12-07 (before the baseline).** The operative backend portfolio
+> is the 20 claims implemented in #218, not 3–5. This is a pre-window amendment:
+> no pilot row existed when it was approved. The 3–5 target remains the original
+> design rationale and the first four claims remain a named subgroup. The
+> frontend 4-claim set is a separate pilot. See
+> [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
+> and the [portfolio](../../bench/claims-adoption/presencia-soberana/2026-12-07/claim-portfolio.md).
+> The 0/7 criteria and the blind adjudication are unchanged.
+
 For each claim record:
 
 - statement and owner;
@@ -48,10 +70,11 @@ For each claim record:
 - **why this invariant was selected**;
 - **which important invariants were left out, and why**.
 
-The rationale matters because 3–5 claims can tilt the result. The pilot must
-show what it chose not to measure, not only what it measured.
+The rationale matters because any claim portfolio can tilt the result. The pilot
+must show what it chose not to measure, not only what it measured.
 
-The first two claims in PR #216 are examples, not the full pilot catalog:
+The first two claims in PR #216 are the oldest part of the frozen portfolio, not
+the full catalog:
 `PRIV-CEDULA-001` and `SUPLENCIAS-001`.
 
 ### Phase 2 — Baseline
