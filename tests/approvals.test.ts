@@ -277,6 +277,43 @@ describe("claim approvals", () => {
     expect(report.claims[0]?.reason).toContain("approval tag is invalid");
   });
 
+  it("stales an approval when the verifier configuration changes", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const value = claim(dir);
+    const first = policy({ approvals: { verify_command: "true" } });
+    createApprovalTag(dir, value, first, {
+      approver: "Approver <approver@example.com>",
+      sign: false,
+    });
+    const changed = policy({ approvals: { verify_command: "/bin/true" } });
+
+    const report = evaluateClaimApprovals([value], changed, dir);
+    expect(report.claims[0]).toMatchObject({
+      status: "stale",
+      reason: "the approval-relevant policy changed after approval",
+    });
+  });
+
+  it("rejects a tag whose target was rewritten without a new manifest", () => {
+    const dir = tempRepo();
+    commitAll(dir);
+    const value = claim(dir);
+    const policyValue = policy();
+    const created = createApprovalTag(dir, value, policyValue, {
+      approver: "Approver <approver@example.com>",
+      sign: false,
+    });
+    const object = git(dir, ["cat-file", "-p", created.tag]);
+    const manifest = object.split("\n\n").slice(1).join("\n\n").trim();
+    git(dir, ["commit", "--allow-empty", "-qm", "new head"]);
+    git(dir, ["tag", "-f", "-a", created.tag, "HEAD", "-m", manifest]);
+
+    const report = evaluateClaimApprovals([value], policyValue, dir);
+    expect(report.claims[0]?.status).toBe("stale");
+    expect(report.claims[0]?.reason).toContain("does not match tag target");
+  });
+
   it("rejects a tag when the custom verifier fails", () => {
     const dir = tempRepo();
     commitAll(dir);
