@@ -113,9 +113,73 @@ export const CalibrationExpectationSchema = defineSchema<CalibrationExpectation>
   parseCalibrationExpectation,
 );
 
+export type CalibrationMutant =
+  | { revert: string; paths: string[] }
+  | { patch: string };
+
+const parseCalibrationMutant: Parser<CalibrationMutant> = (
+  value,
+  path,
+  context,
+) => {
+  const record = expectRecord(value, path, context);
+  if (record === INVALID) return INVALID;
+
+  const revert = optionalValue(
+    record.revert,
+    [...path, "revert"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectString(entry, entryPath, entryContext, { min: 1 }),
+  );
+  const paths = optionalValue(
+    record.paths,
+    [...path, "paths"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectArray(
+        entry,
+        entryPath,
+        entryContext,
+        (item, itemPath, itemContext) =>
+          expectString(item, itemPath, itemContext, { min: 1 }),
+        { min: 1, minMessage: "mutant.paths must contain at least one path" },
+      ),
+  );
+  const patch = optionalValue(
+    record.patch,
+    [...path, "patch"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectString(entry, entryPath, entryContext, { min: 1 }),
+  );
+
+  if (revert === INVALID || paths === INVALID || patch === INVALID) {
+    return INVALID;
+  }
+
+  const hasRevert = revert !== undefined || paths !== undefined;
+  if (patch !== undefined && hasRevert) {
+    context.add(
+      path,
+      "mutant must define either revert/paths or patch, not both",
+    );
+    return INVALID;
+  }
+  if (patch !== undefined) return { patch };
+  if (revert !== undefined && paths !== undefined) return { revert, paths };
+
+  context.add(path, "mutant must define patch or revert with paths");
+  return INVALID;
+};
+
+export const CalibrationMutantSchema =
+  defineSchema<CalibrationMutant>(parseCalibrationMutant);
+
 export interface CalibrationCase {
   name: string;
-  bad: string;
+  bad?: string;
+  mutant?: CalibrationMutant;
   expect?: CalibrationExpectation;
 }
 
@@ -127,10 +191,19 @@ const parseCalibrationCase: Parser<CalibrationCase> = (value, path, context) => 
     min: 1,
     minMessage: "calibration case name is required",
   });
-  const bad = expectString(record.bad, [...path, "bad"], context, {
-    min: 1,
-    minMessage: "calibration case fixture is required",
-  });
+  const bad = optionalValue(
+    record.bad,
+    [...path, "bad"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectString(entry, entryPath, entryContext, { min: 1 }),
+  );
+  const mutant = optionalValue(
+    record.mutant,
+    [...path, "mutant"],
+    context,
+    parseCalibrationMutant,
+  );
   const expectation = optionalValue(
     record.expect,
     [...path, "expect"],
@@ -138,13 +211,30 @@ const parseCalibrationCase: Parser<CalibrationCase> = (value, path, context) => 
     parseCalibrationExpectation,
   );
 
-  if (name === INVALID || bad === INVALID || expectation === INVALID) {
+  if (
+    name === INVALID ||
+    bad === INVALID ||
+    mutant === INVALID ||
+    expectation === INVALID
+  ) {
+    return INVALID;
+  }
+  if (bad !== undefined && mutant !== undefined) {
+    context.add(
+      path,
+      "calibration case must define either bad or mutant, not both",
+    );
+    return INVALID;
+  }
+  if (bad === undefined && mutant === undefined) {
+    context.add(path, "calibration case must define bad or mutant");
     return INVALID;
   }
 
   return {
     name,
-    bad,
+    ...optionalField("bad", bad),
+    ...optionalField("mutant", mutant),
     ...optionalField("expect", expectation),
   };
 };
@@ -154,7 +244,7 @@ export const CalibrationCaseSchema = defineSchema<CalibrationCase>(
 );
 
 export interface Calibration {
-  good: string;
+  good?: string;
   bad?: string | string[];
   cases: CalibrationCase[];
   runs: number;
@@ -180,10 +270,13 @@ const parseCalibration: Parser<Calibration> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
 
-  const good = expectString(record.good, [...path, "good"], context, {
-    min: 1,
-    minMessage: "calibration.good is required",
-  });
+  const good = optionalValue(
+    record.good,
+    [...path, "good"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectString(entry, entryPath, entryContext, { min: 1 }),
+  );
   const bad = optionalValue(
     record.bad,
     [...path, "bad"],
@@ -221,9 +314,16 @@ const parseCalibration: Parser<Calibration> = (value, path, context) => {
     );
     return INVALID;
   }
+  if (good === undefined && !cases.some((item) => item.mutant)) {
+    context.add(
+      [...path, "good"],
+      "calibration.good is required unless a mutant case provides the baseline",
+    );
+    return INVALID;
+  }
 
   return {
-    good,
+    ...optionalField("good", good),
     ...optionalField("bad", bad),
     cases,
     runs,

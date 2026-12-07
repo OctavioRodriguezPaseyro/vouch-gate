@@ -107,7 +107,7 @@ Claims in the lock without a `source` or `statement_source` are treated as manua
 
 ## Calibration is necessary, not sufficient
 
-Calibration proves that a check fails on a known bad fixture. It does **not** prove that the check covers every relevant defect. A check can pass a good fixture, fail the one bad fixture, and still miss another format, a timezone edge, a duplicate, or a partially corrupt row.
+Calibration proves that a check fails on a known bad fixture or code mutant. It does **not** prove that the check covers every relevant defect. A check can pass a good fixture, fail the one bad fixture, and still miss another format, a timezone edge, a duplicate, or a partially corrupt row.
 
 Use calibration as a floor, not a ceiling. Add one bad case per defect class you care about:
 
@@ -130,6 +130,19 @@ calibration:
 ```
 
 Every bad case must fail. The legacy `bad: path` form still works.
+
+Test-backed claims often ignore `VOUCH_FIXTURE`. For those, omit `calibration.good` and use the normal run as the baseline, plus a mutant that restores the pre-fix code or applies a versioned patch:
+
+```yaml
+calibration:
+  cases:
+    - name: pre-fix regression
+      mutant:
+        revert: 20e0970
+        paths: [services/legislatureReconstruction.js]
+```
+
+The mutant runs in a temporary worktree and must make the test fail. A patch case points to `.vouch/mutants/`. The test hash in `sources[]` covers edits to the test; the mutant covers that the test catches the regression. See [`check-protocol.md`](check-protocol.md) and [`writing-claims.md`](writing-claims.md).
 
 `expect.code` makes the reason part of the contract. A case that fails with the wrong code is `unverified`, not `calibrated`. A case that errors never satisfies `expect.code`. Checks that do not emit a code can still use the legacy status-only calibration, but that is weaker; see [`dogfood-protocol.md`](dogfood-protocol.md).
 

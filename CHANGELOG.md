@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Test-backed calibration with code mutants: `calibration.good` is optional when a mutant case provides the baseline, and `calibration.cases[].mutant` can `revert` a fix commit on selected paths or apply a trusted `.vouch/mutants/*.patch` in a temporary worktree. The check must fail on the mutant; patch edits after `vouch run` fail with `STALE_MUTANT`.
+
 ## [0.7.0] - 2026-12-06
 
 ### Added

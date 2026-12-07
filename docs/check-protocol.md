@@ -4,17 +4,18 @@ A check is any executable that can read environment variables and return a verdi
 
 ## Environment
 
-| Variable              | Meaning                                               |
-| --------------------- | ----------------------------------------------------- |
-| `VOUCH_CLAIM_ID`      | Claim being checked                                   |
-| `VOUCH_COMMIT`        | Head commit                                           |
-| `VOUCH_BASE`          | Base commit                                           |
-| `VOUCH_REPO_ROOT`     | Repository root                                       |
-| `VOUCH_ARTIFACT_DIR`  | Directory for artifacts from this run                 |
-| `VOUCH_RESULT_FILE`   | Recommended path for the JSON result                  |
-| `VOUCH_CHANGED_FILES` | Newline-delimited file of repo-relative changed paths |
-| `VOUCH_MODE`          | `normal`, `calibration_good`, or `calibration_bad`    |
-| `VOUCH_FIXTURE`       | Fixture path during calibration                       |
+| Variable              | Meaning                                                                  |
+| --------------------- | ------------------------------------------------------------------------ |
+| `VOUCH_CLAIM_ID`      | Claim being checked                                                      |
+| `VOUCH_COMMIT`        | Head commit                                                              |
+| `VOUCH_BASE`          | Base commit                                                              |
+| `VOUCH_REPO_ROOT`     | Repository root                                                          |
+| `VOUCH_ARTIFACT_DIR`  | Directory for artifacts from this run                                    |
+| `VOUCH_RESULT_FILE`   | Recommended path for the JSON result                                     |
+| `VOUCH_CHANGED_FILES` | Newline-delimited file of repo-relative changed paths                    |
+| `VOUCH_MODE`          | `normal`, `calibration_good`, `calibration_bad`, or `calibration_mutant` |
+| `VOUCH_FIXTURE`       | Fixture path during fixture calibration                                  |
+| `VOUCH_MUTANT`        | Human-readable mutant applied during calibration                         |
 
 Checks run from `VOUCH_REPO_ROOT`. They inherit the process environment; do not put production secrets in a PR workflow.
 
@@ -88,6 +89,28 @@ calibration:
 The legacy form `bad: path` is still accepted; `bad: [path1, path2]` is also accepted.
 
 Vouch runs the check once per configured run (`calibration.runs`, default `1`) with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`, which must return `pass`, and once per bad case with `VOUCH_MODE=calibration_bad`, each of which must return `fail`. If runs disagree on status or code, the case is marked `error` with code `CALIBRATION_FLAKY`; calibration fails closed.
+
+### Mutant calibration for test-backed claims
+
+A test-backed claim often ignores `VOUCH_FIXTURE`: the test itself is the check, and the natural bad case is the code before the fix. For those claims, omit `good` and use a mutant case:
+
+```yaml
+calibration:
+  cases:
+    - name: pre-fix regression
+      mutant:
+        revert: 20e0970
+        paths: [services/legislatureReconstruction.js]
+    - name: versioned-patch
+      mutant:
+        patch: .vouch/mutants/run-legislature-sync.patch
+```
+
+`revert` undoes the changes introduced by that commit on the listed paths. The commit must be an ancestor of the evidence commit. `patch` applies a patch file as-is; it must live under `.vouch/mutants/`.
+
+Vouch creates a temporary `git worktree` at the bundle commit, links `node_modules`, `.venv`, and `venv` from the main checkout when present, applies the mutant, and runs the check with `VOUCH_MODE=calibration_mutant` and `VOUCH_MUTANT` set. The check must return `fail`; if it passes, calibration is `uncalibrated`. The main worktree is never modified.
+
+When `calibration.good` is omitted, the normal `vouch run` result is used as the good baseline. A mutant patch is trust-base: changing it after `vouch run` fails the gate with `STALE_MUTANT`.
 
 If any bad case passes, the check is `uncalibrated`. If a bad case fails but the observed `code` does not match `expect.code`, the check is `unverified`. Both fail the gate by default. One bad fixture is a floor, not a proof of coverage; add cases for each defect class you care about.
 

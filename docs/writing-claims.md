@@ -86,12 +86,39 @@ Do not make everything `always_run`. The gate should finish in minutes, not hour
 
 ## Calibration
 
-For every blocker, provide:
+For every blocker, provide a good baseline and at least one bad case.
+
+Fixture-backed claims use:
 
 - a `good` fixture where the check must pass,
 - a `bad` fixture where the check must fail.
 
-The bad fixture is the important one. It proves the check can detect the failure you care about. If you cannot construct a bad fixture, you may not understand the claim yet.
+The bad case is the important one. It proves the check can detect the failure you care about. If you cannot construct a bad case, you may not understand the claim yet.
+
+Test-backed claims often ignore `VOUCH_FIXTURE`. For those, omit `good`: the normal `vouch run` is the baseline. Use a mutant that restores the pre-fix code or applies a versioned patch, and require the test to fail:
+
+```yaml
+- id: SUPLENCIAS-001
+  statement: "The weekly run does not invent seats."
+  severity: blocker
+  owner: human
+  check: "npx jest __tests__/unit/services/runLegislatureSync.test.js --runInBand -t 'la corrida semanal no inventa bancas'"
+  sources:
+    - kind: test
+      relation: verified_by
+      path: __tests__/unit/services/runLegislatureSync.test.js
+      hash: sha256:...
+  calibration:
+    cases:
+      - name: pre-fix regression
+        mutant:
+          revert: 20e0970
+          paths: [services/legislatureReconstruction.js]
+```
+
+`revert` undoes the changes of that commit on the listed paths in a temporary worktree. The commit must be an ancestor of the evidence commit. A `patch` case applies `.vouch/mutants/*.patch` instead. Both forms are trust-base: the patch file is protected and changing it after `vouch run` fails with `STALE_MUTANT`.
+
+The test source hash covers edits to the test; the mutant covers whether the test detects the regression that motivated the fix. That is what turns “the test passes” into evidence that the test is relevant.
 
 ## Assumptions and gaps
 

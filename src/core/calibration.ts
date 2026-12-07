@@ -1,18 +1,22 @@
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import type {
   Calibration,
   CalibrationCaseResult,
+  CalibrationMutant,
   CalibrationResult,
   CalibrationStatus,
   Claim,
   EvidenceClaim,
 } from "../schema/index.js";
+import { createMutantWorktree, mutantDescription } from "./mutant.js";
 import { runCheck, type RunCheckOptions, type RunContext } from "./runner.js";
 
 export interface NormalizedCalibrationCase {
   name: string;
-  path: string;
+  kind: "fixture" | "mutant";
+  path?: string;
+  mutant?: CalibrationMutant;
   expectCode?: string;
   expectSummary?: string;
 }
@@ -28,17 +32,18 @@ export function calibrationCases(
   const cases: NormalizedCalibrationCase[] = [];
 
   if (typeof calibration.bad === "string") {
-    cases.push({ name: "bad", path: calibration.bad });
+    cases.push({ name: "bad", kind: "fixture", path: calibration.bad });
   } else if (Array.isArray(calibration.bad)) {
     calibration.bad.forEach((path, index) => {
-      cases.push({ name: `bad-${index + 1}`, path });
+      cases.push({ name: `bad-${index + 1}`, kind: "fixture", path });
     });
   }
 
   for (const item of calibration.cases) {
     cases.push({
       name: item.name,
-      path: item.bad,
+      kind: item.mutant ? "mutant" : "fixture",
+      ...(item.mutant ? { mutant: item.mutant } : { path: item.bad as string }),
       expectCode: item.expect?.code,
       expectSummary: item.expect?.summary_contains,
     });
@@ -50,35 +55,99 @@ export function calibrationCases(
 export async function runCalibration(
   claim: Claim,
   context: RunContext,
+  normalResult?: EvidenceClaim,
 ): Promise<CalibrationResult | undefined> {
-  if (!claim.calibration) return undefined;
+  const calibration = claim.calibration;
+  if (!calibration) return undefined;
 
   const baseDir = resolve(
     context.artifactRoot,
     `calibration-${safeName(claim.id)}`,
   );
-  const runs = claim.calibration.runs;
-  const good = aggregateRuns(
-    await runRepeated(
-      claim,
-      context,
-      {
-        mode: "calibration_good",
-        fixture: resolve(context.repoRoot, claim.calibration.good),
-        artifactDir: resolve(baseDir, "good"),
-      },
-      runs,
-    ),
-    runs,
-  );
+  const runs = calibration.runs;
+  const good = calibration.good
+    ? aggregateRuns(
+        await runRepeated(
+          claim,
+          context,
+          {
+            mode: "calibration_good",
+            fixture: resolve(context.repoRoot, calibration.good),
+            artifactDir: resolve(baseDir, "good"),
+          },
+          runs,
+        ),
+        runs,
+      )
+    : (normalResult ?? missingNormalResult(claim));
 
   const cases: CalibrationCaseResult[] = [];
-  for (const [index, item] of calibrationCases(claim.calibration).entries()) {
-    const fixture = resolve(context.repoRoot, item.path);
+  for (const [index, item] of calibrationCases(calibration).entries()) {
+    if (item.kind === "mutant" && item.mutant) {
+      const description = mutantDescription(item.mutant);
+      let worktree: Awaited<ReturnType<typeof createMutantWorktree>> | null =
+        null;
+      try {
+        worktree = await createMutantWorktree(
+          context.repoRoot,
+          context.commit,
+          item.mutant,
+          join(context.vouchDir, "mutants"),
+        );
+        const result = aggregateRuns(
+          await runRepeated(
+            claim,
+            { ...context, repoRoot: worktree.dir },
+            {
+              mode: "calibration_mutant",
+              mutant: worktree.description,
+              artifactDir: resolve(
+                baseDir,
+                `mutant-${index + 1}-${safeName(item.name)}`,
+              ),
+            },
+            runs,
+          ),
+          runs,
+        );
+
+        const reasonVerified = checkExpectedReason(result, item);
+        cases.push({
+          name: item.name,
+          path: description,
+          kind: "mutant",
+          mutant: worktree.description,
+          mutant_hash: worktree.mutantHash,
+          status: result.status,
+          code: result.code,
+          expected_code: item.expectCode,
+          reason_verified: reasonVerified,
+          summary: result.summary,
+        });
+      } catch (error) {
+        cases.push({
+          name: item.name,
+          path: description,
+          kind: "mutant",
+          mutant: description,
+          status: "error",
+          expected_code: item.expectCode,
+          reason_verified: false,
+          summary: `mutant could not be applied: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      } finally {
+        await worktree?.cleanup();
+      }
+      continue;
+    }
+
+    const fixturePath = item.path as string;
+    const fixture = resolve(context.repoRoot, fixturePath);
     if (!existsSync(fixture)) {
       cases.push({
         name: item.name,
-        path: item.path,
+        path: fixturePath,
+        kind: "fixture",
         status: "error",
         expected_code: item.expectCode,
         reason_verified: false,
@@ -107,7 +176,8 @@ export async function runCalibration(
     const reasonVerified = checkExpectedReason(result, item);
     cases.push({
       name: item.name,
-      path: item.path,
+      path: fixturePath,
+      kind: "fixture",
       status: result.status,
       code: result.code,
       expected_code: item.expectCode,
@@ -141,6 +211,21 @@ export async function runCalibration(
     cases,
     good_summary: good.summary,
     bad_summary: cases[0]?.summary,
+  };
+}
+
+function missingNormalResult(claim: Claim): EvidenceClaim {
+  return {
+    id: claim.id,
+    statement: claim.statement,
+    severity: claim.severity,
+    owner: claim.owner,
+    status: "error",
+    code: "CALIBRATION_BASELINE_MISSING",
+    summary: "calibration needs a good fixture or the normal run result",
+    duration_ms: 0,
+    artifacts: [],
+    missing_artifacts: [],
   };
 }
 

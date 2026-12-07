@@ -4,6 +4,7 @@ import type {
   ClaimSourceRelation,
 } from "../schema/index.js";
 import { calibrationCases } from "./calibration.js";
+import { mutantDescription } from "./mutant.js";
 import { normalizeClaimSources } from "./claim-sources.js";
 
 export type ClaimGraphNodeType = "claim" | "source" | "check" | "fixture";
@@ -122,24 +123,51 @@ export function buildClaimGraph(claims: Claim[]): ClaimGraph {
     });
 
     if (claim.calibration) {
-      const good = fixtureNode(claim.calibration.good);
-      addNode(nodes, good);
-      addEdge(edges, {
-        from: claimNode,
-        to: good.id,
-        relation: "calibrated_by",
-        declared: false,
-      });
-
-      for (const item of calibrationCases(claim.calibration)) {
-        const fixture = fixtureNode(item.path);
-        addNode(nodes, fixture);
+      if (claim.calibration.good) {
+        const good = fixtureNode(claim.calibration.good);
+        addNode(nodes, good);
         addEdge(edges, {
           from: claimNode,
-          to: fixture.id,
+          to: good.id,
           relation: "calibrated_by",
           declared: false,
         });
+      }
+
+      for (const item of calibrationCases(claim.calibration)) {
+        if (item.path) {
+          const fixture = fixtureNode(item.path);
+          addNode(nodes, fixture);
+          addEdge(edges, {
+            from: claimNode,
+            to: fixture.id,
+            relation: "calibrated_by",
+            declared: false,
+          });
+        } else if (item.mutant && "patch" in item.mutant) {
+          const fixture = fixtureNode(item.mutant.patch);
+          addNode(nodes, fixture);
+          addEdge(edges, {
+            from: claimNode,
+            to: fixture.id,
+            relation: "calibrated_by",
+            declared: false,
+          });
+        } else if (item.mutant) {
+          const node: ClaimGraphNode = {
+            id: `fixture:mutant:${claim.id}:${item.name}`,
+            type: "fixture",
+            label: mutantDescription(item.mutant),
+            claim_id: claim.id,
+          };
+          addNode(nodes, node);
+          addEdge(edges, {
+            from: claimNode,
+            to: node.id,
+            relation: "calibrated_by",
+            declared: false,
+          });
+        }
       }
     }
 

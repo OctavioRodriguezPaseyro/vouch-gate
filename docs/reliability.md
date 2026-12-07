@@ -35,6 +35,8 @@ When a check fails without a JSON result, `vouch run` includes the most useful `
 
 `calibration.runs` repeats the good case and every bad case. The default is `1`. If runs disagree on status or code, the case becomes an error with code `CALIBRATION_FLAKY`; calibration fails closed. Use `runs: 2` or more when a check is suspected of flakiness.
 
+Mutant cases run in a temporary `git worktree` at the bundle commit. Vouch links `node_modules`, `.venv`, and `venv` from the main checkout when present, applies a reverted commit or a `.vouch/mutants/*.patch`, runs the check with `VOUCH_MODE=calibration_mutant`, and removes the worktree. The main worktree is not modified. A test-backed claim may omit `calibration.good`; the normal run is then the baseline. A mutant patch is trust-base, and changing it after the run fails with `STALE_MUTANT`.
+
 ## Flaky checks
 
 Calibration can detect nondeterminism, but the gate does **not** retry, quarantine, or use N-of-M. A flaky check can therefore pass or fail across runs, and Vouch does not convert that instability into a pass.

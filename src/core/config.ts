@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { existsSync, statSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { isMatch, validatePattern } from "./glob.js";
 import {
   ClaimsFileSchema,
@@ -154,10 +154,38 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
 
   for (const claim of config.claimsFile.claims) {
     if (claim.calibration) {
-      const fixtures = [
-        claim.calibration.good,
-        ...calibrationCases(claim.calibration).map((item) => item.path),
-      ];
+      const fixtures: string[] = claim.calibration.good
+        ? [claim.calibration.good]
+        : [];
+      for (const item of calibrationCases(claim.calibration)) {
+        if (item.kind === "fixture" && item.path) {
+          fixtures.push(item.path);
+        }
+        if (item.kind === "mutant" && item.mutant && "patch" in item.mutant) {
+          const absolute = isAbsolute(item.mutant.patch)
+            ? item.mutant.patch
+            : resolve(config.repoRoot, item.mutant.patch);
+          const mutantsDir = join(config.vouchDir, "mutants");
+          const rel = relative(mutantsDir, absolute);
+          if (
+            isAbsolute(item.mutant.patch) ||
+            rel.startsWith("..") ||
+            isAbsolute(rel)
+          ) {
+            issues.push(
+              `${claim.id}: mutant patch must live under ${displayPath(config.repoRoot, mutantsDir)}: ${item.mutant.patch}`,
+            );
+          } else if (!existsSync(absolute)) {
+            issues.push(
+              `${claim.id}: mutant patch not found: ${item.mutant.patch}`,
+            );
+          } else if (!statSync(absolute).isFile()) {
+            issues.push(
+              `${claim.id}: mutant patch is not a file: ${item.mutant.patch}`,
+            );
+          }
+        }
+      }
       for (const fixture of fixtures) {
         const absolute = isAbsolute(fixture)
           ? fixture
@@ -223,6 +251,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     displayPath(config.repoRoot, config.waiversPath),
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
+    `${vouchDir}/mutants/**`,
   ];
   for (const protectedPath of protectedPaths) {
     const allowed = config.changeFile.scope.allow.some((pattern) =>

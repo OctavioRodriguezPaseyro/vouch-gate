@@ -39,9 +39,12 @@ claims:
     check: string
     timeout_seconds: integer
     calibration:
-      good: path
+      good: path # optional when a mutant case provides the baseline
       bad: path | [path] # legacy, optional
-      cases: [{ name, bad: path }] # preferred
+      cases:
+        - { name, bad: path }
+        - { name, mutant: { revert: commit, paths: [path] } }
+        - { name, mutant: { patch: .vouch/mutants/file.patch } }
       runs: integer
     source:
       kind: catalog | test | adr | manual
@@ -143,11 +146,14 @@ Each source may carry a SHA-256. The gate verifies both hashes for the claims it
 
 For a claim with `calibration`:
 
-1. Run with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`; expect `pass`.
-2. Run once per bad case with `VOUCH_MODE=calibration_bad`; each must return `fail`.
-3. If a case declares `expect.code`, the observed `code` must match and the status must be `fail`; an `error` never matches.
+1. If `calibration.good` is present, run with `VOUCH_MODE=calibration_good` and `VOUCH_FIXTURE=<good>`; expect `pass`. If it is absent, the claim's normal `vouch run` result is the good baseline.
+2. Run once per fixture case with `VOUCH_MODE=calibration_bad`; each must return `fail`.
+3. Apply each mutant case in a temporary `git worktree` at the bundle commit. `revert` undoes the changes of that commit on `paths`; `patch` applies a repo-relative patch under `.vouch/mutants/`. Run the check with `VOUCH_MODE=calibration_mutant` and no fixture; it must return `fail`.
+4. If a case declares `expect.code`, the observed `code` must match and the status must be `fail`; an `error` never matches.
 
-If a bad case passes, calibration is `uncalibrated`. If all fail but a code does not match, it is `unverified`. If a run errors, calibration is `error`. Policy decides whether calibration is required.
+Mutant calibration is for test-backed claims whose check ignores `VOUCH_FIXTURE`. The natural bad case is the code before the fix. The temporary worktree links `node_modules`, `.venv`, and `venv` from the main checkout when present; the main worktree is never modified. A patch file is trust-base: it must live under `.vouch/mutants/`, and changing it after `vouch run` fails the gate with `STALE_MUTANT`.
+
+If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a code does not match, it is `unverified`. If a run or mutant application errors, calibration is `error`. Policy decides whether calibration is required.
 
 ## 6. Evidence bundle
 
@@ -233,6 +239,7 @@ If a bad case passes, calibration is `uncalibrated`. If all fail but a code does
 | Artifacts present and hashed                  | on      | `ARTIFACT_MISSING`                                                                                                             |
 | Claim sources match the lock                  | on      | `STALE_CLAIM_SOURCE`, `CLAIM_SOURCE_MISSING`                                                                                   |
 | Waiver file matches the bundle                | on      | `STALE_WAIVERS`                                                                                                                |
+| Mutant patch matches the bundle               | on      | `STALE_MUTANT`                                                                                                                 |
 | Waiver valid, unexpired, and approved         | on      | `WAIVER_EXPIRED`, `WAIVER_TOO_LONG`, `WAIVER_MISSING_APPROVER`, `WAIVER_UNKNOWN_CLAIM`, `WAIVER_DUPLICATE`, `WAIVERS_DISABLED` |
 | Waived claim remains visible                  | on      | `CLAIM_WAIVED` (warning)                                                                                                       |
 | Unused waiver remains visible                 | on      | `WAIVER_UNUSED` (warning)                                                                                                      |

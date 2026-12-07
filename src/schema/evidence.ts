@@ -47,6 +47,7 @@ const CALIBRATION_STATUSES = [
   "skipped",
   "error",
 ] as const;
+const CALIBRATION_CASE_KINDS = ["fixture", "mutant"] as const;
 
 export const CheckStatusSchema = defineSchema<CheckStatus>(
   (value, path, context) =>
@@ -91,9 +92,14 @@ export const EvidenceArtifactSchema = defineSchema<EvidenceArtifact>(
   },
 );
 
+export type CalibrationCaseKind = "fixture" | "mutant";
+
 export interface CalibrationCaseResult {
   name: string;
   path: string;
+  kind?: CalibrationCaseKind;
+  mutant?: string;
+  mutant_hash?: string;
   status: CheckStatus;
   code?: string;
   expected_code?: string;
@@ -108,6 +114,30 @@ export const CalibrationCaseResultSchema =
 
     const name = expectString(record.name, [...path, "name"], context);
     const casePath = expectString(record.path, [...path, "path"], context);
+    const kind = optionalValue(
+      record.kind,
+      [...path, "kind"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectEnum(entry, entryPath, entryContext, CALIBRATION_CASE_KINDS),
+    );
+    const mutant = optionalValue(
+      record.mutant,
+      [...path, "mutant"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext),
+    );
+    const mutantHash = optionalValue(
+      record.mutant_hash,
+      [...path, "mutant_hash"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, {
+          pattern: /^sha256:[a-f0-9]{64}$/,
+          patternMessage: "mutant_hash must be sha256:<hex>",
+        }),
+    );
     const status = parserFor(CheckStatusSchema)(
       record.status,
       [...path, "status"],
@@ -145,6 +175,9 @@ export const CalibrationCaseResultSchema =
     if (
       name === INVALID ||
       casePath === INVALID ||
+      kind === INVALID ||
+      mutant === INVALID ||
+      mutantHash === INVALID ||
       status === INVALID ||
       code === INVALID ||
       expectedCode === INVALID ||
@@ -157,6 +190,9 @@ export const CalibrationCaseResultSchema =
     return {
       name,
       path: casePath,
+      ...optionalField("kind", kind),
+      ...optionalField("mutant", mutant),
+      ...optionalField("mutant_hash", mutantHash),
       status,
       ...optionalField("code", code),
       ...optionalField("expected_code", expectedCode),

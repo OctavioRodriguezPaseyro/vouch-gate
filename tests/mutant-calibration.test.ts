@@ -1,0 +1,345 @@
+import { execFileSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { gateCommand } from "../src/commands/gate.js";
+import { runCommand } from "../src/commands/run.js";
+import { validateConfig } from "../src/core/config.js";
+import {
+  ClaimsFileSchema,
+  type EvidenceBundle,
+  type GateResult,
+} from "../src/schema/index.js";
+
+const dirs: string[] = [];
+
+function git(dir: string, ...args: string[]): string {
+  return execFileSync("git", args, {
+    cwd: dir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+}
+
+function commitAll(dir: string, message: string): void {
+  execFileSync("git", ["add", "-A"], { cwd: dir, stdio: "ignore" });
+  execFileSync("git", ["commit", "-m", message], {
+    cwd: dir,
+    stdio: "ignore",
+  });
+}
+
+const BUGGY = "export const value = 1;\n";
+const FIXED = "export const value = 2;\n";
+
+function createRepo(options: { dependency?: boolean } = {}): {
+  dir: string;
+  fix: string;
+} {
+  const dir = mkdtempSync(join(tmpdir(), "vouch-mutant-"));
+  dirs.push(dir);
+  git(dir, "init");
+  git(dir, "config", "user.email", "mutant@example.com");
+  git(dir, "config", "user.name", "Mutant");
+  mkdirSync(join(dir, "lib"), { recursive: true });
+  mkdirSync(join(dir, "test"), { recursive: true });
+  mkdirSync(join(dir, ".vouch"), { recursive: true });
+  writeFileSync(
+    join(dir, ".gitignore"),
+    "node_modules/\n.vouch/artifacts/\n.vouch/evidence.json\n.vouch/gate.json\n",
+  );
+  writeFileSync(join(dir, "lib", "value.mjs"), BUGGY);
+  const dependencyImport = options.dependency
+    ? 'import { ok } from "marker";\n'
+    : "";
+  const dependencyCheck = options.dependency ? "!ok || " : "";
+  writeFileSync(
+    join(dir, "test", "value.test.mjs"),
+    `${dependencyImport}import { value } from "../lib/value.mjs";
+if (${dependencyCheck}value !== 2) {
+  console.error("value mismatch: expected 2");
+  process.exit(1);
+}
+`,
+  );
+  if (options.dependency) {
+    mkdirSync(join(dir, "node_modules", "marker"), { recursive: true });
+    writeFileSync(
+      join(dir, "node_modules", "marker", "package.json"),
+      '{"name":"marker","version":"1.0.0","type":"module","exports":"./index.js"}\n',
+    );
+    writeFileSync(
+      join(dir, "node_modules", "marker", "index.js"),
+      "export const ok = true;\n",
+    );
+  }
+  commitAll(dir, "buggy value with failing test");
+  writeFileSync(join(dir, "lib", "value.mjs"), FIXED);
+  commitAll(dir, "fix value");
+  return { dir, fix: git(dir, "rev-parse", "HEAD") };
+}
+
+function writeClaims(dir: string, calibration: string): void {
+  writeFileSync(
+    join(dir, ".vouch", "claims.yaml"),
+    `version: 1
+claims:
+  - id: VALUE-001
+    statement: "The value is two."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node test/value.test.mjs"
+    timeout_seconds: 60
+    calibration:
+${calibration}
+`,
+  );
+  writeFileSync(
+    join(dir, ".vouch", "change.yaml"),
+    `version: 1
+task: MUTANT-CALIBRATION
+scope:
+  allow: ["lib/**", "test/**"]
+  deny: []
+claims: [VALUE-001]
+`,
+  );
+  writeFileSync(
+    join(dir, ".vouch", "policy.yaml"),
+    `version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: true
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+  exclude: []
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`,
+  );
+  commitAll(dir, "configure mutant calibration");
+}
+
+function evidence(dir: string): EvidenceBundle {
+  return JSON.parse(
+    readFileSync(join(dir, ".vouch", "evidence.json"), "utf8"),
+  ) as EvidenceBundle;
+}
+
+function gateResult(dir: string): GateResult {
+  return JSON.parse(
+    readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+  ) as GateResult;
+}
+
+beforeEach(() => {
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  for (const dir of dirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("mutant calibration", () => {
+  it("uses the normal run as the good baseline and reverts the fix", async () => {
+    const { dir, fix } = createRepo();
+    writeClaims(
+      dir,
+      `      cases:
+        - name: pre-fix regression
+          mutant:
+            revert: ${fix}
+            paths: [lib/value.mjs]`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.good).toBe("pass");
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]).toMatchObject({
+      name: "pre-fix regression",
+      kind: "mutant",
+      status: "fail",
+      reason_verified: true,
+    });
+    expect(calibration?.cases[0]?.mutant).toContain(fix.slice(0, 12));
+    expect(calibration?.cases[0]?.mutant_hash).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(FIXED);
+    expect(await gateCommand({ cwd: dir })).toBe(0);
+  });
+
+  it("links node_modules into the temporary worktree", async () => {
+    const { dir, fix } = createRepo({ dependency: true });
+    writeClaims(
+      dir,
+      `      cases:
+        - name: pre-fix regression
+          mutant:
+            revert: ${fix}
+            paths: [lib/value.mjs]`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.status).toBe("fail");
+    expect(calibration?.cases[0]?.summary).toContain("value mismatch");
+  });
+
+  it("fails closed when the test does not catch the mutant", async () => {
+    const { dir } = createRepo();
+    writeFileSync(
+      join(dir, "lib", "value.mjs"),
+      `${FIXED}// no behavior change\n`,
+    );
+    commitAll(dir, "comment only");
+    const noop = git(dir, "rev-parse", "HEAD");
+    writeClaims(
+      dir,
+      `      cases:
+        - name: comment-only revert
+          mutant:
+            revert: ${noop}
+            paths: [lib/value.mjs]`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.status).toBe("uncalibrated");
+    expect(calibration?.cases[0]?.status).toBe("pass");
+    expect(await gateCommand({ cwd: dir })).toBe(1);
+    expect(
+      gateResult(dir).reasons.some(
+        (reason) => reason.code === "UNCALIBRATED_CHECK",
+      ),
+    ).toBe(true);
+  });
+
+  it("applies a versioned patch and fails when it changes after the run", async () => {
+    const { dir } = createRepo();
+    mkdirSync(join(dir, ".vouch", "mutants"), { recursive: true });
+    const patch = git(dir, "diff", "HEAD", "HEAD~1", "--", "lib/value.mjs");
+    const patchPath = join(dir, ".vouch", "mutants", "bug.patch");
+    writeFileSync(patchPath, `${patch}\n`);
+    writeClaims(
+      dir,
+      `      cases:
+        - name: pre-fix patch
+          mutant:
+            patch: .vouch/mutants/bug.patch`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD" });
+    const calibration = evidence(dir).claims[0]!.calibration;
+    expect(calibration?.status).toBe("calibrated");
+    expect(calibration?.cases[0]?.kind).toBe("mutant");
+    expect(calibration?.cases[0]?.status).toBe("fail");
+
+    writeFileSync(patchPath, `${patch}\n# changed after run\n`);
+    expect(await gateCommand({ cwd: dir })).toBe(1);
+    expect(
+      gateResult(dir).reasons.some((reason) => reason.code === "STALE_MUTANT"),
+    ).toBe(true);
+  });
+
+  it("rejects a case with both bad and mutant", () => {
+    const result = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "C1",
+          statement: "A case cannot have two sources.",
+          severity: "blocker",
+          owner: "human",
+          check: "true",
+          calibration: {
+            cases: [
+              {
+                name: "both",
+                bad: "bad.json",
+                mutant: { patch: ".vouch/mutants/bug.patch" },
+              },
+            ],
+          },
+        },
+      ],
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(
+        result.error.issues.some((issue) =>
+          issue.message.includes("either bad or mutant"),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("requires good unless a mutant case provides the baseline", () => {
+    const result = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "C1",
+          statement: "A fixture-only case needs a good fixture.",
+          severity: "blocker",
+          owner: "human",
+          check: "true",
+          calibration: {
+            cases: [{ name: "bad", bad: "bad.json" }],
+          },
+        },
+      ],
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(
+        result.error.issues.some((issue) =>
+          issue.message.includes("unless a mutant case"),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("rejects a patch outside .vouch/mutants", () => {
+    const { dir } = createRepo();
+    writeFileSync(
+      join(dir, ".vouch", "bug.patch"),
+      "diff --git a/lib/value.mjs b/lib/value.mjs\n",
+    );
+    writeClaims(
+      dir,
+      `      cases:
+        - name: outside
+          mutant:
+            patch: .vouch/bug.patch`,
+    );
+
+    const { issues } = validateConfig({ cwd: dir });
+    expect(issues.join("\n")).toContain(
+      "mutant patch must live under .vouch/mutants",
+    );
+  });
+});

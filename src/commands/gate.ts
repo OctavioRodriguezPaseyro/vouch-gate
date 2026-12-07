@@ -131,6 +131,7 @@ function protectedPaths(config: ReturnType<typeof loadConfig>): string[] {
     displayPath(config.repoRoot, config.waiversPath),
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
+    `${vouchDir}/mutants/**`,
   ];
 }
 

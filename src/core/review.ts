@@ -98,7 +98,7 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
       const bad = cases
         .map(
           (item) =>
-            `${item.name}:${item.status}${item.code ? ` (${item.code})` : ""}`,
+            `${item.name}${item.kind === "mutant" ? " [mutant]" : ""}:${item.status}${item.code ? ` (${item.code})` : ""}`,
         )
         .join(", ");
       const reason = cases.every((item) => item.reason_verified)

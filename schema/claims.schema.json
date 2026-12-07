@@ -80,33 +80,104 @@
                 "default": [],
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "bad": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "expect": {
+                  "oneOf": [
+                    {
                       "type": "object",
                       "properties": {
-                        "code": {
+                        "name": {
                           "type": "string",
                           "minLength": 1
                         },
-                        "summary_contains": {
+                        "bad": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "expect": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "summary_contains": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
                         }
-                      }
+                      },
+                      "required": [
+                        "name",
+                        "bad"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "mutant": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "revert": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "paths": {
+                                  "type": "array",
+                                  "minItems": 1,
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                }
+                              },
+                              "required": [
+                                "revert",
+                                "paths"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "patch": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "patch"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "expect": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "summary_contains": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "mutant"
+                      ],
+                      "additionalProperties": false
                     }
-                  },
-                  "required": [
-                    "name",
-                    "bad"
                   ]
                 }
               },
@@ -117,8 +188,26 @@
                 "maximum": 10
               }
             },
-            "required": [
-              "good"
+            "anyOf": [
+              {
+                "required": [
+                  "good"
+                ]
+              },
+              {
+                "required": [
+                  "cases"
+                ],
+                "properties": {
+                  "cases": {
+                    "contains": {
+                      "required": [
+                        "mutant"
+                      ]
+                    }
+                  }
+                }
+              }
             ]
           },
           "source": {

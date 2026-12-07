@@ -20,8 +20,10 @@ export interface RunContext {
 }
 
 export interface RunCheckOptions {
-  mode?: "normal" | "calibration_good" | "calibration_bad";
+  mode?:
+    "normal" | "calibration_good" | "calibration_bad" | "calibration_mutant";
   fixture?: string;
+  mutant?: string;
   artifactDir?: string;
 }
 
@@ -71,6 +73,9 @@ export async function runCheck(
   };
   if (options.fixture) {
     env.VOUCH_FIXTURE = options.fixture;
+  }
+  if (options.mutant) {
+    env.VOUCH_MUTANT = options.mutant;
   }
 
   let stdout = "";

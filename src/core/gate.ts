@@ -1,3 +1,5 @@
+import { existsSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { isMatch } from "./glob.js";
 import type {
   Claim,
@@ -8,6 +10,8 @@ import type {
   Severity,
   Waiver,
 } from "../schema/index.js";
+import { calibrationCases } from "./calibration.js";
+import { sha256File } from "./hash.js";
 import { checkClaimSources } from "./sources.js";
 import { activeWaiversAt } from "./waivers.js";
 
@@ -173,6 +177,31 @@ export function evaluateGate(input: GateInput): GateResult {
       claim_id: issue.claim_id,
       message: issue.message,
     });
+  }
+
+  for (const claim of input.currentClaims) {
+    const result = resultById.get(claim.id);
+    if (!claim.calibration || !result?.calibration) continue;
+    const cases = new Map(
+      result.calibration.cases.map((item) => [item.name, item]),
+    );
+    for (const item of calibrationCases(claim.calibration)) {
+      if (!item.mutant || !("patch" in item.mutant)) continue;
+      const patch = resolve(input.repoRoot, item.mutant.patch);
+      const currentHash =
+        existsSync(patch) && statSync(patch).isFile()
+          ? `sha256:${sha256File(patch)}`
+          : "";
+      const recorded = cases.get(item.name)?.mutant_hash ?? "";
+      if (recorded !== currentHash) {
+        reasons.push({
+          code: "STALE_MUTANT",
+          severity: "blocker",
+          claim_id: claim.id,
+          message: `mutant patch ${item.mutant.patch} is missing or changed after the bundle was produced; rerun vouch run`,
+        });
+      }
+    }
   }
 
   // Always-run claims are the regression set. An agent cannot deselect them.

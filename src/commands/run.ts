@@ -133,7 +133,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     logger(pc.dim(`RUN ${claim.id} — ${claim.statement}`));
     const result = await runCheck(claim, context);
     if (claim.calibration) {
-      result.calibration = await runCalibration(claim, context);
+      result.calibration = await runCalibration(claim, context, result);
     }
     results.push(result);
     logger(

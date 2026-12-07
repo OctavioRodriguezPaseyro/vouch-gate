@@ -75,7 +75,7 @@ A stale bundle is a failed gate, not a warning. The catalog and task declaration
 
 ### Calibration
 
-For required severities, the claim must declare calibration and the calibration must be `calibrated` (good passes, bad fails). A missing calibration is `UNCALIBRATED_CHECK`.
+For required severities, the claim must declare calibration and the calibration must be `calibrated`: the good baseline passes, and every bad fixture or mutant case fails. Test-backed claims can omit `good` and use the normal run as the baseline; their bad case is a `revert` or a versioned `.vouch/mutants/*.patch`. A missing calibration is `UNCALIBRATED_CHECK`. A mutant patch that changes after the bundle is `STALE_MUTANT`.
 
 ### Human ownership
 

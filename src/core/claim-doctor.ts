@@ -102,10 +102,15 @@ function diagnoseCalibration(
     return { health: "uncalibrated", diagnostics };
   }
 
-  const fixtures = [
-    claim.calibration.good,
-    ...calibrationCases(claim.calibration).map((item) => item.path),
-  ];
+  const fixtures: string[] = claim.calibration.good
+    ? [claim.calibration.good]
+    : [];
+  for (const item of calibrationCases(claim.calibration)) {
+    if (item.path) fixtures.push(item.path);
+    if (item.mutant && "patch" in item.mutant) {
+      fixtures.push(item.mutant.patch);
+    }
+  }
   const missing = fixtures.filter((fixture) => {
     const path = isAbsolute(fixture) ? fixture : resolve(repoRoot, fixture);
     return !existsSync(path);
