@@ -12,3 +12,9 @@
 /action.yml @OctavioRodriguezPaseyro
 /package.json @OctavioRodriguezPaseyro
 /package-lock.json @OctavioRodriguezPaseyro
+/release.json @OctavioRodriguezPaseyro
+/scripts/ @OctavioRodriguezPaseyro
+/tsconfig.json @OctavioRodriguezPaseyro
+/tsconfig.build.json @OctavioRodriguezPaseyro
+/vitest.config.ts @OctavioRodriguezPaseyro
+/eslint.config.js @OctavioRodriguezPaseyro

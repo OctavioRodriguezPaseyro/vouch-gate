@@ -39,8 +39,13 @@ git commit -m "release: v<version>"
 git tag -a v<version> -m "v<version>"
 git push origin main
 git push origin v<version>
-gh workflow run release.yml --ref v<version>
+gh workflow run release.yml --ref v<version> -f tag=v<version>
 ```
+
+The release workflow checks that `tag` equals `v<package.json version>` before it
+runs `release:check`, CI, smoke, and `npm publish`. The tag-push identity workflow
+also verifies the tag against the package version. All GitHub Actions used by the
+repository are pinned by commit SHA and updated by Dependabot.
 
 After npm publishes, verify the tarball, CLI hash, provenance, and GitHub
 release against `release.json`. See

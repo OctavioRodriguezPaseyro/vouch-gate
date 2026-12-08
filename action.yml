@@ -91,7 +91,7 @@ runs:
       run: gh pr comment "$PR_NUMBER" --body-file "${{ inputs.review-path }}" --edit-last --create-if-none
     - name: Upload evidence
       if: always() && inputs.upload-artifact == 'true'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: vouch-evidence
         path: |
