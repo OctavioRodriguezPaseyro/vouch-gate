@@ -185,6 +185,8 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
   "change_file": ".vouch/change.yaml",
   "catalog_hash": "sha256:...",
   "change_hash": "sha256:...",
+  "policy_hash": "sha256:...",
+  "vouch_version": "0.11.2",
   "claims": [],
   "scope": { "allowed": [], "actual": [], "violations": [] },
   "budget": {

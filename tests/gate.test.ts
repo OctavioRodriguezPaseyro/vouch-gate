@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { gateExitCode } from "../src/commands/gate.js";
 import { evaluateGate, type GateInput } from "../src/core/gate.js";
-import { sha256File } from "../src/core/hash.js";
+import { hashObject, sha256File } from "../src/core/hash.js";
 import { renderReview } from "../src/core/review.js";
 import type { Claim, EvidenceBundle, Policy } from "../src/schema/index.js";
 
@@ -492,6 +492,27 @@ describe("evaluateGate", () => {
     expect(result.reasons.some((r) => r.code === "REGRESSION_FAILED")).toBe(
       true,
     );
+  });
+
+  it("binds the bundle to the policy hash, including exclude and tests.include", () => {
+    const b = bundle({ policy_hash: hashObject(policy) });
+    expect(gate({ bundle: b }).verdict).toBe("pass");
+
+    const changed: Policy = {
+      ...policy,
+      limits: {
+        ...policy.limits,
+        exclude: ["dist/**"],
+        tests: {
+          include: ["tests/**"],
+          max_files: 2,
+          max_changed_lines: 20,
+        },
+      },
+    };
+    const result = gate({ bundle: b, policy: changed });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "POLICY_MISMATCH")).toBe(true);
   });
 
   it("uses the current policy budget and detects a bundle with different limits", () => {

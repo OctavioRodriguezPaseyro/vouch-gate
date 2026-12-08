@@ -731,6 +731,8 @@ export interface EvidenceBundle {
   change_file?: string;
   catalog_hash: string;
   change_hash: string;
+  policy_hash?: string;
+  vouch_version?: string;
   claims: EvidenceClaim[];
   scope: ScopeResult;
   budget: BudgetResult;
@@ -791,6 +793,20 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       record.change_hash,
       [...path, "change_hash"],
       context,
+    );
+    const policyHash = optionalValue(
+      record.policy_hash,
+      [...path, "policy_hash"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, { min: 1 }),
+    );
+    const vouchVersion = optionalValue(
+      record.vouch_version,
+      [...path, "vouch_version"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, { min: 1 }),
     );
     const claims = expectArray(
       record.claims,
@@ -894,6 +910,8 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       changeFile === INVALID ||
       catalogHash === INVALID ||
       changeHash === INVALID ||
+      policyHash === INVALID ||
+      vouchVersion === INVALID ||
       claims === INVALID ||
       scope === INVALID ||
       budget === INVALID ||
@@ -922,6 +940,8 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       ...optionalField("change_file", changeFile),
       catalog_hash: catalogHash,
       change_hash: changeHash,
+      ...optionalField("policy_hash", policyHash),
+      ...optionalField("vouch_version", vouchVersion),
       claims,
       scope,
       budget,

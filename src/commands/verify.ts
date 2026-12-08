@@ -62,6 +62,7 @@ export async function verifyCommand(
   }
 
   console.log(pc.green("Bundle verified."));
+  console.log(pc.dim("  provenance: hash-only; not a signature"));
   console.log(`  bundle: ${bundle.bundle_id}`);
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  claims: ${bundle.claims.length}`);
@@ -175,6 +176,7 @@ async function verifyFromNotes(
   }
 
   console.log(pc.green("Evidence note verified."));
+  console.log(pc.dim("  provenance: hash-only; the note is not signed"));
   console.log(`  notes:  ${notesRef}`);
   console.log(`  commit: ${target}`);
   console.log(`  bundle: ${bundle.bundle_id}`);
