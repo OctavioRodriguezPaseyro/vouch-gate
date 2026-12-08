@@ -4,7 +4,7 @@ Vouch is Apache-2.0 and uses the Developer Certificate of Origin (DCO). Contribu
 
 ## Development
 
-Requirements: Node 20+ and git.
+Requirements: Node 22.5+ and git.
 
 ```bash
 git clone https://github.com/OctavioRodriguezPaseyro/vouch-gate.git

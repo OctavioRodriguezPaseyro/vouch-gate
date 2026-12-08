@@ -1,6 +1,21 @@
-import { matchesGlob } from "node:path";
+import path from "node:path";
+import { VouchError } from "./errors.js";
 
 const DOT_PREFIX = "__vouch_dot__";
+
+type GlobMatcher = (path: string, pattern: string) => boolean;
+
+function globMatcher(): GlobMatcher {
+  const matcher = (path as unknown as { matchesGlob?: GlobMatcher })
+    .matchesGlob;
+  if (typeof matcher !== "function") {
+    throw new VouchError(
+      `Vouch requires Node.js 22.5.0 or newer; this process is ${process.version}.`,
+      2,
+    );
+  }
+  return matcher;
+}
 
 function dotSafe(value: string): string {
   return value
@@ -18,7 +33,7 @@ function dotSafe(value: string): string {
  * leading dots keeps the Vouch scope behavior stable without a dependency.
  */
 export function isMatch(path: string, pattern: string): boolean {
-  return matchesGlob(dotSafe(path), dotSafe(pattern));
+  return globMatcher()(dotSafe(path), dotSafe(pattern));
 }
 
 export function matchesAny(path: string, patterns: string[]): boolean {
@@ -26,5 +41,5 @@ export function matchesAny(path: string, patterns: string[]): boolean {
 }
 
 export function validatePattern(pattern: string): void {
-  matchesGlob("__vouch_probe__", dotSafe(pattern));
+  globMatcher()("__vouch_probe__", dotSafe(pattern));
 }

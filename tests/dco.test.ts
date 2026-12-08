@@ -19,8 +19,8 @@ function tempRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), "vouch-dco-"));
   dirs.push(dir);
   git(dir, ["init", "-q"]);
-  git(dir, ["config", "user.name", "DCO Test"]);
-  git(dir, ["config", "user.email", "dco@example.com"]);
+  git(dir, ["config", "user.name", "A"]);
+  git(dir, ["config", "user.email", "a@example.com"]);
   git(dir, ["commit", "--allow-empty", "-qm", "base"]);
   return dir;
 }
@@ -107,6 +107,40 @@ describe("DCO check", () => {
     const result = check(dir, base);
     expect(result.status).toBe(1);
     expect(result.out).toContain("Missing Signed-off-by");
+  });
+
+  it("rejects a sign-off outside the final trailer block", () => {
+    const dir = tempRepo();
+    const base = git(dir, ["rev-parse", "HEAD"]);
+    commit(
+      dir,
+      "feature\n\nSigned-off-by: A <a@example.com>\n\nmore text after the trailer",
+    );
+
+    const result = check(dir, base);
+    expect(result.status).toBe(1);
+    expect(result.out).toContain("final trailer block");
+  });
+
+  it("rejects a sign-off email that does not match the author", () => {
+    const dir = tempRepo();
+    const base = git(dir, ["rev-parse", "HEAD"]);
+    commit(dir, "feature\n\nSigned-off-by: Someone <other@example.com>");
+
+    const result = check(dir, base);
+    expect(result.status).toBe(1);
+    expect(result.out).toContain("does not match the author email");
+  });
+
+  it("accepts a co-signed trailer block that includes the author", () => {
+    const dir = tempRepo();
+    const base = git(dir, ["rev-parse", "HEAD"]);
+    commit(
+      dir,
+      "feature\n\nSigned-off-by: A <a@example.com>\nSigned-off-by: B <b@example.com>",
+    );
+
+    expect(check(dir, base).status).toBe(0);
   });
 
   it("checks every commit in a series", () => {

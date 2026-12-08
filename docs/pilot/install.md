@@ -4,7 +4,7 @@ Use a pinned published version, not `latest`. This guide uses `vouch-gate@0.11.2
 
 ## Requirements
 
-- Node 22+
+- Node 22.5+
 - git and npm
 - A repository with a clean `main` and the ability to create a feature branch
 

@@ -1,6 +1,8 @@
 # Developer Certificate of Origin (DCO)
 
-Every commit on a pull request branch must carry a `Signed-off-by:` trailer.
+Every commit on a pull request branch must carry a `Signed-off-by:` trailer in
+the final trailer block, with the commit author's email. Additional co-signers
+are allowed.
 
 The CI job checks out `github.event.pull_request.head.sha`, so the range
 `base..HEAD` contains the commits authored on the PR branch. It does **not**
@@ -17,8 +19,9 @@ do not hide it behind `--no-merges`.
 node scripts/check-dco.mjs --base origin/main
 ```
 
-The script prints the missing commit SHA and exits `1` when a commit lacks the
-trailer. It exits `2` for an invalid git range or usage error.
+The script prints the commit SHA and exits `1` when a commit lacks the trailer,
+or when the sign-off email does not match the author email. It exits `2` for an
+invalid git range, usage error, or unparseable trailers.
 
 ## Tests
 
@@ -28,7 +31,10 @@ trailer. It exits `2` for an invalid git range or usage error.
 - a normal commit without it;
 - a synthetic merge that is not part of the branch history;
 - a manual merge commit with and without the trailer;
-- a series where one commit is missing the trailer.
+- a series where one commit is missing the trailer;
+- a sign-off outside the final trailer block;
+- a sign-off whose email does not match the author;
+- a co-signed trailer block that includes the author.
 
 The workflow change is a protected CI/trust-base change. It is reviewed and
 merged separately from product changes.
