@@ -78,6 +78,20 @@ interface StringOptions {
   patternMessage?: string;
 }
 
+export function rejectUnknownKeys(
+  record: Record<string, unknown>,
+  allowed: readonly string[],
+  path: Path,
+  context: Context,
+): void {
+  const allowedKeys = new Set(allowed);
+  for (const key of Object.keys(record)) {
+    if (!allowedKeys.has(key)) {
+      context.add([...path, key], "unknown key");
+    }
+  }
+}
+
 export function expectString(
   value: unknown,
   path: Path,

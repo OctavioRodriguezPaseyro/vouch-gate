@@ -6,6 +6,7 @@ import {
   expectRecord,
   expectString,
   INVALID,
+  rejectUnknownKeys,
   withDefault,
   type Parser,
 } from "./validate.js";
@@ -35,6 +36,12 @@ const EVIDENCE_WAIVER_STATUSES = ["applied", "unused"] as const;
 const parseWaiver: Parser<Waiver> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(
+    record,
+    ["id", "claim_id", "reason", "approver", "created_at", "expires_at"],
+    path,
+    context,
+  );
 
   const id = expectString(record.id, [...path, "id"], context, { min: 1 });
   const claimId = expectString(record.claim_id, [...path, "claim_id"], context, {
@@ -91,6 +98,7 @@ export const WaiversFileSchema = defineSchema<WaiversFile>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["version", "waivers"], path, context);
 
     const version = expectLiteral(
       record.version,

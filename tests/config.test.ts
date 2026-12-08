@@ -47,6 +47,7 @@ describe("init + validate", () => {
     statement: "A duplicate claim with the same id."
     severity: blocker
     owner: human
+    always_run: false
     check: "true"
 `;
     writeFileSync(claimsPath, duplicated);

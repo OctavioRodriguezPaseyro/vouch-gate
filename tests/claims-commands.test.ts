@@ -74,6 +74,7 @@ claims:
     statement: "A source-backed claim is rehashed explicitly."
     severity: blocker
     owner: human
+    always_run: false
     check: "true"
     # source comment
     sources:
@@ -86,6 +87,7 @@ claims:
     statement: "Another claim remains untouched."
     severity: high
     owner: human
+    always_run: false
     check: "true"
     sources:
       - kind: code

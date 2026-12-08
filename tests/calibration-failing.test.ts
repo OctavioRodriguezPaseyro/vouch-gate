@@ -40,6 +40,7 @@ claims:
     statement: "The targeted tests catch the regression."
     severity: blocker
     owner: human
+    always_run: true
     check: "node .vouch/checks/failing.mjs"
     calibration:
       good: .vouch/fixtures/good.json

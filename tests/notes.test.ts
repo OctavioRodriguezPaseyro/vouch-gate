@@ -38,6 +38,7 @@ claims:
     statement: "The evidence is commit-bound."
     severity: blocker
     owner: human
+    always_run: false
     check: "true"
     timeout_seconds: 60
     tags: []

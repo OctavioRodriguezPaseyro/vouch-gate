@@ -97,6 +97,13 @@ retry:
 
 Every attempt is recorded in the bundle. A mixed result that meets the policy passes with `flaky: true` and a gate warning. A mixed result that does not meet it is `CHECK_FLAKY`, not a pass. Retrying is a trust-base decision; prefer fixing the check.
 
+## Strict fields
+
+`severity`, `owner`, and `always_run` are required in every claim. Unknown keys
+are rejected, so a typo cannot silently disable a field. A declared `source` or
+`sources[]` entry also requires its `sha256:` hash. After an intentional edit,
+run `vouch claims rehash --write`.
+
 ## Calibration
 
 For every blocker, provide a good baseline and at least one bad case.
@@ -115,6 +122,7 @@ Test-backed claims often ignore `VOUCH_FIXTURE`. For those, omit `good`: the nor
   statement: "The weekly run does not invent seats."
   severity: blocker
   owner: human
+  always_run: false
   check: "vouch test --runner jest --file __tests__/unit/services/runLegislatureSync.test.js --name 'la corrida semanal no inventa bancas' --min-tests 3"
   sources:
     - kind: test
