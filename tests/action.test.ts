@@ -17,10 +17,13 @@ describe("action.yml", () => {
     expect(action.runs?.using).toBe("composite");
     const steps = action.runs?.steps ?? [];
     const names = steps.map((step) => step.name);
+    expect(names).toContain("Resolve base");
     expect(names).toContain("Run claims");
     expect(names).toContain("Gate evidence");
     expect(names).toContain("Comment on pull request");
+    const resolve = steps.find((step) => step.name === "Resolve base");
+    expect(resolve?.run).toContain("git merge-base");
     const gate = steps.find((step) => step.name === "Gate evidence");
-    expect(gate?.run).toContain("--expect-base");
+    expect(gate?.run).toContain("steps.base.outputs.sha");
   });
 });

@@ -69,6 +69,8 @@ describe("init", () => {
       "utf8",
     );
     expect(workflow).toContain("fetch-depth: 0");
+    expect(workflow).toContain("git merge-base");
+    expect(workflow).toContain("steps.base.outputs.sha");
     expect(workflow).toContain("vouch run --base");
     expect(workflow).toContain("vouch gate --expect-base");
     expect(workflow).toContain("github.event.pull_request.base.sha");

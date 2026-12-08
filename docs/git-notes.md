@@ -9,10 +9,15 @@ or hosted service is required.
 Run the normal loop first, on a clean commit:
 
 ```bash
-vouch run --base origin/main
-vouch gate --expect-base origin/main
-vouch attest --expect-base origin/main
+BASE=$(git merge-base HEAD origin/main)
+vouch run --base "$BASE"
+vouch gate --expect-base "$BASE"
+vouch attest --expect-base "$BASE"
 ```
+
+Use a base that is an ancestor of `HEAD`. If the branch is behind `origin/main`,
+passing the branch tip gives `STALE_BASE`; the merge-base is the review base.
+Record `$BASE` for deploy verification.
 
 `vouch attest` reads `.vouch/evidence.json`, verifies the bundle hash and
 artifacts, requires `verdict: pass` and a clean worktree, then requires
@@ -32,18 +37,22 @@ diff. Pass `--expect-base <ref>` to require the PR/deploy base explicitly.
 ## Verify from deploy
 
 ```bash
-vouch verify --notes-ref refs/notes/vouch --expect-base origin/main
+BASE=<base-sha-recorded-at-attest>
+vouch verify --notes-ref refs/notes/vouch --expect-base "$BASE"
 ```
 
 With no `--commit`, it verifies the note at `HEAD`. To verify a specific deploy
 commit:
 
 ```bash
-vouch verify --notes-ref refs/notes/vouch --expect-base origin/main --commit "$DEPLOY_COMMIT"
+vouch verify --notes-ref refs/notes/vouch --expect-base "$BASE" --commit "$DEPLOY_COMMIT"
 ```
 
-`--expect-base` is optional; without it, `verify` checks the note's hash, commit,
-gate result, and artifacts, but does not know which base the deploy expected.
+Use the same base SHA recorded when the evidence was attested, and make sure the
+deploy checkout has that commit. `origin/main` works only while it still points
+to the recorded base; a moved branch fails verification. `--expect-base` is
+optional; without it, `verify` checks the note's hash, commit, gate result, and
+artifacts, but does not know which base the deploy expected.
 
 Verification checks:
 
