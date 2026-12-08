@@ -160,6 +160,30 @@ describe("DCO check", () => {
     expect(check(dir, base).status).toBe(0);
   });
 
+  it("accepts the Dependabot metadata block with an ellipsis marker", () => {
+    const dir = tempRepo();
+    git(dir, ["config", "user.name", "dependabot[bot]"]);
+    git(dir, [
+      "config",
+      "user.email",
+      "49699333+dependabot[bot]@users.noreply.github.com",
+    ]);
+    const base = git(dir, ["rev-parse", "HEAD"]);
+    commit(
+      dir,
+      `chore(deps): bump example
+
+---
+updated-dependencies:
+- dependency-name: example
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>`,
+    );
+
+    expect(check(dir, base).status).toBe(0);
+  });
+
   it("rejects a bot sign-off from an unexpected email", () => {
     const dir = tempRepo();
     git(dir, ["config", "user.name", "dependabot[bot]"]);

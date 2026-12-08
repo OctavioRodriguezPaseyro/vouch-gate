@@ -52,7 +52,18 @@ function trailerLines(message) {
     console.error(parsed.stderr.trim() || "git interpret-trailers failed");
     process.exit(2);
   }
-  return parsed.stdout
+  const lines = parsed.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.some((line) => /^Signed-off-by:\s*/i.test(line))) return lines;
+
+  // Dependabot and some bots put the sign-off in a metadata paragraph that
+  // `git interpret-trailers` does not recognize because of the `...` marker.
+  // Fall back to the final paragraph, never to an arbitrary earlier line.
+  const paragraphs = message.trim().split(/\n\s*\n/);
+  const last = paragraphs[paragraphs.length - 1] ?? "";
+  return last
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);

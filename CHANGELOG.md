@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- The DCO check also reads the final paragraph when a bot metadata block (`...`) prevents `git interpret-trailers` from recognizing the sign-off.
 - The pilot doc now records the post-merge attestation checklist and the 0.12.0 upgrade as a maintenance decision; it does not change the 2/30 result.
 - `vouch test` uses `npx --no-install` and a 15-minute internal timeout; `STALE_MUTANT` maps to the stale exit code 4; importer walks are sorted; the unused `ensureDir` helper is gone.
 - `--post-merge` on `vouch run`, `vouch gate`, and `vouch attest` uses the first parent (`HEAD^1`) as the base. It is the supported post-merge path on the integration branch and avoids `TRIVIAL_BASE` without `--allow-trivial-base`.
