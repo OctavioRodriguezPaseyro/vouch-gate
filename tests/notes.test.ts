@@ -173,6 +173,38 @@ describe("git notes attestation", () => {
     ).toBe(0);
   });
 
+  it("fails note verification when the base does not match --expect-base", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    expect(await attestCommand({ cwd: dir })).toBe(0);
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        expectBase: "HEAD",
+      }),
+    ).toBe(5);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        expectBase: bundle.base,
+      }),
+    ).toBe(0);
+  });
+
+  it("fails local verification when the base does not match --expect-base", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+
+    expect(await verifyCommand({ cwd: dir, expectBase: "HEAD" })).toBe(5);
+    expect(await verifyCommand({ cwd: dir, expectBase: bundle.base })).toBe(0);
+  });
+
   it("refuses to attest a trivial base", async () => {
     const dir = tempRepo();
     const head = git(dir, "rev-parse", "HEAD");
