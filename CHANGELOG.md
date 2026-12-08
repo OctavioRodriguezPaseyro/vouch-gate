@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The DCO check accepts the standard `dependabot[bot] <support@github.com>` sign-off; other bot sign-offs still require an explicit allowlist entry.
 - The checked-in JSON Schemas now include `policy_hash`, `vouch_version`, and `claim_inputs`; claims require `severity`, `owner`, `always_run`, and source hashes. `npm run schema` also checks the top-level properties object and `additionalProperties: false`, and a parity test pins the fields shared with the TypeScript validators.
 - ADR 0004 and the spec no longer claim a reserved `signatures` field; H1 remains future work.
 - The bundle records `claim_inputs`: check-command files, declared sources, and calibration fixtures with their hashes. The gate recomputes them and fails with `CHECK_INPUT_CHANGED` when a check or fixture changes after `vouch run`.

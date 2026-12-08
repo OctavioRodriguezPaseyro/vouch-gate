@@ -2,7 +2,9 @@
 
 Every commit on a pull request branch must carry a `Signed-off-by:` trailer in
 the final trailer block, with the commit author's email. Additional co-signers
-are allowed.
+are allowed. Dependabot commits are accepted with their standard
+`dependabot[bot] <support@github.com>` sign-off; other bots need an explicit
+allowlist entry.
 
 The CI job checks out `github.event.pull_request.head.sha`, so the range
 `base..HEAD` contains the commits authored on the PR branch. It does **not**

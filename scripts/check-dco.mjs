@@ -58,6 +58,10 @@ function trailerLines(message) {
     .filter(Boolean);
 }
 
+const BOT_SIGNOFFS = new Map([
+  ["49699333+dependabot[bot]@users.noreply.github.com", "support@github.com"],
+]);
+
 function signoffEmail(line) {
   const value = line.replace(/^Signed-off-by:\s*/i, "").trim();
   const match = /^.+?\s*<([^>]+)>$/.exec(value);
@@ -79,7 +83,13 @@ for (const commit of commits) {
     continue;
   }
 
-  if (!signoffs.some((line) => signoffEmail(line) === authorEmail)) {
+  const allowedBotEmail = BOT_SIGNOFFS.get(authorEmail);
+  if (
+    !signoffs.some((line) => {
+      const email = signoffEmail(line);
+      return email === authorEmail || email === allowedBotEmail;
+    })
+  ) {
     console.error(
       `Signed-off-by in ${commit} does not match the author email ${authorEmail}`,
     );
