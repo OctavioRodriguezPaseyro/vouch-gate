@@ -143,6 +143,42 @@ describe("DCO check", () => {
     expect(check(dir, base).status).toBe(0);
   });
 
+  it("accepts the standard Dependabot sign-off", () => {
+    const dir = tempRepo();
+    git(dir, ["config", "user.name", "dependabot[bot]"]);
+    git(dir, [
+      "config",
+      "user.email",
+      "49699333+dependabot[bot]@users.noreply.github.com",
+    ]);
+    const base = git(dir, ["rev-parse", "HEAD"]);
+    commit(
+      dir,
+      "chore(deps): bump example\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+    );
+
+    expect(check(dir, base).status).toBe(0);
+  });
+
+  it("rejects a bot sign-off from an unexpected email", () => {
+    const dir = tempRepo();
+    git(dir, ["config", "user.name", "dependabot[bot]"]);
+    git(dir, [
+      "config",
+      "user.email",
+      "49699333+dependabot[bot]@users.noreply.github.com",
+    ]);
+    const base = git(dir, ["rev-parse", "HEAD"]);
+    commit(
+      dir,
+      "chore(deps): bump example\n\nSigned-off-by: dependabot[bot] <other@example.com>",
+    );
+
+    const result = check(dir, base);
+    expect(result.status).toBe(1);
+    expect(result.out).toContain("does not match the author email");
+  });
+
   it("checks every commit in a series", () => {
     const dir = tempRepo();
     const base = git(dir, ["rev-parse", "HEAD"]);
