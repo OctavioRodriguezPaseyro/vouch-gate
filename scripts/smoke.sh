@@ -23,7 +23,7 @@ vouch --version
 vouch claims check --catalog catalog.md --tests tests --runner node-test
 vouch validate
 vouch run --base HEAD
-vouch gate
+vouch gate --allow-trivial-base
 vouch review --out .vouch/REVIEW.md
 
 vouch run --base HEAD --json >"$TMP/bundle.json"

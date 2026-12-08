@@ -78,6 +78,9 @@ claims: [C1]
   writeFileSync(join(dir, "seed"), "seed\n");
   git(dir, "add", "-A");
   git(dir, "commit", "-m", "base");
+  writeFileSync(join(dir, "working"), "working\n");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-m", "working");
   return dir;
 }
 
@@ -100,9 +103,10 @@ function bundleFor(
   overrides: Partial<Parameters<typeof buildBundle>[0]> = {},
 ): EvidenceBundle {
   const head = git(dir, "rev-parse", "HEAD");
+  const base = git(dir, "rev-list", "--max-parents=0", "HEAD");
   return buildBundle({
     commit: head,
-    base: head,
+    base,
     branch: "main",
     task: "NOTES",
     catalogHash: "sha256:catalog",
@@ -167,6 +171,27 @@ describe("git notes attestation", () => {
     expect(
       await verifyCommand({ cwd: dir, notesRef: "refs/notes/vouch" }),
     ).toBe(0);
+  });
+
+  it("refuses to attest a trivial base", async () => {
+    const dir = tempRepo();
+    const head = git(dir, "rev-parse", "HEAD");
+    const bundle = bundleFor(dir, { base: head });
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    await expect(attestCommand({ cwd: dir })).rejects.toThrow(
+      /base equals its commit/,
+    );
+  });
+
+  it("refuses to attest a base other than the expected one", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    await expect(
+      attestCommand({ cwd: dir, expectBase: "HEAD" }),
+    ).rejects.toThrow(/expected base/);
   });
 
   it("refuses to attest without a gate result", async () => {

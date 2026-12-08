@@ -120,6 +120,19 @@ const notesRefOption: OptionSpec = {
   valueName: "ref",
   description: "git notes ref (default refs/notes/vouch)",
 };
+const expectBaseOption: OptionSpec = {
+  key: "expectBase",
+  long: "expect-base",
+  valueName: "ref",
+  description: "require the bundle base to resolve to this commit",
+};
+
+const allowTrivialBaseOption: OptionSpec = {
+  key: "allowTrivialBase",
+  long: "allow-trivial-base",
+  description:
+    "allow base == commit for local self-validation only; never for merge or deploy",
+};
 
 const root: CommandSpec = {
   name: "vouch",
@@ -486,6 +499,8 @@ const root: CommandSpec = {
       options: [
         bundleOption,
         taskOption,
+        expectBaseOption,
+        allowTrivialBaseOption,
         {
           key: "allowDirty",
           long: "allow-dirty",
@@ -499,6 +514,8 @@ const root: CommandSpec = {
           vouchDir: context.vouchDir,
           bundle: optionString(options, "bundle"),
           task: optionString(options, "task"),
+          expectBase: optionString(options, "expectBase"),
+          allowTrivialBase: optionBool(options, "allowTrivialBase"),
           allowDirty: optionBool(options, "allowDirty"),
         });
       },
@@ -527,13 +544,14 @@ const root: CommandSpec = {
     {
       name: "attest",
       description: "record a passing evidence bundle in git notes",
-      options: [bundleOption, notesRefOption],
+      options: [bundleOption, notesRefOption, expectBaseOption],
       action: async (options, context) => {
         process.exitCode = await attestCommand({
           cwd: context.cwd,
           vouchDir: context.vouchDir,
           bundle: optionString(options, "bundle"),
           notesRef: optionString(options, "notesRef"),
+          expectBase: optionString(options, "expectBase"),
         });
       },
     },

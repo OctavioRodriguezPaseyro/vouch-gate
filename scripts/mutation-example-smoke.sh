@@ -22,7 +22,7 @@ git add -A
 git commit -qm "mutation evidence demo"
 node "$CLI" validate >/dev/null
 node "$CLI" run --base HEAD >/dev/null
-node "$CLI" gate >/dev/null
+node "$CLI" gate --allow-trivial-base >/dev/null
 node "$CLI" review >/dev/null
 node "$CLI" verify >/dev/null
 
@@ -36,7 +36,7 @@ git config user.name "Mutation Demo"
 git add -A
 git commit -qm "mutation evidence demo with survivor"
 node "$CLI" run --base HEAD >/dev/null
-if node "$CLI" gate >/dev/null 2>&1; then
+if node "$CLI" gate --allow-trivial-base >/dev/null 2>&1; then
   echo "expected the bad mutation report to fail the gate" >&2
   exit 1
 fi

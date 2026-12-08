@@ -251,8 +251,19 @@ describe("evaluateGate", () => {
       ok: false,
     };
     b.budget.ok = false;
+    const testPolicy: Policy = {
+      ...policy,
+      limits: {
+        ...policy.limits,
+        tests: {
+          include: ["tests/**"],
+          max_files: 1,
+          max_changed_lines: 2,
+        },
+      },
+    };
 
-    const result = gate({ bundle: b });
+    const result = gate({ bundle: b, policy: testPolicy });
     expect(result.verdict).toBe("fail");
     expect(
       result.reasons.some((reason) => reason.code === "TEST_BUDGET_EXCEEDED"),
@@ -406,6 +417,64 @@ describe("evaluateGate", () => {
       (entry) => entry.code === "SCOPE_VIOLATION",
     );
     expect(reason?.message).toContain("trust-base bootstrap");
+  });
+
+  it("requires the expected base and blocks a trivial base", () => {
+    expect(
+      gate({ expectedBase: "other" }).reasons.some(
+        (r) => r.code === "WRONG_BASE",
+      ),
+    ).toBe(true);
+
+    const trivial = bundle();
+    trivial.base = trivial.commit;
+    const blocked = gate({ bundle: trivial });
+    expect(blocked.verdict).toBe("fail");
+    expect(blocked.reasons.some((r) => r.code === "TRIVIAL_BASE")).toBe(true);
+    expect(gate({ bundle: trivial, allowTrivialBase: true }).verdict).toBe(
+      "pass",
+    );
+  });
+
+  it("requires every selected claim and rejects bundle tampering", () => {
+    const missing = gate({ selectedClaims: ["MISSING"] });
+    expect(missing.verdict).toBe("fail");
+    expect(
+      missing.reasons.some((r) => r.code === "MISSING_SELECTED_CLAIM"),
+    ).toBe(true);
+
+    const tampered = bundle();
+    tampered.claims[0]!.statement = "A different theorem.";
+    const result = gate({ bundle: tampered });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "BUNDLE_CLAIM_MISMATCH")).toBe(
+      true,
+    );
+  });
+
+  it("blocks an always_run failure even when its severity is not required", () => {
+    const b = bundle();
+    b.claims[0]!.status = "fail";
+    const noRequired: Policy = {
+      ...policy,
+      require: { ...policy.require, severities: [] },
+    };
+    const result = gate({ bundle: b, policy: noRequired });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "REGRESSION_FAILED")).toBe(
+      true,
+    );
+  });
+
+  it("uses the current policy budget and detects a bundle with different limits", () => {
+    const lower: Policy = {
+      ...policy,
+      limits: { ...policy.limits, max_files: 0, max_changed_lines: 0 },
+    };
+    const result = gate({ policy: lower });
+    expect(result.verdict).toBe("fail");
+    expect(result.reasons.some((r) => r.code === "POLICY_MISMATCH")).toBe(true);
+    expect(result.reasons.some((r) => r.code === "BUDGET_EXCEEDED")).toBe(true);
   });
 
   it("maps CLI exit codes for pass, fail, check error, and stale evidence", () => {

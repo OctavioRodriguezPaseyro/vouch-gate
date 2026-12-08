@@ -47,7 +47,7 @@ A small [agent-loop experiment](bench/agent-loop.md) tested the process, not jus
 - **Baseline:** 2/2 changes passed the tests but violated a claim. One rounded the report total and updated the test to match; the other created an out-of-scope root README.
 - **Vouch:** 0/2 unsafe changes reached the tree. One task was completed in scope; the other stopped and escalated the claim conflict instead of weakening it.
 
-A separate [`red-team`](bench/red-team/) suite tries to evade the gate: delete a claim, weaken it, edit the check or fixture, widen the scope, replay stale evidence, forge a bundle, run from a dirty worktree, or edit the test source. Current result: **9/9 blocked**. The attacks Vouch cannot stop alone are in [`docs/trust-boundary.md`](docs/trust-boundary.md).
+A separate [`red-team`](bench/red-team/) suite tries to evade the gate: delete a claim, weaken it, edit the check or fixture, widen the scope, replay stale evidence, tamper with a bundle field without rehashing, run from a dirty worktree, or edit the test source. Current result: **9/9 blocked** for those scenarios. A bundle rewritten and rehashed by an untrusted actor is not detected; bundle provenance requires a trusted CI or a future signature layer. The attacks Vouch cannot stop alone are in [`docs/trust-boundary.md`](docs/trust-boundary.md).
 
 These benchmarks are synthetic and deliberately favorable to Vouch; see [`bench/README.md`](bench/README.md) and [`bench/agent-loop.md`](bench/agent-loop.md) for the limitations. The real test is ten dogfooded PRs with review time and escaped defects.
 
@@ -69,7 +69,7 @@ vouch init
 vouch validate
 git add -A && git commit -m "init vouch"
 vouch run
-vouch gate
+vouch gate --allow-trivial-base
 vouch review --out .vouch/REVIEW.md
 ```
 

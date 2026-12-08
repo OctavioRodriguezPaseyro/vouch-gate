@@ -96,6 +96,8 @@ claim_changes:
 `,
     );
 
+    expect(() => loadConfig({ cwd: dir })).toThrow(/require_label/);
+
     const { issues } = validateConfig({ cwd: dir });
     expect(issues.join("\n")).toContain(
       "require_label is declared but not enforced",
