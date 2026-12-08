@@ -1,6 +1,6 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio merged (#218); baseline recorded; observation window open; first change recorded (1/30); evaluation in progress.
+**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio merged (#218); baseline recorded; observation window open; first two changes recorded (2/30); evaluation in progress.
 
 **Progress:** 0/7 success criteria.
 
@@ -15,10 +15,18 @@ records the catalog, CI, thresholds, and the adjudication limitation. Observatio
 opened on 2026-12-07. The first observed change is **PS-223** (merge
 `e3fd8ab`, 2026-12-08); `runs.csv` has 1/30 rows.
 
-The first row is `partial` and `author_adjudicated`. Vouch was reported as
-passing in the PR body from the local `tools/ci.sh`; the GitHub Actions test job
-does not run Vouch, and `refs/notes/vouch` has no note for the merge commit. This
-is recorded as an integration limitation, not as independent evidence.
+The first two rows are `author_adjudicated`. Vouch was reported as passing in
+the local `tools/ci.sh` output; the GitHub Actions test job does not run Vouch,
+and `refs/notes/vouch` has no note for either merge commit. This is recorded as
+an integration limitation, not as independent evidence.
+
+**PS-223** (`e3fd8ab`, partial): self-reported local Vouch pass; no note.
+**PS-219** (`6ee34fe`, eligible, trust-base): local Vouch run reports all 20
+claims pass/calibrated, while the gate is red only by the expected
+`SCOPE_VIOLATION` on `.vouch/claims.yaml` and the legacy JSON. The PR body says
+`CARGO-DERIVADOS-002` found the wipe/`deleteMany` path and the legacy count fell
+from 14 to 13. This is a **candidate detection**, self-reported and not
+independent; it does not complete success criterion 4.
 
 **Portfolio amendments:** [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
 freezes the 20 backend claims before the baseline; [Amendment 2](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-2.md)
