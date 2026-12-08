@@ -126,6 +126,7 @@ claims:
     statement: "The reproducibility check produces a stable result for a deterministic claim."
     severity: blocker
     owner: human
+    always_run: false
     check: "node .vouch/checks/repro.mjs"
     timeout_seconds: 60
 `,

@@ -11,6 +11,7 @@ import {
   INVALID,
   optionalField,
   optionalValue,
+  rejectUnknownKeys,
   withDefault,
   type Parser,
 } from "./validate.js";
@@ -87,6 +88,12 @@ const parseCalibrationExpectation: Parser<CalibrationExpectation> = (
 ) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(
+    record,
+    ["code", "summary_contains", "failing", "allow_extra"],
+    path,
+    context,
+  );
 
   const code = optionalValue(
     record.code,
@@ -166,6 +173,7 @@ const parseCalibrationMutant: Parser<CalibrationMutant> = (
 ) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(record, ["revert", "paths", "patch"], path, context);
 
   const revert = optionalValue(
     record.revert,
@@ -228,6 +236,7 @@ export interface CalibrationCase {
 const parseCalibrationCase: Parser<CalibrationCase> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(record, ["name", "bad", "mutant", "expect"], path, context);
 
   const name = expectString(record.name, [...path, "name"], context, {
     min: 1,
@@ -311,6 +320,7 @@ const parseBadFixture: Parser<string | string[]> = (value, path, context) =>
 const parseCalibration: Parser<Calibration> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(record, ["good", "bad", "cases", "runs"], path, context);
 
   const good = optionalValue(
     record.good,
@@ -381,9 +391,20 @@ export interface ClaimSource {
   hash?: string;
 }
 
-const parseClaimSource: Parser<ClaimSource> = (value, path, context) => {
+function parseClaimSourceFields(
+  value: unknown,
+  path: Parameters<Parser<ClaimSource>>[1],
+  context: Parameters<Parser<ClaimSource>>[2],
+  extraKeys: string[] = [],
+): ClaimSource | typeof INVALID {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(
+    record,
+    ["kind", "path", "locator", "hash", ...extraKeys],
+    path,
+    context,
+  );
 
   const kind = withDefault(
     record.kind,
@@ -403,16 +424,10 @@ const parseClaimSource: Parser<ClaimSource> = (value, path, context) => {
     (entry, entryPath, entryContext) =>
       expectString(entry, entryPath, entryContext),
   );
-  const hash = optionalValue(
-    record.hash,
-    [...path, "hash"],
-    context,
-    (entry, entryPath, entryContext) =>
-      expectString(entry, entryPath, entryContext, {
-        pattern: HASH_PATTERN,
-        patternMessage: "source hash must be sha256:<hex>",
-      }),
-  );
+  const hash = expectString(record.hash, [...path, "hash"], context, {
+    pattern: HASH_PATTERN,
+    patternMessage: "source hash must be sha256:<hex>",
+  });
 
   if (
     kind === INVALID ||
@@ -427,9 +442,12 @@ const parseClaimSource: Parser<ClaimSource> = (value, path, context) => {
     kind,
     path: sourcePath,
     ...optionalField("locator", locator),
-    ...optionalField("hash", hash),
+    hash,
   };
-};
+}
+
+const parseClaimSource: Parser<ClaimSource> = (value, path, context) =>
+  parseClaimSourceFields(value, path, context);
 
 export const ClaimSourceSchema = defineSchema<ClaimSource>(parseClaimSource);
 
@@ -445,7 +463,7 @@ const parseClaimEvidenceSource: Parser<ClaimEvidenceSource> = (
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
 
-  const source = parseClaimSource(value, path, context);
+  const source = parseClaimSourceFields(value, path, context, ["relation"]);
   const relation = expectEnum(
     record.relation,
     [...path, "relation"],
@@ -484,6 +502,12 @@ const RETRY_STATUSES = ["fail", "error"] as const;
 const parseRetry: Parser<ClaimRetry> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(
+    record,
+    ["attempts", "required_passes", "on"],
+    path,
+    context,
+  );
 
   const attempts = expectNumber(record.attempts, [...path, "attempts"], context, {
     integer: true,
@@ -575,6 +599,29 @@ const parseEnv: Parser<Record<string, string>> = (value, path, context) => {
 const parseClaim: Parser<Claim> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(
+    record,
+    [
+      "id",
+      "statement",
+      "severity",
+      "owner",
+      "always_run",
+      "check",
+      "timeout_seconds",
+      "retry",
+      "calibration",
+      "source",
+      "statement_source",
+      "sources",
+      "supersedes",
+      "artifacts",
+      "tags",
+      "env",
+    ],
+    path,
+    context,
+  );
 
   const id = expectString(record.id, [...path, "id"], context, {
     min: 1,
@@ -586,28 +633,22 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     minMessage:
       "statement must be falsifiable and specific (at least 10 characters)",
   });
-  const severity = withDefault(
+  const severity = expectEnum(
     record.severity,
     [...path, "severity"],
     context,
-    (entry, entryPath, entryContext) =>
-      expectEnum(entry, entryPath, entryContext, SEVERITIES),
-    "high",
+    SEVERITIES,
   );
-  const owner = withDefault(
+  const owner = expectEnum(
     record.owner,
     [...path, "owner"],
     context,
-    (entry, entryPath, entryContext) =>
-      expectEnum(entry, entryPath, entryContext, CLAIM_OWNERS),
-    "human",
+    CLAIM_OWNERS,
   );
-  const alwaysRun = withDefault(
+  const alwaysRun = expectBoolean(
     record.always_run,
     [...path, "always_run"],
     context,
-    expectBoolean,
-    false,
   );
   const check = expectString(record.check, [...path, "check"], context, {
     min: 1,
@@ -740,6 +781,7 @@ export const ClaimsFileSchema = defineSchema<ClaimsFile>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["version", "claims"], path, context);
 
     const version = expectLiteral(
       record.version,

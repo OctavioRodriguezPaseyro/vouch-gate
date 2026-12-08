@@ -25,6 +25,11 @@ The spec is deliberately small. It does not define a programming language, a the
 - `policy.yaml` is human-owned.
 - `checks/` and `fixtures/` are human-owned.
 - `artifacts/`, `evidence.json`, `gate.json`, and `REVIEW.md` are generated and gitignored by the scaffold.
+- `claims.yaml`, `change.yaml`, `policy.yaml`, and `waivers.yaml` are strict: an
+  unknown key is a configuration error, not an ignored field. Claim `severity`,
+  `owner`, and `always_run` are required, and every declared `source` or
+  `sources[]` entry requires a `sha256:` hash. This makes a typo such as
+  `always_runs` or `sorce` fail closed instead of silently disabling a check.
 
 ## 3. Claim catalog
 

@@ -16,6 +16,7 @@ import {
   optionalField,
   optionalValue,
   parserFor,
+  rejectUnknownKeys,
   withDefault,
   type Parser,
 } from "./validate.js";
@@ -43,6 +44,12 @@ export interface PolicyTestLimits {
 const parseTestLimits: Parser<PolicyTestLimits> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(
+    record,
+    ["include", "max_files", "max_changed_lines"],
+    path,
+    context,
+  );
 
   const include = expectArray(
     record.include,
@@ -126,6 +133,12 @@ export interface Policy {
 export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(
+    record,
+    ["version", "require", "limits", "claim_changes", "waivers", "approvals"],
+    path,
+    context,
+  );
 
   const version = expectLiteral(
     record.version,
@@ -143,6 +156,12 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   );
   let requireSection: PolicyRequire | typeof INVALID = INVALID;
   if (requireRecord !== INVALID) {
+    rejectUnknownKeys(
+      requireRecord,
+      ["severities", "human_owned_blockers", "calibration", "claim_approval"],
+      [...path, "require"],
+      context,
+    );
     const severities = withDefault(
       requireRecord.severities,
       [...path, "require", "severities"],
@@ -195,6 +214,18 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   );
   let limitsSection: PolicyLimits | typeof INVALID = INVALID;
   if (limitsRecord !== INVALID) {
+    rejectUnknownKeys(
+      limitsRecord,
+      [
+        "max_files",
+        "max_changed_lines",
+        "max_bundle_age_hours",
+        "exclude",
+        "tests",
+      ],
+      [...path, "limits"],
+      context,
+    );
     const maxFiles = withDefault(
       limitsRecord.max_files,
       [...path, "limits", "max_files"],
@@ -255,6 +286,17 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   );
   let claimChangesSection: PolicyClaimChanges | typeof INVALID = INVALID;
   if (claimChangesRecord !== INVALID) {
+    rejectUnknownKeys(
+      claimChangesRecord,
+      [
+        "allow_remove",
+        "allow_downgrade",
+        "allow_change_file",
+        "require_label",
+      ],
+      [...path, "claim_changes"],
+      context,
+    );
     const allowRemove = withDefault(
       claimChangesRecord.allow_remove,
       [...path, "claim_changes", "allow_remove"],
@@ -307,6 +349,12 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   );
   let waiversSection: PolicyWaivers | typeof INVALID = INVALID;
   if (waiversRecord !== INVALID) {
+    rejectUnknownKeys(
+      waiversRecord,
+      ["enabled", "max_days", "require_approver"],
+      [...path, "waivers"],
+      context,
+    );
     const enabled = withDefault(
       waiversRecord.enabled,
       [...path, "waivers", "enabled"],
@@ -346,6 +394,17 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   );
   let approvalsSection: PolicyApprovals | typeof INVALID = INVALID;
   if (approvalsRecord !== INVALID) {
+    rejectUnknownKeys(
+      approvalsRecord,
+      [
+        "verify_command",
+        "allowed_signers",
+        "repository_id",
+        "subject_paths",
+      ],
+      [...path, "approvals"],
+      context,
+    );
     const verifyCommand = optionalValue(
       approvalsRecord.verify_command,
       [...path, "approvals", "verify_command"],

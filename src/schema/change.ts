@@ -8,6 +8,7 @@ import {
   optionalField,
   optionalValue,
   parseWithSchema,
+  rejectUnknownKeys,
   withDefault,
   type Parser,
 } from "./validate.js";
@@ -26,6 +27,7 @@ const parseStringArray: Parser<string[]> = (value, path, context) =>
 export const ScopeSchema = defineSchema<Scope>((value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
+  rejectUnknownKeys(record, ["allow", "deny"], path, context);
 
   const allow = expectArray(
     record.allow,
@@ -65,6 +67,22 @@ export const ChangeFileSchema = defineSchema<ChangeFile>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(
+      record,
+      [
+        "version",
+        "task",
+        "title",
+        "scope",
+        "claims",
+        "assumptions",
+        "not_covered",
+        "trusted_base",
+        "rollback",
+      ],
+      path,
+      context,
+    );
 
     const version = expectLiteral(
       record.version,

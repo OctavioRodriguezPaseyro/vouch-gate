@@ -94,6 +94,7 @@ claims:
     statement: "GET /api/things/:unknownId returns 404 with a JSON error body."
     severity: blocker
     owner: human
+    always_run: false
     check: "pytest tests/api/test_unknown_id.py"
     calibration:
       good: .vouch/fixtures/api/known-id.json

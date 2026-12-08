@@ -21,6 +21,7 @@ The agent can implement against them, but cannot edit the claims, checks, fixtur
   statement: "GET /api/orders/:unknownId returns 404 with a JSON error body."
   severity: blocker
   owner: human
+  always_run: false
   check: "pytest tests/api/test_unknown_id.py"
   calibration:
     good: fixtures/api/known-id.json
@@ -40,6 +41,7 @@ The check must emit a stable `code` for the expected failure. If the test runner
   statement: "The dashboard total equals the sum of source amounts within 0.01."
   severity: blocker
   owner: human
+  always_run: false
   check: "node .vouch/checks/reconcile.mjs"
   calibration:
     good: .vouch/fixtures/reconcile/good.json

@@ -5,6 +5,7 @@ import {
   EvidenceBundleSchema,
   GateResultSchema,
   PolicySchema,
+  WaiversFileSchema,
 } from "../src/schema/index.js";
 
 function issueText(result: {
@@ -17,7 +18,7 @@ function issueText(result: {
 }
 
 describe("schema validators", () => {
-  it("applies claim defaults and strips unknown keys", () => {
+  it("rejects unknown keys instead of stripping them", () => {
     const parsed = ClaimsFileSchema.safeParse({
       version: 1,
       extra: true,
@@ -25,8 +26,103 @@ describe("schema validators", () => {
         {
           id: "DEMO-001",
           statement: "A specific and falsifiable claim.",
+          severity: "blocker",
+          owner: "human",
+          always_run: true,
           check: "true",
           unknown: "ignored",
+        },
+      ],
+    });
+
+    expect(parsed.success).toBe(false);
+    const issues = issueText(parsed);
+    expect(issues).toContain("extra: unknown key");
+    expect(issues).toContain("claims.0.unknown: unknown key");
+  });
+
+  it("rejects unknown keys in change, policy, and waiver files", () => {
+    const change = ChangeFileSchema.safeParse({
+      version: 1,
+      task: "demo",
+      scope: { allow: ["src/**"], denys: ["secrets/**"] },
+    });
+    expect(change.success).toBe(false);
+    expect(issueText(change)).toContain("scope.denys: unknown key");
+
+    const policy = PolicySchema.safeParse({
+      version: 1,
+      limits: { max_files: 1, max_change_lines: 2 },
+    });
+    expect(policy.success).toBe(false);
+    expect(issueText(policy)).toContain("limits.max_change_lines: unknown key");
+
+    const waivers = WaiversFileSchema.safeParse({
+      version: 1,
+      waivers: [
+        {
+          id: "W1",
+          claim_id: "C1",
+          reason: "reason",
+          approver: "owner",
+          created_at: "2026-12-08T00:00:00.000Z",
+          expires_at: "2026-12-09T00:00:00.000Z",
+          approver_name: "typo",
+        },
+      ],
+    });
+    expect(waivers.success).toBe(false);
+    expect(issueText(waivers)).toContain(
+      "waivers.0.approver_name: unknown key",
+    );
+  });
+
+  it("requires explicit security fields and a source hash", () => {
+    const missing = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "DEMO-001",
+          statement: "A specific and falsifiable claim.",
+          check: "true",
+        },
+      ],
+    });
+    expect(missing.success).toBe(false);
+    const missingIssues = issueText(missing);
+    expect(missingIssues).toContain("claims.0.severity");
+    expect(missingIssues).toContain("claims.0.owner");
+    expect(missingIssues).toContain("claims.0.always_run");
+
+    const source = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "DEMO-001",
+          statement: "A specific and falsifiable claim.",
+          severity: "blocker",
+          owner: "human",
+          always_run: true,
+          check: "true",
+          source: { kind: "test", path: "test.js" },
+        },
+      ],
+    });
+    expect(source.success).toBe(false);
+    expect(issueText(source)).toContain("claims.0.source.hash");
+  });
+
+  it("applies defaults only to optional claim fields", () => {
+    const parsed = ClaimsFileSchema.safeParse({
+      version: 1,
+      claims: [
+        {
+          id: "DEMO-001",
+          statement: "A specific and falsifiable claim.",
+          severity: "blocker",
+          owner: "human",
+          always_run: true,
+          check: "true",
         },
       ],
     });
@@ -34,13 +130,9 @@ describe("schema validators", () => {
     expect(parsed.success).toBe(true);
     if (!parsed.success) return;
     const claim = parsed.data.claims[0];
-    expect(claim?.severity).toBe("high");
-    expect(claim?.owner).toBe("human");
     expect(claim?.timeout_seconds).toBe(120);
     expect(claim?.artifacts).toEqual([]);
     expect(claim?.tags).toEqual([]);
-    expect(claim).not.toHaveProperty("unknown");
-    expect(parsed.data).not.toHaveProperty("extra");
   });
 
   it("rejects duplicate claim ids and invalid calibration", () => {
@@ -50,11 +142,17 @@ describe("schema validators", () => {
         {
           id: "DEMO-001",
           statement: "A specific and falsifiable claim.",
+          severity: "blocker",
+          owner: "human",
+          always_run: true,
           check: "true",
         },
         {
           id: "DEMO-001",
           statement: "Another specific and falsifiable claim.",
+          severity: "blocker",
+          owner: "human",
+          always_run: false,
           check: "true",
         },
       ],
@@ -68,6 +166,9 @@ describe("schema validators", () => {
         {
           id: "DEMO-001",
           statement: "A specific and falsifiable claim.",
+          severity: "blocker",
+          owner: "human",
+          always_run: true,
           check: "true",
           calibration: { good: "fixture.json" },
         },
@@ -219,6 +320,7 @@ describe("schema validators", () => {
           statement: "The check runs with the declared environment.",
           severity: "blocker",
           owner: "human",
+          always_run: false,
           check: "node check.mjs",
           env: { NODE_ENV: "test", FROM_PROCESS: "${REDIS_URL}" },
           calibration: {
@@ -255,6 +357,7 @@ describe("schema validators", () => {
           statement: "The check runs with the declared environment.",
           severity: "blocker",
           owner: "human",
+          always_run: false,
           check: "node check.mjs",
           env: { "1BAD": "x" },
         },

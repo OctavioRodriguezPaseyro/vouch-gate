@@ -146,6 +146,7 @@ claims:
     statement: "The check error handling scenario is classified correctly."
     severity: blocker
     owner: human
+    always_run: false
     check: "${scenario.check.replace(/"/g, '\\"')}"
     timeout_seconds: ${scenario.timeout ?? 60}
 `,

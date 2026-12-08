@@ -81,6 +81,7 @@ claims:
     statement: "The meta fixture passes."
     severity: blocker
     owner: human
+    always_run: false
     check: "node .vouch/checks/check.mjs"
 ${calibration}`,
   );
