@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.12.1] - 2026-12-08
 
+### Changed
+
+- Repository workflows, the composite action, and the generated workflow use `actions/checkout@v7`, `actions/setup-node@v7`, and `actions/upload-artifact@v7`, pinned by SHA. Prettier is updated to 3.10.2.
+
 ### Added
 
 - The DCO check also reads the final paragraph when a bot metadata block (`...`) prevents `git interpret-trailers` from recognizing the sign-off.
