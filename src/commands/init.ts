@@ -166,8 +166,8 @@ const WORKFLOW_YAML = [
   "          node-version: 22",
   "      - run: npm install -g vouch-gate@0.11.2",
   "      - run: vouch claims check --selected",
-  "      - run: vouch run",
-  "      - run: vouch gate",
+  '      - run: vouch run --base "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"',
+  '      - run: vouch gate --expect-base "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"',
   "      - run: vouch review --out .vouch/REVIEW.md",
   "      - uses: actions/upload-artifact@v4",
   "        with:",
@@ -253,12 +253,12 @@ export function initCommand(options: InitOptions = {}): void {
   console.log("  2. vouch validate");
   console.log("  3. Commit the scaffold before `vouch run`");
   console.log("  4. vouch run");
-  console.log("  5. vouch gate");
+  console.log("  5. vouch gate --allow-trivial-base");
   console.log("  6. vouch review");
   console.log("");
   console.log(
     pc.dim(
-      "Evidence binds to a commit. To review uncommitted local work, run `vouch run` and then `vouch gate --allow-dirty`.",
+      "Evidence binds to a commit. The first self-check has base == HEAD, so it needs `--allow-trivial-base`; never use that flag for merge or deploy. To review uncommitted local work, run `vouch run` and then `vouch gate --allow-dirty --allow-trivial-base`.",
     ),
   );
   console.log(

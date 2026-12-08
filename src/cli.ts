@@ -562,6 +562,7 @@ const root: CommandSpec = {
       options: [
         bundleOption,
         notesRefOption,
+        expectBaseOption,
         {
           key: "commit",
           long: "commit",
@@ -576,6 +577,7 @@ const root: CommandSpec = {
           bundle: optionString(options, "bundle"),
           notesRef: optionString(options, "notesRef"),
           commit: optionString(options, "commit"),
+          expectBase: optionString(options, "expectBase"),
         });
       },
     },

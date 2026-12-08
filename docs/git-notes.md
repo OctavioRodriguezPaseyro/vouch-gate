@@ -32,15 +32,18 @@ diff. Pass `--expect-base <ref>` to require the PR/deploy base explicitly.
 ## Verify from deploy
 
 ```bash
-vouch verify --notes-ref refs/notes/vouch
+vouch verify --notes-ref refs/notes/vouch --expect-base origin/main
 ```
 
 With no `--commit`, it verifies the note at `HEAD`. To verify a specific deploy
 commit:
 
 ```bash
-vouch verify --notes-ref refs/notes/vouch --commit "$DEPLOY_COMMIT"
+vouch verify --notes-ref refs/notes/vouch --expect-base origin/main --commit "$DEPLOY_COMMIT"
 ```
+
+`--expect-base` is optional; without it, `verify` checks the note's hash, commit,
+gate result, and artifacts, but does not know which base the deploy expected.
 
 Verification checks:
 

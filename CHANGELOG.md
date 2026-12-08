@@ -25,10 +25,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `policy.claim_changes.require_label` is rejected by every command that loads the policy, not only `vouch validate`.
 - Approval subject hashing no longer crashes when a declared source or `subject_paths` entry is a directory; the subject is marked incomplete instead.
 - A missing or incomplete approval now includes the reason in the gate's `CLAIM_NOT_APPROVED` message.
+- `vouch init` now suggests `vouch gate --allow-trivial-base` for the first single-commit self-check, and the generated workflow passes the PR base to both `run` and `gate`.
+- `vouch verify` accepts `--expect-base` for local bundles and git-notes attestations, so a bundle from the wrong ancestor no longer verifies silently.
+- The GitHub Action passes its `base` input to `vouch gate --expect-base`; the trust-base approval and bootstrap docs use the expected-base flag.
 
 ### Changed
 
-- `vouch init` now tells the user to commit the scaffold before `vouch run`, points to `vouch gate --allow-dirty` for local review, and reminds them to protect `.vouch/**` with CODEOWNERS.
+- `vouch init` now tells the user to commit the scaffold before `vouch run`, points to `vouch gate --allow-dirty --allow-trivial-base` for local review, and reminds them to protect `.vouch/**` with CODEOWNERS.
 
 ## [0.11.2] - 2026-12-07
 
