@@ -233,16 +233,63 @@ mid-pilot.
 Progress: **0/7**. Do not mark a criterion complete without a linked observation
 in the registry.
 
+## Product questions
+
+The pilot must answer four questions, not just show that the gate works:
+
+1. **Differential detection:** did Vouch catch a relevant problem that the
+   existing CI, tests, and human review did not?
+2. **Adoption cost:** how many minutes of setup, claim maintenance, diagnosis,
+   and false-block handling did it add?
+3. **Transferability:** can a second operator use it without the Vouch author as
+   a permanent translator?
+4. **Retention:** does the team keep it enabled voluntarily after the sample?
+
+A technically correct gate that answers none of these is not a product result.
+
 ## Decision
 
 At the end, choose one:
 
-- **Keep**: continue using Vouch, with the claims that proved useful.
-- **Change**: keep a narrower Core scope, remove unhelpful features, or change
-  the integration.
-- **Stop**: the maintenance cost or noise exceeds the value.
+- **Keep**: differential detection exists, the cost is within the thresholds, and
+  a second operator can use it.
+- **Simplify**: it detects something, but claims/maintenance cost too much; keep
+  a narrower Core.
+- **Specialize**: it only helps high-risk changes such as migrations,
+  authentication, or data integrity; narrow the target.
+- **Stop**: no differential value after a sufficient sample, or the cost/noise
+  exceeds the value.
 
 A negative result is a successful experiment if it is recorded honestly.
+
+### Pre-registered decision table
+
+| Result after the sample                                                | Decision                   |
+| ---------------------------------------------------------------------- | -------------------------- |
+| Detects relevant problems others miss, cost within thresholds          | Keep                       |
+| Detects problems, but claim setup/maintenance exceeds the thresholds   | Simplify                   |
+| Only helps high-risk changes, not ordinary PRs                         | Specialize                 |
+| Reproduces what CI and review already provide                          | Reposition or reduce scope |
+| No differential value after a sufficient sample, or cost/noise is high | Consider stopping          |
+
+Thirty changes with no differential detection do not prove that Vouch is
+worthless, but they are enough to stop the current hypothesis without new
+evidence. Do not add features to rescue the sample.
+
+### Counterfactual
+
+The question the pilot must answer concretely:
+
+> If Vouch disappeared tomorrow, what capability would this repository lose that
+> GitHub Actions, tests, CODEOWNERS, and human review could not reasonably
+> replace?
+
+The candidate answer is not "more tests" or "a gate." It is the claim-level
+binding of a guarantee to its deciding test/check/fixture/source hashes, the
+claim/check diff, the gate-bound note, and the authorized approval subject. Those
+are the things a custom script plus CODEOWNERS would have to rebuild and keep
+consistent. If that replacement is small and reliable, Vouch has no product; if it
+is costly, fragile, or unauditable, that is the product thesis to test.
 
 ## Anti-patterns
 

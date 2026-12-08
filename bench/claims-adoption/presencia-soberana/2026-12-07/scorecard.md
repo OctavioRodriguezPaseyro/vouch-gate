@@ -41,3 +41,8 @@ documented artifact. Do not mark it from expectation or from PR #216 alone.
 - Non-eligible changes remain in `runs.csv`; they are coverage evidence.
 - Independent adoption requires an external operator; author/maintainer runs are
   `not_independent`.
+- The decision after the sample uses the pre-registered table in the
+  [pilot protocol](../../../../docs/pilot/presencia-soberana.md#pre-registered-decision-table):
+  keep, simplify, specialize, or stop. Thirty changes without differential
+  detection are enough to stop the current hypothesis; they are not a reason to
+  add features.
