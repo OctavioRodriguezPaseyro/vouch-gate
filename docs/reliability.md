@@ -8,31 +8,36 @@ Vouch is a gate, not a monitor. When it cannot prove a claim, it should fail clo
 - Every check has a timeout. A check that cannot start, times out, or reports a status inconsistent with its exit code is an `error`, not a pass.
 - `stdout`, `stderr`, and the check's JSON result are captured under `.vouch/artifacts/<run-id>/<claim>/`.
 - Declared artifacts are hashed into the evidence bundle. A missing or changed artifact fails the gate or bundle verification.
-- Evidence is bound to the commit and base. Stale evidence, a changed catalog, a changed task file, a dirty worktree, and a tampered bundle fail closed.
+- Evidence is bound to the commit and base. Stale evidence, a changed catalog, a changed task file, and a dirty worktree fail closed.
+- Bundle integrity is hash-only. Vouch detects a changed byte only when the
+  recorded `bundle_id` no longer matches. It does **not** authenticate who
+  produced the bundle: someone who can rewrite the file and recompute the hash
+  can forge it. Treat a bundle as provenance only when a trusted CI produced it.
 - `vouch gate` exits `0` pass, `1` gate failure, `2` invalid config, `3` check error, `4` stale evidence, and `5` bundle verification failure. `vouch run` exits `0` after writing a bundle even if a claim fails or errors; the policy result is `vouch gate`.
 - Vouch itself does not need network access. Checks may use the network; that is the check's responsibility.
 
 ## Failure behavior
 
-| Situation                          | Claim status | Code                    | Gate                         |
-| ---------------------------------- | ------------ | ----------------------- | ---------------------------- |
-| Check exits `0` with no result     | `pass`       | —                       | pass                         |
-| Check exits `1` with no result     | `fail`       | —                       | blocker if selected          |
-| Check exits `2` or an unknown code | `error`      | `CHECK_ERROR`           | blocker                      |
-| Check writes `pass` but exits `1`  | `error`      | `CHECK_RESULT_MISMATCH` | blocker                      |
-| Check prints malformed JSON        | `error`      | `CHECK_RESULT_INVALID`  | blocker                      |
-| Check result JSON follows logs     | unchanged    | —                       | uses the parsed result       |
-| Check cannot start                 | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                      |
-| Check times out                    | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                      |
-| Declared artifact is missing       | unchanged    | —                       | `ARTIFACT_MISSING`           |
-| Calibration runs disagree          | `error`      | `CALIBRATION_FLAKY`     | blocker                      |
-| Repository has no commit           | config error | —                       | exit `2`                     |
-| Worktree is dirty                  | unchanged    | —                       | `DIRTY_WORKTREE`             |
-| A check dirties the worktree       | unchanged    | —                       | `DIRTY_WORKTREE`             |
-| Evidence has an invalid timestamp  | unchanged    | —                       | `INVALID_TIMESTAMP`          |
-| Claim source is a directory        | config error | `CLAIM_SOURCE_NOT_FILE` | exit `2`                     |
-| Evidence is stale                  | unchanged    | —                       | `STALE_EVIDENCE`             |
-| Bundle is tampered                 | unchanged    | —                       | `BUNDLE_VERIFICATION_FAILED` |
+| Situation                              | Claim status | Code                    | Gate                                        |
+| -------------------------------------- | ------------ | ----------------------- | ------------------------------------------- |
+| Check exits `0` with no result         | `pass`       | —                       | pass                                        |
+| Check exits `1` with no result         | `fail`       | —                       | blocker if selected                         |
+| Check exits `2` or an unknown code     | `error`      | `CHECK_ERROR`           | blocker                                     |
+| Check writes `pass` but exits `1`      | `error`      | `CHECK_RESULT_MISMATCH` | blocker                                     |
+| Check prints malformed JSON            | `error`      | `CHECK_RESULT_INVALID`  | blocker                                     |
+| Check result JSON follows logs         | unchanged    | —                       | uses the parsed result                      |
+| Check cannot start                     | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                                     |
+| Check times out                        | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                                     |
+| Declared artifact is missing           | unchanged    | —                       | `ARTIFACT_MISSING`                          |
+| Calibration runs disagree              | `error`      | `CALIBRATION_FLAKY`     | blocker                                     |
+| Repository has no commit               | config error | —                       | exit `2`                                    |
+| Worktree is dirty                      | unchanged    | —                       | `DIRTY_WORKTREE`                            |
+| A check dirties the worktree           | unchanged    | —                       | `DIRTY_WORKTREE`                            |
+| Evidence has an invalid timestamp      | unchanged    | —                       | `INVALID_TIMESTAMP`                         |
+| Claim source is a directory            | config error | `CLAIM_SOURCE_NOT_FILE` | exit `2`                                    |
+| Evidence is stale                      | unchanged    | —                       | `STALE_EVIDENCE`                            |
+| Bundle bytes changed without rehashing | unchanged    | —                       | `BUNDLE_VERIFICATION_FAILED`                |
+| Bundle rehashed by an untrusted actor  | unchanged    | —                       | not detected; provenance is not established |
 
 When a check fails without a JSON result, `vouch run` includes the most useful `stderr` or `stdout` line in the summary, so the console is actionable without opening the log first.
 

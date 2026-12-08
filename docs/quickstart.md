@@ -77,11 +77,11 @@ Bundle written to .vouch/evidence.json
 ## 5. Gate and review
 
 ```bash
-vouch gate
+vouch gate --allow-trivial-base
 vouch review --out .vouch/REVIEW.md
 ```
 
-`gate` exits `0` if the policy is satisfied, `1` on a failed gate, `2` on invalid config, `3` on a check error, `4` on stale evidence, and `5` on a tampered/invalid bundle. `run` exits `0` after writing a bundle even if a claim fails; use `gate` for the policy result. `review` writes a one-page human summary.
+The demo repository has a single commit, so its base equals HEAD. `--allow-trivial-base` is only for this local self-validation; it must not be used for merge or deploy. `gate` exits `0` if the policy is satisfied, `1` on a failed gate, `2` on invalid config, `3` on a check error, `4` on stale evidence, and `5` on a tampered/invalid bundle. `run` exits `0` after writing a bundle even if a claim fails; use `gate` for the policy result. `review` writes a one-page human summary.
 
 ## 6. Replace the example claim
 

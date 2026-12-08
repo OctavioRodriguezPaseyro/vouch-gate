@@ -17,7 +17,7 @@ The new configuration is valid and its checks work:
 ```bash
 vouch validate
 vouch run --base HEAD
-vouch gate
+vouch gate --allow-trivial-base
 ```
 
 At this stage there is no trust-base diff against `main`; the goal is to catch invalid YAML, missing fixtures, broken checks, and calibration errors.
@@ -54,11 +54,14 @@ After the merge, run the first normal evidence on `main`:
 git switch main
 git pull
 vouch run --base HEAD
-vouch gate
+vouch gate --allow-trivial-base
 vouch review --out .vouch/REVIEW.md
 ```
 
-If a deploy gate requires a note, bootstrap that note manually with the owner's approval. After the first merge, use the normal gate.
+`--allow-trivial-base` is only for this self-validation. `vouch attest` refuses
+a bundle whose base equals its commit, so the first deployable evidence must be
+run against a real base. If a deploy gate requires a note, bootstrap that note
+manually with the owner's approval. After the first merge, use the normal gate.
 
 ## Rules
 

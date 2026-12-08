@@ -191,6 +191,11 @@ export function loadBaseConfig(options: ConfigOptions = {}): BaseConfig {
 
   const claimsFile = readYamlFile(paths.claimsPath, ClaimsFileSchema, repoRoot);
   const policy = readYamlFile(paths.policyPath, PolicySchema, repoRoot);
+  if (policy.claim_changes.require_label !== undefined) {
+    throw new VouchError(
+      "policy.claim_changes.require_label is declared but not enforced by Vouch; the CLI does not read GitHub labels. Remove it and enforce approval outside the gate, or implement approver metadata before enabling it.",
+    );
+  }
   const waiversFile = existsSync(paths.waiversPath)
     ? readYamlFile(paths.waiversPath, WaiversFileSchema, repoRoot)
     : { version: 1 as const, waivers: [] };
@@ -262,12 +267,6 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
       issues.push(error instanceof Error ? error.message : String(error));
     }
     return { issues };
-  }
-
-  if (config.policy.claim_changes.require_label !== undefined) {
-    issues.push(
-      "policy.claim_changes.require_label is declared but not enforced by Vouch; the CLI does not read GitHub labels. Remove it and enforce approval outside the gate, or implement approver metadata before enabling it.",
-    );
   }
 
   for (const issue of activeWaiversAt(

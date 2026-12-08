@@ -158,6 +158,7 @@ function gate(overrides: Partial<GateInput> = {}) {
     taskFileMissingAtBase: false,
     protectedPaths: [".vouch/waivers.yaml", ".vouch/changes/**"],
     repoRoot: process.cwd(),
+    allowTrivialBase: true,
     ...overrides,
   });
 }

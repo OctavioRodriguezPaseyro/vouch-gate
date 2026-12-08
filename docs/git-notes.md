@@ -10,8 +10,8 @@ Run the normal loop first, on a clean commit:
 
 ```bash
 vouch run --base origin/main
-vouch gate
-vouch attest
+vouch gate --expect-base origin/main
+vouch attest --expect-base origin/main
 ```
 
 `vouch attest` reads `.vouch/evidence.json`, verifies the bundle hash and
@@ -25,7 +25,9 @@ vouch attest --notes-ref refs/notes/vouch --bundle .vouch/evidence.json
 ```
 
 The bundle and gate files stay ignored. The note is the durable record. A pass
-bundle with a failed, missing, or different gate result is refused.
+bundle with a failed, missing, or different gate result is refused. A bundle
+whose base equals its commit is also refused: it has no diff, scope, or claim
+diff. Pass `--expect-base <ref>` to require the PR/deploy base explicitly.
 
 ## Verify from deploy
 
@@ -72,7 +74,9 @@ git fetch origin refs/notes/vouch:refs/notes/vouch
 
 Protect the notes ref like a release branch. The note is a git object, not a
 signature: a deploy that trusts a mutable notes ref must protect who can write
-to it. Vouch verifies the note content, not the identity of its author.
+to it. Vouch verifies the note content, not the identity of its author. The
+bundle hash is unkeyed; a forged bundle with a recomputed hash is not detected.
+Treat the note as provenance only when a trusted CI produced it.
 
 ## Artifacts
 

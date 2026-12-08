@@ -47,7 +47,10 @@ Every claim whose severity is in `require.severities` must have `status: pass`. 
 
 ### Regression set
 
-Every `always_run: true` claim must be present in the bundle. An agent cannot deselect it: `change.yaml` is human-owned, and the gate reads the scope and selection from that file.
+Every `always_run: true` claim must be present in the bundle and must pass,
+regardless of `require.severities`. A failure is `REGRESSION_FAILED`; a missing
+result is `MISSING_REQUIRED_CLAIM`. The gate also requires a result for every
+claim selected by `change.yaml` (`MISSING_SELECTED_CLAIM`).
 
 ### Scope
 
@@ -69,7 +72,7 @@ The trust base (`.vouch/**` or the configured Vouch directory) is automatically 
 
 `limits.tests` gives test files their own budget instead of hiding them in `exclude`. Files that match `tests.include` count only toward the test budget; every other non-excluded file counts toward the code budget. Test files remain in scope and remain visible in the review. If any test file does not match `include`, it counts against the code budget, which fails closed toward more review rather than less.
 
-The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. Without `limits.tests`, all non-excluded files count toward the single budget, as before.
+The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. The gate compares the recorded counts against the **current** `policy.limits`; if the bundle recorded different maxima, it fails with `POLICY_MISMATCH` rather than trusting the bundle's limits. Without `limits.tests`, all non-excluded files count toward the single budget, as before.
 
 ### Freshness
 
@@ -97,7 +100,7 @@ claim. For verifiable authority, enable `require.claim_approval` and use signed
 
 ### Change file
 
-`change.yaml` or `.vouch/changes/<task>.yaml` is the human-owned task declaration. The bundle records `change_file`; the gate loads that exact file. If it differs from the base commit, the gate fails with `CHANGE_FILE_CHANGED`. If a task file under `.vouch/changes/` did not exist at the base commit, it fails with `TASK_FILE_MISSING_AT_BASE`. `claim_changes.allow_change_file` must be explicitly enabled to allow either case. A feature PR must not widen its own scope.
+`change.yaml` or `.vouch/changes/<task>.yaml` is the human-owned task declaration. The bundle records `change_file`; the gate loads that exact file. If it differs from the base commit, the gate fails with `CHANGE_FILE_CHANGED`. If a task file under `.vouch/changes/` did not exist at the base commit, it fails with `TASK_FILE_MISSING_AT_BASE`. The gate requires a result for every claim selected by that file; `vouch run --claim` cannot silently skip one. `claim_changes.allow_change_file` must be explicitly enabled to allow either case. A feature PR must not widen its own scope.
 
 Task-setup PRs that add or change the declaration are a separate, human-reviewed operation. Add the task file to `main` before the feature work; enable `allow_change_file` only for the setup policy, then turn it off. See [`tasks.md`](tasks.md).
 
@@ -141,7 +144,7 @@ incomplete and cannot be approved. See [`claim-approvals.md`](claim-approvals.md
 
 ### Approval metadata
 
-Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced; if it is present, `vouch validate` fails explicitly. GitHub labels, branch protection, and `CODEOWNERS` remain useful external controls, but they are not a substitute for a verifiable claim approval when `require.claim_approval` is enabled.
+Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced; if it is present, every command that loads the policy fails explicitly. GitHub labels, branch protection, and `CODEOWNERS` remain useful external controls, but they are not a substitute for a verifiable claim approval when `require.claim_approval` is enabled.
 
 ### Claim sources
 
