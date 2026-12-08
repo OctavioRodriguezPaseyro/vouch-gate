@@ -1,0 +1,68 @@
+# Agent-native interface and positioning
+
+**Status:** product direction recorded after reviewing the Ataraxy Labs stack
+(`sem`, `weave`, `land`, `inspect`) on 2026-12-08. This is not a pivot; it
+sharpens what Vouch is for.
+
+## Demand signal
+
+`sem` reached roughly 3.5k stars, 115 forks, 22k npm downloads in 30 days, 682
+Homebrew installs in 30 days, and 31 contributors in about ten months. Its
+neighboring tools also have traction (`weave` ~1.4k stars, `opensessions` ~1.2k).
+`land` is commercial: it merges agent branches, reruns affected tests, and signs
+the verdict, with per-minute pricing and a free tier.
+
+The signal is not “users want a claim catalog.” It is:
+
+- zero-setup value in an existing Git repository;
+- one verb per question, with `--json` or MCP for agents;
+- affected-code and affected-test answers;
+- a signed verdict, delivered automatically;
+- broad installation channels and fast first-run.
+
+Stars alone are marketing. The independent signals are npm downloads, Homebrew
+installs, release-asset downloads, contributors, and a paid adjacent product.
+
+## Vouch's place
+
+Vouch is the **policy and evidence layer for high-risk changes**, not a generic
+merge driver, test selector, or CI runner. `sem` and `land` answer “what does
+this touch and what should run.” Vouch answers “which invariants must hold, who
+owns them, what evidence exists, and can this change be accepted.”
+
+That means:
+
+- Claims remain human-owned. Vouch must not auto-approve a claim from a model or
+  a passing test.
+- The first run must get cheaper. `vouch check --json` is the agent-friendly
+  one-shot: run the selected claims, gate them, return `{ bundle, gate }` and the
+  gate exit code.
+- JSON is the default interoperability surface. MCP is a later adapter over the
+  same commands, not a second product.
+- A “signed verdict” needs provenance. H1 (bundle signing) is table stakes for
+  the high-assurance story; hash-only integrity is not the same claim.
+- Integrations should consume existing structure, not duplicate it:
+  `sem impact`/`sem certify` can suggest affected tests or evidence; `land` can
+  provide the merge/test verdict. Vouch adds policy, scope, waivers, approvals,
+  and durable evidence for changes that need them.
+
+## Non-goals
+
+- Entity-level parsing, semantic merge, or generic test-impact selection.
+- Replacing `land`/CI or competing on per-minute runner pricing.
+- A dashboard-first product.
+- Auto-generating claims that nobody reviewed.
+- Presenting a hash-only local bundle as audit-grade provenance.
+
+## Next experiments
+
+1. Map `sem impact --json` output to Vouch claim sources/checks on the Presencia
+   pilot and measure whether setup time drops.
+2. Add a reviewed “suggest claims” import from existing tests/ADRs; keep the
+   human approval step.
+3. Define an MCP adapter over `check`, `gate`, `review`, and `verify`.
+4. Priority H1: sign the verdict or anchor it in a trusted CI/attestation source.
+
+The success test is not “more stars.” It is whether a second operator can run
+`vouch check --json` on a real PR without the Vouch author translating the
+result.
