@@ -39,7 +39,7 @@ Before requesting approval:
   - `vouch validate`
   - `vouch claims check --selected`
   - `vouch run --base HEAD`
-  - `vouch gate`
+  - `vouch gate --allow-trivial-base`
   - `vouch review`
   - `vouch verify`
 - The candidate against its review base produces the expected red gate; the codes and counts are recorded.
@@ -76,7 +76,7 @@ Run the gate against the real review base, not `HEAD`:
 
 ```sh
 vouch run --base <review-base>
-vouch gate
+vouch gate --expect-base <review-base>
 ```
 
 Record the exact findings. A trust-base candidate is expected to show `SCOPE_VIOLATION` for each changed protected path and `CHANGE_FILE_CHANGED` when `change.yaml` changes. Do not describe this as a pass.
@@ -135,7 +135,7 @@ On the merged commit, run:
 ```sh
 vouch validate
 vouch run --base HEAD
-vouch gate
+vouch gate --allow-trivial-base
 vouch review
 vouch verify
 ```
@@ -149,7 +149,7 @@ Record:
 - confirmation that the trust base now has the expected claim count;
 - confirmation that `vouch validate` passes.
 
-The gate on `--base HEAD` should be green because the trust-base change is now the base; this is a self-check, not a substitute for the approved red-gate record.
+The gate on `--base HEAD` with `--allow-trivial-base` should be green because the trust-base change is now the base; this is a self-check, not a substitute for the approved red-gate record.
 
 ### 9. Close the exception
 
@@ -180,7 +180,7 @@ If the merge is wrong:
 
 1. Revert the merge commit on `main`.
 2. Restore the previous `.vouch` state.
-3. Run `vouch validate`, `vouch run --base HEAD`, `vouch gate`, `vouch review`, and `vouch verify`.
+3. Run `vouch validate`, `vouch run --base HEAD`, `vouch gate --allow-trivial-base`, `vouch review`, and `vouch verify`.
 4. Record the revert and the evidence in the same approval record.
 5. Do not reuse the approval for a new attempt.
 

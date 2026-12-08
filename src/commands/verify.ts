@@ -15,6 +15,7 @@ export interface VerifyOptions extends ConfigOptions {
   bundle?: string;
   notesRef?: string;
   commit?: string;
+  expectBase?: string;
 }
 
 export async function verifyCommand(
@@ -35,6 +36,15 @@ export async function verifyCommand(
   const { bundle, raw } = readBundle(bundlePath);
   const verification = verifyBundle(bundle, raw, config.repoRoot);
   const issues = [...verification.issues];
+
+  const expectedBase = options.expectBase
+    ? await getCommit(config.repoRoot, options.expectBase)
+    : undefined;
+  if (expectedBase && bundle.base !== expectedBase) {
+    issues.push(
+      `bundle base ${bundle.base.slice(0, 12)} does not match the expected base ${expectedBase.slice(0, 12)}`,
+    );
+  }
 
   const head = await getHead(config.repoRoot);
   if (bundle.commit !== head) {
@@ -104,6 +114,14 @@ async function verifyFromNotes(
     issues.push(
       `bundle_id mismatch: recorded ${bundle.bundle_id}, computed ${expected}`,
     );
+  }
+  if (options.expectBase) {
+    const expectedBase = await getCommit(repoRoot, options.expectBase);
+    if (bundle.base !== expectedBase) {
+      issues.push(
+        `bundle base ${bundle.base.slice(0, 12)} does not match the expected base ${expectedBase.slice(0, 12)}`,
+      );
+    }
   }
   if (bundle.commit !== target) {
     issues.push(

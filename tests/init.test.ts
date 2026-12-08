@@ -54,8 +54,24 @@ describe("init", () => {
 
     const output = logs.join("\n");
     expect(output).toContain("Commit the scaffold before `vouch run`");
-    expect(output).toContain("vouch gate --allow-dirty");
+    expect(output).toContain("vouch gate --allow-trivial-base");
+    expect(output).toContain("vouch gate --allow-dirty --allow-trivial-base");
     expect(output).toContain("CODEOWNERS");
+  });
+
+  it("generates a workflow that gates against the PR base", () => {
+    const dir = tempRepo();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    initCommand({ cwd: dir });
+
+    const workflow = readFileSync(
+      join(dir, ".github", "workflows", "vouch.yml"),
+      "utf8",
+    );
+    expect(workflow).toContain("fetch-depth: 0");
+    expect(workflow).toContain("vouch run --base");
+    expect(workflow).toContain("vouch gate --expect-base");
+    expect(workflow).toContain("github.event.pull_request.base.sha");
   });
 
   it("does not warn when .vouch is already ignored", () => {

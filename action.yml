@@ -48,7 +48,12 @@ runs:
         fi
     - name: Gate evidence
       shell: bash
-      run: vouch gate
+      run: |
+        if [ -n "${{ inputs.base }}" ]; then
+          vouch gate --expect-base "${{ inputs.base }}"
+        else
+          vouch gate
+        fi
     - name: Write review
       if: always()
       shell: bash

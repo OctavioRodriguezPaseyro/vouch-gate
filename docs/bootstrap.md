@@ -28,7 +28,7 @@ Evaluate the bootstrap branch as a change:
 
 ```bash
 vouch run --base main
-vouch gate
+vouch gate --expect-base main
 ```
 
 Expect a `SCOPE_VIOLATION` for `.vouch/**`. Record it as the bootstrap result. It is not a reason to widen the scope.

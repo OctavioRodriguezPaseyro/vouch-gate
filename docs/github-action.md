@@ -30,7 +30,7 @@ jobs:
       - uses: OctavioRodriguezPaseyro/vouch-gate@v0.11.2
         with:
           version: "0.11.2"
-          base: "" # auto-detect origin/HEAD; set explicitly if needed
+          base: ${{ github.event.pull_request.base.sha }} # passed to run and gate
           install-command: ""
           comment: "true"
           upload-artifact: "true"
@@ -39,6 +39,8 @@ jobs:
 The example uses the `v0.11.2` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release.
 
 `fetch-depth: 0` is required: Vouch computes the base commit and the diff. `ref` checks out the PR head rather than the merge commit, so the evidence binds to the commit you are reviewing.
+
+Set `base` to the PR base commit. The action passes it to `vouch run --base` and to `vouch gate --expect-base`, so a bundle produced against another ancestor fails with `WRONG_BASE`. If `base` is empty, Vouch auto-detects it and the expected-base check is not enforced.
 
 ## Claims check
 

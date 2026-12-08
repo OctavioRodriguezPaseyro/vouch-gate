@@ -8,13 +8,19 @@ describe("action.yml", () => {
     const action = parseYamlDocument(
       readFileSync(join(process.cwd(), "action.yml"), "utf8"),
     ) as {
-      runs?: { using?: string; steps?: Array<{ name?: string }> };
+      runs?: {
+        using?: string;
+        steps?: Array<{ name?: string; run?: string }>;
+      };
     };
 
     expect(action.runs?.using).toBe("composite");
-    const names = (action.runs?.steps ?? []).map((step) => step.name);
+    const steps = action.runs?.steps ?? [];
+    const names = steps.map((step) => step.name);
     expect(names).toContain("Run claims");
     expect(names).toContain("Gate evidence");
     expect(names).toContain("Comment on pull request");
+    const gate = steps.find((step) => step.name === "Gate evidence");
+    expect(gate?.run).toContain("--expect-base");
   });
 });
