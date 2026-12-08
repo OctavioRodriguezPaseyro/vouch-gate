@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "id": "DEMO-001",
+      "statement": "A specific and falsifiable claim.",
+      "severity": "blocker",
+      "owner": "human",
+      "always_run": true,
+      "check": "true"
+    }
+  ]
+}
