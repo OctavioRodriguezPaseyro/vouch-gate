@@ -28,6 +28,31 @@ claims pass/calibrated, while the gate is red only by the expected
 from 14 to 13. This is a **candidate detection**, self-reported and not
 independent; it does not complete success criterion 4.
 
+### Integration checklist for the next merge
+
+The integration owner/Claude owns these steps; Vouch does not modify the
+Presencia repository.
+
+1. Decide whether to upgrade the pilot from `0.11.2` to `0.12.0`. Record it as
+   maintenance, not as a pilot result. `0.12.0` validates the existing 20-claim
+   `.vouch` (checked locally), but the upgrade is still an integration change.
+2. Run the post-merge evidence on `main` after the merge:
+   ```bash
+   vouch run --post-merge
+   vouch gate --post-merge
+   vouch review --out .vouch/REVIEW.md
+   vouch attest --post-merge
+   git push origin refs/notes/vouch
+   ```
+   `--post-merge` uses `HEAD^1`, so it does not need `--allow-trivial-base`.
+3. If the repository keeps Vouch out of GitHub Actions, record the local
+   `tools/ci.sh` result and say so in `runs.csv`. A row without a
+   `refs/notes/vouch` note remains self-reported, not independent evidence.
+4. Add the note hash/commit to the row and verify it with
+   `vouch verify --notes-ref refs/notes/vouch --commit <merge>`.
+5. Do not mark a success criterion complete until an independent reviewer and a
+   verified note exist.
+
 **Portfolio amendments:** [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
 freezes the 20 backend claims before the baseline; [Amendment 2](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-2.md)
 revises the text of `TOOLS-PROD` and `CARGO-DERIVADOS-002` during merge review.
