@@ -238,7 +238,7 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
 ### Canonicalization and hashing
 
 - Canonical JSON follows RFC 8785 for the subset Vouch emits.
-- `bundle_id = sha256(canonical JSON excluding bundle_id and signatures)`.
+- `bundle_id = sha256(canonical JSON excluding bundle_id)`.
 - Artifacts record `path`, `sha256`, and `bytes`.
 - A claim with `retry` records every `attempt`, plus `flaky` when a mixed result passes.
 - The configured Vouch directory (`.vouch/**`) is excluded from the diff budget but still counts for scope.

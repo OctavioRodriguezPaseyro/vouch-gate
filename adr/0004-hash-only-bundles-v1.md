@@ -15,4 +15,6 @@ v0.1 bundles are canonical JSON with SHA-256 hashes, commit/base binding, and ar
 
 - Hash-only bundles do not protect against a compromised CI runner that can rewrite both the bundle and its artifacts.
 - The documentation must say this explicitly; do not call hash-only bundles “audit-grade provenance.”
-- The bundle schema reserves a `signatures` field for forward compatibility.
+- The v1 bundle schema does not define a signature field. A future version must
+  add one and define its canonicalization; until then, provenance depends on
+  trusted CI.
