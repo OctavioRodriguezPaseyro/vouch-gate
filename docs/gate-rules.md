@@ -78,7 +78,7 @@ The bundle records `budget.tests` with its own `max_files`, `files`, `max_change
 
 - `bundle.commit` must equal `HEAD`.
 - `bundle.base` must be an ancestor of `HEAD`.
-- `--post-merge` uses `HEAD^1` as the base. It is for post-merge evidence on the integration branch; a bundle whose base equals its commit is still `TRIVIAL_BASE`.
+- `--post-merge` uses `HEAD^1` as the base and warns when `HEAD` has one parent. It is correct for a merge or squash integration; a fast-forward/rebase stack needs an explicit pre-merge base. A bundle whose base equals its commit is still `TRIVIAL_BASE`.
 - The bundle must be younger than `max_bundle_age_hours`.
 
 A stale bundle is a failed gate, not a warning. The catalog and task declaration must also match the hashes recorded in the bundle; if either changed after `run`, the gate fails with `STALE_CATALOG` or `STALE_CHANGE_FILE`.

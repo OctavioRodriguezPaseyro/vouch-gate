@@ -1,6 +1,6 @@
 {
   "name": "vouch-gate",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "description": "Proof-carrying pull requests: claims, evidence, and gates for agent-written changes.",
   "type": "module",
   "bin": {
@@ -26,7 +26,7 @@
     "bench": "node bench/run.mjs",
     "bench:keep": "node bench/run.mjs --keep",
     "claims:import": "tsx src/cli.ts claims import",
-    "ci": "npm run typecheck && npm run test && npm run test:code-mutation && npm run build && npm run test:mutation-example",
+    "ci": "npm run format:check && npm run typecheck && npm run schema && npm run test && npm run test:code-mutation && npm run build && npm run test:mutation-example",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "smoke": "bash scripts/smoke.sh",

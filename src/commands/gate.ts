@@ -4,7 +4,13 @@ import pc from "../core/colors.js";
 import { configPaths, loadConfig, type ConfigOptions } from "../core/config.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { evaluateGate } from "../core/gate.js";
-import { getCommit, getFileAtRef, getHead, isAncestor } from "../core/git.js";
+import {
+  getCommit,
+  getFileAtRef,
+  getHead,
+  getParentCount,
+  isAncestor,
+} from "../core/git.js";
 import { hashObject } from "../core/hash.js";
 import { displayPath, resolveVouchDir } from "../core/paths.js";
 import { parseYamlText, readYamlFile } from "../core/yaml.js";
@@ -126,6 +132,14 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     }
   }
 
+  if (options.postMerge && (await getParentCount(repoRoot)) === 1) {
+    result.reasons.push({
+      code: "POST_MERGE_SINGLE_PARENT",
+      severity: "warning",
+      message:
+        "HEAD has one parent; --post-merge assumes a merge or squash integration. A fast-forward/rebase needs --base <pre-merge-main> and --expect-base <pre-merge-main>.",
+    });
+  }
   writeFileSync(config.gatePath, `${JSON.stringify(result, null, 2)}\n`);
 
   const blockers = result.reasons.filter(

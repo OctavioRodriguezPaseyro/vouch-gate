@@ -49,6 +49,14 @@ export async function getCommit(
   return git(repoRoot, ["rev-parse", "--verify", `${ref}^{commit}`]);
 }
 
+export async function getParentCount(
+  repoRoot: string,
+  ref = "HEAD",
+): Promise<number> {
+  const line = await git(repoRoot, ["rev-list", "--parents", "-n", "1", ref]);
+  return line.trim().split(/\s+/).filter(Boolean).length - 1;
+}
+
 export async function getRepoRoot(cwd: string): Promise<string> {
   const result = await runProcess("git", ["rev-parse", "--show-toplevel"], {
     cwd,
