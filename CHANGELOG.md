@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The checked-in JSON Schemas now include `policy_hash`, `vouch_version`, and `claim_inputs`; claims require `severity`, `owner`, `always_run`, and source hashes. `npm run schema` also checks the top-level properties object and `additionalProperties: false`, and a parity test pins the fields shared with the TypeScript validators.
+- ADR 0004 and the spec no longer claim a reserved `signatures` field; H1 remains future work.
 - The bundle records `claim_inputs`: check-command files, declared sources, and calibration fixtures with their hashes. The gate recomputes them and fails with `CHECK_INPUT_CHANGED` when a check or fixture changes after `vouch run`.
 - All GitHub Actions in the repository workflows and the composite action are pinned by commit SHA; Dependabot updates the pins and the release scripts/build configuration are CODEOWNED.
 - The release workflow requires the release tag, verifies it against `package.json`, runs `release:check`, and only then builds, tests, smokes, and publishes. The tag-push identity workflow also verifies the tag.

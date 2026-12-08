@@ -22,7 +22,6 @@
             "minLength": 10
           },
           "severity": {
-            "default": "high",
             "type": "string",
             "enum": [
               "blocker",
@@ -32,7 +31,6 @@
             ]
           },
           "owner": {
-            "default": "human",
             "type": "string",
             "enum": [
               "human",
@@ -40,7 +38,6 @@
             ]
           },
           "always_run": {
-            "default": false,
             "type": "boolean"
           },
           "check": {
@@ -296,8 +293,10 @@
               }
             },
             "required": [
-              "path"
-            ]
+              "path",
+              "hash"
+            ],
+            "additionalProperties": false
           },
           "statement_source": {
             "type": "object",
@@ -331,8 +330,10 @@
               }
             },
             "required": [
-              "path"
-            ]
+              "path",
+              "hash"
+            ],
+            "additionalProperties": false
           },
           "sources": {
             "type": "array",
@@ -377,8 +378,10 @@
               },
               "required": [
                 "path",
-                "relation"
-              ]
+                "relation",
+                "hash"
+              ],
+              "additionalProperties": false
             }
           },
           "supersedes": {
@@ -418,13 +421,18 @@
         "required": [
           "id",
           "statement",
+          "severity",
+          "owner",
+          "always_run",
           "check"
-        ]
+        ],
+        "additionalProperties": false
       }
     }
   },
   "required": [
     "version",
     "claims"
-  ]
+  ],
+  "additionalProperties": false
 }

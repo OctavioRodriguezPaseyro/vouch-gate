@@ -35,7 +35,8 @@
       },
       "required": [
         "allow"
-      ]
+      ],
+      "additionalProperties": false
     },
     "claims": {
       "default": [],
@@ -77,5 +78,6 @@
     "version",
     "task",
     "scope"
-  ]
+  ],
+  "additionalProperties": false
 }

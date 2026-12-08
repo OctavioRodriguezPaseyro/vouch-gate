@@ -18,6 +18,8 @@ for (const file of files) {
     const parsed = JSON.parse(readFileSync(path, "utf8")) as {
       $schema?: unknown;
       type?: unknown;
+      properties?: unknown;
+      additionalProperties?: unknown;
     };
     if (parsed.$schema !== "https://json-schema.org/draft/2020-12/schema") {
       console.error(`${file}: expected draft 2020-12 $schema`);
@@ -25,6 +27,18 @@ for (const file of files) {
     }
     if (parsed.type !== "object") {
       console.error(`${file}: expected a top-level object schema`);
+      failed = true;
+    }
+    if (
+      typeof parsed.properties !== "object" ||
+      parsed.properties === null ||
+      Array.isArray(parsed.properties)
+    ) {
+      console.error(`${file}: expected a top-level properties object`);
+      failed = true;
+    }
+    if (parsed.additionalProperties !== false) {
+      console.error(`${file}: expected additionalProperties: false`);
       failed = true;
     }
   } catch (error) {

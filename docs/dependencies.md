@@ -24,7 +24,7 @@ Development tooling is not shipped to consumers, but it is still kept small and 
 
 ## JSON Schemas
 
-The files in `schema/` are the frozen v1 wire contracts. They are checked in and reviewed like code. `npm run schema` validates that each file is a draft 2020-12 object schema; it does not regenerate them from a library. Runtime validation lives in `src/schema/validate.ts` and the per-format validators, so the package does not need a schema library at runtime.
+The files in `schema/` are the frozen v1 wire contracts. They are checked in and reviewed like code. `npm run schema` validates that each file is a draft 2020-12 object schema with a top-level `properties` object and `additionalProperties: false`; it does not regenerate them from a library. `tests/schema-parity.test.ts` pins the fields that must match the TypeScript validators. Runtime validation lives in `src/schema/validate.ts` and the per-format validators, so the package does not need a schema library at runtime.
 
 ## YAML subset
 
