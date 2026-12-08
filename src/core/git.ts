@@ -62,8 +62,15 @@ export async function getRepoRoot(cwd: string): Promise<string> {
   return result.stdout.trim();
 }
 
-export async function isDirty(repoRoot: string): Promise<boolean> {
-  const status = await git(repoRoot, ["status", "--porcelain"]);
+export async function isDirty(
+  repoRoot: string,
+  exclude: string[] = [],
+): Promise<boolean> {
+  const args = ["status", "--porcelain", "--", "."];
+  for (const path of exclude) {
+    args.push(`:(exclude)${path}`);
+  }
+  const status = await git(repoRoot, args);
   return status.length > 0;
 }
 
@@ -114,7 +121,12 @@ export async function getChangedFiles(
   repoRoot: string,
   base: string,
 ): Promise<string[]> {
-  const tracked = await git(repoRoot, ["diff", "--name-only", base]);
+  const tracked = await git(repoRoot, [
+    "diff",
+    "--name-only",
+    "--no-renames",
+    base,
+  ]);
   const untracked = await git(repoRoot, [
     "ls-files",
     "--others",
@@ -134,7 +146,12 @@ export async function getDiffStats(
   files: string[],
 ): Promise<DiffStats> {
   const included = new Set(files.map((path) => toPosix(path)));
-  const numstat = await git(repoRoot, ["diff", "--numstat", base]);
+  const numstat = await git(repoRoot, [
+    "diff",
+    "--numstat",
+    "--no-renames",
+    base,
+  ]);
   let changedLines = 0;
 
   for (const line of numstat.split("\n")) {

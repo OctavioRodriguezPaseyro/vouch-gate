@@ -173,6 +173,21 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     }
   }
 
+  const vouchOutputs = [
+    `${vouchDirPath}/artifacts`,
+    `${vouchDirPath}/evidence.json`,
+    `${vouchDirPath}/gate.json`,
+    `${vouchDirPath}/REVIEW.md`,
+  ];
+  const dirtyAfterChecks = await isDirty(config.repoRoot, vouchOutputs);
+  if (dirtyAfterChecks && !dirty) {
+    logger(
+      pc.yellow(
+        "a check modified the worktree after the initial status; evidence is marked dirty and cannot be attested",
+      ),
+    );
+  }
+
   const bundle = buildBundle({
     commit: head,
     base,
@@ -191,7 +206,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     rollback: config.changeFile.rollback,
     waivers: evidenceWaivers(config.waiversFile.waivers, results),
     waiversHash: hashObject(config.waiversFile),
-    worktreeDirty: dirty,
+    worktreeDirty: dirty || dirtyAfterChecks,
     startedAt,
     finishedAt: new Date().toISOString(),
   });

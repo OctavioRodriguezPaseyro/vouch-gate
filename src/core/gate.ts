@@ -357,8 +357,27 @@ export function evaluateGate(input: GateInput): GateResult {
     });
   }
 
+  const startedAt = Date.parse(input.bundle.started_at);
   const finishedAt = Date.parse(input.bundle.finished_at);
-  if (Number.isFinite(finishedAt)) {
+  if (!Number.isFinite(startedAt) || !Number.isFinite(finishedAt)) {
+    reasons.push({
+      code: "INVALID_TIMESTAMP",
+      severity: "blocker",
+      message: "bundle started_at or finished_at is not a valid ISO timestamp",
+    });
+  } else if (finishedAt < startedAt) {
+    reasons.push({
+      code: "INVALID_TIMESTAMP",
+      severity: "blocker",
+      message: "bundle finished_at is earlier than started_at",
+    });
+  } else if (finishedAt > Date.now() + 5 * 60_000) {
+    reasons.push({
+      code: "INVALID_TIMESTAMP",
+      severity: "blocker",
+      message: "bundle finished_at is in the future",
+    });
+  } else {
     const ageHours = (Date.now() - finishedAt) / 3_600_000;
     if (ageHours > input.policy.limits.max_bundle_age_hours) {
       reasons.push({

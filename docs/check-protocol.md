@@ -61,7 +61,7 @@ If JSON is absent, the exit code is the verdict:
 | 3             | not_applicable |
 | anything else | error          |
 
-If JSON and exit code disagree, Vouch records an error. A check cannot claim `pass` while exiting non-zero.
+Vouch reads the result file first, then the last valid JSON object on `stdout`, even when the check prints log lines before it. If JSON and exit code disagree, Vouch records an error and keeps the parsed summary. A check cannot claim `pass` while exiting non-zero. Malformed JSON, or an invalid `status`, is an error; Vouch does not fall back to the exit code.
 
 Protocol rules:
 

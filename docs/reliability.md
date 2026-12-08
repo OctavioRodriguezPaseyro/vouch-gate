@@ -20,12 +20,17 @@ Vouch is a gate, not a monitor. When it cannot prove a claim, it should fail clo
 | Check exits `1` with no result     | `fail`       | —                       | blocker if selected          |
 | Check exits `2` or an unknown code | `error`      | `CHECK_ERROR`           | blocker                      |
 | Check writes `pass` but exits `1`  | `error`      | `CHECK_RESULT_MISMATCH` | blocker                      |
+| Check prints malformed JSON        | `error`      | `CHECK_RESULT_INVALID`  | blocker                      |
+| Check result JSON follows logs     | unchanged    | —                       | uses the parsed result       |
 | Check cannot start                 | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                      |
 | Check times out                    | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                      |
 | Declared artifact is missing       | unchanged    | —                       | `ARTIFACT_MISSING`           |
 | Calibration runs disagree          | `error`      | `CALIBRATION_FLAKY`     | blocker                      |
 | Repository has no commit           | config error | —                       | exit `2`                     |
 | Worktree is dirty                  | unchanged    | —                       | `DIRTY_WORKTREE`             |
+| A check dirties the worktree       | unchanged    | —                       | `DIRTY_WORKTREE`             |
+| Evidence has an invalid timestamp  | unchanged    | —                       | `INVALID_TIMESTAMP`          |
+| Claim source is a directory        | config error | `CLAIM_SOURCE_NOT_FILE` | exit `2`                     |
 | Evidence is stale                  | unchanged    | —                       | `STALE_EVIDENCE`             |
 | Bundle is tampered                 | unchanged    | —                       | `BUNDLE_VERIFICATION_FAILED` |
 

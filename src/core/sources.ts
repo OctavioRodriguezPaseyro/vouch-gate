@@ -1,11 +1,15 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import type { Claim, ClaimSource } from "../schema/index.js";
 import { sha256File } from "./hash.js";
 import { normalizeClaimSources } from "./claim-sources.js";
 
 export interface SourceIssue {
-  code: "CLAIM_SOURCE_MISSING" | "STALE_CLAIM_SOURCE" | "CLAIM_SOURCE_CONFLICT";
+  code:
+    | "CLAIM_SOURCE_MISSING"
+    | "CLAIM_SOURCE_NOT_FILE"
+    | "STALE_CLAIM_SOURCE"
+    | "CLAIM_SOURCE_CONFLICT";
   claim_id: string;
   path: string;
   message: string;
@@ -61,6 +65,24 @@ function checkSource(
       claim_id: claimId,
       path: source.path,
       message: `${claimId}: claim source is missing: ${source.path}`,
+    };
+  }
+
+  try {
+    if (!statSync(path).isFile()) {
+      return {
+        code: "CLAIM_SOURCE_NOT_FILE",
+        claim_id: claimId,
+        path: source.path,
+        message: `${claimId}: claim source is not a file: ${source.path}`,
+      };
+    }
+  } catch {
+    return {
+      code: "CLAIM_SOURCE_MISSING",
+      claim_id: claimId,
+      path: source.path,
+      message: `${claimId}: claim source is not readable: ${source.path}`,
     };
   }
 

@@ -410,6 +410,87 @@ process.exit(ok ? 0 : 1);
     expect(result.summary).toContain("timed out after 1s");
   });
 
+  it("reads a JSON result after leading log output", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "stdout-fail.mjs"),
+      `console.log("starting check");
+console.log(JSON.stringify({ status: "fail", code: "REAL_FAILURE", summary: "really failed" }));
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/stdout-fail.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_RESULT_MISMATCH");
+    expect(result.summary).toContain("really failed");
+  });
+
+  it("accepts a passing JSON result after leading log output", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "stdout-pass.mjs"),
+      `console.log("starting check");
+console.log(JSON.stringify({ status: "pass", summary: "fine" }));
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/stdout-pass.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("pass");
+    expect(result.summary).toBe("fine");
+  });
+
+  it("treats an invalid result file as an error, not a pass", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "invalid-result.mjs"),
+      `import { writeFileSync } from "node:fs";
+writeFileSync(process.env.VOUCH_RESULT_FILE, "{not json");
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/invalid-result.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_RESULT_INVALID");
+  });
+
+  it("treats malformed JSON on stdout as an error, not a pass", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "broken-json.mjs"),
+      `console.log("starting check");
+console.log("{not json");
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/broken-json.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_RESULT_INVALID");
+  });
+
   it("reports a check that cannot start", async () => {
     const { dir, context } = tempRepo();
     const config = loadConfig({ cwd: dir });
