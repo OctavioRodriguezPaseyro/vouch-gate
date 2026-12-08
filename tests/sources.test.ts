@@ -1,5 +1,6 @@
 import {
   appendFileSync,
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -62,6 +63,26 @@ describe("claim sources", () => {
     );
     expect(missing[0]?.code).toBe("CLAIM_SOURCE_MISSING");
   });
+
+  it.skipIf(process.getuid?.() === 0)(
+    "reports an unreadable source instead of throwing",
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), "vouch-source-"));
+      dirs.push(dir);
+      const file = join(dir, "secret.js");
+      writeFileSync(file, "// secret\n");
+      chmodSync(file, 0o000);
+      const claim = claimWithSource("secret.js", "sha256:whatever");
+
+      try {
+        const issues = checkClaimSources([claim], dir);
+        expect(issues[0]?.code).toBe("CLAIM_SOURCE_MISSING");
+        expect(issues[0]?.message).toContain("not readable");
+      } finally {
+        chmodSync(file, 0o600);
+      }
+    },
+  );
 
   it("reports a directory source instead of throwing EISDIR", () => {
     const dir = mkdtempSync(join(tmpdir(), "vouch-source-"));

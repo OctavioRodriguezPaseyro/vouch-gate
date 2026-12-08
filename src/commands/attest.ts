@@ -97,6 +97,7 @@ export async function attestCommand(
   );
 
   console.log(pc.green("Evidence attested to git notes."));
+  console.log(pc.dim("  provenance: hash-only; the note is not signed"));
   console.log(`  notes:  ${notesRef}`);
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  bundle: ${bundle.bundle_id}`);

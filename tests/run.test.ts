@@ -14,6 +14,7 @@ import { gateCommand } from "../src/commands/gate.js";
 import { initCommand } from "../src/commands/init.js";
 import { runCommand } from "../src/commands/run.js";
 import type { EvidenceBundle, GateResult } from "../src/schema/index.js";
+import { VERSION } from "../src/version.js";
 
 const dirs: string[] = [];
 
@@ -103,6 +104,8 @@ waivers:
     expect(bundle.budget.excluded_lines).toBeGreaterThan(0);
     expect(bundle.budget.ok).toBe(true);
     expect(bundle.scope.violations).toEqual([]);
+    expect(bundle.policy_hash).toMatch(/^sha256:/);
+    expect(bundle.vouch_version).toBe(VERSION);
   });
 
   it("keeps the trust base out of the budget but still in scope", async () => {

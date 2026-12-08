@@ -10,6 +10,7 @@ import {
   writeBundle,
   type BuildBundleInput,
 } from "../src/core/bundle.js";
+import { VERSION } from "../src/version.js";
 import type { CheckStatus, EvidenceClaim } from "../src/schema/index.js";
 
 const dirs: string[] = [];
@@ -92,6 +93,13 @@ describe("buildBundle", () => {
 
   it("defaults waivers to an empty list", () => {
     expect(makeBundle().waivers).toEqual([]);
+  });
+
+  it("records the Vouch version and an optional policy hash", () => {
+    const bundle = makeBundle({ policyHash: "sha256:policy" });
+    expect(bundle.vouch_version).toBe(VERSION);
+    expect(bundle.policy_hash).toBe("sha256:policy");
+    expect(computeBundleId(bundle)).toBe(bundle.bundle_id);
   });
 
   it("records applied waivers and their hash", () => {

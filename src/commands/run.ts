@@ -197,6 +197,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     changeFile: displayPath(config.repoRoot, config.changePath),
     catalogHash: hashObject(config.claimsFile),
     changeHash: hashObject(config.changeFile),
+    policyHash: hashObject(config.policy),
     claims: results,
     scope,
     budget,

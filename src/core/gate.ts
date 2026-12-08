@@ -14,6 +14,7 @@ import type {
 import { calibrationCases } from "./calibration.js";
 import { claimApprovalRequired } from "./approvals.js";
 import { sha256File } from "./hash.js";
+import { hashObject } from "./hash.js";
 import { checkClaimSources } from "./sources.js";
 import { activeWaiversAt } from "./waivers.js";
 
@@ -140,10 +141,7 @@ export function evaluateGate(input: GateInput): GateResult {
         });
       } else {
         reasons.push({
-          code:
-            alwaysRun && !required.has(severity)
-              ? "REGRESSION_FAILED"
-              : "BLOCKER_FAILED",
+          code: alwaysRun ? "REGRESSION_FAILED" : "BLOCKER_FAILED",
           severity: "blocker",
           claim_id: claim.id,
           message: `${claim.id} is ${claim.status}: ${claim.summary}`,
@@ -327,6 +325,19 @@ export function evaluateGate(input: GateInput): GateResult {
         break;
       }
     }
+  }
+
+  const currentPolicyHash = hashObject(input.policy);
+  if (
+    input.bundle.policy_hash &&
+    input.bundle.policy_hash !== currentPolicyHash
+  ) {
+    reasons.push({
+      code: "POLICY_MISMATCH",
+      severity: "blocker",
+      message:
+        "the policy changed after the bundle was produced; rerun vouch run",
+    });
   }
 
   const budget = input.bundle.budget;

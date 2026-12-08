@@ -11,6 +11,7 @@ import {
 import { VouchError } from "./errors.js";
 import { hashObject, sha256File } from "./hash.js";
 import { formatSchemaIssues } from "./yaml.js";
+import { VERSION } from "../version.js";
 
 export interface BuildBundleInput {
   commit: string;
@@ -21,6 +22,8 @@ export interface BuildBundleInput {
   changeFile?: string;
   catalogHash: string;
   changeHash: string;
+  policyHash?: string;
+  vouchVersion?: string;
   claims: EvidenceClaim[];
   scope: ScopeResult;
   budget: BudgetResult;
@@ -56,6 +59,8 @@ export function buildBundle(input: BuildBundleInput): EvidenceBundle {
     ...(input.changeFile ? { change_file: input.changeFile } : {}),
     catalog_hash: input.catalogHash,
     change_hash: input.changeHash,
+    ...(input.policyHash ? { policy_hash: input.policyHash } : {}),
+    vouch_version: input.vouchVersion ?? VERSION,
     claims: input.claims,
     scope: input.scope,
     budget: input.budget,

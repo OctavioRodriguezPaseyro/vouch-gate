@@ -86,7 +86,17 @@ function checkSource(
     };
   }
 
-  const actual = `sha256:${sha256File(path)}`;
+  let actual: string;
+  try {
+    actual = `sha256:${sha256File(path)}`;
+  } catch {
+    return {
+      code: "CLAIM_SOURCE_MISSING",
+      claim_id: claimId,
+      path: source.path,
+      message: `${claimId}: claim source is not readable: ${source.path}`,
+    };
+  }
   if (actual !== source.hash) {
     return {
       code: "STALE_CLAIM_SOURCE",

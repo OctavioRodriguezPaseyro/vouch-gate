@@ -264,7 +264,7 @@ describe("gate waivers", () => {
       result.reasons.some((reason) => reason.code === "WAIVER_EXPIRED"),
     ).toBe(true);
     expect(
-      result.reasons.some((reason) => reason.code === "BLOCKER_FAILED"),
+      result.reasons.some((reason) => reason.code === "REGRESSION_FAILED"),
     ).toBe(true);
   });
 
@@ -274,7 +274,7 @@ describe("gate waivers", () => {
     });
     expect(result.verdict).toBe("fail");
     expect(
-      result.reasons.some((reason) => reason.code === "BLOCKER_FAILED"),
+      result.reasons.some((reason) => reason.code === "REGRESSION_FAILED"),
     ).toBe(true);
     expect(
       result.reasons.some((reason) => reason.code === "WAIVER_UNUSED"),

@@ -41,8 +41,8 @@ if node "$CLI" gate --allow-trivial-base >/dev/null 2>&1; then
   exit 1
 fi
 gate_output="$(node "$CLI" gate 2>&1 || true)"
-if ! printf '%s\n' "$gate_output" | grep -q "BLOCKER_FAILED"; then
-  echo "bad mutation report did not produce BLOCKER_FAILED" >&2
+if ! printf '%s\n' "$gate_output" | grep -qE "REGRESSION_FAILED|BLOCKER_FAILED"; then
+  echo "bad mutation report did not produce a blocked claim" >&2
   exit 1
 fi
 

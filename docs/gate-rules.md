@@ -72,7 +72,7 @@ The trust base (`.vouch/**` or the configured Vouch directory) is automatically 
 
 `limits.tests` gives test files their own budget instead of hiding them in `exclude`. Files that match `tests.include` count only toward the test budget; every other non-excluded file counts toward the code budget. Test files remain in scope and remain visible in the review. If any test file does not match `include`, it counts against the code budget, which fails closed toward more review rather than less.
 
-The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. The gate compares the recorded counts against the **current** `policy.limits`; if the bundle recorded different maxima, it fails with `POLICY_MISMATCH` rather than trusting the bundle's limits. Without `limits.tests`, all non-excluded files count toward the single budget, as before.
+The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. The gate compares the recorded counts against the **current** `policy.limits`; if the bundle recorded different maxima, it fails with `POLICY_MISMATCH` rather than trusting the bundle's limits. The bundle also records `policy_hash`; changing any policy field, including `limits.exclude` or `tests.include`, fails with `POLICY_MISMATCH` until the evidence is rerun. Without `limits.tests`, all non-excluded files count toward the single budget, as before.
 
 ### Freshness
 
@@ -148,7 +148,7 @@ Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced
 
 ### Claim sources
 
-If a selected claim records a `source` or `statement_source` hash, the gate verifies it. A changed test, catalog, or ADR fails with `STALE_CLAIM_SOURCE`; a missing file fails with `CLAIM_SOURCE_MISSING`. Regenerate the lock with `vouch claims import` and review the diff.
+If a selected claim records a `source` or `statement_source` hash, the gate verifies it. A changed test, catalog, or ADR fails with `STALE_CLAIM_SOURCE`; a missing or unreadable file fails with `CLAIM_SOURCE_MISSING`; a directory fails with `CLAIM_SOURCE_NOT_FILE`. Regenerate the lock with `vouch claims import` and review the diff.
 
 This is the rule that stops an agent from weakening the test or the ADR that justifies a claim.
 
@@ -159,6 +159,8 @@ Every declared artifact must exist and its hash must match. A missing artifact i
 ### Worktree
 
 A dirty worktree is a **blocker**. Vouch checks the worktree status before and after the checks; if a check writes to the repository, the bundle is marked dirty and the gate fails. The evidence must describe the committed tree; an uncommitted file can change the code after the checks ran. Commit first, then run the gate.
+
+Gitignored files are invisible to this check. A check that writes `.env`, `coverage/`, or another ignored path does not mark the bundle dirty. Checks that need to persist output must write to `VOUCH_ARTIFACT_DIR`; checks that generate source or fixtures must commit them or declare them as artifacts.
 
 ## Gate result
 
