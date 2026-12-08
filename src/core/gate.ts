@@ -40,6 +40,9 @@ export interface GateInput {
   taskFileMissingAtBase: boolean;
   protectedPaths: string[];
   repoRoot: string;
+  selectedClaims?: string[];
+  expectedBase?: string;
+  allowTrivialBase?: boolean;
   claimApprovals?: ClaimApproval[];
   allowDirty?: boolean;
 }
@@ -86,8 +89,45 @@ export function evaluateGate(input: GateInput): GateResult {
     });
   }
 
+  for (const id of input.selectedClaims ?? []) {
+    if (!resultById.has(id)) {
+      reasons.push({
+        code: "MISSING_SELECTED_CLAIM",
+        severity: "blocker",
+        claim_id: id,
+        message: `${id} is selected by the task change file but has no result in the evidence bundle`,
+      });
+    }
+  }
+
   for (const claim of input.bundle.claims) {
-    if (required.has(claim.severity) && claim.status !== "pass") {
+    const catalogClaim = currentById.get(claim.id);
+    if (!catalogClaim) {
+      reasons.push({
+        code: "UNKNOWN_BUNDLE_CLAIM",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} is present in the bundle but not in the current claim catalog`,
+      });
+      continue;
+    }
+    if (
+      claim.statement !== catalogClaim.statement ||
+      claim.severity !== catalogClaim.severity ||
+      claim.owner !== catalogClaim.owner
+    ) {
+      reasons.push({
+        code: "BUNDLE_CLAIM_MISMATCH",
+        severity: "blocker",
+        claim_id: claim.id,
+        message: `${claim.id} evidence does not match the current catalog statement, severity, or owner`,
+      });
+    }
+
+    const severity = catalogClaim.severity;
+    const alwaysRun = catalogClaim.always_run;
+    const needsPass = required.has(severity) || alwaysRun;
+    if (needsPass && claim.status !== "pass") {
       const waiver =
         claim.status === "fail" ? waiverState.active.get(claim.id) : undefined;
       if (waiver) {
@@ -100,7 +140,10 @@ export function evaluateGate(input: GateInput): GateResult {
         });
       } else {
         reasons.push({
-          code: "BLOCKER_FAILED",
+          code:
+            alwaysRun && !required.has(severity)
+              ? "REGRESSION_FAILED"
+              : "BLOCKER_FAILED",
           severity: "blocker",
           claim_id: claim.id,
           message: `${claim.id} is ${claim.status}: ${claim.summary}`,
@@ -124,26 +167,20 @@ export function evaluateGate(input: GateInput): GateResult {
       });
     }
 
-    const catalogClaim = currentById.get(claim.id);
     if (
-      catalogClaim &&
-      claim.severity === "blocker" &&
+      severity === "blocker" &&
       input.policy.require.human_owned_blockers &&
-      claim.owner !== "human"
+      catalogClaim.owner !== "human"
     ) {
       reasons.push({
         code: "HUMAN_OWNED_BLOCKER",
         severity: "blocker",
         claim_id: claim.id,
-        message: `${claim.id} is a blocker but is owned by ${claim.owner}; blockers must be human-owned`,
+        message: `${claim.id} is a blocker but is owned by ${catalogClaim.owner}; blockers must be human-owned`,
       });
     }
 
-    if (
-      catalogClaim &&
-      required.has(claim.severity) &&
-      input.policy.require.calibration
-    ) {
+    if (required.has(severity) && input.policy.require.calibration) {
       if (!catalogClaim.calibration) {
         reasons.push({
           code: "UNCALIBRATED_CHECK",
@@ -293,25 +330,68 @@ export function evaluateGate(input: GateInput): GateResult {
   }
 
   const budget = input.bundle.budget;
+  const policyLimits = input.policy.limits;
+  if (
+    budget.max_files !== policyLimits.max_files ||
+    budget.max_changed_lines !== policyLimits.max_changed_lines
+  ) {
+    reasons.push({
+      code: "POLICY_MISMATCH",
+      severity: "blocker",
+      message: `bundle records budget limits ${budget.max_files} files / ${budget.max_changed_lines} lines; current policy requires ${policyLimits.max_files} / ${policyLimits.max_changed_lines}`,
+    });
+  }
   const codeBudgetOk =
-    budget.files <= budget.max_files &&
-    budget.changed_lines <= budget.max_changed_lines;
+    budget.files <= policyLimits.max_files &&
+    budget.changed_lines <= policyLimits.max_changed_lines;
   if (!codeBudgetOk) {
     reasons.push({
       code: "BUDGET_EXCEEDED",
       severity: "blocker",
-      message: `code change has ${budget.files} files and ${budget.changed_lines} changed lines; limits are ${budget.max_files} files and ${budget.max_changed_lines} lines`,
+      message: `code change has ${budget.files} files and ${budget.changed_lines} changed lines; limits are ${policyLimits.max_files} files and ${policyLimits.max_changed_lines} lines`,
     });
   }
-  const testBudgetOk =
-    !budget.tests ||
-    (budget.tests.files <= budget.tests.max_files &&
-      budget.tests.changed_lines <= budget.tests.max_changed_lines);
-  if (budget.tests && !testBudgetOk) {
+
+  const testLimits = policyLimits.tests;
+  let testBudgetOk = true;
+  if (testLimits) {
+    if (!budget.tests) {
+      testBudgetOk = false;
+      reasons.push({
+        code: "POLICY_MISMATCH",
+        severity: "blocker",
+        message:
+          "current policy defines a test budget but the bundle has no test budget",
+      });
+    } else {
+      if (
+        budget.tests.max_files !== testLimits.max_files ||
+        budget.tests.max_changed_lines !== testLimits.max_changed_lines
+      ) {
+        reasons.push({
+          code: "POLICY_MISMATCH",
+          severity: "blocker",
+          message: `bundle records test limits ${budget.tests.max_files} files / ${budget.tests.max_changed_lines} lines; current policy requires ${testLimits.max_files} / ${testLimits.max_changed_lines}`,
+        });
+      }
+      testBudgetOk =
+        budget.tests.files <= testLimits.max_files &&
+        budget.tests.changed_lines <= testLimits.max_changed_lines;
+      if (!testBudgetOk) {
+        reasons.push({
+          code: "TEST_BUDGET_EXCEEDED",
+          severity: "blocker",
+          message: `test change has ${budget.tests.files} files and ${budget.tests.changed_lines} changed lines; limits are ${testLimits.max_files} files and ${testLimits.max_changed_lines} lines`,
+        });
+      }
+    }
+  } else if (budget.tests) {
+    testBudgetOk = false;
     reasons.push({
-      code: "TEST_BUDGET_EXCEEDED",
+      code: "POLICY_MISMATCH",
       severity: "blocker",
-      message: `test change has ${budget.tests.files} files and ${budget.tests.changed_lines} changed lines; limits are ${budget.tests.max_files} files and ${budget.tests.max_changed_lines} lines`,
+      message:
+        "bundle records a test budget but the current policy does not define one",
     });
   }
   if (!budget.ok && codeBudgetOk && testBudgetOk) {
@@ -319,7 +399,7 @@ export function evaluateGate(input: GateInput): GateResult {
       code: "BUDGET_EXCEEDED",
       severity: "blocker",
       message:
-        "budget is marked exceeded but the recorded counts are within limits; rerun vouch run",
+        "budget is marked exceeded but the recorded counts are within the current policy; rerun vouch run",
     });
   }
 
@@ -331,11 +411,29 @@ export function evaluateGate(input: GateInput): GateResult {
     });
   }
 
+  if (input.expectedBase && input.bundle.base !== input.expectedBase) {
+    reasons.push({
+      code: "WRONG_BASE",
+      severity: "blocker",
+      message: `bundle base ${input.bundle.base.slice(0, 12)} does not match the expected base ${input.expectedBase.slice(0, 12)}`,
+    });
+  }
+
   if (!input.baseIsAncestor) {
     reasons.push({
       code: "STALE_BASE",
       severity: "blocker",
       message: `bundle base ${input.bundle.base.slice(0, 12)} is not an ancestor of HEAD; rebase and rerun`,
+    });
+  }
+
+  if (input.bundle.base === input.bundle.commit) {
+    reasons.push({
+      code: "TRIVIAL_BASE",
+      severity: input.allowTrivialBase ? "warning" : "blocker",
+      message: input.allowTrivialBase
+        ? "bundle base equals the evidence commit; allowed for local self-validation only"
+        : "bundle base equals the evidence commit; no diff, scope, or claim diff was evaluated. Use --allow-trivial-base only for local self-validation",
     });
   }
 

@@ -4,7 +4,7 @@ import pc from "../core/colors.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
-import { getHead } from "../core/git.js";
+import { getCommit, getHead } from "../core/git.js";
 import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
 import { formatSchemaIssues } from "../core/yaml.js";
@@ -13,6 +13,7 @@ import { GateResultSchema, type GateResult } from "../schema/index.js";
 export interface AttestOptions extends ConfigOptions {
   bundle?: string;
   notesRef?: string;
+  expectBase?: string;
 }
 
 export async function attestCommand(
@@ -66,6 +67,21 @@ export async function attestCommand(
   }
 
   const head = await getHead(config.repoRoot);
+  const expectedBase = options.expectBase
+    ? await getCommit(config.repoRoot, options.expectBase)
+    : undefined;
+  if (expectedBase && bundle.base !== expectedBase) {
+    throw new VouchError(
+      `Bundle base ${bundle.base.slice(0, 12)} does not match the expected base ${expectedBase.slice(0, 12)}. Refusing to attest.`,
+      2,
+    );
+  }
+  if (bundle.base === bundle.commit) {
+    throw new VouchError(
+      "Refusing to attest a bundle whose base equals its commit: no diff, scope, or claim diff was evaluated.",
+      2,
+    );
+  }
   if (bundle.commit !== head) {
     throw new VouchError(
       `Bundle is bound to ${bundle.commit.slice(0, 12)} but HEAD is ${head.slice(0, 12)}. Check out the bundle commit before attesting.`,

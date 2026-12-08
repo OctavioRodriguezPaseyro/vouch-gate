@@ -238,10 +238,14 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
 | --------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Required-severity claims pass                 | on      | `BLOCKER_FAILED`                                                                                                               |
 | `always_run` claims present and pass          | on      | `REGRESSION_FAILED`, `MISSING_REQUIRED_CLAIM`                                                                                  |
+| Selected claims present                       | on      | `MISSING_SELECTED_CLAIM`                                                                                                       |
+| Bundle base matches expected base             | on      | `WRONG_BASE`                                                                                                                   |
+| Bundle base is not the evidence commit        | on      | `TRIVIAL_BASE`                                                                                                                 |
+| Bundle claims match the current catalog       | on      | `UNKNOWN_BUNDLE_CLAIM`, `BUNDLE_CLAIM_MISMATCH`                                                                                |
 | Changed files within scope                    | on      | `SCOPE_VIOLATION`                                                                                                              |
 | Scope never covers the trust base             | on      | `PROTECTED_SCOPE`                                                                                                              |
-| Code diff within budget                       | on      | `BUDGET_EXCEEDED`                                                                                                              |
-| Test diff within its own budget               | on      | `TEST_BUDGET_EXCEEDED`                                                                                                         |
+| Code diff within budget                       | on      | `BUDGET_EXCEEDED`, `POLICY_MISMATCH`                                                                                           |
+| Test diff within its own budget               | on      | `TEST_BUDGET_EXCEEDED`, `POLICY_MISMATCH`                                                                                      |
 | Bundle bound to HEAD                          | on      | `STALE_EVIDENCE`                                                                                                               |
 | Base is an ancestor of HEAD                   | on      | `STALE_BASE`                                                                                                                   |
 | Catalog and task declaration match the bundle | on      | `STALE_CATALOG`, `STALE_CHANGE_FILE`                                                                                           |

@@ -19,18 +19,19 @@ Vouch can enforce that rule only inside the repository it can see. The rest is b
 
 ## What Vouch does not enforce
 
-| Risk                                                     | Why Vouch cannot stop it                                                        | Required control                                                    |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Agent edits `.github/workflows/**` and disables the gate | Vouch does not run if the workflow is changed                                   | CODEOWNERS, branch protection, protected workflows                  |
-| Agent edits the gate command in CI                       | CI configuration is outside the evidence bundle                                 | Protected workflow files, required checks, environment protection   |
-| Compromised CI runner or token                           | It can rewrite both evidence and source                                         | Least privilege, isolated runners, OIDC, signed releases            |
-| Malicious check code                                     | Checks run with the CI job’s permissions                                        | Review checks as code, least privilege, sandboxed checks (future)   |
-| Check always passes                                      | Calibration catches known-bad fixtures, not all defects                         | Calibration + mutation testing + red team                           |
-| Agent edits an approval tag or manifest                  | Tag content is not a signature; only a valid signature/verifier proves approval | Protect approval tags, signing keys, and `approvals.verify_command` |
-| Approval tag is valid but the signer is not trusted      | Vouch delegates trust to git/Sigstore/the external verifier                     | Key trust policy, allowed signers, protected tag refs               |
-| Source document is wrong                                 | A hash proves integrity, not truth                                              | Source authority review, trusted base                               |
-| Human rubber-stamps the review                           | The gate is not a substitute for judgment                                       | Sampled post-merge audits, review SLAs                              |
-| Compromised dependency or package                        | It can run at install or check time                                             | Lockfiles, provenance, SBOM, pinned actions                         |
+| Risk                                                     | Why Vouch cannot stop it                                                        | Required control                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Agent edits `.github/workflows/**` and disables the gate | Vouch does not run if the workflow is changed                                   | CODEOWNERS, branch protection, protected workflows                                        |
+| Agent edits the gate command in CI                       | CI configuration is outside the evidence bundle                                 | Protected workflow files, required checks, environment protection                         |
+| Compromised CI runner or token                           | It can rewrite both evidence and source                                         | Least privilege, isolated runners, OIDC, signed releases                                  |
+| Bundle rewritten and rehashed by an untrusted actor      | `bundle_id` is an unkeyed hash; the gate does not verify a signature            | Produce evidence in trusted CI; sign bundles (future) or treat local bundles as untrusted |
+| Malicious check code                                     | Checks run with the CI job’s permissions                                        | Review checks as code, least privilege, sandboxed checks (future)                         |
+| Check always passes                                      | Calibration catches known-bad fixtures, not all defects                         | Calibration + mutation testing + red team                                                 |
+| Agent edits an approval tag or manifest                  | Tag content is not a signature; only a valid signature/verifier proves approval | Protect approval tags, signing keys, and `approvals.verify_command`                       |
+| Approval tag is valid but the signer is not trusted      | Vouch delegates trust to git/Sigstore/the external verifier                     | Key trust policy, allowed signers, protected tag refs                                     |
+| Source document is wrong                                 | A hash proves integrity, not truth                                              | Source authority review, trusted base                                                     |
+| Human rubber-stamps the review                           | The gate is not a substitute for judgment                                       | Sampled post-merge audits, review SLAs                                                    |
+| Compromised dependency or package                        | It can run at install or check time                                             | Lockfiles, provenance, SBOM, pinned actions                                               |
 
 ## The minimum production setup
 

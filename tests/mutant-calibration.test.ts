@@ -236,7 +236,7 @@ describe("mutant calibration", () => {
     expect(calibration?.cases[0]?.mutant).toContain(fix.slice(0, 12));
     expect(calibration?.cases[0]?.mutant_hash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(readFileSync(join(dir, "lib", "value.mjs"), "utf8")).toBe(fixed);
-    expect(await gateCommand({ cwd: dir })).toBe(0);
+    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(0);
   });
 
   it("links node_modules into the temporary worktree", async () => {
@@ -364,7 +364,7 @@ if (value !== 2) {
     const calibration = evidence(dir).claims[0]!.calibration;
     expect(calibration?.status).toBe("uncalibrated");
     expect(calibration?.cases[0]?.status).toBe("pass");
-    expect(await gateCommand({ cwd: dir })).toBe(1);
+    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(1);
     expect(
       gateResult(dir).reasons.some(
         (reason) => reason.code === "UNCALIBRATED_CHECK",
@@ -393,7 +393,7 @@ if (value !== 2) {
     expect(calibration?.cases[0]?.status).toBe("fail");
 
     writeFileSync(patchPath, `${patch}\n# changed after run\n`);
-    expect(await gateCommand({ cwd: dir })).toBe(1);
+    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(1);
     expect(
       gateResult(dir).reasons.some((reason) => reason.code === "STALE_MUTANT"),
     ).toBe(true);
@@ -465,7 +465,7 @@ if (value !== 2) {
     const calibration = evidence(dir).claims[0]!.calibration;
     expect(calibration?.status).toBe("error");
     expect(calibration?.cases[0]?.code).toBe("MUTANT_STALE");
-    expect(await gateCommand({ cwd: dir })).toBe(1);
+    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(1);
     expect(
       gateResult(dir).reasons.some(
         (reason) =>

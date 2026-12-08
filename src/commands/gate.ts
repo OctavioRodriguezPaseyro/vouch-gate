@@ -4,7 +4,7 @@ import pc from "../core/colors.js";
 import { configPaths, loadConfig, type ConfigOptions } from "../core/config.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { evaluateGate } from "../core/gate.js";
-import { getFileAtRef, getHead, isAncestor } from "../core/git.js";
+import { getCommit, getFileAtRef, getHead, isAncestor } from "../core/git.js";
 import { hashObject } from "../core/hash.js";
 import { displayPath, resolveVouchDir } from "../core/paths.js";
 import { parseYamlText, readYamlFile } from "../core/yaml.js";
@@ -22,6 +22,8 @@ import { evaluateClaimApprovals } from "../core/approvals.js";
 export interface GateOptions extends ConfigOptions {
   bundle?: string;
   allowDirty?: boolean;
+  expectBase?: string;
+  allowTrivialBase?: boolean;
 }
 
 export async function gateCommand(options: GateOptions = {}): Promise<number> {
@@ -56,6 +58,9 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
   }
 
   const head = await getHead(config.repoRoot);
+  const expectedBase = options.expectBase
+    ? await getCommit(config.repoRoot, options.expectBase)
+    : undefined;
   const baseClaims = await loadBaseClaims(
     config.repoRoot,
     bundle.base,
@@ -99,6 +104,9 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     taskFileMissingAtBase: taskFile && baseChange === null,
     protectedPaths: protectedPaths(config),
     repoRoot: config.repoRoot,
+    selectedClaims: config.changeFile.claims,
+    ...(expectedBase ? { expectedBase } : {}),
+    allowTrivialBase: options.allowTrivialBase,
     claimApprovals: approvalReport?.claims,
     allowDirty: options.allowDirty,
   });
