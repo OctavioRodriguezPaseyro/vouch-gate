@@ -1,6 +1,6 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio merged (#218); baseline recorded; observation window open; evaluation not started.
+**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio merged (#218); baseline recorded; observation window open; first change recorded (1/30); evaluation in progress.
 
 **Progress:** 0/7 success criteria.
 
@@ -12,8 +12,13 @@ verified. [Integration record](../../bench/claims-adoption/presencia-soberana/20
 
 **Baseline:** [`baseline.md`](../../bench/claims-adoption/presencia-soberana/2026-12-07/baseline.md)
 records the catalog, CI, thresholds, and the adjudication limitation. Observation
-opened on 2026-12-07; `runs.csv` has no rows yet. The first observed change is
-pending.
+opened on 2026-12-07. The first observed change is **PS-223** (merge
+`e3fd8ab`, 2026-12-08); `runs.csv` has 1/30 rows.
+
+The first row is `partial` and `author_adjudicated`. Vouch was reported as
+passing in the PR body from the local `tools/ci.sh`; the GitHub Actions test job
+does not run Vouch, and `refs/notes/vouch` has no note for the merge commit. This
+is recorded as an integration limitation, not as independent evidence.
 
 **Portfolio amendments:** [Amendment 1](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-1.md)
 freezes the 20 backend claims before the baseline; [Amendment 2](../../bench/claims-adoption/presencia-soberana/2026-12-07/protocol-amendment-2.md)
