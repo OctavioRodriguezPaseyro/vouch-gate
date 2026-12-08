@@ -50,10 +50,11 @@ introduced in the same PR is not a regression claim; it is a new claim that can
 be evaluated on the post-PR tree only. Do not apply a recent claim to older PRs
 and count the result as a violation.
 
-Until Vouch has a first-class `not_applicable` state (see
-[`rfcs/0001-claim-applicability.md`](../rfcs/0001-claim-applicability.md)), record
-it manually and exclude it from detection counts. A claim that cannot run is
-`error`, not `fail`.
+Vouch has a check status `not_applicable`, but it is not a claim-applicability
+waiver: a required claim with that status blocks. Claim absence at the base is
+still recorded manually until the applicability RFC is implemented (see
+[`rfcs/0001-claim-applicability.md`](../rfcs/0001-claim-applicability.md)). A
+claim that cannot run is `error`, not `fail`.
 
 ## Metrics
 

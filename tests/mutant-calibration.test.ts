@@ -393,7 +393,7 @@ if (value !== 2) {
     expect(calibration?.cases[0]?.status).toBe("fail");
 
     writeFileSync(patchPath, `${patch}\n# changed after run\n`);
-    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(1);
+    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(4);
     expect(
       gateResult(dir).reasons.some((reason) => reason.code === "STALE_MUTANT"),
     ).toBe(true);
@@ -465,7 +465,7 @@ if (value !== 2) {
     const calibration = evidence(dir).claims[0]!.calibration;
     expect(calibration?.status).toBe("error");
     expect(calibration?.cases[0]?.code).toBe("MUTANT_STALE");
-    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(1);
+    expect(await gateCommand({ cwd: dir, allowTrivialBase: true })).toBe(4);
     expect(
       gateResult(dir).reasons.some(
         (reason) =>

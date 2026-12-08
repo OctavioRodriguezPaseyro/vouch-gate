@@ -51,7 +51,7 @@ A separate [`red-team`](bench/red-team/) suite tries to evade the gate: delete a
 
 These benchmarks are synthetic and deliberately favorable to Vouch; see [`bench/README.md`](bench/README.md) and [`bench/agent-loop.md`](bench/agent-loop.md) for the limitations. The real test is ten dogfooded PRs with review time and escaped defects.
 
-Vouch also runs its own gate on pull requests. The self-check has three meta-claims: gate fail-closed, calibration honesty, and bundle integrity. See [`.vouch/README.md`](.vouch/README.md). This is dogfooding, not external validation.
+Vouch also runs its own gate on pull requests. The self-check has seven meta-claims: gate fail-closed, calibration honesty, bundle integrity, claim-change control, release identity, check errors, and reproducibility. See [`.vouch/README.md`](.vouch/README.md). This is dogfooding, not external validation.
 
 ---
 
