@@ -3,7 +3,8 @@
 Every commit on a pull request branch must carry a `Signed-off-by:` trailer in
 the final trailer block, with the commit author's email. Additional co-signers
 are allowed. Dependabot commits are accepted with their standard
-`dependabot[bot] <support@github.com>` sign-off; other bots need an explicit
+`dependabot[bot] <support@github.com>` sign-off, including the metadata block
+that `git interpret-trailers` does not parse; other bots need an explicit
 allowlist entry.
 
 The CI job checks out `github.event.pull_request.head.sha`, so the range
