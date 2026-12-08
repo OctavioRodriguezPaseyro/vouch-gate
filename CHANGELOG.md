@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `approvals.subject_paths` pins lockfiles or configuration that affect a check. An opaque check without declared sources is an incomplete subject and cannot be approved.
 - `vouch claims approve --claim <id>` creates the approval tag for the clean HEAD subject.
 
+### Added
+
+- `--post-merge` on `vouch run`, `vouch gate`, and `vouch attest` uses the first parent (`HEAD^1`) as the base. It is the supported post-merge path on the integration branch and avoids `TRIVIAL_BASE` without `--allow-trivial-base`.
+
 ### Fixed
 
 - The DCO check accepts the standard `dependabot[bot] <support@github.com>` sign-off; other bot sign-offs still require an explicit allowlist entry.

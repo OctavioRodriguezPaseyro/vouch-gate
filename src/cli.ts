@@ -134,6 +134,13 @@ const allowTrivialBaseOption: OptionSpec = {
     "allow base == commit for local self-validation only; never for merge or deploy",
 };
 
+const postMergeOption: OptionSpec = {
+  key: "postMerge",
+  long: "post-merge",
+  description:
+    "use the first parent of HEAD as the base for post-merge evidence on the integration branch",
+};
+
 const root: CommandSpec = {
   name: "vouch",
   description:
@@ -435,6 +442,7 @@ const root: CommandSpec = {
           long: "json",
           description: "print the evidence bundle as JSON",
         },
+        postMergeOption,
         taskOption,
       ],
       action: async (options, context) => {
@@ -444,6 +452,7 @@ const root: CommandSpec = {
           all: optionBool(options, "all"),
           claims: optionStrings(options, "claim"),
           base: optionString(options, "base"),
+          postMerge: optionBool(options, "postMerge"),
           json: optionBool(options, "json"),
           task: optionString(options, "task"),
         });
@@ -500,6 +509,7 @@ const root: CommandSpec = {
         bundleOption,
         taskOption,
         expectBaseOption,
+        postMergeOption,
         allowTrivialBaseOption,
         {
           key: "allowDirty",
@@ -515,6 +525,7 @@ const root: CommandSpec = {
           bundle: optionString(options, "bundle"),
           task: optionString(options, "task"),
           expectBase: optionString(options, "expectBase"),
+          postMerge: optionBool(options, "postMerge"),
           allowTrivialBase: optionBool(options, "allowTrivialBase"),
           allowDirty: optionBool(options, "allowDirty"),
         });
@@ -544,7 +555,12 @@ const root: CommandSpec = {
     {
       name: "attest",
       description: "record a passing evidence bundle in git notes",
-      options: [bundleOption, notesRefOption, expectBaseOption],
+      options: [
+        bundleOption,
+        notesRefOption,
+        expectBaseOption,
+        postMergeOption,
+      ],
       action: async (options, context) => {
         process.exitCode = await attestCommand({
           cwd: context.cwd,
@@ -552,6 +568,7 @@ const root: CommandSpec = {
           bundle: optionString(options, "bundle"),
           notesRef: optionString(options, "notesRef"),
           expectBase: optionString(options, "expectBase"),
+          postMerge: optionBool(options, "postMerge"),
         });
       },
     },

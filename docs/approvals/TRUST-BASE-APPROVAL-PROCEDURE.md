@@ -135,8 +135,8 @@ On the merged commit, run:
 
 ```sh
 vouch validate
-vouch run --base HEAD
-vouch gate --allow-trivial-base
+vouch run --post-merge
+vouch gate --post-merge
 vouch review
 vouch verify
 ```
@@ -150,7 +150,7 @@ Record:
 - confirmation that the trust base now has the expected claim count;
 - confirmation that `vouch validate` passes.
 
-The gate on `--base HEAD` with `--allow-trivial-base` should be green because the trust-base change is now the base; this is a self-check, not a substitute for the approved red-gate record.
+The gate on `--post-merge` should be green because the first parent is the pre-merge main tip; this is a self-check, not a substitute for the approved red-gate record.
 
 ### 9. Close the exception
 
@@ -181,7 +181,7 @@ If the merge is wrong:
 
 1. Revert the merge commit on `main`.
 2. Restore the previous `.vouch` state.
-3. Run `vouch validate`, `vouch run --base HEAD`, `vouch gate --allow-trivial-base`, `vouch review`, and `vouch verify`.
+3. Run `vouch validate`, `vouch run --post-merge`, `vouch gate --post-merge`, `vouch review`, and `vouch verify`.
 4. Record the revert and the evidence in the same approval record.
 5. Do not reuse the approval for a new attempt.
 

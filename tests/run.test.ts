@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { attestCommand } from "../src/commands/attest.js";
 import { gateCommand } from "../src/commands/gate.js";
 import { initCommand } from "../src/commands/init.js";
 import { runCommand } from "../src/commands/run.js";
@@ -245,6 +246,47 @@ waivers:
       ok: true,
     });
     expect(bundle.budget.ok).toBe(true);
+  });
+
+  it("uses the first parent for post-merge evidence", async () => {
+    const dir = tempRepo();
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, stdio: "ignore" });
+    const mainBranch = execFileSync("git", ["branch", "--show-current"], {
+      cwd: dir,
+      encoding: "utf8",
+    }).trim();
+
+    git("checkout", "-b", "feature");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "merged.ts"), "export const merged = 1;\n");
+    git("add", "-A");
+    git("commit", "-m", "feature");
+    git("checkout", mainBranch);
+    git("merge", "--no-ff", "feature", "-m", "merge feature");
+
+    const head = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: dir,
+      encoding: "utf8",
+    }).trim();
+    const parent = execFileSync("git", ["rev-parse", "HEAD^1"], {
+      cwd: dir,
+      encoding: "utf8",
+    }).trim();
+
+    await runCommand({ cwd: dir, postMerge: true });
+    const bundle = evidence(dir);
+    expect(bundle.commit).toBe(head);
+    expect(bundle.base).toBe(parent);
+    expect(await gateCommand({ cwd: dir, postMerge: true })).toBe(0);
+    expect(await attestCommand({ cwd: dir, postMerge: true })).toBe(0);
+  });
+
+  it("rejects --base together with --post-merge", async () => {
+    const dir = tempRepo();
+    await expect(
+      runCommand({ cwd: dir, base: "HEAD", postMerge: true }),
+    ).rejects.toThrow(/either --base or --post-merge/);
   });
 
   it("fails the gate when a check file changes after the run", async () => {

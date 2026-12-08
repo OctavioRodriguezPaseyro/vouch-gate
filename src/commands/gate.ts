@@ -23,6 +23,7 @@ export interface GateOptions extends ConfigOptions {
   bundle?: string;
   allowDirty?: boolean;
   expectBase?: string;
+  postMerge?: boolean;
   allowTrivialBase?: boolean;
 }
 
@@ -57,10 +58,18 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     return 5;
   }
 
+  if (options.expectBase && options.postMerge) {
+    throw new VouchError(
+      "Use either --expect-base or --post-merge, not both.",
+      2,
+    );
+  }
   const head = await getHead(config.repoRoot);
-  const expectedBase = options.expectBase
-    ? await getCommit(config.repoRoot, options.expectBase)
-    : undefined;
+  const expectedBase = options.postMerge
+    ? await getCommit(config.repoRoot, "HEAD^1")
+    : options.expectBase
+      ? await getCommit(config.repoRoot, options.expectBase)
+      : undefined;
   const baseClaims = await loadBaseClaims(
     config.repoRoot,
     bundle.base,

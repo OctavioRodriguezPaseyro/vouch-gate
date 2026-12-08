@@ -34,6 +34,21 @@ bundle with a failed, missing, or different gate result is refused. A bundle
 whose base equals its commit is also refused: it has no diff, scope, or claim
 diff. Pass `--expect-base <ref>` to require the PR/deploy base explicitly.
 
+## Post-merge attestation
+
+On the integration branch after a merge, `HEAD` is its own merge-base with
+`origin/main`. Use the first parent as the base instead of weakening the gate:
+
+```bash
+vouch run --post-merge
+vouch gate --post-merge
+vouch attest --post-merge
+```
+
+`--post-merge` resolves `HEAD^1`. It is for post-merge evidence on the
+integration branch, not for a feature branch; on a feature branch use the merge
+base of the PR. The flag is mutually exclusive with `--base`/`--expect-base`.
+
 ## Verify from deploy
 
 ```bash

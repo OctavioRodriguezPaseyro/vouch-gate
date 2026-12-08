@@ -8,6 +8,7 @@ import { loadConfig, type ConfigOptions } from "../core/config.js";
 import {
   getBase,
   getBranch,
+  getCommit,
   getChangedFiles,
   getDiffStats,
   getHead,
@@ -30,6 +31,7 @@ export interface RunOptions extends ConfigOptions {
   all?: boolean;
   claims?: string[];
   base?: string;
+  postMerge?: boolean;
   json?: boolean;
 }
 
@@ -40,8 +42,13 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     else console.error(message);
   };
 
+  if (options.base && options.postMerge) {
+    throw new VouchError("Use either --base or --post-merge, not both.", 2);
+  }
   const head = await getHead(config.repoRoot);
-  const base = await getBase(config.repoRoot, options.base);
+  const base = options.postMerge
+    ? await getCommit(config.repoRoot, "HEAD^1")
+    : await getBase(config.repoRoot, options.base);
   const branch = await getBranch(config.repoRoot);
   const dirty = await isDirty(config.repoRoot);
   const files = await getChangedFiles(config.repoRoot, base);
