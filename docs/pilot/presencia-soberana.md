@@ -12,8 +12,8 @@ verified. [Integration record](../../bench/claims-adoption/presencia-soberana/20
 
 **Baseline:** [`baseline.md`](../../bench/claims-adoption/presencia-soberana/2026-12-07/baseline.md)
 records the catalog, CI, thresholds, and the adjudication limitation. Observation
-opened on 2026-12-07. The first observed change is **PS-223** (merge
-`e3fd8ab`, 2026-12-08); `runs.csv` has 1/30 rows.
+opened on 2026-12-07. The registry currently contains **PS-223** (merge
+`e3fd8ab`) and **PS-219** (merge `6ee34fe`); `runs.csv` has 2/30 rows.
 
 The first two rows are `author_adjudicated`. Vouch was reported as passing in
 the local `tools/ci.sh` output; the GitHub Actions test job does not run Vouch,

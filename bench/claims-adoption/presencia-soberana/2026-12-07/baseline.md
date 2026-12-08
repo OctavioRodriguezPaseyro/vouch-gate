@@ -1,8 +1,8 @@
 # Baseline — Presencia Soberana
 
-**Status:** closed for observation on 2026-12-07. The 30-change window is open;
-the first row is pending. Independent human adjudication is not yet available, so
-rows are `author_adjudicated` until a separate reviewer is named.
+**Status:** baseline closed on 2026-12-07; the 30-change observation window is open
+with 2/30 rows recorded. Independent human adjudication is not yet available, so
+both rows are `author_adjudicated` until a separate reviewer is named.
 
 ## Repository
 
