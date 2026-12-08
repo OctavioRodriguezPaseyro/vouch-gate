@@ -15,6 +15,7 @@ import {
   type ClaimApproval,
   type ClaimApprovalManifest,
   type Claim,
+  type EvidenceClaimInput,
   type Policy,
 } from "../schema/index.js";
 
@@ -208,6 +209,32 @@ export function collectClaimArtifacts(
     }
     return { path, sha256 };
   });
+}
+
+/**
+ * The check files, fixtures, and declared sources that a bundle must bind.
+ * Stored in the bundle and recomputed by the gate.
+ */
+export function claimInputsFor(
+  claims: Claim[],
+  policy: Policy,
+  repoRoot: string,
+): EvidenceClaimInput[] {
+  const inputs: EvidenceClaimInput[] = [];
+  for (const claim of claims) {
+    for (const artifact of collectClaimArtifacts(claim, policy, repoRoot)) {
+      inputs.push({
+        claim_id: claim.id,
+        path: artifact.path,
+        ...(artifact.sha256 ? { sha256: artifact.sha256 } : {}),
+      });
+    }
+  }
+  return inputs.sort((left, right) =>
+    left.claim_id === right.claim_id
+      ? left.path.localeCompare(right.path)
+      : left.claim_id.localeCompare(right.claim_id),
+  );
 }
 
 /**

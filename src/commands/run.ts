@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pc from "../core/colors.js";
 import { runCalibration } from "../core/calibration.js";
+import { claimInputsFor } from "../core/approvals.js";
 import { buildBundle, writeBundle } from "../core/bundle.js";
 import { loadConfig, type ConfigOptions } from "../core/config.js";
 import {
@@ -198,6 +199,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     catalogHash: hashObject(config.claimsFile),
     changeHash: hashObject(config.changeFile),
     policyHash: hashObject(config.policy),
+    claimInputs: claimInputsFor(selected, config.policy, config.repoRoot),
     claims: results,
     scope,
     budget,

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -244,6 +245,24 @@ waivers:
       ok: true,
     });
     expect(bundle.budget.ok).toBe(true);
+  });
+
+  it("fails the gate when a check file changes after the run", async () => {
+    const dir = tempRepo();
+    await runCommand({ cwd: dir, base: "HEAD" });
+
+    appendFileSync(
+      join(dir, ".vouch", "checks", "required-fields.mjs"),
+      "\n// changed after the run\n",
+    );
+
+    expect(await gateCommand({ cwd: dir })).toBe(1);
+    const gate = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    ) as GateResult;
+    expect(
+      gate.reasons.some((reason) => reason.code === "CHECK_INPUT_CHANGED"),
+    ).toBe(true);
   });
 
   it("marks the bundle dirty when a check writes after the initial status", async () => {

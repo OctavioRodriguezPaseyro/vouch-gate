@@ -187,6 +187,13 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
   "change_hash": "sha256:...",
   "policy_hash": "sha256:...",
   "vouch_version": "0.11.2",
+  "claim_inputs": [
+    {
+      "claim_id": "API-404",
+      "path": "tests/api/test_unknown_id.py",
+      "sha256": "sha256:..."
+    }
+  ],
   "claims": [],
   "scope": { "allowed": [], "actual": [], "violations": [] },
   "budget": {

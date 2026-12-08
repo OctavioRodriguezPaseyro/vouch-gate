@@ -5,6 +5,7 @@ import {
   type BudgetResult,
   type EvidenceBundle,
   type EvidenceClaim,
+  type EvidenceClaimInput,
   type EvidenceWaiver,
   type ScopeResult,
 } from "../schema/index.js";
@@ -25,6 +26,7 @@ export interface BuildBundleInput {
   policyHash?: string;
   vouchVersion?: string;
   claims: EvidenceClaim[];
+  claimInputs?: EvidenceClaimInput[];
   scope: ScopeResult;
   budget: BudgetResult;
   trustedBase: string[];
@@ -61,6 +63,7 @@ export function buildBundle(input: BuildBundleInput): EvidenceBundle {
     change_hash: input.changeHash,
     ...(input.policyHash ? { policy_hash: input.policyHash } : {}),
     vouch_version: input.vouchVersion ?? VERSION,
+    ...(input.claimInputs ? { claim_inputs: input.claimInputs } : {}),
     claims: input.claims,
     scope: input.scope,
     budget: input.budget,

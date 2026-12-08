@@ -720,6 +720,46 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
   },
 );
 
+export interface EvidenceClaimInput {
+  claim_id: string;
+  path: string;
+  sha256?: string;
+}
+
+export const EvidenceClaimInputSchema = defineSchema<EvidenceClaimInput>(
+  (value, path, context) => {
+    const record = expectRecord(value, path, context);
+    if (record === INVALID) return INVALID;
+    const claimId = expectString(
+      record.claim_id,
+      [...path, "claim_id"],
+      context,
+      { min: 1 },
+    );
+    const inputPath = expectString(record.path, [...path, "path"], context, {
+      min: 1,
+    });
+    const sha256 = optionalValue(
+      record.sha256,
+      [...path, "sha256"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, {
+          pattern: /^sha256:[a-f0-9]{64}$/,
+          patternMessage: "input hash must be sha256:<hex>",
+        }),
+    );
+    if (claimId === INVALID || inputPath === INVALID || sha256 === INVALID) {
+      return INVALID;
+    }
+    return {
+      claim_id: claimId,
+      path: inputPath,
+      ...optionalField("sha256", sha256),
+    };
+  },
+);
+
 export interface EvidenceBundle {
   schema_version: "1";
   bundle_id: string;
@@ -734,6 +774,7 @@ export interface EvidenceBundle {
   policy_hash?: string;
   vouch_version?: string;
   claims: EvidenceClaim[];
+  claim_inputs?: EvidenceClaimInput[];
   scope: ScopeResult;
   budget: BudgetResult;
   trusted_base: string[];
@@ -807,6 +848,18 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       context,
       (entry, entryPath, entryContext) =>
         expectString(entry, entryPath, entryContext, { min: 1 }),
+    );
+    const claimInputs = optionalValue(
+      record.claim_inputs,
+      [...path, "claim_inputs"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectArray(
+          entry,
+          entryPath,
+          entryContext,
+          parserFor(EvidenceClaimInputSchema),
+        ),
     );
     const claims = expectArray(
       record.claims,
@@ -912,6 +965,7 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       changeHash === INVALID ||
       policyHash === INVALID ||
       vouchVersion === INVALID ||
+      claimInputs === INVALID ||
       claims === INVALID ||
       scope === INVALID ||
       budget === INVALID ||
@@ -942,6 +996,7 @@ export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
       change_hash: changeHash,
       ...optionalField("policy_hash", policyHash),
       ...optionalField("vouch_version", vouchVersion),
+      ...optionalField("claim_inputs", claimInputs),
       claims,
       scope,
       budget,

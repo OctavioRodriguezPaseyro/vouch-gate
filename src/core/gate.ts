@@ -12,7 +12,7 @@ import type {
   Waiver,
 } from "../schema/index.js";
 import { calibrationCases } from "./calibration.js";
-import { claimApprovalRequired } from "./approvals.js";
+import { claimApprovalRequired, claimInputsFor } from "./approvals.js";
 import { sha256File } from "./hash.js";
 import { hashObject } from "./hash.js";
 import { checkClaimSources } from "./sources.js";
@@ -328,6 +328,24 @@ export function evaluateGate(input: GateInput): GateResult {
   }
 
   const currentPolicyHash = hashObject(input.policy);
+  if (input.bundle.claim_inputs) {
+    const currentClaims = input.bundle.claims
+      .map((claim) => currentById.get(claim.id))
+      .filter((claim): claim is Claim => claim !== undefined);
+    const currentInputs = claimInputsFor(
+      currentClaims,
+      input.policy,
+      input.repoRoot,
+    );
+    if (hashObject(currentInputs) !== hashObject(input.bundle.claim_inputs)) {
+      reasons.push({
+        code: "CHECK_INPUT_CHANGED",
+        severity: "blocker",
+        message:
+          "a check, fixture, or declared source changed after the bundle was produced; rerun vouch run",
+      });
+    }
+  }
   if (
     input.bundle.policy_hash &&
     input.bundle.policy_hash !== currentPolicyHash
