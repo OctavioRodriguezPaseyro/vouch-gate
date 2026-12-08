@@ -419,6 +419,34 @@ describe("evaluateGate", () => {
     expect(reason?.message).toContain("trust-base bootstrap");
   });
 
+  it("rejects invalid, reversed, and future timestamps instead of skipping age", () => {
+    const invalid = bundle();
+    invalid.finished_at = "not-a-date";
+    const invalidResult = gate({ bundle: invalid });
+    expect(invalidResult.verdict).toBe("fail");
+    expect(
+      invalidResult.reasons.some((r) => r.code === "INVALID_TIMESTAMP"),
+    ).toBe(true);
+
+    const reversed = bundle();
+    reversed.finished_at = new Date(
+      Date.parse(reversed.started_at) - 60_000,
+    ).toISOString();
+    expect(
+      gate({ bundle: reversed }).reasons.some(
+        (r) => r.code === "INVALID_TIMESTAMP",
+      ),
+    ).toBe(true);
+
+    const future = bundle();
+    future.finished_at = new Date(Date.now() + 60 * 60_000).toISOString();
+    expect(
+      gate({ bundle: future }).reasons.some(
+        (r) => r.code === "INVALID_TIMESTAMP",
+      ),
+    ).toBe(true);
+  });
+
   it("requires the expected base and blocks a trivial base", () => {
     expect(
       gate({ expectedBase: "other" }).reasons.some(

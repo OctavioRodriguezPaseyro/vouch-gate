@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Renames no longer evade scope or the line budget: diffs use `--no-renames`, so both the old and new paths count.
+- A check result JSON printed after log output is now parsed; malformed JSON or an invalid status is an error instead of falling back to the exit code.
+- `vouch run` checks the worktree again after the checks, so a check that writes into the repository produces `worktree_dirty: true` and the gate fails.
+- The gate rejects invalid, reversed, or future bundle timestamps with `INVALID_TIMESTAMP` instead of skipping the age limit.
+- A directory used as a claim source reports `CLAIM_SOURCE_NOT_FILE` instead of an `EISDIR` stack trace.
 - `vouch gate` can require the expected PR base with `--expect-base`; a bundle whose base equals its commit is `TRIVIAL_BASE` unless `--allow-trivial-base` is used for local self-validation. `vouch attest` refuses a trivial base.
 - The gate requires a result for every claim selected by the task file (`MISSING_SELECTED_CLAIM`), rejects bundle claims that do not match the current catalog, and blocks failing `always_run` claims regardless of required severities (`REGRESSION_FAILED`).
 - The gate compares the bundle budget against the current `policy.limits` and reports `POLICY_MISMATCH` instead of trusting the bundle's recorded maxima.

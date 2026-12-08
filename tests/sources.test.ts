@@ -1,4 +1,10 @@
-import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -55,6 +61,18 @@ describe("claim sources", () => {
       dir,
     );
     expect(missing[0]?.code).toBe("CLAIM_SOURCE_MISSING");
+  });
+
+  it("reports a directory source instead of throwing EISDIR", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-source-"));
+    dirs.push(dir);
+    const nested = join(dir, "tests");
+    mkdirSync(nested, { recursive: true });
+    const claim = claimWithSource("tests", "sha256:whatever");
+
+    const issues = checkClaimSources([claim], dir);
+    expect(issues[0]?.code).toBe("CLAIM_SOURCE_NOT_FILE");
+    expect(issues[0]?.message).toContain("not a file");
   });
 
   it("checks explicit sources[] and reports legacy conflicts", () => {

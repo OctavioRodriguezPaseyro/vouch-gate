@@ -134,6 +134,7 @@ export async function runCheck(
   const parsed = readResult(resultFile, stdout, stderr, exitCode);
   const statusMismatch =
     parsed.fromJson &&
+    parsed.status !== "error" &&
     exitCode !== null &&
     STATUS_BY_EXIT[exitCode] !== undefined &&
     STATUS_BY_EXIT[exitCode] !== parsed.status;
@@ -143,7 +144,7 @@ export async function runCheck(
     ? "CHECK_RESULT_MISMATCH"
     : (parsed.code ?? (status === "error" ? "CHECK_ERROR" : undefined));
   const summary = statusMismatch
-    ? `check reported "${parsed.status}" but exited ${exitCode}; treat as error`
+    ? `check reported "${parsed.status}" but exited ${exitCode}; treat as error: ${parsed.summary}`
     : parsed.summary;
 
   const declaredArtifacts = [...(parsed.artifacts ?? []), ...claim.artifacts];
@@ -255,55 +256,135 @@ export async function runCheckWithRetry(
   };
 }
 
+function extractJsonObjects(text: string): string[] {
+  const objects: string[] = [];
+  let depth = 0;
+  let start = -1;
+  let inString = false;
+  let escaped = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\") {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+      continue;
+    }
+    if (char === "{") {
+      if (depth === 0) start = index;
+      depth += 1;
+      continue;
+    }
+    if (char === "}") {
+      if (depth === 0) continue;
+      depth -= 1;
+      if (depth === 0 && start >= 0) {
+        objects.push(text.slice(start, index + 1));
+        start = -1;
+      }
+    }
+  }
+  return objects;
+}
+
+function parseResultObject(
+  raw: string,
+): ParsedResult | { invalid: string } | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { invalid: "check result is not valid JSON" };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { invalid: "check result is not a JSON object" };
+  }
+  const record = parsed as Record<string, unknown>;
+  if (!("status" in record)) return null;
+  const status = record.status;
+  if (
+    status !== "pass" &&
+    status !== "fail" &&
+    status !== "error" &&
+    status !== "not_applicable"
+  ) {
+    return { invalid: `check result has invalid status: ${String(status)}` };
+  }
+  return {
+    status,
+    code: typeof record.code === "string" ? record.code : undefined,
+    summary:
+      typeof record.summary === "string" && record.summary.length > 0
+        ? record.summary
+        : `check reported ${status}`,
+    details: record.details,
+    artifacts: Array.isArray(record.artifacts)
+      ? record.artifacts.filter(
+          (item): item is string => typeof item === "string",
+        )
+      : undefined,
+    metrics: isNumberRecord(record.metrics) ? record.metrics : undefined,
+    failing: Array.isArray(record.failing)
+      ? record.failing.filter(
+          (item): item is string => typeof item === "string",
+        )
+      : undefined,
+  };
+}
+
 function readResult(
   resultFile: string,
   stdout: string,
   stderr: string,
   exitCode: number | null,
 ): ParsedResult & { fromJson: boolean } {
-  const candidates: string[] = [];
   if (existsSync(resultFile)) {
-    candidates.push(readFileSync(resultFile, "utf8"));
-  }
-  if (stdout.trim().startsWith("{")) {
-    candidates.push(stdout);
+    const parsed = parseResultObject(readFileSync(resultFile, "utf8"));
+    if (parsed && "invalid" in parsed) {
+      return {
+        status: "error",
+        code: "CHECK_RESULT_INVALID",
+        summary: `result file: ${parsed.invalid}`,
+        fromJson: true,
+      };
+    }
+    if (parsed) return { ...parsed, fromJson: true };
   }
 
-  for (const candidate of candidates) {
-    try {
-      const raw = JSON.parse(candidate) as Record<string, unknown>;
-      const status = raw.status;
-      if (
-        status === "pass" ||
-        status === "fail" ||
-        status === "error" ||
-        status === "not_applicable"
-      ) {
-        return {
-          status,
-          code: typeof raw.code === "string" ? raw.code : undefined,
-          summary:
-            typeof raw.summary === "string" && raw.summary.length > 0
-              ? raw.summary
-              : `check reported ${status}`,
-          details: raw.details,
-          artifacts: Array.isArray(raw.artifacts)
-            ? raw.artifacts.filter(
-                (item): item is string => typeof item === "string",
-              )
-            : undefined,
-          metrics: isNumberRecord(raw.metrics) ? raw.metrics : undefined,
-          failing: Array.isArray(raw.failing)
-            ? raw.failing.filter(
-                (item): item is string => typeof item === "string",
-              )
-            : undefined,
-          fromJson: true,
-        };
-      }
-    } catch {
-      // Try the next candidate, then fall back to the exit code.
+  const objects = extractJsonObjects(stdout);
+  for (let index = objects.length - 1; index >= 0; index -= 1) {
+    const parsed = parseResultObject(objects[index]!);
+    if (!parsed) continue;
+    if ("invalid" in parsed) {
+      return {
+        status: "error",
+        code: "CHECK_RESULT_INVALID",
+        summary: `stdout: ${parsed.invalid}`,
+        fromJson: true,
+      };
     }
+    return { ...parsed, fromJson: true };
+  }
+
+  if (
+    objects.length === 0 &&
+    stdout.split("\n").some((line) => line.trimStart().startsWith("{"))
+  ) {
+    return {
+      status: "error",
+      code: "CHECK_RESULT_INVALID",
+      summary:
+        "stdout: check printed malformed JSON; refusing to fall back to exit code",
+      fromJson: true,
+    };
   }
 
   const status =

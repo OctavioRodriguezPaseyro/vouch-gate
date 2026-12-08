@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -240,6 +241,34 @@ waivers:
       ok: true,
     });
     expect(bundle.budget.ok).toBe(true);
+  });
+
+  it("marks the bundle dirty when a check writes after the initial status", async () => {
+    const dir = tempRepo();
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "dirty.mjs"),
+      `import { writeFileSync } from "node:fs";
+writeFileSync("src/generated.txt", "generated\\n");
+writeFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify({ status: "pass", summary: "ok" }));
+process.exit(0);
+`,
+    );
+    const claimsPath = join(dir, ".vouch", "claims.yaml");
+    writeFileSync(
+      claimsPath,
+      readFileSync(claimsPath, "utf8").replace(
+        "node .vouch/checks/required-fields.mjs",
+        "node .vouch/checks/dirty.mjs",
+      ),
+    );
+    commitAll(dir, "dirty check");
+
+    await runCommand({ cwd: dir, base: "HEAD~1" });
+
+    expect(existsSync(join(dir, "src", "generated.txt"))).toBe(true);
+    expect(evidence(dir).worktree_dirty).toBe(true);
+    expect(await gateCommand({ cwd: dir })).toBe(1);
   });
 
   it("fails the gate when the test budget is exceeded", async () => {

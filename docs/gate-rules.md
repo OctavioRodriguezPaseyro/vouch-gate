@@ -64,6 +64,8 @@ The gate also fails with `PROTECTED_SCOPE` if a scope pattern would match any tr
 
 The change must stay within `max_files` and `max_changed_lines`. Small changes are easier to review and less likely to hide a regression.
 
+Renames are evaluated as a deletion of the old path plus an addition of the new one (`git diff --no-renames`). Both paths count for scope and for the line budget, so moving a denied file into an allowed directory still violates scope.
+
 `limits.exclude` is a list of glob patterns for files that do not count toward the budget, such as lockfiles or generated data batches. Excluded files still count for scope: they must be inside `scope.allow` and cannot hide a trust-base or denied-path violation. The bundle records `excluded_files` and `excluded_lines`, and the review shows them.
 
 The trust base (`.vouch/**` or the configured Vouch directory) is automatically excluded from the code budget. It still counts for scope, so a bootstrap PR still fails with `SCOPE_VIOLATION`; it does not also fail `BUDGET_EXCEEDED` just because the new checks and fixtures are large.
@@ -156,7 +158,7 @@ Every declared artifact must exist and its hash must match. A missing artifact i
 
 ### Worktree
 
-A dirty worktree is a **blocker**. The evidence must describe the committed tree; an uncommitted file can change the code after the checks ran. Commit first, then run the gate.
+A dirty worktree is a **blocker**. Vouch checks the worktree status before and after the checks; if a check writes to the repository, the bundle is marked dirty and the gate fails. The evidence must describe the committed tree; an uncommitted file can change the code after the checks ran. Commit first, then run the gate.
 
 ## Gate result
 
