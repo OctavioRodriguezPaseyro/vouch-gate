@@ -223,6 +223,7 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 | `vouch mutants refresh` | Propose a current-context patch for a `revert` mutant                  |
 | `vouch validate`        | Validate claims, change selection, policy, and fixtures                |
 | `vouch run`             | Run selected claims and write `.vouch/evidence.json`                   |
+| `vouch check`           | Run selected claims and gate them in one step; `--json` for agents     |
 | `vouch test`            | Run a Jest-backed check with a minimum test count and `failing` names  |
 | `vouch gate`            | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
 | `vouch review`          | Render `REVIEW.md` from the bundle and gate result                     |
@@ -234,7 +235,7 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 
 `vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` to a warning for local review only. It is never valid for merge or deploy.
 
-After merging to the integration branch, use `vouch run --post-merge`, `vouch gate --post-merge`, and `vouch attest --post-merge`. The first parent (`HEAD^1`) is the base, so post-merge evidence does not need `--allow-trivial-base`.
+For agents that need one command and one JSON object, `vouch check --json` runs the selected claims and the gate together, returning the gate exit code. After merging to the integration branch, use `vouch run --post-merge`, `vouch gate --post-merge`, and `vouch attest --post-merge`. The first parent (`HEAD^1`) is the base, so post-merge evidence does not need `--allow-trivial-base`.
 
 See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/git-notes.md`](docs/git-notes.md) for local CI and deploy attestation, [`docs/tasks.md`](docs/tasks.md) for parallel task scopes, and [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
 

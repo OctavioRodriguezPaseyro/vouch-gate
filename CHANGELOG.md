@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `vouch check` runs the selected claims and the gate in one step; `--json` emits a combined `{ bundle, gate }` object and returns the gate exit code.
 - The DCO check also reads the final paragraph when a bot metadata block (`...`) prevents `git interpret-trailers` from recognizing the sign-off.
 - The pilot doc now records the post-merge attestation checklist and the 0.12.0 upgrade as a maintenance decision; it does not change the 2/30 result.
 - `vouch test` uses `npx --no-install` and a 15-minute internal timeout; `STALE_MUTANT` maps to the stale exit code 4; importer walks are sorted; the unused `ensureDir` helper is gone.

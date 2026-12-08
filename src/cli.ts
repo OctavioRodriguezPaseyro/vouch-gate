@@ -12,6 +12,7 @@ import {
 import type { Runner } from "./claims/importer.js";
 import { validateCommand } from "./commands/validate.js";
 import { runCommand } from "./commands/run.js";
+import { checkCommand } from "./commands/check.js";
 import { gateCommand } from "./commands/gate.js";
 import { reviewCommand } from "./commands/review.js";
 import { attestCommand } from "./commands/attest.js";
@@ -499,6 +500,59 @@ const root: CommandSpec = {
           name: optionString(options, "name"),
           minTests: minTests === undefined ? undefined : Number(minTests),
           env: optionStrings(options, "env"),
+        });
+      },
+    },
+    {
+      name: "check",
+      description:
+        "run the selected claims and gate the result in one agent-friendly step",
+      options: [
+        {
+          key: "all",
+          long: "all",
+          description: "run every claim in the catalog",
+        },
+        {
+          key: "claim",
+          long: "claim",
+          valueName: "id",
+          multiple: true,
+          description: "run specific claim ids",
+        },
+        {
+          key: "base",
+          long: "base",
+          valueName: "ref",
+          description: "base commit or ref for the diff",
+        },
+        postMergeOption,
+        {
+          key: "json",
+          long: "json",
+          description: "print the combined bundle and gate result as JSON",
+        },
+        taskOption,
+        allowTrivialBaseOption,
+        {
+          key: "allowDirty",
+          long: "allow-dirty",
+          description:
+            "downgrade a dirty worktree to a local-only warning; never for merge or deploy",
+        },
+      ],
+      action: async (options, context) => {
+        process.exitCode = await checkCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          all: optionBool(options, "all"),
+          claims: optionStrings(options, "claim"),
+          base: optionString(options, "base"),
+          postMerge: optionBool(options, "postMerge"),
+          json: optionBool(options, "json"),
+          task: optionString(options, "task"),
+          allowTrivialBase: optionBool(options, "allowTrivialBase"),
+          allowDirty: optionBool(options, "allowDirty"),
         });
       },
     },

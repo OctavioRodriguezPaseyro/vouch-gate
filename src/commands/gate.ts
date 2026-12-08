@@ -31,6 +31,7 @@ export interface GateOptions extends ConfigOptions {
   expectBase?: string;
   postMerge?: boolean;
   allowTrivialBase?: boolean;
+  silent?: boolean;
 }
 
 export async function gateCommand(options: GateOptions = {}): Promise<number> {
@@ -57,9 +58,11 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
 
   const verification = verifyBundle(bundle, raw, config.repoRoot);
   if (!verification.ok) {
-    console.error(pc.red("Evidence bundle failed verification:"));
-    for (const issue of verification.issues) {
-      console.error(pc.red(`  - ${issue}`));
+    if (!options.silent) {
+      console.error(pc.red("Evidence bundle failed verification:"));
+      for (const issue of verification.issues) {
+        console.error(pc.red(`  - ${issue}`));
+      }
     }
     return 5;
   }
@@ -128,7 +131,9 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
 
   if (approvalReport && approvalReport.issues.length > 0) {
     for (const issue of approvalReport.issues) {
-      console.log(pc.yellow(`  WARN ${issue.code}: ${issue.message}`));
+      if (!options.silent) {
+        console.log(pc.yellow(`  WARN ${issue.code}: ${issue.message}`));
+      }
     }
   }
 
@@ -149,24 +154,26 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     (reason) => reason.severity === "warning",
   );
 
-  if (result.verdict === "pass") {
-    console.log(pc.green("Vouch gate passed."));
-  } else {
-    console.error(pc.red("Vouch gate failed."));
-  }
+  if (!options.silent) {
+    if (result.verdict === "pass") {
+      console.log(pc.green("Vouch gate passed."));
+    } else {
+      console.error(pc.red("Vouch gate failed."));
+    }
 
-  for (const reason of [...blockers, ...warnings]) {
-    const label =
-      reason.severity === "blocker" ? pc.red("BLOCKER") : pc.yellow("WARN");
-    console.log(
-      `  ${label} ${reason.code}${reason.claim_id ? ` [${reason.claim_id}]` : ""}: ${reason.message}`,
-    );
-  }
-  if (result.reasons.length === 0) {
-    console.log(pc.dim("  No findings."));
-  }
+    for (const reason of [...blockers, ...warnings]) {
+      const label =
+        reason.severity === "blocker" ? pc.red("BLOCKER") : pc.yellow("WARN");
+      console.log(
+        `  ${label} ${reason.code}${reason.claim_id ? ` [${reason.claim_id}]` : ""}: ${reason.message}`,
+      );
+    }
+    if (result.reasons.length === 0) {
+      console.log(pc.dim("  No findings."));
+    }
 
-  console.log(pc.dim(`Gate result written to ${config.gatePath}`));
+    console.log(pc.dim(`Gate result written to ${config.gatePath}`));
+  }
   return gateExitCode(bundle, result);
 }
 
