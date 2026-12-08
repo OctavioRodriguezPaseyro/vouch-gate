@@ -526,6 +526,18 @@ describe("evaluateGate", () => {
     expect(result.reasons.some((r) => r.code === "BUDGET_EXCEEDED")).toBe(true);
   });
 
+  it("maps STALE_MUTANT to the stale exit code", () => {
+    const result = gate();
+    result.reasons = [
+      {
+        code: "STALE_MUTANT",
+        severity: "blocker",
+        message: "mutant patch changed",
+      },
+    ];
+    expect(gateExitCode(bundle(), result)).toBe(4);
+  });
+
   it("maps CLI exit codes for pass, fail, check error, and stale evidence", () => {
     const passBundle = bundle();
     expect(gateExitCode(passBundle, gate())).toBe(0);

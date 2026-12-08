@@ -162,6 +162,7 @@ const STALE_GATE_CODES = new Set([
   "STALE_CATALOG",
   "STALE_CHANGE_FILE",
   "STALE_WAIVERS",
+  "STALE_MUTANT",
 ]);
 
 export function gateExitCode(

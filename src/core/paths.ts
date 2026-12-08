@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { VouchError } from "./errors.js";
 
@@ -35,10 +35,6 @@ export function resolveVouchDir(options: { cwd?: string; vouchDir?: string }): {
   }
   const vouchDir = findVouchDir(options.cwd);
   return { vouchDir, repoRoot: repoRootFromVouchDir(vouchDir) };
-}
-
-export function ensureDir(path: string): void {
-  mkdirSync(path, { recursive: true });
 }
 
 export function toPosix(path: string): string {
