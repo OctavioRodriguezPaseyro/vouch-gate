@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseEnvAssignments, parseJestReport } from "../src/commands/test.js";
+import {
+  jestArgs,
+  parseEnvAssignments,
+  parseJestReport,
+} from "../src/commands/test.js";
 
 describe("parseJestReport", () => {
   it("passes when enough tests pass", () => {
@@ -37,6 +41,19 @@ describe("parseJestReport", () => {
     const result = parseJestReport({ numPassedTests: 0, numFailedTests: 0 }, 3);
     expect(result.status).toBe("error");
     expect(result.code).toBe("NOT_ENOUGH_TESTS");
+  });
+
+  it("uses npx --no-install and a fixed report path", () => {
+    expect(jestArgs("tests/a.test.ts", "/tmp/report.json", "suite")).toEqual([
+      "--no-install",
+      "jest",
+      "tests/a.test.ts",
+      "--runInBand",
+      "--json",
+      "--outputFile=/tmp/report.json",
+      "-t",
+      "suite",
+    ]);
   });
 
   it("parses repeatable KEY=VALUE environment flags", () => {

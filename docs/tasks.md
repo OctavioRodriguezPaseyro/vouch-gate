@@ -47,6 +47,11 @@ select the task file in this order:
 If more than one file exists and the branch matches none (or more than one),
 Vouch fails with `Ambiguous task selection` and asks for `--task`.
 
+`vouch gate` uses the `change_file` recorded in the bundle. `--task` only selects
+the config when the bundle has no `change_file`; if the task changed, rerun
+`vouch run --task <name>` instead of expecting the gate flag to override the
+bundle.
+
 ## Approval
 
 `.vouch/changes/**` is trust-base. A task file must exist at the base commit

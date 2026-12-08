@@ -8,6 +8,7 @@ import {
   parseAdrBlocks,
   parseCatalog,
   renderClaims,
+  scanAnnotations,
 } from "../src/claims/importer.js";
 
 const dirs: string[] = [];
@@ -30,6 +31,19 @@ const catalog = `| ID | Area | Severity | Phase | Description | Expected |
 `;
 
 describe("claim importer", () => {
+  it("scans annotation files in deterministic order", () => {
+    const dir = tempDir();
+    mkdirSync(join(dir, "tests"), { recursive: true });
+    writeFileSync(join(dir, "tests", "b.test.ts"), "// @vouch claim=B-001\n");
+    writeFileSync(join(dir, "tests", "a.test.ts"), "// @vouch claim=A-001\n");
+
+    const annotations = scanAnnotations(["tests"], dir);
+    expect(annotations.map((annotation) => annotation.claim)).toEqual([
+      "A-001",
+      "B-001",
+    ]);
+  });
+
   it("parses a Markdown catalog", () => {
     const rows = parseCatalog(catalog, "/tmp/catalog.md");
     expect(rows).toHaveLength(1);

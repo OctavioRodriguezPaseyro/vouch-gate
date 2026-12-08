@@ -35,6 +35,25 @@ interface JestAssertion {
   status?: string;
 }
 
+export const JEST_TIMEOUT_MS = 15 * 60_000;
+
+export function jestArgs(
+  file: string,
+  reportPath: string,
+  name?: string,
+): string[] {
+  const args = [
+    "--no-install",
+    "jest",
+    file,
+    "--runInBand",
+    "--json",
+    `--outputFile=${reportPath}`,
+  ];
+  if (name) args.push("-t", name);
+  return args;
+}
+
 interface JestReport {
   numPassedTests?: number;
   numFailedTests?: number;
@@ -125,20 +144,14 @@ export async function testCommand(options: TestOptions = {}): Promise<number> {
     artifactDir,
     `jest-${safeName(options.file)}-${process.pid}.json`,
   );
-  const args = [
-    "jest",
-    options.file,
-    "--runInBand",
-    "--json",
-    `--outputFile=${reportPath}`,
-  ];
-  if (options.name) args.push("-t", options.name);
+  const args = jestArgs(options.file, reportPath, options.name);
 
   const command = process.platform === "win32" ? "npx.cmd" : "npx";
   const extraEnv = parseEnvAssignments(options.env ?? []);
   const result = await runProcess(command, args, {
     cwd: options.cwd ?? process.cwd(),
     env: { ...process.env, ...extraEnv },
+    timeoutMs: JEST_TIMEOUT_MS,
   });
 
   let parsed: ParsedTestReport;
@@ -169,7 +182,15 @@ export async function testCommand(options: TestOptions = {}): Promise<number> {
     };
   }
 
-  if (result.exitCode !== 0 && parsed.metrics.tests === 0) {
+  if (result.timedOut) {
+    parsed = {
+      status: "error",
+      code: "JEST_TIMEOUT",
+      summary: `Jest timed out after ${JEST_TIMEOUT_MS / 60_000} minutes`,
+      failing: [],
+      metrics: parsed.metrics,
+    };
+  } else if (result.exitCode !== 0 && parsed.metrics.tests === 0) {
     const detail =
       firstUsefulLine(result.stderr) ?? firstUsefulLine(result.stdout);
     parsed = {

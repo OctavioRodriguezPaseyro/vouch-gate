@@ -382,7 +382,7 @@ function detectRunner(repoRoot: string): Runner {
 
 function walk(dir: string): string[] {
   const files: string[] = [];
-  for (const entry of readdirSync(dir)) {
+  for (const entry of readdirSync(dir).sort()) {
     if (
       entry === "node_modules" ||
       entry === ".git" ||
@@ -404,7 +404,7 @@ function walk(dir: string): string[] {
 
 function walkMarkdown(dir: string): string[] {
   const files: string[] = [];
-  for (const entry of readdirSync(dir)) {
+  for (const entry of readdirSync(dir).sort()) {
     if (
       entry === "node_modules" ||
       entry === ".git" ||

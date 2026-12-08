@@ -155,7 +155,7 @@ Each source may carry a SHA-256. The gate verifies both hashes for the claims it
 - If JSON and exit code disagree, the result is an error. Never a pass.
 - `code` is a stable interface. `pass` should not carry an error code; `fail` should carry one when a calibration case expects it; `error` never satisfies `expect.code`.
 - `failing` is an optional array of failing test names. `expect.failing` compares it as an exact set.
-- `not_applicable` requires a reason and is only accepted if policy allows it.
+- `not_applicable` is a valid check status. It blocks a required claim like `fail` or `error`; it is not a policy waiver.
 - A check that declares an artifact but does not produce it fails the gate.
 
 ### Calibration
