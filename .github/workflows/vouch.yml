@@ -24,8 +24,24 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node dist/cli.js validate
-      - run: node dist/cli.js run --base "origin/${{ github.base_ref || 'main' }}"
-      - run: node dist/cli.js gate
+      - name: Resolve base
+        id: base
+        if: github.event.pull_request.base.sha != ''
+        run: echo "sha=$(git merge-base HEAD "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
+      - name: Run claims
+        run: |
+          if [ -n "${{ steps.base.outputs.sha }}" ]; then
+            node dist/cli.js run --base "${{ steps.base.outputs.sha }}"
+          else
+            node dist/cli.js run
+          fi
+      - name: Gate evidence
+        run: |
+          if [ -n "${{ steps.base.outputs.sha }}" ]; then
+            node dist/cli.js gate --expect-base "${{ steps.base.outputs.sha }}"
+          else
+            node dist/cli.js gate
+          fi
 
       - name: Generate review
         if: always()
