@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A check result file containing `{}` or an object without `status` is `CHECK_RESULT_INVALID`; JSON on `stdout` without a status is also an error instead of falling back to the exit code.
 - Renames no longer evade scope or the line budget: diffs use `--no-renames`, so both the old and new paths count.
 - A check result JSON printed after log output is now parsed; malformed JSON or an invalid status is an error instead of falling back to the exit code.
 - `vouch run` checks the worktree again after the checks, so a check that writes into the repository produces `worktree_dirty: true` and the gate fails.

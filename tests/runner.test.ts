@@ -471,6 +471,69 @@ process.exit(0);
     expect(result.code).toBe("CHECK_RESULT_INVALID");
   });
 
+  it.each([
+    ["{}", "empty object"],
+    ['{"foo":1}', "object without status"],
+  ])("rejects a result file containing %s", async (body) => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "no-status.mjs"),
+      `import { writeFileSync } from "node:fs";
+writeFileSync(process.env.VOUCH_RESULT_FILE, ${JSON.stringify(body)});
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/no-status.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_RESULT_INVALID");
+    expect(result.summary).toContain("no status");
+  });
+
+  it("treats JSON without status on stdout as an error", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "stdout-no-status.mjs"),
+      `console.log(JSON.stringify({ foo: 1 }));
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/stdout-no-status.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_RESULT_INVALID");
+  });
+
+  it("ignores JSON log objects before a valid result", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "stdout-log-and-result.mjs"),
+      `console.log(JSON.stringify({ level: "info" }));
+console.log(JSON.stringify({ status: "pass", summary: "fine" }));
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/stdout-log-and-result.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("pass");
+    expect(result.summary).toBe("fine");
+  });
+
   it("treats malformed JSON on stdout as an error, not a pass", async () => {
     const { dir, context } = tempRepo();
     const config = loadConfig({ cwd: dir });

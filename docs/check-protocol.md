@@ -51,6 +51,12 @@ Write JSON to `VOUCH_RESULT_FILE`, or print it to stdout:
 - `metrics` must be a flat object of finite numbers.
 - `failing` is an optional array of test names that failed. Test-backed checks use it so a calibration case can require specific tests with `expect.failing`.
 
+`status` is required in any JSON result. A result file that contains `{}` or an
+object without `status` is `CHECK_RESULT_INVALID`; it does not fall back to the
+exit code. On `stdout`, Vouch uses the last object with a valid `status`, so JSON
+log objects may precede the result. If `stdout` contains JSON but none has a
+status, the check is an error.
+
 If JSON is absent, the exit code is the verdict:
 
 | Exit code     | Status         |

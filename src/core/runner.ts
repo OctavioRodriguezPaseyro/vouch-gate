@@ -297,7 +297,7 @@ function extractJsonObjects(text: string): string[] {
 
 function parseResultObject(
   raw: string,
-): ParsedResult | { invalid: string } | null {
+): ParsedResult | { invalid: string } | { missingStatus: true } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -308,7 +308,7 @@ function parseResultObject(
     return { invalid: "check result is not a JSON object" };
   }
   const record = parsed as Record<string, unknown>;
-  if (!("status" in record)) return null;
+  if (!("status" in record)) return { missingStatus: true };
   const status = record.status;
   if (
     status !== "pass" &&
@@ -348,7 +348,7 @@ function readResult(
 ): ParsedResult & { fromJson: boolean } {
   if (existsSync(resultFile)) {
     const parsed = parseResultObject(readFileSync(resultFile, "utf8"));
-    if (parsed && "invalid" in parsed) {
+    if ("invalid" in parsed) {
       return {
         status: "error",
         code: "CHECK_RESULT_INVALID",
@@ -356,13 +356,21 @@ function readResult(
         fromJson: true,
       };
     }
-    if (parsed) return { ...parsed, fromJson: true };
+    if ("missingStatus" in parsed) {
+      return {
+        status: "error",
+        code: "CHECK_RESULT_INVALID",
+        summary: "result file: check result has no status",
+        fromJson: true,
+      };
+    }
+    return { ...parsed, fromJson: true };
   }
 
   const objects = extractJsonObjects(stdout);
+  let sawMissingStatus = false;
   for (let index = objects.length - 1; index >= 0; index -= 1) {
     const parsed = parseResultObject(objects[index]!);
-    if (!parsed) continue;
     if ("invalid" in parsed) {
       return {
         status: "error",
@@ -371,7 +379,20 @@ function readResult(
         fromJson: true,
       };
     }
+    if ("missingStatus" in parsed) {
+      sawMissingStatus = true;
+      continue;
+    }
     return { ...parsed, fromJson: true };
+  }
+
+  if (sawMissingStatus) {
+    return {
+      status: "error",
+      code: "CHECK_RESULT_INVALID",
+      summary: "stdout: check printed JSON without a status",
+      fromJson: true,
+    };
   }
 
   if (
