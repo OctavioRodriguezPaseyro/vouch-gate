@@ -27,9 +27,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.12.0
+      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.12.1
         with:
-          version: "0.12.0"
+          version: "0.12.1"
           base: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           install-command: ""
           comment: "true"
@@ -37,7 +37,7 @@ jobs:
           task: "" # only for repositories with .vouch/changes/<task>.yaml
 ```
 
-The example uses the `v0.12.0` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release. The Vouch repository pins its own workflow actions by SHA and uses Dependabot to update them.
+The example uses the `v0.12.1` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release. The Vouch repository pins its own workflow actions by SHA and uses Dependabot to update them.
 
 `fetch-depth: 0` is required: Vouch computes the base commit and the diff. `ref` checks out the PR head rather than the merge commit, so the evidence binds to the commit you are reviewing.
 

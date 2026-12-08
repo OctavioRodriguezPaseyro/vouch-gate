@@ -60,7 +60,7 @@ Vouch also runs its own gate on pull requests. The self-check has seven meta-cla
 Install the published package:
 
 ```bash
-npm install -g vouch-gate@0.12.0
+npm install -g vouch-gate@0.12.1
 vouch --version
 
 mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
@@ -258,7 +258,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.12.0` is the audit-hardening release: strict configuration keys and required claim fields, expected-base and trivial-base gate checks, current-policy budgets, policy and check-input hashes, rename and result-parsing fixes, dirty-after-check detection, stricter DCO, Node 22.5+, and a safer Action/release workflow. It also includes signed claim approvals, off by default. The [Presencia Soberana pilot](docs/pilot/presencia-soberana.md) remains at 2/30 and is not evidence for this release; H1 bundle signing and Marketplace remain deferred.
+`v0.12.1` adds the `--post-merge` first-parent mode for evidence on the integration branch, Ajv-backed schema/fixture validation, and maintenance fixes for DCO, `vouch test`, and deterministic imports. It builds on the 0.12.0 audit-hardening release: strict configuration, expected-base checks, policy/check-input hashes, rename/result parsing, dirty-after-check, Node 22.5+, and safer Action/release workflows. Signed claim approvals remain off by default. The [Presencia Soberana pilot](docs/pilot/presencia-soberana.md) remains at 2/30 and is not evidence for this release; H1 bundle signing and Marketplace remain deferred.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

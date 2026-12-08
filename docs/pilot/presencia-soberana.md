@@ -33,8 +33,8 @@ independent; it does not complete success criterion 4.
 The integration owner/Claude owns these steps; Vouch does not modify the
 Presencia repository.
 
-1. Decide whether to upgrade the pilot from `0.11.2` to `0.12.0`. Record it as
-   maintenance, not as a pilot result. `0.12.0` validates the existing 20-claim
+1. Decide whether to upgrade the pilot from `0.11.2` to `0.12.1`. Record it as
+   maintenance, not as a pilot result. `0.12.1` validates the existing 20-claim
    `.vouch` (checked locally), but the upgrade is still an integration change.
 2. Run the post-merge evidence on `main` after the merge:
    ```bash
@@ -63,7 +63,7 @@ The frontend remains a separate pilot.
 **Vouch version:** pin the version used by the integration; do not upgrade merely
 to make the pilot look better. The claim-bootstrap runs use `0.11.2`; patch
 upgrades that fix adoption blockers are recorded as maintenance, not as
-evaluation results. `v0.12.0` is released, but the pilot remains pinned to
+evaluation results. `v0.12.1` is released, but the pilot remains pinned to
 `0.11.2` until the integration owner explicitly upgrades and records the change
 as maintenance.
 
