@@ -74,6 +74,10 @@ describe("init", () => {
     expect(workflow).toContain("vouch run --base");
     expect(workflow).toContain("vouch gate --expect-base");
     expect(workflow).toContain("github.event.pull_request.base.sha");
+    expect(workflow).toContain("if: always()");
+    expect(workflow).toContain(".vouch/evidence.json");
+    expect(workflow).toContain(".vouch/gate.json");
+    expect(workflow).toContain("npm ci");
   });
 
   it("does not warn when .vouch is already ignored", () => {

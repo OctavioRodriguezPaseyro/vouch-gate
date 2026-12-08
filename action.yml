@@ -25,6 +25,10 @@ inputs:
     description: Base ref or commit for the diff; the action uses its merge-base with HEAD. Leave empty to auto-detect.
     required: false
     default: ""
+  task:
+    description: Task name under .vouch/changes/ when the repository has no .vouch/change.yaml
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -44,23 +48,32 @@ runs:
       run: echo "sha=$(git merge-base HEAD "$BASE_REF")" >> "$GITHUB_OUTPUT"
     - name: Check claim sources
       shell: bash
-      run: vouch claims check --selected
+      env:
+        TASK: ${{ inputs.task }}
+      run: |
+        args=()
+        if [ -n "$TASK" ]; then args+=(--task "$TASK"); fi
+        vouch claims check --selected "${args[@]}"
     - name: Run claims
       shell: bash
+      env:
+        BASE_SHA: ${{ steps.base.outputs.sha }}
+        TASK: ${{ inputs.task }}
       run: |
-        if [ -n "${{ inputs.base }}" ]; then
-          vouch run --base "${{ steps.base.outputs.sha }}"
-        else
-          vouch run
-        fi
+        args=()
+        if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
+        if [ -n "$TASK" ]; then args+=(--task "$TASK"); fi
+        vouch run "${args[@]}"
     - name: Gate evidence
       shell: bash
+      env:
+        BASE_SHA: ${{ steps.base.outputs.sha }}
+        TASK: ${{ inputs.task }}
       run: |
-        if [ -n "${{ inputs.base }}" ]; then
-          vouch gate --expect-base "${{ steps.base.outputs.sha }}"
-        else
-          vouch gate
-        fi
+        args=()
+        if [ -n "$BASE_SHA" ]; then args+=(--expect-base "$BASE_SHA"); fi
+        if [ -n "$TASK" ]; then args+=(--task "$TASK"); fi
+        vouch gate "${args[@]}"
     - name: Write review
       if: always()
       shell: bash
@@ -81,5 +94,9 @@ runs:
       uses: actions/upload-artifact@v4
       with:
         name: vouch-evidence
-        path: .vouch/artifacts
+        path: |
+          .vouch/evidence.json
+          .vouch/gate.json
+          .vouch/REVIEW.md
+          .vouch/artifacts
         if-no-files-found: ignore

@@ -42,8 +42,8 @@ describe("internal YAML subset", () => {
       JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version,
     );
     const run = action.runs.steps.find((step) => step.name === "Run claims");
-    expect(run?.run).toContain("vouch run --base");
-    expect(run?.run).toContain("else");
+    expect(run?.run).toContain("vouch run");
+    expect(run?.run).toContain("args+=(--base");
   });
 
   it("supports comments, quoted hashes, flow arrays, and nested maps", () => {
