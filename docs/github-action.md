@@ -30,7 +30,7 @@ jobs:
       - uses: OctavioRodriguezPaseyro/vouch-gate@v0.11.2
         with:
           version: "0.11.2"
-          base: ${{ github.event.pull_request.base.sha }} # passed to run and gate
+          base: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           install-command: ""
           comment: "true"
           upload-artifact: "true"
@@ -40,7 +40,7 @@ The example uses the `v0.11.2` tag for readability. In production, pin the actio
 
 `fetch-depth: 0` is required: Vouch computes the base commit and the diff. `ref` checks out the PR head rather than the merge commit, so the evidence binds to the commit you are reviewing.
 
-Set `base` to the PR base commit. The action passes it to `vouch run --base` and to `vouch gate --expect-base`, so a bundle produced against another ancestor fails with `WRONG_BASE`. If `base` is empty, Vouch auto-detects it and the expected-base check is not enforced.
+The action resolves the merge-base between `HEAD` and `base`, then passes that exact commit to `vouch run --base` and `vouch gate --expect-base`. This keeps `ref: head.sha` safe when the PR branch is behind the base branch: a base tip that is not an ancestor produces `STALE_BASE`, while their merge-base is always an ancestor. The base ref or commit must be present in the checkout; `fetch-depth: 0` covers the event base SHA. If `base` is empty, Vouch auto-detects it and the expected-base check is not enforced.
 
 ## Claims check
 

@@ -75,8 +75,9 @@ Run the commands in the Preconditions section on the frozen head. Record exit co
 Run the gate against the real review base, not `HEAD`:
 
 ```sh
-vouch run --base <review-base>
-vouch gate --expect-base <review-base>
+REVIEW_BASE=$(git merge-base HEAD <base-ref>)
+vouch run --base "$REVIEW_BASE"
+vouch gate --expect-base "$REVIEW_BASE"
 ```
 
 Record the exact findings. A trust-base candidate is expected to show `SCOPE_VIOLATION` for each changed protected path and `CHANGE_FILE_CHANGED` when `change.yaml` changes. Do not describe this as a pass.

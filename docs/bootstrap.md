@@ -27,8 +27,9 @@ At this stage there is no trust-base diff against `main`; the goal is to catch i
 Evaluate the bootstrap branch as a change:
 
 ```bash
-vouch run --base main
-vouch gate --expect-base main
+BASE=$(git merge-base HEAD main)
+vouch run --base "$BASE"
+vouch gate --expect-base "$BASE"
 ```
 
 Expect a `SCOPE_VIOLATION` for `.vouch/**`. Record it as the bootstrap result. It is not a reason to widen the scope.

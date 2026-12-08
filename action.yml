@@ -22,7 +22,7 @@ inputs:
     required: false
     default: ""
   base:
-    description: Base ref for the diff; leave empty to auto-detect
+    description: Base ref or commit for the diff; the action uses its merge-base with HEAD. Leave empty to auto-detect.
     required: false
     default: ""
 runs:
@@ -35,6 +35,13 @@ runs:
     - name: Install Vouch
       shell: bash
       run: npm install -g vouch-gate@${{ inputs.version }}
+    - name: Resolve base
+      id: base
+      if: inputs.base != ''
+      shell: bash
+      env:
+        BASE_REF: ${{ inputs.base }}
+      run: echo "sha=$(git merge-base HEAD "$BASE_REF")" >> "$GITHUB_OUTPUT"
     - name: Check claim sources
       shell: bash
       run: vouch claims check --selected
@@ -42,7 +49,7 @@ runs:
       shell: bash
       run: |
         if [ -n "${{ inputs.base }}" ]; then
-          vouch run --base "${{ inputs.base }}"
+          vouch run --base "${{ steps.base.outputs.sha }}"
         else
           vouch run
         fi
@@ -50,7 +57,7 @@ runs:
       shell: bash
       run: |
         if [ -n "${{ inputs.base }}" ]; then
-          vouch gate --expect-base "${{ inputs.base }}"
+          vouch gate --expect-base "${{ steps.base.outputs.sha }}"
         else
           vouch gate
         fi
