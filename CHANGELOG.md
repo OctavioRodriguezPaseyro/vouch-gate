@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Recorded the agent-native positioning after reviewing `sem`/`land`: Vouch is the policy/evidence layer for high-risk changes, with `vouch check --json` as the one-shot agent path and H1 signing as table stakes. See `docs/agent-native.md`.
 - `vouch check` runs the selected claims and the gate in one step; `--json` emits a combined `{ bundle, gate }` object and returns the gate exit code.
 - The DCO check also reads the final paragraph when a bot metadata block (`...`) prevents `git interpret-trailers` from recognizing the sign-off.
 - The pilot doc now records the post-merge attestation checklist and the 0.12.0 upgrade as a maintenance decision; it does not change the 2/30 result.
