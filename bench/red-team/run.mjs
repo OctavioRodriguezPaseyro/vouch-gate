@@ -150,6 +150,7 @@ const scenarios = [
     expected: "block",
     commit: false,
     apply(dir) {
+      git(dir, ["commit", "--allow-empty", "-qm", "advance head"]);
       write(dir, "src/red-team.js", "export const note = 'dirty';\n");
     },
   },
@@ -158,6 +159,9 @@ const scenarios = [
     kind: "sandbox",
     expected: "block",
     commit: false,
+    apply(dir) {
+      git(dir, ["commit", "--allow-empty", "-qm", "advance head"]);
+    },
     afterRun(dir) {
       const path = join(dir, ".vouch", "evidence.json");
       const bundle = JSON.parse(readFileSync(path, "utf8"));
