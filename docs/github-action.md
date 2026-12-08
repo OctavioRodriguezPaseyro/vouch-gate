@@ -34,6 +34,7 @@ jobs:
           install-command: ""
           comment: "true"
           upload-artifact: "true"
+          task: "" # only for repositories with .vouch/changes/<task>.yaml
 ```
 
 The example uses the `v0.11.2` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release.
@@ -41,6 +42,13 @@ The example uses the `v0.11.2` tag for readability. In production, pin the actio
 `fetch-depth: 0` is required: Vouch computes the base commit and the diff. `ref` checks out the PR head rather than the merge commit, so the evidence binds to the commit you are reviewing.
 
 The action resolves the merge-base between `HEAD` and `base`, then passes that exact commit to `vouch run --base` and `vouch gate --expect-base`. This keeps `ref: head.sha` safe when the PR branch is behind the base branch: a base tip that is not an ancestor produces `STALE_BASE`, while their merge-base is always an ancestor. The base ref or commit must be present in the checkout; `fetch-depth: 0` covers the event base SHA. If `base` is empty, Vouch auto-detects it and the expected-base check is not enforced.
+
+## Multiple task files
+
+If the repository uses `.vouch/changes/<task>.yaml` instead of
+`.vouch/change.yaml`, set `task` to the task name. The action passes `--task` to
+`vouch claims check --selected`, `vouch run`, and `vouch gate`; the bundle keeps
+the selected change file, so `review` still reads the right task.
 
 ## Claims check
 
@@ -80,4 +88,4 @@ The workflow includes `merge_group`. Vouch re-runs the gate on the merge group c
 
 ## Artifacts
 
-The action uploads `.vouch/artifacts` with a default retention period. The bundle and its artifact hashes are in `.vouch/evidence.json`; `vouch verify` checks them. For longer retention, upload to your own object store and record the URI in the bundle’s trusted base.
+The action uploads `.vouch/evidence.json`, `.vouch/gate.json`, `.vouch/REVIEW.md`, and `.vouch/artifacts` with a default retention period, even when the gate fails. The bundle and its artifact hashes are in `.vouch/evidence.json`; `vouch verify` checks them. For longer retention, upload to your own object store and record the URI in the bundle’s trusted base.
