@@ -234,6 +234,8 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 
 `vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` to a warning for local review only. It is never valid for merge or deploy.
 
+After merging to the integration branch, use `vouch run --post-merge`, `vouch gate --post-merge`, and `vouch attest --post-merge`. The first parent (`HEAD^1`) is the base, so post-merge evidence does not need `--allow-trivial-base`.
+
 See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/git-notes.md`](docs/git-notes.md) for local CI and deploy attestation, [`docs/tasks.md`](docs/tasks.md) for parallel task scopes, and [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
 
 ---

@@ -54,15 +54,17 @@ After the merge, run the first normal evidence on `main`:
 ```bash
 git switch main
 git pull
-vouch run --base HEAD
-vouch gate --allow-trivial-base
+vouch run --post-merge
+vouch gate --post-merge
 vouch review --out .vouch/REVIEW.md
+vouch attest --post-merge
 ```
 
-`--allow-trivial-base` is only for this self-validation. `vouch attest` refuses
-a bundle whose base equals its commit, so the first deployable evidence must be
-run against a real base. If a deploy gate requires a note, bootstrap that note
-manually with the owner's approval. After the first merge, use the normal gate.
+`--post-merge` uses the first parent (`HEAD^1`) as the base, so the merged
+change is evaluated against the previous main tip. `--allow-trivial-base` is
+only for the single-commit self-validation; do not use it for post-merge
+evidence. If a deploy gate requires a note, bootstrap that note manually with
+the owner's approval.
 
 ## Rules
 

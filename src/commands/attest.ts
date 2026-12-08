@@ -14,6 +14,7 @@ export interface AttestOptions extends ConfigOptions {
   bundle?: string;
   notesRef?: string;
   expectBase?: string;
+  postMerge?: boolean;
 }
 
 export async function attestCommand(
@@ -66,10 +67,18 @@ export async function attestCommand(
     );
   }
 
+  if (options.expectBase && options.postMerge) {
+    throw new VouchError(
+      "Use either --expect-base or --post-merge, not both.",
+      2,
+    );
+  }
   const head = await getHead(config.repoRoot);
-  const expectedBase = options.expectBase
-    ? await getCommit(config.repoRoot, options.expectBase)
-    : undefined;
+  const expectedBase = options.postMerge
+    ? await getCommit(config.repoRoot, "HEAD^1")
+    : options.expectBase
+      ? await getCommit(config.repoRoot, options.expectBase)
+      : undefined;
   if (expectedBase && bundle.base !== expectedBase) {
     throw new VouchError(
       `Bundle base ${bundle.base.slice(0, 12)} does not match the expected base ${expectedBase.slice(0, 12)}. Refusing to attest.`,
