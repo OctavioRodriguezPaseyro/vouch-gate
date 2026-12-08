@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `--post-merge` on `vouch run`, `vouch gate`, and `vouch attest` uses the first parent (`HEAD^1`) as the base. It is the supported post-merge path on the integration branch and avoids `TRIVIAL_BASE` without `--allow-trivial-base`.
+- `npm run schema` compiles every JSON Schema with Ajv draft 2020-12 and validates valid/invalid fixtures for claims, change, policy, evidence, and gate. Ajv is a development-only dependency.
+
 ## [0.12.0] - 2026-12-08
 
 ### Breaking
@@ -18,10 +25,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Verifiable claim approvals: signed `vouch-approval/*` tags bind a claim, the approval-relevant policy, a stable repository identity, and check/fixture/source bytes to an approver and commit. `require.claim_approval` supports `off`, `blockers`, or `all`; the gate reports `CLAIM_NOT_APPROVED` and `CLAIM_APPROVAL_STALE`. `owner` remains responsibility, not authority. The default git verifier requires the signer fingerprint in `approvals.allowed_signers`; local signing requires an interactive confirmation. A custom `approvals.verify_command` can delegate authentication to a protected workflow or attestation service.
 - `approvals.subject_paths` pins lockfiles or configuration that affect a check. An opaque check without declared sources is an incomplete subject and cannot be approved.
 - `vouch claims approve --claim <id>` creates the approval tag for the clean HEAD subject.
-
-### Added
-
-- `--post-merge` on `vouch run`, `vouch gate`, and `vouch attest` uses the first parent (`HEAD^1`) as the base. It is the supported post-merge path on the integration branch and avoids `TRIVIAL_BASE` without `--allow-trivial-base`.
 
 ### Fixed
 

@@ -12,19 +12,20 @@ Removed: `picocolors` (replaced by `src/core/colors.ts`), `picomatch` (replaced 
 
 Development tooling is not shipped to consumers, but it is still kept small and maintained.
 
-| Tool         | Use                                          | Notes                                                                      |
-| ------------ | -------------------------------------------- | -------------------------------------------------------------------------- |
-| `typescript` | Type checking and build                      | Required to compile the TypeScript source; build uses `tsc`, not a bundler |
-| `vitest`     | Tests                                        | Candidate for `node:test` later                                            |
-| `prettier`   | Formatting                                   | Development only                                                           |
-| `tsx`        | Script runner for schemas and local commands | Candidate for compiled scripts later                                       |
-| `yaml`       | Existing `.vouch` and docs check scripts     | Development only; the CLI uses the internal parser                         |
+| Tool         | Use                                            | Notes                                                                      |
+| ------------ | ---------------------------------------------- | -------------------------------------------------------------------------- |
+| `typescript` | Type checking and build                        | Required to compile the TypeScript source; build uses `tsc`, not a bundler |
+| `vitest`     | Tests                                          | Candidate for `node:test` later                                            |
+| `prettier`   | Formatting                                     | Development only                                                           |
+| `tsx`        | Script runner for schemas and local commands   | Candidate for compiled scripts later                                       |
+| `yaml`       | Existing `.vouch` and docs check scripts       | Development only; the CLI uses the internal parser                         |
+| `ajv`        | JSON Schema compilation and fixture validation | Development only; not shipped in the runtime package                       |
 
 `tsup` was removed because it is deprecated. `tsdown` was not adopted because it would replace one wrapper with another.
 
 ## JSON Schemas
 
-The files in `schema/` are the frozen v1 wire contracts. They are checked in and reviewed like code. `npm run schema` validates that each file is a draft 2020-12 object schema with a top-level `properties` object and `additionalProperties: false`; it does not regenerate them from a library. `tests/schema-parity.test.ts` pins the fields that must match the TypeScript validators. Runtime validation lives in `src/schema/validate.ts` and the per-format validators, so the package does not need a schema library at runtime.
+The files in `schema/` are the frozen v1 wire contracts. They are checked in and reviewed like code. `npm run schema` compiles every file with Ajv draft 2020-12, validates a valid and an invalid fixture per format, and checks the top-level `properties`/`additionalProperties: false` shape. `tests/schema-parity.test.ts` pins the fields that must match the TypeScript validators. Runtime validation lives in `src/schema/validate.ts` and the per-format validators, so the package does not need a schema library at runtime.
 
 ## YAML subset
 
