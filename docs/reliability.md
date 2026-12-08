@@ -26,6 +26,7 @@ Vouch is a gate, not a monitor. When it cannot prove a claim, it should fail clo
 | Check writes `pass` but exits `1`      | `error`      | `CHECK_RESULT_MISMATCH` | blocker                                     |
 | Check prints malformed JSON            | `error`      | `CHECK_RESULT_INVALID`  | blocker                                     |
 | Check result JSON has no `status`      | `error`      | `CHECK_RESULT_INVALID`  | blocker                                     |
+| Check or fixture changed after run     | unchanged    | —                       | `CHECK_INPUT_CHANGED`                       |
 | Check result JSON follows logs         | unchanged    | —                       | uses the parsed result                      |
 | Check cannot start                     | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                                     |
 | Check times out                        | `error`      | `CHECK_LAUNCH_ERROR`    | blocker                                     |

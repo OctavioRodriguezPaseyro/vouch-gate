@@ -146,6 +146,16 @@ incomplete and cannot be approved. See [`claim-approvals.md`](claim-approvals.md
 
 Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced; if it is present, every command that loads the policy fails explicitly. GitHub labels, branch protection, and `CODEOWNERS` remain useful external controls, but they are not a substitute for a verifiable claim approval when `require.claim_approval` is enabled.
 
+### Check and fixture inputs
+
+The bundle records `claim_inputs`: the check-command files, declared sources, and
+calibration fixtures that implement each claim, with their SHA-256 hashes. The
+gate recomputes those inputs from the current repository and fails with
+`CHECK_INPUT_CHANGED` if a check or fixture changed after `vouch run`. This closes
+the gap where a check outside `.vouch/` could be edited without changing the
+claim catalog. Opaque commands such as `npx jest` still need declared `sources[]`
+to cover their implementation.
+
 ### Claim sources
 
 If a selected claim records a `source` or `statement_source` hash, the gate verifies it. A changed test, catalog, or ADR fails with `STALE_CLAIM_SOURCE`; a missing or unreadable file fails with `CLAIM_SOURCE_MISSING`; a directory fails with `CLAIM_SOURCE_NOT_FILE`. Regenerate the lock with `vouch claims import` and review the diff.
