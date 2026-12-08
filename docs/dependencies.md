@@ -1,6 +1,6 @@
 # Dependency policy
 
-**Guarantee:** the published `vouch-gate` package has zero runtime dependencies. Consumers need Node 22+ and nothing else.
+**Guarantee:** the published `vouch-gate` package has zero runtime dependencies. Consumers need Node 22.5+ and nothing else. The CLI uses `path.matchesGlob`, added in Node 22.5.0.
 
 ## Runtime dependencies
 

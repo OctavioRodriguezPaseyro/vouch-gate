@@ -43,14 +43,51 @@ if (commits.length === 0) {
   process.exit(0);
 }
 
-let missing = 0;
+function trailerLines(message) {
+  const parsed = spawnSync("git", ["interpret-trailers", "--parse"], {
+    input: message,
+    encoding: "utf8",
+  });
+  if (parsed.status !== 0) {
+    console.error(parsed.stderr.trim() || "git interpret-trailers failed");
+    process.exit(2);
+  }
+  return parsed.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function signoffEmail(line) {
+  const value = line.replace(/^Signed-off-by:\s*/i, "").trim();
+  const match = /^.+?\s*<([^>]+)>$/.exec(value);
+  return match ? match[1].trim().toLowerCase() : null;
+}
+
+let failed = 0;
 for (const commit of commits) {
   const message = git(["log", "-1", "--format=%B", commit]);
-  if (!/^Signed-off-by: .+$/m.test(message)) {
-    console.error(`Missing Signed-off-by in ${commit}`);
-    missing = 1;
+  const authorEmail = git(["log", "-1", "--format=%ae", commit]).toLowerCase();
+  const trailers = trailerLines(message);
+  const signoffs = trailers.filter((line) => /^Signed-off-by:\s*/i.test(line));
+
+  if (signoffs.length === 0) {
+    console.error(
+      `Missing Signed-off-by in the final trailer block of ${commit}`,
+    );
+    failed = 1;
+    continue;
+  }
+
+  if (!signoffs.some((line) => signoffEmail(line) === authorEmail)) {
+    console.error(
+      `Signed-off-by in ${commit} does not match the author email ${authorEmail}`,
+    );
+    failed = 1;
   }
 }
 
-if (missing) process.exit(1);
-console.log(`DCO: ${commits.length} commit(s) carry Signed-off-by.`);
+if (failed) process.exit(1);
+console.log(
+  `DCO: ${commits.length} commit(s) carry an author-matching Signed-off-by trailer.`,
+);
