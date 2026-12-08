@@ -34,12 +34,13 @@ export interface RunOptions extends ConfigOptions {
   base?: string;
   postMerge?: boolean;
   json?: boolean;
+  silent?: boolean;
 }
 
 export async function runCommand(options: RunOptions = {}): Promise<void> {
   const config = loadConfig(options);
   const logger = (message: string) => {
-    if (!options.json) console.log(message);
+    if (!options.json && !options.silent) console.log(message);
     else console.error(message);
   };
 
@@ -231,10 +232,11 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
 
   writeBundle(config.bundlePath, bundle);
 
-  if (options.json) {
+  if (options.json && !options.silent) {
     console.log(JSON.stringify(bundle, null, 2));
     return;
   }
+  if (options.silent) return;
 
   logger("");
   logger(pc.bold("Evidence summary"));
