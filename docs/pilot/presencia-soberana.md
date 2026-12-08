@@ -33,8 +33,8 @@ independent; it does not complete success criterion 4.
 The integration owner/Claude owns these steps; Vouch does not modify the
 Presencia repository.
 
-1. Decide whether to upgrade the pilot from `0.11.2` to `0.12.1`. Record it as
-   maintenance, not as a pilot result. `0.12.1` validates the existing 20-claim
+1. Decide whether to upgrade the pilot from `0.11.2` to `0.12.2`. Record it as
+   maintenance, not as a pilot result. `0.12.2` validates the existing 20-claim
    `.vouch` (checked locally), but the upgrade is still an integration change.
 2. Run the post-merge evidence on `main` after the merge:
    ```bash
@@ -45,6 +45,10 @@ Presencia repository.
    git push origin refs/notes/vouch
    ```
    `--post-merge` uses `HEAD^1`, so it does not need `--allow-trivial-base`.
+   It is correct for a merge or squash integration. If the integration is a
+   fast-forward or multi-commit rebase, use the explicit pre-merge main tip:
+   `vouch run --base <pre-merge-main> --expect-base <pre-merge-main>` and the
+   same expected base for gate/attest.
 3. If the repository keeps Vouch out of GitHub Actions, record the local
    `tools/ci.sh` result and say so in `runs.csv`. A row without a
    `refs/notes/vouch` note remains self-reported, not independent evidence.
@@ -63,7 +67,7 @@ The frontend remains a separate pilot.
 **Vouch version:** pin the version used by the integration; do not upgrade merely
 to make the pilot look better. The claim-bootstrap runs use `0.11.2`; patch
 upgrades that fix adoption blockers are recorded as maintenance, not as
-evaluation results. `v0.12.1` is released, but the pilot remains pinned to
+evaluation results. `v0.12.2` is released, but the pilot remains pinned to
 `0.11.2` until the integration owner explicitly upgrades and records the change
 as maintenance.
 

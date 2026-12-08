@@ -4,11 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.12.1] - 2026-12-08
+## [0.12.2] - 2026-12-08
 
 ### Changed
 
 - Repository workflows, the composite action, and the generated workflow use `actions/checkout@v7`, `actions/setup-node@v7`, and `actions/upload-artifact@v7`, pinned by SHA. Prettier is updated to 3.10.2.
+- `npm run ci` now includes `format:check` and `schema`, so the release workflow validates both.
+
+### Fixed
+
+- The Action and generated workflow fail closed when `git merge-base` cannot resolve a non-empty `base`; they no longer continue with an empty SHA and silently disable `--expect-base`.
+- `--post-merge` warns when `HEAD` has one parent, because a fast-forward/rebase stack needs an explicit pre-merge base; merged/squash integrations remain valid.
+- Docs distinguish merge/squash post-merge evidence from fast-forward/rebase and record the explicit-base fallback.
+
+## [0.12.1] - 2026-12-08
 
 ### Added
 

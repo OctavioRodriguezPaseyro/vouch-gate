@@ -4,7 +4,7 @@ import pc from "../core/colors.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
-import { getCommit, getHead } from "../core/git.js";
+import { getCommit, getHead, getParentCount } from "../core/git.js";
 import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
 import { formatSchemaIssues } from "../core/yaml.js";
@@ -89,6 +89,13 @@ export async function attestCommand(
     throw new VouchError(
       "Refusing to attest a bundle whose base equals its commit: no diff, scope, or claim diff was evaluated.",
       2,
+    );
+  }
+  if (options.postMerge && (await getParentCount(config.repoRoot)) === 1) {
+    console.log(
+      pc.yellow(
+        "  warning: HEAD has one parent; --post-merge assumes a merge or squash integration. A fast-forward/rebase needs an explicit pre-merge base.",
+      ),
     );
   }
   if (bundle.commit !== head) {

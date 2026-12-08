@@ -25,6 +25,8 @@ describe("action.yml", () => {
     const gate = steps.find((step) => step.name === "Gate evidence");
     expect(gate?.run).toContain("--expect-base");
     expect(raw).toContain("steps.base.outputs.sha");
+    expect(raw).toContain("BASE_SHA=");
+    expect(raw).toContain("cannot resolve merge-base");
     expect(raw).toContain("task:");
     expect(raw).toContain(".vouch/evidence.json");
     expect(raw).toContain(".vouch/gate.json");

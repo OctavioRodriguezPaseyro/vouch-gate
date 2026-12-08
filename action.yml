@@ -4,7 +4,7 @@ inputs:
   version:
     description: vouch-gate version to run
     required: false
-    default: "0.12.1"
+    default: "0.12.2"
   review-path:
     description: Where to write the generated review
     required: false
@@ -45,7 +45,13 @@ runs:
       shell: bash
       env:
         BASE_REF: ${{ inputs.base }}
-      run: echo "sha=$(git merge-base HEAD "$BASE_REF")" >> "$GITHUB_OUTPUT"
+      run: |
+        BASE_SHA="$(git merge-base HEAD "$BASE_REF")"
+        if [ -z "$BASE_SHA" ]; then
+          echo "cannot resolve merge-base with $BASE_REF" >&2
+          exit 1
+        fi
+        echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
     - name: Check claim sources
       shell: bash
       env:

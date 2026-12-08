@@ -282,6 +282,25 @@ waivers:
     expect(await attestCommand({ cwd: dir, postMerge: true })).toBe(0);
   });
 
+  it("warns when --post-merge is used on a single-parent commit", async () => {
+    const dir = tempRepo();
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, stdio: "ignore" });
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "single.ts"), "export const single = 1;\n");
+    git("add", "-A");
+    git("commit", "-m", "squash-like commit");
+
+    await runCommand({ cwd: dir, postMerge: true });
+    expect(await gateCommand({ cwd: dir, postMerge: true })).toBe(0);
+    const gate = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    ) as GateResult;
+    expect(
+      gate.reasons.some((reason) => reason.code === "POST_MERGE_SINGLE_PARENT"),
+    ).toBe(true);
+  });
+
   it("rejects --base together with --post-merge", async () => {
     const dir = tempRepo();
     await expect(

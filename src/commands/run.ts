@@ -12,6 +12,7 @@ import {
   getChangedFiles,
   getDiffStats,
   getHead,
+  getParentCount,
   isDirty,
 } from "../core/git.js";
 import { isMatch, matchesAny } from "../core/glob.js";
@@ -49,6 +50,13 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   const base = options.postMerge
     ? await getCommit(config.repoRoot, "HEAD^1")
     : await getBase(config.repoRoot, options.base);
+  if (options.postMerge && (await getParentCount(config.repoRoot)) === 1) {
+    logger(
+      pc.yellow(
+        "--post-merge: HEAD has one parent; this is correct for a squash integration, but a fast-forward/rebase needs --base <pre-merge-main> and --expect-base <pre-merge-main>.",
+      ),
+    );
+  }
   const branch = await getBranch(config.repoRoot);
   const dirty = await isDirty(config.repoRoot);
   const files = await getChangedFiles(config.repoRoot, base);

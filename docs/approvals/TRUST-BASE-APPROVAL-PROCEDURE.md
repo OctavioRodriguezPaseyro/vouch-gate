@@ -127,7 +127,7 @@ If the repository has no scoped bypass, stop. Do not disable protection globally
 
 ### 7. Merge
 
-Merge only the approved commit. Prefer a fast-forward or a merge commit whose first parent is the approved base. Record the resulting merge commit.
+Merge only the approved commit. Prefer a merge commit whose first parent is the approved base; a squash commit is also acceptable. A fast-forward or multi-commit rebase does not create a first-parent integration boundary, so post-merge verification must use the explicit pre-merge base. Record the resulting merge commit.
 
 ### 8. Post-merge verification
 
@@ -150,7 +150,7 @@ Record:
 - confirmation that the trust base now has the expected claim count;
 - confirmation that `vouch validate` passes.
 
-The gate on `--post-merge` should be green because the first parent is the pre-merge main tip; this is a self-check, not a substitute for the approved red-gate record.
+The gate on `--post-merge` should be green when the integration is a merge or squash commit, because the first parent is the pre-merge main tip. A fast-forward or multi-commit rebase must use the explicit pre-merge base instead; Vouch warns on a single-parent `--post-merge`. This is a self-check, not a substitute for the approved red-gate record.
 
 ### 9. Close the exception
 

@@ -70,6 +70,8 @@ describe("init", () => {
     );
     expect(workflow).toContain("fetch-depth: 0");
     expect(workflow).toContain("git merge-base");
+    expect(workflow).toContain("BASE_SHA=");
+    expect(workflow).toContain("cannot resolve merge-base");
     expect(workflow).toContain("steps.base.outputs.sha");
     expect(workflow).toContain("vouch run --base");
     expect(workflow).toContain("vouch gate --expect-base");
