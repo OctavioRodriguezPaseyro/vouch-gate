@@ -5,7 +5,7 @@ This walks through a complete local loop in about five minutes.
 ## 1. Install
 
 ```bash
-npm install -g vouch-gate@0.12.0
+npm install -g vouch-gate@0.12.1
 vouch --version
 ```
 
