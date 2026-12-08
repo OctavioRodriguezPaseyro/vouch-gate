@@ -4,7 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.12.0] - 2026-12-08
+
+### Breaking
+
+- Node.js `22.5.0` or newer is required. `path.matchesGlob` was added in 22.5.0; older 22.x fails with a clear runtime error.
+- Configuration is strict: unknown keys in `claims.yaml`, `change.yaml`, `policy.yaml`, and `waivers.yaml` are errors, not ignored fields. `severity`, `owner`, `always_run`, and declared source hashes are required.
+- `vouch gate` blocks a bundle whose base equals its commit (`TRIVIAL_BASE`) unless `--allow-trivial-base` is used for local self-validation. `vouch attest` refuses such a bundle.
+- An `always_run` failure now reports `REGRESSION_FAILED` even when its severity is also required by policy.
 
 ### Added
 

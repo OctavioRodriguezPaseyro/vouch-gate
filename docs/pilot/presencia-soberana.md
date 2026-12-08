@@ -38,7 +38,9 @@ The frontend remains a separate pilot.
 **Vouch version:** pin the version used by the integration; do not upgrade merely
 to make the pilot look better. The claim-bootstrap runs use `0.11.2`; patch
 upgrades that fix adoption blockers are recorded as maintenance, not as
-evaluation results.
+evaluation results. `v0.12.0` is released, but the pilot remains pinned to
+`0.11.2` until the integration owner explicitly upgrades and records the change
+as maintenance.
 
 This is a real-world pilot, not a demonstration. The goal is to learn whether
 Vouch is useful in a repository with existing debt, real workflows, and changes

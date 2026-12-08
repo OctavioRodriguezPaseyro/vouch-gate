@@ -18,6 +18,7 @@ scope:
     - "CHANGELOG.md"
     - "package.json"
     - "package-lock.json"
+    - "release.json"
     - "tsconfig.json"
     - "tsup.config.ts"
     - "vitest.config.ts"
