@@ -353,12 +353,13 @@ export function evaluateGate(input: GateInput): GateResult {
   }
 
   const selected = new Set(input.selectedClaims);
+  const isRequiredClaim = (claim: Claim): boolean =>
+    (selected.has(claim.id) || claim.always_run) &&
+    (required.has(claim.severity) || claim.always_run);
   const claimInputPaths = new Set(
     claimInputPathsFor(
       [...input.currentClaims, ...(input.baseClaims ?? [])].filter(
-        (claim) =>
-          claim.severity === "blocker" &&
-          (selected.has(claim.id) || claim.always_run),
+        isRequiredClaim,
       ),
       input.policy,
       input.repoRoot,

@@ -25,6 +25,13 @@
 The `dist/` tree hash is the SHA-256 of the sorted `sha256sum` listing of the
 files under `dist/`.
 
+## Hash formats
+
+`npm dist.shasum` is SHA-1; `npm tarball SHA-256` is SHA-256. The published
+0.13.1 tarball has SHA-1 `7125c48289dbc28b9cc38a002089697db8622140` and SHA-256
+`f5e1666e6900c55926602702297d3501ee70f8d53d792ea010c6707c2b55112d`.
+`sha1sum` and `sha256sum` of the downloaded tarball match those values.
+
 ## Verification
 
 | Check                   | Result                                                    |

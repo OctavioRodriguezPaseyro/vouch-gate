@@ -537,6 +537,71 @@ describe("evaluateGate", () => {
     expect(review).toContain("FAIL \\*\\*Verdict:\\*\\* PASS");
   });
 
+  it("blocks a high claim input when policy requires high", () => {
+    const highScriptClaim: Claim = {
+      ...highClaim,
+      check: "node scripts/high-check.mjs",
+    };
+    const highPolicy: Policy = {
+      ...policy,
+      require: { ...policy.require, severities: ["high"] },
+    };
+    const result = gate({
+      bundle: highBundle("pass"),
+      policy: highPolicy,
+      currentClaims: [highScriptClaim],
+      baseClaims: [highScriptClaim],
+      selectedClaims: ["H1"],
+      changedFiles: ["scripts/high-check.mjs"],
+    });
+    expect(result.verdict).toBe("fail");
+    expect(
+      result.reasons.some(
+        (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+      ),
+    ).toBe(true);
+  });
+
+  it("blocks a high always-run claim input even when high is not required", () => {
+    const alwaysRunHigh: Claim = {
+      ...highClaim,
+      check: "node scripts/high-check.mjs",
+      always_run: true,
+    };
+    const result = gate({
+      bundle: highBundle("pass"),
+      currentClaims: [alwaysRunHigh],
+      baseClaims: [alwaysRunHigh],
+      selectedClaims: [],
+      changedFiles: ["scripts/high-check.mjs"],
+    });
+    expect(result.verdict).toBe("fail");
+    expect(
+      result.reasons.some(
+        (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+      ),
+    ).toBe(true);
+  });
+
+  it("does not block a high claim input when high is not required or always-run", () => {
+    const highScriptClaim: Claim = {
+      ...highClaim,
+      check: "node scripts/high-check.mjs",
+    };
+    const result = gate({
+      bundle: highBundle("pass"),
+      currentClaims: [highScriptClaim],
+      baseClaims: [highScriptClaim],
+      selectedClaims: ["H1"],
+      changedFiles: ["scripts/high-check.mjs"],
+    });
+    expect(
+      result.reasons.some(
+        (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+      ),
+    ).toBe(false);
+  });
+
   it("blocks a required claim input changed in the PR diff", () => {
     const scriptClaim: Claim = {
       ...claim,

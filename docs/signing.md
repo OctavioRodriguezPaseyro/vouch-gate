@@ -87,26 +87,38 @@ did not execute PR code.
   read the private key. It raises the bar from "anyone who can rewrite the
   bundle" to "anyone who holds the signing key."
 
-## CI sketch
+## CI and trusted signing
 
-```yaml
-- run: vouch run --base "${{ steps.base.outputs.sha }}"
-- run: vouch sign --key "$VOUCH_SIGNING_KEY_PATH"
-- run: vouch gate --expect-base "${{ steps.base.outputs.sha }}"
-- run: vouch sign --key "$VOUCH_SIGNING_KEY_PATH" \
-    --gate .vouch/gate.json \
-    --out .vouch/evidence.json.sig.json
-- run: vouch verify --signature .vouch/evidence.json.sig.json \
-    --trust-key .vouch/vouch-signing.pub
-- run: vouch attest --signature .vouch/evidence.json.sig.json \
-    --trust-key .vouch/vouch-signing.pub \
-    --expect-base "${{ steps.base.outputs.sha }}"
-- uses: actions/upload-artifact@...
-  with:
-    path: |
-      .vouch/evidence.json
-      .vouch/evidence.json.sig.json
-      .vouch/gate.json
+Do **not** put `vouch sign` in a job that checks out the PR, runs
+`install-command`, or executes claim checks. The key must not share an
+environment with PR code.
+
+A safe split is:
+
+1. **Evidence job (untrusted):** checkout the PR, run `vouch run` and
+   `vouch gate`, and upload `evidence.json`, `gate.json`, and artifacts. No
+   signing key.
+2. **Signing job (trusted):** require a protected environment or human
+   approval, download the artifact, install the published CLI, verify the
+   bundle/gate bindings, then sign and attest. It must not check out or execute
+   the PR code. The signature attests the artifact and gate, not the truth of
+   the checks; the human/environment approval is the trust anchor.
+
+The composite action does not provide a native way to require signatures. If
+you need `--require-signature` or signed attestations, implement the CLI flow
+outside the action.
+
+Trusted local flow:
+
+```sh
+vouch run --base "$BASE"
+vouch gate --expect-base "$BASE"
+vouch sign --key "$VOUCH_SIGNING_KEY" --gate .vouch/gate.json \
+  --out .vouch/evidence.sig.json
+vouch verify --signature .vouch/evidence.sig.json \
+  --trust-key "$VOUCH_TRUST_KEY"
+vouch attest --signature .vouch/evidence.sig.json \
+  --trust-key "$VOUCH_TRUST_KEY" --expect-base "$BASE"
 ```
 
 ## Limits

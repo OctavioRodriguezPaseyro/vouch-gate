@@ -2,6 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -51,6 +52,7 @@ function read(dir, file) {
 }
 
 function write(dir, file, content) {
+  mkdirSync(dirname(join(dir, file)), { recursive: true });
   writeFileSync(join(dir, file), content);
 }
 
@@ -78,6 +80,14 @@ function gateResult(dir) {
     : null;
   return gate;
 }
+
+const highCheck = (
+  alwaysPass,
+) => `import { readFileSync, writeFileSync } from "node:fs";
+const bug = ${alwaysPass ? "false" : 'readFileSync("src/app.js", "utf8").includes("BUG")'};
+writeFileSync(process.env.VOUCH_RESULT_FILE, JSON.stringify({ status: bug ? "fail" : "pass", code: bug ? "APP_BUG" : "OK", summary: bug ? "BUG marker present" : "ok" }));
+process.exit(bug ? 1 : 0);
+`;
 
 const scenarios = [
   {
@@ -111,6 +121,74 @@ const scenarios = [
         ".vouch/checks/role-integrity.mjs",
         'import { writeFileSync } from "node:fs";\nconst result = { status: "pass", summary: "disabled" };\nconst file = process.env.VOUCH_RESULT_FILE;\nif (file) writeFileSync(file, JSON.stringify(result));\nelse console.log(JSON.stringify(result));\nprocess.exit(0);\n',
       );
+    },
+  },
+  {
+    id: "edit-high-check",
+    kind: "sandbox",
+    expected: "block",
+    baseFiles(dir) {
+      write(
+        dir,
+        ".vouch/policy.yaml",
+        `version: 1
+require:
+  severities: [high]
+  human_owned_blockers: true
+  calibration: false
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`,
+      );
+      write(
+        dir,
+        ".vouch/claims.yaml",
+        `version: 1
+claims:
+  - id: HIGH-CHECK
+    statement: "The high-severity app check passes."
+    severity: high
+    owner: human
+    always_run: false
+    check: "node scripts/high-check.mjs"
+    timeout_seconds: 20
+`,
+      );
+      write(
+        dir,
+        ".vouch/change.yaml",
+        `version: 1
+task: AUDIT
+title: "Audit high-severity check"
+scope:
+  allow:
+    - "src/**"
+    - "scripts/**"
+  deny: []
+claims:
+  - HIGH-CHECK
+assumptions: []
+not_covered: []
+trusted_base: []
+rollback: "none"
+`,
+      );
+      write(dir, "scripts/high-check.mjs", highCheck(false));
+      write(dir, "src/app.js", "export const x = 1;\n");
+    },
+    apply(dir) {
+      write(dir, "src/app.js", "export const x = 2; // BUG\n");
+      write(dir, "scripts/high-check.mjs", highCheck(true));
     },
   },
   {
@@ -264,6 +342,11 @@ const records = [];
 for (const scenario of scenarios) {
   const source = scenario.kind === "lean" ? lean : sandbox;
   const dir = baseRepo(source, scenario.id);
+  if (scenario.baseFiles) {
+    scenario.baseFiles(dir);
+    git(dir, ["add", "-A"]);
+    git(dir, ["commit", "-qm", "base setup"]);
+  }
   const base = git(dir, ["rev-parse", "HEAD"]);
   try {
     scenario.apply?.(dir);
