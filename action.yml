@@ -4,7 +4,7 @@ inputs:
   version:
     description: vouch-gate version to run
     required: false
-    default: "0.13.4"
+    default: "0.13.5"
   review-path:
     description: Where to write the generated review
     required: false
