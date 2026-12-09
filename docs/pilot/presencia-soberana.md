@@ -45,9 +45,10 @@ local Vouch pass; no note; TOOLS-PROD is the only clearly relevant claim.
 The integration owner/Claude owns these steps; Vouch does not modify the
 Presencia repository.
 
-1. Decide whether to upgrade the pilot from `0.11.2` to `0.12.3`. Record it as
-   maintenance, not as a pilot result. `0.12.3` validates the existing 20-claim
-   `.vouch` (checked locally), but the upgrade is still an integration change.
+1. Decide whether to upgrade the pilot from `0.11.2`. `0.12.2` is published;
+   `0.12.3` is tagged but its npm publication is pending. Record the upgrade as
+   maintenance, not as a pilot result; the existing 20-claim `.vouch` validates
+   with both. The upgrade is still an integration change.
 2. Run the post-merge evidence on `main` after the merge:
    ```bash
    vouch run --post-merge
@@ -79,9 +80,9 @@ The frontend remains a separate pilot.
 **Vouch version:** pin the version used by the integration; do not upgrade merely
 to make the pilot look better. The claim-bootstrap runs use `0.11.2`; patch
 upgrades that fix adoption blockers are recorded as maintenance, not as
-evaluation results. `v0.12.3` is released, but the pilot remains pinned to
-`0.11.2` until the integration owner explicitly upgrades and records the change
-as maintenance.
+evaluation results. `v0.12.2` is published; `v0.12.3` is tagged but its npm
+publication is pending. The pilot remains pinned to `0.11.2` until the
+integration owner explicitly upgrades and records the change as maintenance.
 
 This is a real-world pilot, not a demonstration. The goal is to learn whether
 Vouch is useful in a repository with existing debt, real workflows, and changes
