@@ -499,7 +499,7 @@ describe("claim approvals", () => {
     const review = renderReview(bundle(value), result);
 
     expect(review).toContain("## Approvals");
-    expect(review).toContain("Approver <approver@example.com>");
+    expect(review).toContain("Approver \\<approver@example.com\\>");
     expect(review).toContain("approved");
   });
 

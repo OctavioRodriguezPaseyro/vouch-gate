@@ -12,7 +12,11 @@ import type {
   Waiver,
 } from "../schema/index.js";
 import { calibrationCases } from "./calibration.js";
-import { claimApprovalRequired, claimInputsFor } from "./approvals.js";
+import {
+  claimApprovalRequired,
+  claimInputPathsFor,
+  claimInputsFor,
+} from "./approvals.js";
 import { sha256File } from "./hash.js";
 import { hashObject } from "./hash.js";
 import { checkClaimSources } from "./sources.js";
@@ -42,6 +46,7 @@ export interface GateInput {
   protectedPaths: string[];
   repoRoot: string;
   selectedClaims?: string[];
+  changedFiles?: string[];
   expectedBase?: string;
   allowTrivialBase?: boolean;
   claimApprovals?: ClaimApproval[];
@@ -345,6 +350,29 @@ export function evaluateGate(input: GateInput): GateResult {
           "a check, fixture, or declared source changed after the bundle was produced; rerun vouch run",
       });
     }
+  }
+
+  const selected = new Set(input.selectedClaims);
+  const claimInputPaths = new Set(
+    claimInputPathsFor(
+      [...input.currentClaims, ...(input.baseClaims ?? [])].filter(
+        (claim) =>
+          claim.severity === "blocker" &&
+          (selected.has(claim.id) || claim.always_run),
+      ),
+      input.policy,
+      input.repoRoot,
+    ),
+  );
+  const changedClaimInputs = (input.changedFiles ?? []).filter((path) =>
+    claimInputPaths.has(path),
+  );
+  if (changedClaimInputs.length > 0) {
+    reasons.push({
+      code: "CLAIM_INPUT_CHANGED_AT_BASE",
+      severity: "blocker",
+      message: `a required claim input changed in this PR: ${changedClaimInputs.slice(0, 5).join(", ")}; update checks, fixtures, or sources in a separate human-approved change`,
+    });
   }
   if (
     input.bundle.policy_hash &&

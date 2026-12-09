@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runProcess } from "./process.js";
 import { VouchError } from "./errors.js";
@@ -70,6 +70,38 @@ export async function getRepoRoot(cwd: string): Promise<string> {
   return result.stdout.trim();
 }
 
+async function countBinaryDiffLines(
+  repoRoot: string,
+  base: string,
+  path: string,
+): Promise<number> {
+  const absolute = resolve(repoRoot, path);
+  let current = "";
+  try {
+    if (existsSync(absolute)) {
+      const buffer = readFileSync(absolute);
+      if (!buffer.includes(0)) current = buffer.toString("utf8");
+    }
+  } catch {
+    current = "";
+  }
+
+  let previous = "";
+  const blob = await runProcess("git", ["show", `${base}:${path}`], {
+    cwd: repoRoot,
+  });
+  if (blob.exitCode === 0 && !blob.stdout.includes("\0")) {
+    previous = blob.stdout;
+  }
+
+  const lines = (text: string): number =>
+    text.length === 0
+      ? 0
+      : text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+  const total = lines(current) + lines(previous);
+  return total > 0 ? total : 1;
+}
+
 export async function isDirty(
   repoRoot: string,
   exclude: string[] = [],
@@ -90,7 +122,7 @@ export async function getBase(
     return git(repoRoot, ["rev-parse", "--verify", `${explicit}^{commit}`]);
   }
 
-  const candidates = ["origin/HEAD", "origin/main", "main", "master", "HEAD~1"];
+  const candidates = ["origin/HEAD", "origin/main", "main", "master"];
   for (const candidate of candidates) {
     const verified = await git(
       repoRoot,
@@ -133,14 +165,18 @@ export async function getChangedFiles(
     "diff",
     "--name-only",
     "--no-renames",
+    "-z",
     base,
   ]);
   const untracked = await git(repoRoot, [
     "ls-files",
     "--others",
     "--exclude-standard",
+    "-z",
   ]);
-  return uniquePaths([...tracked.split("\n"), ...untracked.split("\n")]);
+  return uniquePaths(
+    [...tracked.split("\0"), ...untracked.split("\0")].filter(Boolean),
+  );
 }
 
 export interface DiffStats {
@@ -158,16 +194,25 @@ export async function getDiffStats(
     "diff",
     "--numstat",
     "--no-renames",
+    "--text",
+    "-z",
     base,
   ]);
   let changedLines = 0;
 
-  for (const line of numstat.split("\n")) {
-    if (!line.trim()) continue;
-    const [added, deleted, ...pathParts] = line.split("\t");
-    const path = toPosix(pathParts.join("\t"));
+  for (const entry of numstat.split("\0")) {
+    if (!entry) continue;
+    const firstTab = entry.indexOf("\t");
+    const secondTab = entry.indexOf("\t", firstTab + 1);
+    if (firstTab < 0 || secondTab < 0) continue;
+    const added = entry.slice(0, firstTab);
+    const deleted = entry.slice(firstTab + 1, secondTab);
+    const path = toPosix(entry.slice(secondTab + 1));
     if (!included.has(path)) continue;
-    if (added === "-" || deleted === "-") continue;
+    if (added === "-" || deleted === "-") {
+      changedLines += await countBinaryDiffLines(repoRoot, base, path);
+      continue;
+    }
     changedLines += Number(added) + Number(deleted);
   }
 
@@ -177,8 +222,9 @@ export async function getDiffStats(
     "ls-files",
     "--others",
     "--exclude-standard",
+    "-z",
   ]);
-  for (const path of untracked.split("\n")) {
+  for (const path of untracked.split("\0")) {
     if (!path.trim()) continue;
     if (!included.has(toPosix(path))) continue;
     const absolute = resolve(repoRoot, path);

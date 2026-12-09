@@ -526,6 +526,53 @@ describe("evaluateGate", () => {
     expect(result.reasons.some((r) => r.code === "BUDGET_EXCEEDED")).toBe(true);
   });
 
+  it("sanitizes check output in the review", () => {
+    const b = bundle();
+    b.claims[0]!.status = "fail";
+    b.claims[0]!.summary = "\u001b[31mFAIL\u001b[0m\n**Verdict:** PASS";
+    const result = gate({ bundle: b });
+    const review = renderReview(b, result);
+    expect(review).not.toContain("\u001b");
+    expect(review).not.toMatch(/\n\*\*Verdict:\*\* PASS/);
+    expect(review).toContain("FAIL \\*\\*Verdict:\\*\\* PASS");
+  });
+
+  it("blocks a required claim input changed in the PR diff", () => {
+    const scriptClaim: Claim = {
+      ...claim,
+      check: "node scripts/app-works.mjs",
+    };
+    const result = gate({
+      currentClaims: [scriptClaim],
+      baseClaims: [scriptClaim],
+      changedFiles: ["scripts/app-works.mjs", "src/app.js"],
+    });
+    expect(result.verdict).toBe("fail");
+    expect(
+      result.reasons.some(
+        (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+      ),
+    ).toBe(true);
+  });
+
+  it("does not block an unrelated changed file", () => {
+    const scriptClaim: Claim = {
+      ...claim,
+      check: "node scripts/app-works.mjs",
+    };
+    const result = gate({
+      currentClaims: [scriptClaim],
+      baseClaims: [scriptClaim],
+      changedFiles: ["src/app.js"],
+    });
+    expect(result.verdict).toBe("pass");
+    expect(
+      result.reasons.some(
+        (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+      ),
+    ).toBe(false);
+  });
+
   it("maps STALE_MUTANT to the stale exit code", () => {
     const result = gate();
     result.reasons = [

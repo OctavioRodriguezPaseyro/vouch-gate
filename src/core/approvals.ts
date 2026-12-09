@@ -90,7 +90,7 @@ function addPath(
   paths.add(normalizePath(repoRoot, path));
 }
 
-function checkCommandFiles(repoRoot: string, command: string): string[] {
+function checkCommandTokens(command: string): string[] {
   const tokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? [];
   const paths: string[] = [];
   for (const raw of tokens) {
@@ -102,6 +102,20 @@ function checkCommandFiles(repoRoot: string, command: string): string[] {
     }
     if (!token || token.includes("=") || token.includes("://")) continue;
     if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(token)) continue;
+    if (
+      !token.includes("/") &&
+      !/\.(m?js|cjs|ts|mts|cts|py|sh|ya?ml|json|md)$/i.test(token)
+    ) {
+      continue;
+    }
+    paths.push(token);
+  }
+  return paths;
+}
+
+function checkCommandFiles(repoRoot: string, command: string): string[] {
+  const paths: string[] = [];
+  for (const token of checkCommandTokens(command)) {
     const absolute = isAbsolute(token) ? token : resolve(repoRoot, token);
     if (!existsSync(absolute)) continue;
     try {
@@ -209,6 +223,28 @@ export function collectClaimArtifacts(
     }
     return { path, sha256 };
   });
+}
+
+/**
+ * Candidate files that implement a claim's check, fixtures, or sources. Unlike
+ * `collectClaimArtifacts`, this includes check-command paths that no longer
+ * exist at HEAD, so a deletion or rename is still visible to the gate.
+ */
+export function claimInputPathsFor(
+  claims: Claim[],
+  policy: Policy,
+  repoRoot: string,
+): string[] {
+  const paths = new Set<string>();
+  for (const claim of claims) {
+    for (const artifact of collectClaimArtifacts(claim, policy, repoRoot)) {
+      paths.add(artifact.path);
+    }
+    for (const token of checkCommandTokens(claim.check)) {
+      paths.add(normalizePath(repoRoot, token));
+    }
+  }
+  return [...paths].sort();
 }
 
 /**

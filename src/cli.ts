@@ -150,6 +150,13 @@ const signingKeyOption: OptionSpec = {
   description: "Ed25519 private key (PEM) for bundle signing",
 };
 
+const gateOption: OptionSpec = {
+  key: "gate",
+  long: "gate",
+  valueName: "path",
+  description: "gate result to cover with the bundle signature",
+};
+
 const signatureOption: OptionSpec = {
   key: "signature",
   long: "signature",
@@ -643,7 +650,7 @@ const root: CommandSpec = {
     {
       name: "sign",
       description: "sign an evidence bundle with an Ed25519 key",
-      options: [bundleOption, signingKeyOption, outOption],
+      options: [bundleOption, signingKeyOption, outOption, gateOption],
       action: async (options, context) => {
         process.exitCode = await signCommand({
           cwd: context.cwd,
@@ -651,6 +658,7 @@ const root: CommandSpec = {
           bundle: optionString(options, "bundle"),
           key: optionString(options, "key"),
           out: optionString(options, "out"),
+          gate: optionString(options, "gate"),
         });
       },
     },

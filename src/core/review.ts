@@ -4,6 +4,7 @@ import type {
   EvidenceClaim,
   GateResult,
 } from "../schema/index.js";
+import { escapeInlineMarkdown } from "./text.js";
 
 export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   const blockers = gate.reasons.filter(
@@ -14,12 +15,15 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   );
 
   const lines: string[] = [];
-  lines.push(`# Evidence review — ${bundle.task}`);
+  lines.push(`# Evidence review — ${escapeInlineMarkdown(bundle.task)}`);
   lines.push("");
   lines.push(`**Verdict:** ${gate.verdict === "pass" ? "PASS" : "FAIL"}`);
-  if (bundle.title) lines.push(`**Task:** ${bundle.title}`);
+  if (bundle.title)
+    lines.push(`**Task:** ${escapeInlineMarkdown(bundle.title)}`);
   if (bundle.change_file)
-    lines.push(`**Task file:** \`${bundle.change_file}\``);
+    lines.push(
+      `**Task file:** \`${escapeInlineMarkdown(bundle.change_file)}\``,
+    );
   lines.push(`**Commit:** \`${bundle.commit.slice(0, 12)}\``);
   lines.push(`**Base:** \`${bundle.base.slice(0, 12)}\``);
   lines.push(
@@ -151,7 +155,7 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
     for (const claim of bundle.claims.filter(
       (item) => item.status === "pass",
     )) {
-      lines.push(`- ${claim.statement}`);
+      lines.push(`- ${escapeInlineMarkdown(claim.statement)}`);
     }
   }
   lines.push("");
@@ -162,7 +166,7 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
     lines.push("- No assumptions recorded.");
   } else {
     for (const assumption of bundle.assumptions) {
-      lines.push(`- ${assumption}`);
+      lines.push(`- ${escapeInlineMarkdown(assumption)}`);
     }
   }
   lines.push("");
@@ -173,7 +177,7 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
     lines.push("- No trusted-base entries recorded.");
   } else {
     for (const entry of bundle.trusted_base) {
-      lines.push(`- ${entry}`);
+      lines.push(`- ${escapeInlineMarkdown(entry)}`);
     }
   }
   lines.push("");
@@ -184,7 +188,7 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
     lines.push("- No coverage gaps recorded.");
   } else {
     for (const gap of bundle.not_covered) {
-      lines.push(`- ${gap}`);
+      lines.push(`- ${escapeInlineMarkdown(gap)}`);
     }
   }
   lines.push("");
@@ -197,7 +201,7 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
     for (const reason of [...blockers, ...warnings]) {
       const prefix = reason.severity === "blocker" ? "BLOCKER" : "WARN";
       lines.push(
-        `- **${prefix} ${reason.code}:** ${reason.message}${reason.claim_id ? ` (\`${reason.claim_id}\`)` : ""}`,
+        `- **${prefix} ${reason.code}:** ${escapeInlineMarkdown(reason.message)}${reason.claim_id ? ` (\`${escapeInlineMarkdown(reason.claim_id)}\`)` : ""}`,
       );
     }
   }
@@ -206,9 +210,15 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   lines.push("## Residual decisions for the reviewer");
   lines.push("");
   const decisions = [
-    ...blockers.map((reason) => `Resolve: ${reason.message}`),
-    ...warnings.map((reason) => `Review: ${reason.message}`),
-    ...bundle.not_covered.map((gap) => `Decide coverage: ${gap}`),
+    ...blockers.map(
+      (reason) => `Resolve: ${escapeInlineMarkdown(reason.message)}`,
+    ),
+    ...warnings.map(
+      (reason) => `Review: ${escapeInlineMarkdown(reason.message)}`,
+    ),
+    ...bundle.not_covered.map(
+      (gap) => `Decide coverage: ${escapeInlineMarkdown(gap)}`,
+    ),
   ];
   if (decisions.length === 0) {
     lines.push("None recorded. Confirm the claims and assumptions above.");
@@ -221,7 +231,7 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
 
   lines.push("## Rollback");
   lines.push("");
-  lines.push(bundle.rollback ?? "Not declared.");
+  lines.push(escapeInlineMarkdown(bundle.rollback ?? "Not declared."));
   lines.push("");
 
   lines.push("## Reproduce");
@@ -256,5 +266,5 @@ function approvalLabel(approval: ClaimApproval | undefined): string {
 }
 
 function escapeCell(value: string): string {
-  return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  return escapeInlineMarkdown(value).replace(/\|/g, "\\|");
 }

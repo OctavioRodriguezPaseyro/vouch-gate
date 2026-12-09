@@ -7,7 +7,10 @@ import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getParentCount } from "../core/git.js";
 import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
-import { verifySignatureForBundle } from "../core/signature.js";
+import {
+  verifyGateCoverage,
+  verifySignatureForBundle,
+} from "../core/signature.js";
 import { formatSchemaIssues } from "../core/yaml.js";
 import {
   GateResultSchema,
@@ -73,6 +76,16 @@ export async function attestCommand(
   }
 
   const gate = loadGateResult(config.gatePath, bundle.bundle_id);
+  if (signature.signature) {
+    const coverage = verifyGateCoverage(signature.signature, gate);
+    if (coverage.length > 0) {
+      throw new VouchError(
+        "The bundle signature does not cover the gate result; refusing to attest.",
+        5,
+        coverage,
+      );
+    }
+  }
   if (
     gate.verdict !== "pass" ||
     gate.reasons.some((reason) => reason.severity === "blocker")

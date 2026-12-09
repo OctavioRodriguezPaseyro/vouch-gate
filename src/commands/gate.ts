@@ -5,6 +5,7 @@ import { configPaths, loadConfig, type ConfigOptions } from "../core/config.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { evaluateGate } from "../core/gate.js";
 import {
+  getChangedFiles,
   getCommit,
   getFileAtRef,
   getHead,
@@ -13,6 +14,7 @@ import {
 } from "../core/git.js";
 import { hashObject } from "../core/hash.js";
 import { displayPath, resolveVouchDir } from "../core/paths.js";
+import { oneLine } from "../core/text.js";
 import { verifySignatureForBundle } from "../core/signature.js";
 import { parseYamlText, readYamlFile } from "../core/yaml.js";
 import { VouchError } from "../core/errors.js";
@@ -81,6 +83,16 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     }
     return 5;
   }
+  if (signature.signature?.gate_sha256) {
+    if (!options.silent) {
+      console.error(
+        pc.red(
+          "This signature covers a gate result; use vouch verify --signature or vouch attest instead of re-running gate.",
+        ),
+      );
+    }
+    return 5;
+  }
 
   if (options.expectBase && options.postMerge) {
     throw new VouchError(
@@ -138,6 +150,7 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     protectedPaths: protectedPaths(config),
     repoRoot: config.repoRoot,
     selectedClaims: config.changeFile.claims,
+    changedFiles: await getChangedFiles(config.repoRoot, bundle.base),
     ...(expectedBase ? { expectedBase } : {}),
     allowTrivialBase: options.allowTrivialBase,
     claimApprovals: approvalReport?.claims,
@@ -180,7 +193,7 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
       const label =
         reason.severity === "blocker" ? pc.red("BLOCKER") : pc.yellow("WARN");
       console.log(
-        `  ${label} ${reason.code}${reason.claim_id ? ` [${reason.claim_id}]` : ""}: ${reason.message}`,
+        `  ${label} ${reason.code}${reason.claim_id ? ` [${oneLine(reason.claim_id)}]` : ""}: ${oneLine(reason.message)}`,
       );
     }
     if (result.reasons.length === 0) {

@@ -204,6 +204,16 @@ describe("bundle persistence and verification", () => {
     expect(() => readBundle(mismatched)).toThrow(/does not match schema v1/);
   });
 
+  it("rejects unknown top-level bundle keys", () => {
+    const dir = tempDir();
+    const path = join(dir, "future.json");
+    writeFileSync(
+      path,
+      JSON.stringify({ ...makeBundle(), future_field: "from a newer vouch" }),
+    );
+    expect(() => readBundle(path)).toThrow(/does not match schema v1/);
+  });
+
   it("detects a tampered bundle", () => {
     const bundle = makeBundle();
     const raw = JSON.parse(JSON.stringify(bundle)) as Record<string, unknown>;
@@ -250,6 +260,24 @@ describe("bundle persistence and verification", () => {
     expect(
       result.issues.some((issue) => issue.includes("artifact hash mismatch")),
     ).toBe(true);
+  });
+
+  it("rejects an artifact path outside the repository", () => {
+    const dir = tempDir();
+    const outside = join(tmpdir(), "vouch-outside-artifact.txt");
+    writeFileSync(outside, "secret\n");
+    const bundle = makeBundle();
+    bundle.claims[0]!.artifacts = [
+      { path: outside, sha256: "sha256:deadbeef", bytes: 7 },
+    ];
+    bundle.bundle_id = computeBundleId(bundle);
+    const raw = JSON.parse(JSON.stringify(bundle)) as Record<string, unknown>;
+    const result = verifyBundle(bundle, raw, dir);
+    expect(result.ok).toBe(false);
+    expect(
+      result.issues.some((issue) => issue.includes("escapes the repository")),
+    ).toBe(true);
+    rmSync(outside, { force: true });
   });
 
   it("verifies an existing artifact by relative and absolute path", () => {

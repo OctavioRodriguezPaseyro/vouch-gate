@@ -4,6 +4,8 @@ import {
   expectLiteral,
   expectRecord,
   expectString,
+  optionalField,
+  optionalValue,
   rejectUnknownKeys,
   INVALID,
 } from "./validate.js";
@@ -15,6 +17,7 @@ export interface BundleSignature {
   bundle_id: string;
   commit: string;
   signed_at: string;
+  gate_sha256?: string;
   signature: string;
 }
 
@@ -25,6 +28,7 @@ const SIGNATURE_KEYS = [
   "bundle_id",
   "commit",
   "signed_at",
+  "gate_sha256",
   "signature",
 ] as const;
 
@@ -77,6 +81,17 @@ export const BundleSignatureSchema = defineSchema<BundleSignature>(
       context,
       { min: 1 },
     );
+    const gateSha256 = optionalValue(
+      record.gate_sha256,
+      [...path, "gate_sha256"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectString(entry, entryPath, entryContext, {
+          pattern: BUNDLE_ID_PATTERN,
+          patternMessage:
+            "gate_sha256 must be sha256:<64 lowercase hex characters>",
+        }),
+    );
     const signature = expectString(
       record.signature,
       [...path, "signature"],
@@ -108,6 +123,7 @@ export const BundleSignatureSchema = defineSchema<BundleSignature>(
       bundleId === INVALID ||
       commit === INVALID ||
       signedAt === INVALID ||
+      gateSha256 === INVALID ||
       signature === INVALID
     ) {
       return INVALID;
@@ -120,6 +136,7 @@ export const BundleSignatureSchema = defineSchema<BundleSignature>(
       bundle_id: bundleId,
       commit,
       signed_at: signedAt,
+      ...optionalField("gate_sha256", gateSha256),
       signature,
     };
   },

@@ -21,6 +21,7 @@ import {
   expectRecordOf,
   expectString,
   INVALID,
+  rejectUnknownKeys,
   optionalField,
   optionalValue,
   parserFor,
@@ -791,10 +792,40 @@ export interface EvidenceBundle {
 
 const VERDICTS = ["pass", "fail", "incomplete"] as const;
 
+const EVIDENCE_BUNDLE_KEYS = [
+  "schema_version",
+  "bundle_id",
+  "commit",
+  "base",
+  "branch",
+  "task",
+  "title",
+  "change_file",
+  "catalog_hash",
+  "change_hash",
+  "policy_hash",
+  "vouch_version",
+  "claim_inputs",
+  "claims",
+  "scope",
+  "budget",
+  "trusted_base",
+  "assumptions",
+  "not_covered",
+  "rollback",
+  "waivers",
+  "waivers_hash",
+  "worktree_dirty",
+  "verdict",
+  "started_at",
+  "finished_at",
+] as const;
+
 export const EvidenceBundleSchema = defineSchema<EvidenceBundle>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, EVIDENCE_BUNDLE_KEYS, path, context);
 
     const schemaVersion = expectLiteral(
       record.schema_version,
