@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type {
   Calibration,
@@ -14,6 +14,7 @@ import {
   mutantDescription,
   MutantApplyError,
 } from "./mutant.js";
+import { getChangedFiles } from "./git.js";
 import { runCheck, type RunCheckOptions, type RunContext } from "./runner.js";
 
 export interface NormalizedCalibrationCase {
@@ -101,11 +102,23 @@ export async function runCalibration(
           context.commit,
           item.mutant,
           join(context.vouchDir, "mutants"),
+          context.vouchDir,
         );
+        mkdirSync(baseDir, { recursive: true });
+        const changedFilesPath = resolve(
+          baseDir,
+          `mutant-${index + 1}-${safeName(item.name)}-changed-files.txt`,
+        );
+        const changedFiles = await getChangedFiles(worktree.dir, context.base);
+        writeFileSync(changedFilesPath, `${changedFiles.join("\n")}\n`);
         const result = aggregateRuns(
           await runRepeated(
             claim,
-            { ...context, repoRoot: worktree.dir },
+            {
+              ...context,
+              repoRoot: worktree.dir,
+              changedFilesPath,
+            },
             {
               mode: "calibration_mutant",
               mutant: worktree.description,
