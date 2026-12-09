@@ -152,10 +152,14 @@ Vouch does not read GitHub labels. `claim_changes.require_label` is not enforced
 The bundle records `claim_inputs`: the check-command files, declared sources, and
 calibration fixtures that implement each claim, with their SHA-256 hashes. The
 gate recomputes those inputs from the current repository and fails with
-`CHECK_INPUT_CHANGED` if a check or fixture changed after `vouch run`. This closes
-the gap where a check outside `.vouch/` could be edited without changing the
-claim catalog. Opaque commands such as `npx jest` still need declared `sources[]`
-to cover their implementation.
+`CHECK_INPUT_CHANGED` if a check or fixture changed after `vouch run`. It also
+compares the PR diff to the selected blocker claim inputs and fails with
+`CLAIM_INPUT_CHANGED_AT_BASE` if a check, fixture, or declared source changed in
+the same PR. Update those files in a separate human-approved change. The input
+resolver follows interpreter script arguments, including extensionless files,
+and recursive shell wrappers such as `sh -c "node highcheck"`. Opaque commands
+such as `npx jest`, or wrappers whose dependencies cannot be resolved, still
+need declared `sources[]` to cover their implementation.
 
 ### Claim sources
 

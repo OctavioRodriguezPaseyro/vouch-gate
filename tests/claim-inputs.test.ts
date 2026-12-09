@@ -67,6 +67,29 @@ describe("claim input paths", () => {
     ).toContain("highcheck");
   });
 
+  it("resolves a script inside a shell -c wrapper", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    expect(
+      claimInputPathsFor([claim('sh -c "node highcheck"')], policy, dir),
+    ).toContain("highcheck");
+  });
+
+  it("resolves a script inside a shell -lc wrapper", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    expect(
+      claimInputPathsFor([claim('bash -lc "node highcheck"')], policy, dir),
+    ).toContain("highcheck");
+  });
+
+  it("does not treat a shell wrapper with no file as an input", () => {
+    const dir = tempDir();
+    expect(claimInputPathsFor([claim('sh -c "echo hi"')], policy, dir)).toEqual(
+      [],
+    );
+  });
+
   it("does not treat an output option value as an input", () => {
     const dir = tempDir();
     writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
