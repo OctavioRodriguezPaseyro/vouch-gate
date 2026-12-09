@@ -6,11 +6,11 @@
 
 | Element                  | Current state               |
 | ------------------------ | --------------------------- |
-| `action.yml` default     | `0.12.2`                    |
-| Documentation references | `0.12.2` / tag `v0.12.2`    |
-| npm `latest`             | `0.12.2`                    |
+| `action.yml` default     | `0.12.3`                    |
+| Documentation references | `0.12.3` / tag `v0.12.3`    |
+| npm `latest`             | `0.12.3`                    |
 | Frozen pilot build       | `35c0d43`, CLI `ddc6a404…`  |
-| Release base             | `a1209d7`, version `0.12.2` |
+| Release base             | `a1209d7`, version `0.12.3` |
 | Tag `v0.3.0`             | `7ace507`, CLI `f2551540…`  |
 | Tag `v0.3.1`             | `23368e8`, CLI `8667691f…`  |
 | Tag `v0.5.0`             | `cb24d24`, CLI `aaaff5e4…`  |
@@ -25,9 +25,9 @@
 | Tag `v0.11.2`            | `3a967cd`, CLI `6f8119ca…`  |
 | Tag `v0.12.0`            | `8c266ea`, CLI `c0dc1d6c…`  |
 | Tag `v0.12.1`            | `a77b90a`, CLI `0367efb3…`  |
-| Tag `v0.12.2`            | `0026894`, CLI `0367efb3…`  |
+| Tag `v0.12.3`            | `0026894`, CLI `0367efb3…`  |
 
-The `0.12.2` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.12.2.md`](self-hosting/RELEASE-0.12.2.md) for the manifest. The `0.12.1`, `0.12.0`, `0.11.2`, `0.11.1`, `0.11.0`, `0.10.1`, `0.10.0`, `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. `npm run release:check` runs in CI, and tag pushes run the full release-identity check; see [`release-consistency.md`](release-consistency.md). Marketplace remains deferred.
+The `0.12.3` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.12.3.md`](self-hosting/RELEASE-0.12.3.md) for the manifest. The `0.12.1`, `0.12.0`, `0.11.2`, `0.11.1`, `0.11.0`, `0.10.1`, `0.10.0`, `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. `npm run release:check` runs in CI, and tag pushes run the full release-identity check; see [`release-consistency.md`](release-consistency.md). Marketplace remains deferred.
 
 ## Required release identity
 
