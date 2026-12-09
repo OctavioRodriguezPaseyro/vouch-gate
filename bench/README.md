@@ -56,7 +56,7 @@ This is a demonstration of the process, not a statistically meaningful result.
 
 ## Red team
 
-The [`red-team`](red-team/) suite attacks the gate: claim deletion, blocker weakening, check tampering, fixture tampering, scope widening, stale evidence, bundle forgery, dirty worktrees, and test-source changes. Current result: **9/9 attacks blocked**. The attacks that Vouch cannot defend alone — workflow tampering, malicious checks, compromised CI — are listed in [`docs/trust-boundary.md`](../docs/trust-boundary.md).
+The [`red-team`](red-team/) suite attacks the gate: claim deletion, blocker weakening, check tampering, fixture tampering, scope widening, stale evidence, bundle forgery, a rehashed signed bundle, dirty worktrees, and test-source changes. Current result: **10/10 attacks blocked**. The attacks that Vouch cannot defend alone — workflow tampering, malicious checks, compromised CI — are listed in [`docs/trust-boundary.md`](../docs/trust-boundary.md).
 
 ## Mutation harness
 

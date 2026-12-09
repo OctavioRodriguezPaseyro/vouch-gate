@@ -23,21 +23,21 @@ Vouch is a verification tool, so its own trust boundaries matter. This document 
 
 ## Threats and mitigations
 
-| Threat                                  | Impact                       | Mitigation                                                                                                     | v0.1?         |
-| --------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------- |
-| Agent deletes a failing claim           | False pass                   | Catalog is human-owned; claim diff blocks removals and downgrades                                              | Yes           |
-| Agent weakens a check                   | False pass                   | CODEOWNERS on checks; check command changes blocked for blockers                                               | Yes           |
-| Agent writes a vacuous test             | False pass                   | Good/bad calibration fixtures                                                                                  | Yes           |
-| Agent edits a fixture to match the code | False pass                   | Fixtures are CODEOWNED; declared/calibration fixtures are hashed in `claim_inputs`; opaque checks need sources | Partial       |
-| Agent forges an artifact                | False audit trail            | Artifacts generated in CI; SHA-256; commit binding                                                             | Yes           |
-| Agent replays an old bundle             | False pass                   | Commit/base binding; max age                                                                                   | Yes           |
-| Prompt injection in PR text             | Agent obeys malicious text   | Checks never interpret PR text; no LLM in the merge path                                                       | Yes           |
-| Gate check crashes or times out         | False fail or hidden failure | Timeout is an error; gate fails closed                                                                         | Yes           |
-| Flaky check                             | Noise, ignored gate          | Calibration detects nondeterminism; explicit N-of-M retry records attempts, mixed results fail closed          | Partial       |
-| Check code exfiltrates secrets          | Credential loss              | Least-privilege CI; no secrets in PR workflows; review checks                                                  | Yes (process) |
-| Dependency compromise                   | Supply-chain attack          | Lockfile, npm provenance, Dependabot, pinned Actions                                                           | Partial       |
-| Reviewer ignores the report             | Escaped defect               | One-page review; residual decisions; sampled post-merge audit                                                  | Process       |
-| Compromised runner                      | Forged evidence              | Out of scope for v0.1; signing and isolated runners later                                                      | No            |
+| Threat                                  | Impact                       | Mitigation                                                                                                                           | v0.1?         |
+| --------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| Agent deletes a failing claim           | False pass                   | Catalog is human-owned; claim diff blocks removals and downgrades                                                                    | Yes           |
+| Agent weakens a check                   | False pass                   | CODEOWNERS on checks; check command changes blocked for blockers                                                                     | Yes           |
+| Agent writes a vacuous test             | False pass                   | Good/bad calibration fixtures                                                                                                        | Yes           |
+| Agent edits a fixture to match the code | False pass                   | Fixtures are CODEOWNED; declared/calibration fixtures are hashed in `claim_inputs`; opaque checks need sources                       | Partial       |
+| Agent forges an artifact                | False audit trail            | Artifacts generated in CI; SHA-256; commit binding                                                                                   | Yes           |
+| Agent replays an old bundle             | False pass                   | Commit/base binding; max age                                                                                                         | Yes           |
+| Prompt injection in PR text             | Agent obeys malicious text   | Checks never interpret PR text; no LLM in the merge path                                                                             | Yes           |
+| Gate check crashes or times out         | False fail or hidden failure | Timeout is an error; gate fails closed                                                                                               | Yes           |
+| Flaky check                             | Noise, ignored gate          | Calibration detects nondeterminism; explicit N-of-M retry records attempts, mixed results fail closed                                | Partial       |
+| Check code exfiltrates secrets          | Credential loss              | Least-privilege CI; no secrets in PR workflows; review checks                                                                        | Yes (process) |
+| Dependency compromise                   | Supply-chain attack          | Lockfile, npm provenance, Dependabot, pinned Actions                                                                                 | Partial       |
+| Reviewer ignores the report             | Escaped defect               | One-page review; residual decisions; sampled post-merge audit                                                                        | Process       |
+| Compromised runner                      | Forged evidence              | Ed25519 bundle signatures available; isolated runners and key custody are organizational; a compromised signer still forges evidence | Partial       |
 
 ## Trust boundaries
 
@@ -84,7 +84,7 @@ This is not a weakness to hide. It is the same situation as a proof assistant: t
 - Pin third-party Actions by SHA.
 - Require CODEOWNERS review for `.vouch/claims.yaml`, `.vouch/checks/**`, `.vouch/fixtures/**`, and `.vouch/policy.yaml`.
 - Upload bundles as CI artifacts with a retention period.
-- Sign bundles with Sigstore before claiming audit-grade provenance.
+- Sign bundles with `vouch sign` and verify with `--trust-key` before claiming provenance beyond hash-only. Sigstore keyless remains future.
 - Sample merged PRs after the fact and measure escaped defects. A green gate is not evidence that the process is sound.
 
 ## Reporting

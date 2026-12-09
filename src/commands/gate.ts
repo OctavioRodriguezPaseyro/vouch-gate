@@ -13,6 +13,7 @@ import {
 } from "../core/git.js";
 import { hashObject } from "../core/hash.js";
 import { displayPath, resolveVouchDir } from "../core/paths.js";
+import { verifySignatureForBundle } from "../core/signature.js";
 import { parseYamlText, readYamlFile } from "../core/yaml.js";
 import { VouchError } from "../core/errors.js";
 import {
@@ -32,6 +33,9 @@ export interface GateOptions extends ConfigOptions {
   postMerge?: boolean;
   allowTrivialBase?: boolean;
   silent?: boolean;
+  signature?: string;
+  trustKey?: string;
+  requireSignature?: boolean;
 }
 
 export async function gateCommand(options: GateOptions = {}): Promise<number> {
@@ -61,6 +65,17 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     if (!options.silent) {
       console.error(pc.red("Evidence bundle failed verification:"));
       for (const issue of verification.issues) {
+        console.error(pc.red(`  - ${issue}`));
+      }
+    }
+    return 5;
+  }
+
+  const signature = verifySignatureForBundle(bundle, options, config.repoRoot);
+  if (!signature.ok) {
+    if (!options.silent) {
+      console.error(pc.red("Evidence bundle signature failed verification:"));
+      for (const issue of signature.issues) {
         console.error(pc.red(`  - ${issue}`));
       }
     }
@@ -170,6 +185,15 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     }
     if (result.reasons.length === 0) {
       console.log(pc.dim("  No findings."));
+    }
+    if (signature.keyId) {
+      console.log(pc.dim(`  provenance: signed by ${signature.keyId}`));
+    } else {
+      console.log(
+        pc.yellow(
+          "  WARN UNSIGNED_BUNDLE: hash-only provenance; use --require-signature in CI",
+        ),
+      );
     }
 
     console.log(pc.dim(`Gate result written to ${config.gatePath}`));

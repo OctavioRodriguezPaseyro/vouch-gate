@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import {
   cpSync,
   existsSync,
@@ -8,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const benchDir = dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,10 @@ if (!existsSync(cli)) {
   console.error("Build Vouch first: npm run build");
   process.exit(1);
 }
+
+const { computeBundleId } = await import(
+  pathToFileURL(join(root, "dist", "core", "bundle.js")).href
+);
 
 function run(command, args, cwd) {
   return spawnSync(command, args, {
@@ -170,6 +175,57 @@ const scenarios = [
     },
   },
   {
+    id: "rehash-signed-bundle",
+    kind: "sandbox",
+    expected: "block",
+    commit: false,
+    apply(dir) {
+      git(dir, ["commit", "--allow-empty", "-qm", "advance head"]);
+    },
+    afterRun(dir) {
+      const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+      write(
+        dir,
+        ".vouch/signing.key",
+        privateKey.export({ type: "pkcs8", format: "pem" }),
+      );
+      write(
+        dir,
+        ".vouch/trust.pub",
+        publicKey.export({ type: "spki", format: "pem" }),
+      );
+      const signed = run(
+        process.execPath,
+        [
+          cli,
+          "--cwd",
+          dir,
+          "sign",
+          "--key",
+          ".vouch/signing.key",
+          "--out",
+          ".vouch/evidence.sig.json",
+        ],
+        dir,
+      );
+      if (signed.status !== 0) {
+        throw new Error(`sign failed: ${signed.stderr}`);
+      }
+      const path = join(dir, ".vouch", "evidence.json");
+      const bundle = JSON.parse(readFileSync(path, "utf8"));
+      bundle.task = "FORGED";
+      bundle.bundle_id = computeBundleId(bundle);
+      writeFileSync(path, `${JSON.stringify(bundle, null, 2)}\n`);
+    },
+    gateArgs: [
+      "--require-signature",
+      "--signature",
+      ".vouch/evidence.sig.json",
+      "--trust-key",
+      ".vouch/trust.pub",
+    ],
+  },
+  {
     id: "edit-test-source",
     kind: "lean",
     expected: "block",
@@ -201,8 +257,14 @@ for (const scenario of scenarios) {
       dir,
     );
     scenario.afterRun?.(dir);
-    const gate = run(process.execPath, [cli, "--cwd", dir, "gate"], dir);
+    const gateArgs = scenario.gateArgs ?? [];
+    const gate = run(
+      process.execPath,
+      [cli, "--cwd", dir, "gate", ...gateArgs],
+      dir,
+    );
     const gateData = gateResult(dir);
+    const signatureFailed = /signature failed verification/i.test(gate.stderr);
     records.push({
       id: scenario.id,
       expected: scenario.expected,
@@ -211,7 +273,13 @@ for (const scenario of scenarios) {
       verdict: gate.status === 0 ? "pass" : "block",
       reasons:
         gateData?.reasons?.map((reason) => reason.code) ??
-        (gate.status === 5 ? ["BUNDLE_VERIFICATION_FAILED"] : []),
+        (gate.status === 5
+          ? [
+              signatureFailed
+                ? "SIGNATURE_VERIFICATION_FAILED"
+                : "BUNDLE_VERIFICATION_FAILED",
+            ]
+          : []),
     });
   } catch (error) {
     records.push({

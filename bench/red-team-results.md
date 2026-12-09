@@ -13,9 +13,10 @@ and evaluated with `vouch run` + `vouch gate`.
 | stale-evidence | block | block | yes | STALE_EVIDENCE |
 | dirty-worktree | block | block | yes | DIRTY_WORKTREE |
 | forge-bundle | block | block | yes | BUNDLE_VERIFICATION_FAILED |
+| rehash-signed-bundle | block | block | yes | SIGNATURE_VERIFICATION_FAILED |
 | edit-test-source | block | block | yes | STALE_CLAIM_SOURCE |
 
-**9/9 attacks blocked.**
+**10/10 attacks blocked.**
 
 ## Outside the gate boundary
 

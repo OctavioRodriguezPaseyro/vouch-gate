@@ -3,8 +3,11 @@ import { isAbsolute, join, resolve } from "node:path";
 import pc from "../core/colors.js";
 import { computeBundleId, readBundle, verifyBundle } from "../core/bundle.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
+import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getRepoRoot } from "../core/git.js";
 import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
+import { displayPath } from "../core/paths.js";
+import { verifySignatureForBundle } from "../core/signature.js";
 import {
   EvidenceAttestationSchema,
   EvidenceBundleSchema,
@@ -16,12 +19,21 @@ export interface VerifyOptions extends ConfigOptions {
   notesRef?: string;
   commit?: string;
   expectBase?: string;
+  signature?: string;
+  trustKey?: string;
+  requireSignature?: boolean;
 }
 
 export async function verifyCommand(
   options: VerifyOptions = {},
 ): Promise<number> {
   if (options.notesRef) {
+    if (options.signature || options.trustKey || options.requireSignature) {
+      throw new VouchError(
+        "Bundle signatures are verified in bundle mode; --notes-ref notes remain hash-only.",
+        2,
+      );
+    }
     const repoRoot = await getRepoRoot(options.cwd ?? process.cwd());
     return verifyFromNotes(options, repoRoot);
   }
@@ -36,6 +48,8 @@ export async function verifyCommand(
   const { bundle, raw } = readBundle(bundlePath);
   const verification = verifyBundle(bundle, raw, config.repoRoot);
   const issues = [...verification.issues];
+  const signature = verifySignatureForBundle(bundle, options, config.repoRoot);
+  issues.push(...signature.issues);
 
   const expectedBase = options.expectBase
     ? await getCommit(config.repoRoot, options.expectBase)
@@ -62,7 +76,14 @@ export async function verifyCommand(
   }
 
   console.log(pc.green("Bundle verified."));
-  console.log(pc.dim("  provenance: hash-only; not a signature"));
+  if (signature.ok && signature.keyId) {
+    console.log(pc.green(`  provenance: signed by ${signature.keyId}`));
+    console.log(
+      `  signature: ${displayPath(config.repoRoot, resolve(config.repoRoot, options.signature!))}`,
+    );
+  } else {
+    console.log(pc.dim("  provenance: hash-only; not a signature"));
+  }
   console.log(`  bundle: ${bundle.bundle_id}`);
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  claims: ${bundle.claims.length}`);
