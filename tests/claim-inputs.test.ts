@@ -1,0 +1,123 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { claimInputPathsFor } from "../src/core/approvals.js";
+import type { Claim, Policy } from "../src/schema/index.js";
+
+const dirs: string[] = [];
+
+function tempDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "vouch-claim-inputs-"));
+  dirs.push(dir);
+  return dir;
+}
+
+function claim(check: string): Claim {
+  return {
+    id: "HIGH-CHECK",
+    statement: "The high-severity check passes.",
+    severity: "high",
+    owner: "human",
+    always_run: false,
+    check,
+    timeout_seconds: 20,
+    artifacts: [],
+    tags: [],
+  };
+}
+
+const policy: Policy = {
+  version: 1,
+  require: {
+    severities: ["high"],
+    human_owned_blockers: true,
+    calibration: false,
+  },
+  limits: {
+    max_files: 20,
+    max_changed_lines: 600,
+    max_bundle_age_hours: 24,
+    exclude: [],
+  },
+  claim_changes: {
+    allow_remove: false,
+    allow_downgrade: false,
+    allow_change_file: false,
+  },
+  waivers: {
+    enabled: true,
+    max_days: 7,
+    require_approver: true,
+  },
+};
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("claim input paths", () => {
+  it("recognizes an extensionless file in interpreter script position", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    expect(
+      claimInputPathsFor([claim("node highcheck")], policy, dir),
+    ).toContain("highcheck");
+  });
+
+  it("does not treat an output option value as an input", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    expect(
+      claimInputPathsFor(
+        [claim("node highcheck --output out.txt")],
+        policy,
+        dir,
+      ),
+    ).not.toContain("out.txt");
+  });
+
+  it("does not treat an external runner as a file input", () => {
+    const dir = tempDir();
+    expect(claimInputPathsFor([claim("npx jest")], policy, dir)).toEqual([]);
+  });
+
+  it("includes module dependencies passed through node flags", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    writeFileSync(join(dir, "setup.mjs"), "export {};\n");
+    const paths = claimInputPathsFor(
+      [claim("node --require setup.mjs highcheck")],
+      policy,
+      dir,
+    );
+    expect(paths).toContain("highcheck");
+    expect(paths).toContain("setup.mjs");
+  });
+
+  it("includes existing data files passed as ordinary arguments", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    writeFileSync(join(dir, "data.json"), "{}\n");
+    expect(
+      claimInputPathsFor([claim("node highcheck data.json")], policy, dir),
+    ).toContain("data.json");
+  });
+
+  it("recognizes the node --check no-value flag", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    expect(
+      claimInputPathsFor([claim("node --check highcheck")], policy, dir),
+    ).toContain("highcheck");
+  });
+
+  it("ignores an eval string", () => {
+    const dir = tempDir();
+    expect(
+      claimInputPathsFor([claim('node -e "console.log(1)"')], policy, dir),
+    ).toEqual([]);
+  });
+});

@@ -537,6 +537,99 @@ describe("evaluateGate", () => {
     expect(review).toContain("FAIL \\*\\*Verdict:\\*\\* PASS");
   });
 
+  it("blocks an extensionless required check input", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-ext-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const extensionless: Claim = {
+        ...highClaim,
+        check: "node highcheck",
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [extensionless],
+        baseClaims: [extensionless],
+        selectedClaims: ["H1"],
+        changedFiles: ["highcheck"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not block an unchanged extensionless check", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-ext-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const extensionless: Claim = {
+        ...highClaim,
+        check: "node highcheck",
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [extensionless],
+        baseClaims: [extensionless],
+        selectedClaims: ["H1"],
+        changedFiles: ["src/app.js"],
+        repoRoot: dir,
+      });
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+        ),
+      ).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks an extensionless check added by the PR", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-ext-"));
+    writeFileSync(join(dir, "newcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const baseClaim: Claim = { ...highClaim, check: "node oldcheck" };
+      const currentClaim: Claim = { ...highClaim, check: "node newcheck" };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [currentClaim],
+        baseClaims: [baseClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["newcheck"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks a high claim input when policy requires high", () => {
     const highScriptClaim: Claim = {
       ...highClaim,
