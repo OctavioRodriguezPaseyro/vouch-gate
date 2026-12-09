@@ -1,6 +1,6 @@
 {
   "name": "vouch-gate",
-  "version": "0.13.6",
+  "version": "0.13.7",
   "description": "Proof-carrying pull requests: claims, evidence, and gates for agent-written changes.",
   "type": "module",
   "bin": {
