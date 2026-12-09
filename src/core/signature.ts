@@ -16,6 +16,7 @@ import {
 import { computeBundleId } from "./bundle.js";
 import { canonicalJson } from "./canonical.js";
 import { VouchError } from "./errors.js";
+import { hashObject } from "./hash.js";
 import { formatSchemaIssues } from "./yaml.js";
 
 const MAX_SIGNATURE_BYTES = 64 * 1024;
@@ -42,6 +43,7 @@ function signaturePayload(
     bundle_id: signature.bundle_id,
     commit: signature.commit,
     signed_at: signature.signed_at,
+    ...(signature.gate_sha256 ? { gate_sha256: signature.gate_sha256 } : {}),
   });
 }
 
@@ -49,6 +51,7 @@ export function signBundle(
   bundle: EvidenceBundle,
   privateKeyPath: string,
   signedAt = new Date().toISOString(),
+  gate?: unknown,
 ): BundleSignature {
   const privateKey = loadPrivateKey(privateKeyPath);
   const expected = computeBundleId(bundle);
@@ -70,6 +73,7 @@ export function signBundle(
     bundle_id: bundle.bundle_id,
     commit: bundle.commit,
     signed_at: signedAt,
+    ...(gate === undefined ? {} : { gate_sha256: hashObject(gate) }),
   };
   const signature = sign(
     null,
@@ -159,6 +163,25 @@ export function verifySignatureForBundle(
     : resolve(repoRoot, options.trustKey);
   const signature = readSignature(signaturePath);
   return verifyBundleSignature(bundle, signature, trustKeyPath);
+}
+
+export function verifyGateCoverage(
+  signature: BundleSignature | undefined,
+  gate: unknown,
+): string[] {
+  if (!signature) return [];
+  if (!signature.gate_sha256) {
+    return [
+      "the signature does not cover the gate; rerun vouch sign --gate <gate.json>",
+    ];
+  }
+  const expected = hashObject(gate);
+  if (signature.gate_sha256 !== expected) {
+    return [
+      `signature gate hash ${signature.gate_sha256} does not match the gate ${expected}`,
+    ];
+  }
+  return [];
 }
 
 export function verifyBundleSignature(

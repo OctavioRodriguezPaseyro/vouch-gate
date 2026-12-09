@@ -521,7 +521,7 @@ function resolveArtifact(
   artifactDir: string,
   repoRoot: string,
 ): string | null {
-  if (isAbsolute(path)) return existsSync(path) ? path : null;
+  if (isAbsolute(path)) return null;
   const inArtifacts = resolve(artifactDir, path);
   if (existsSync(inArtifacts)) return inArtifacts;
   const inRepo = resolve(repoRoot, path);

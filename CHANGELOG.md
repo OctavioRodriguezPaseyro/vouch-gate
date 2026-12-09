@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Signed attestations now cover the gate result (`gate_sha256`). `vouch attest` refuses a signature without gate coverage, and `vouch verify --notes-ref` rejects a rewritten gate. Sign after the gate with `vouch sign --gate .vouch/gate.json`.
+- The composite action no longer accepts `sign-key` or `trust-key`. That job executes PR code, so a key there could sign a tampered bundle. Sign only in a trusted environment.
+- The gate blocks a selected blocker claim when its check, fixture, or declared source file changed in the same PR (`CLAIM_INPUT_CHANGED_AT_BASE`).
+- Diff handling uses NUL-delimited paths and counts text files marked as binary, closing non-ASCII scope bypasses and `.gitattributes` budget bypasses.
+- Check timeouts kill the whole process group, so a descendant process cannot hold the job open.
+- Review and console output strip ANSI/control characters and inline Markdown from check output.
+- Bundle verification rejects artifacts outside the repository and unknown top-level bundle keys.
+- The composite action validates `version` and avoids shell interpolation of `version` and `review-path`.
+
+### Changed
+
+- `vouch sign` accepts `--gate <path>`. A signature without it remains valid for bundle-only verification but cannot be attested.
+- Signed notes created without gate coverage are rejected; re-sign with `--gate` and re-attest.
+
 ## [0.13.0] - 2026-12-09
 
 ### Added

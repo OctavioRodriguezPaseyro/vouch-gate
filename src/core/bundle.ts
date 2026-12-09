@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { isAbsolute, resolve } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
 import {
   EvidenceBundleSchema,
   type BudgetResult,
@@ -169,6 +169,13 @@ export function verifyBundle(
       const absolute = isAbsolute(artifact.path)
         ? artifact.path
         : resolve(repoRoot, artifact.path);
+      const relativePath = relative(repoRoot, absolute);
+      if (relativePath.startsWith("..") || isAbsolute(relativePath)) {
+        issues.push(
+          `${claim.id}: artifact path escapes the repository: ${artifact.path}`,
+        );
+        continue;
+      }
       if (!existsSync(absolute)) {
         issues.push(`${claim.id}: artifact missing: ${artifact.path}`);
         continue;

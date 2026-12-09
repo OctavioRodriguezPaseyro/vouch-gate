@@ -21,6 +21,7 @@ import { displayPath } from "../core/paths.js";
 import { evaluateScope } from "../core/scope.js";
 import { runCheckWithRetry, type RunContext } from "../core/runner.js";
 import { VouchError } from "../core/errors.js";
+import { oneLine } from "../core/text.js";
 import type {
   Claim,
   EvidenceClaim,
@@ -152,14 +153,14 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
 
   const results: EvidenceClaim[] = [];
   for (const claim of selected) {
-    logger(pc.dim(`RUN ${claim.id} — ${claim.statement}`));
+    logger(pc.dim(`RUN ${claim.id} — ${oneLine(claim.statement)}`));
     const result = await runCheckWithRetry(claim, context);
     if (claim.calibration) {
       result.calibration = await runCalibration(claim, context, result);
     }
     results.push(result);
     logger(
-      `  ${statusColor(result.status)} ${pc.dim(`(${result.duration_ms}ms)`)} ${result.summary}`,
+      `  ${statusColor(result.status)} ${pc.dim(`(${result.duration_ms}ms)`)} ${oneLine(result.summary)}`,
     );
     if (result.flaky) {
       logger(
@@ -183,7 +184,7 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
       if (failedCase) {
         logger(
           pc.red(
-            `  calibration case ${failedCase.name}${failedCase.code ? ` ${failedCase.code}` : ""}: ${failedCase.summary ?? failedCase.status}`,
+            `  calibration case ${oneLine(failedCase.name)}${failedCase.code ? ` ${failedCase.code}` : ""}: ${oneLine(failedCase.summary ?? failedCase.status)}`,
           ),
         );
       }
@@ -245,14 +246,16 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
       ? pc.dim(` calibration=${claim.calibration.status}`)
       : "";
     logger(
-      `  ${statusColor(claim.status)} ${claim.id}${calibration} — ${claim.summary}`,
+      `  ${statusColor(claim.status)} ${claim.id}${calibration} — ${oneLine(claim.summary)}`,
     );
   }
 
   if (scope.violations.length > 0) {
     logger(pc.red(`  scope violations: ${scope.violations.length}`));
     for (const violation of scope.violations) {
-      logger(pc.red(`    ${violation.path}: ${violation.reason}`));
+      logger(
+        pc.red(`    ${oneLine(violation.path)}: ${oneLine(violation.reason)}`),
+      );
     }
   }
 

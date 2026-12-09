@@ -373,6 +373,30 @@ describe("bundle signatures", () => {
     );
   });
 
+  it("refuses to re-run gate with a signature that covers a gate", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    writeKeys(dir);
+
+    expect(
+      await signCommand({
+        cwd: dir,
+        key: ".vouch/signing.key",
+        out: ".vouch/evidence.sig.json",
+        gate: ".vouch/gate.json",
+      }),
+    ).toBe(0);
+    expect(
+      await gateCommand({
+        cwd: dir,
+        signature: ".vouch/evidence.sig.json",
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).toBe(5);
+  });
+
   it("attests a signed bundle", async () => {
     const dir = tempRepo();
     const bundle = bundleFor(dir);
@@ -385,6 +409,7 @@ describe("bundle signatures", () => {
         cwd: dir,
         key: ".vouch/signing.key",
         out: ".vouch/evidence.sig.json",
+        gate: ".vouch/gate.json",
       }),
     ).toBe(0);
     expect(
@@ -432,6 +457,7 @@ describe("bundle signatures", () => {
         cwd: dir,
         key: ".vouch/signing.key",
         out: ".vouch/evidence.sig.json",
+        gate: ".vouch/gate.json",
       }),
     ).toBe(0);
     expect(
@@ -458,6 +484,101 @@ describe("bundle signatures", () => {
         cwd: dir,
         notesRef: DEFAULT_NOTES_REF,
         trustKey: ".vouch/trust.pub",
+      }),
+    ).toBe(5);
+  });
+
+  it("refuses to attest a signature that does not cover the gate", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    writeKeys(dir);
+
+    expect(
+      await signCommand({
+        cwd: dir,
+        key: ".vouch/signing.key",
+        out: ".vouch/evidence.sig.json",
+      }),
+    ).toBe(0);
+    await expect(
+      attestCommand({
+        cwd: dir,
+        signature: ".vouch/evidence.sig.json",
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).rejects.toThrow(/does not cover the gate/);
+  });
+
+  it("refuses to attest when the gate changed after signing", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    writeKeys(dir);
+
+    expect(
+      await signCommand({
+        cwd: dir,
+        key: ".vouch/signing.key",
+        out: ".vouch/evidence.sig.json",
+        gate: ".vouch/gate.json",
+      }),
+    ).toBe(0);
+    const gate = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    );
+    gate.checked_at = "2000-01-01T00:00:00.000Z";
+    writeFileSync(join(dir, ".vouch", "gate.json"), JSON.stringify(gate));
+    await expect(
+      attestCommand({
+        cwd: dir,
+        signature: ".vouch/evidence.sig.json",
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).rejects.toThrow(/does not cover the gate/);
+  });
+
+  it("rejects a gate rewritten inside a signed note", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    writeKeys(dir);
+    expect(
+      await signCommand({
+        cwd: dir,
+        key: ".vouch/signing.key",
+        out: ".vouch/evidence.sig.json",
+        gate: ".vouch/gate.json",
+      }),
+    ).toBe(0);
+    expect(
+      await attestCommand({
+        cwd: dir,
+        signature: ".vouch/evidence.sig.json",
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).toBe(0);
+
+    const note = await readNote(dir, DEFAULT_NOTES_REF, bundle.commit);
+    const attestation = JSON.parse(note!);
+    attestation.gate.verdict = "fail";
+    attestation.gate.reasons = [];
+    await writeNote(
+      dir,
+      DEFAULT_NOTES_REF,
+      bundle.commit,
+      `${JSON.stringify(attestation, null, 2)}\n`,
+    );
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: DEFAULT_NOTES_REF,
+        trustKey: ".vouch/trust.pub",
+        requireSignature: true,
       }),
     ).toBe(5);
   });

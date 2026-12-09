@@ -12,7 +12,9 @@ Run the normal loop first, on a clean commit:
 BASE=$(git merge-base HEAD origin/main)
 vouch run --base "$BASE"
 vouch gate --expect-base "$BASE"
-vouch sign --key "$VOUCH_SIGNING_KEY" --out .vouch/evidence.sig.json
+vouch sign --key "$VOUCH_SIGNING_KEY" \
+  --gate .vouch/gate.json \
+  --out .vouch/evidence.sig.json
 vouch attest --expect-base "$BASE" \
   --signature .vouch/evidence.sig.json \
   --trust-key .vouch/trust.pub
@@ -28,7 +30,7 @@ artifacts, requires `verdict: pass` and a clean worktree, then requires
 `.vouch/gate.json` to be a **pass for the same `bundle_id`**. It writes both the
 bundle and the gate result as a note at the bundle commit under
 `refs/notes/vouch`. If `--signature` and `--trust-key` are provided, it also
-verifies the detached signature and embeds it in the note.
+verifies the detached signature and its gate hash, then embeds both in the note.
 
 ```bash
 vouch attest --notes-ref refs/notes/vouch --bundle .vouch/evidence.json
@@ -98,9 +100,9 @@ Verification checks:
 - the bundle verdict is `pass` and was not produced from a dirty worktree;
 - the gate result is a `pass`, has no blocker findings, and has the same
   `bundle_id`;
-- if the note embeds a signature, its bundle and commit match the note;
+- if the note embeds a signature, its bundle, commit, and gate hash match the note;
 - if `--trust-key` is provided, the embedded signature verifies against it;
-- if `--require-signature` is provided, the note must embed a signature.
+- if `--require-signature` is provided, the note must embed a signature and gate hash.
 
 Any missing, malformed, stale, mismatched, or tampered note exits `5`.
 
@@ -123,8 +125,8 @@ git fetch origin refs/notes/vouch:refs/notes/vouch
 
 Protect the notes ref like a release branch. Without an embedded signature, the
 note is a git object, not a signature: a deploy that trusts a mutable notes ref
-must protect who can write to it. With a signature and a trust key, a rewritten
-note or bundle is rejected. The trust key still needs an independent channel;
+must protect who can write to it. With a signature and a trust key, a rewritten note, bundle, or gate result is
+rejected. The trust key still needs an independent channel;
 otherwise an attacker who can replace both the note and the key wins. Treat the
 note as provenance only when a trusted CI produced it.
 

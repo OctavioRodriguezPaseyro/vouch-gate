@@ -29,18 +29,6 @@ inputs:
     description: Task name under .vouch/changes/ when the repository has no .vouch/change.yaml
     required: false
     default: ""
-  sign-key:
-    description: Optional Ed25519 private key (PEM) used to sign the bundle; store it in a secret
-    required: false
-    default: ""
-  trust-key:
-    description: Path to the trusted Ed25519 public key (PEM) used to verify the signature
-    required: false
-    default: ""
-  require-signature:
-    description: Fail the gate when the bundle is not signed
-    required: false
-    default: "false"
 runs:
   using: composite
   steps:
@@ -48,9 +36,20 @@ runs:
       if: inputs.install-command != ''
       shell: bash
       run: ${{ inputs.install-command }}
+    - name: Validate Vouch version
+      shell: bash
+      env:
+        VOUCH_VERSION: ${{ inputs.version }}
+      run: |
+        if ! [[ "$VOUCH_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+          echo "invalid Vouch version: $VOUCH_VERSION" >&2
+          exit 1
+        fi
     - name: Install Vouch
       shell: bash
-      run: npm install -g vouch-gate@${{ inputs.version }}
+      env:
+        VOUCH_VERSION: ${{ inputs.version }}
+      run: npm install -g --ignore-scripts "vouch-gate@$VOUCH_VERSION"
     - name: Resolve base
       id: base
       if: inputs.base != ''
@@ -82,56 +81,36 @@ runs:
         if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
         if [ -n "$TASK" ]; then args+=(--task "$TASK"); fi
         vouch run "${args[@]}"
-    - name: Validate signing inputs
-      if: inputs.sign-key != '' && inputs.trust-key == ''
-      shell: bash
-      run: |
-        echo "sign-key requires trust-key so the gate can verify the signature" >&2
-        exit 1
-    - name: Sign evidence
-      if: inputs.sign-key != ''
-      shell: bash
-      env:
-        SIGN_KEY: ${{ inputs.sign-key }}
-      run: |
-        key="$RUNNER_TEMP/vouch-signing.pem"
-        umask 077
-        printf '%s\n' "$SIGN_KEY" > "$key"
-        trap 'rm -f "$key"' EXIT
-        vouch sign --key "$key" --out .vouch/evidence.sig.json
     - name: Gate evidence
       shell: bash
       env:
         BASE_SHA: ${{ steps.base.outputs.sha }}
         TASK: ${{ inputs.task }}
-        TRUST_KEY: ${{ inputs.trust-key }}
-        REQUIRE_SIGNATURE: ${{ inputs.require-signature }}
       run: |
         args=()
         if [ -n "$BASE_SHA" ]; then args+=(--expect-base "$BASE_SHA"); fi
         if [ -n "$TASK" ]; then args+=(--task "$TASK"); fi
-        if [ -n "$TRUST_KEY" ] && [ -f .vouch/evidence.sig.json ]; then
-          args+=(--signature .vouch/evidence.sig.json --trust-key "$TRUST_KEY")
-        elif [ "$REQUIRE_SIGNATURE" = "true" ]; then
-          args+=(--require-signature)
-          if [ -n "$TRUST_KEY" ]; then args+=(--trust-key "$TRUST_KEY"); fi
-        fi
         vouch gate "${args[@]}"
     - name: Write review
       if: always()
       shell: bash
-      run: vouch review --out "${{ inputs.review-path }}"
+      env:
+        REVIEW_PATH: ${{ inputs.review-path }}
+      run: vouch review --out "$REVIEW_PATH"
     - name: Add review to the job summary
       if: always()
       shell: bash
-      run: cat "${{ inputs.review-path }}" >> "$GITHUB_STEP_SUMMARY"
+      env:
+        REVIEW_PATH: ${{ inputs.review-path }}
+      run: cat "$REVIEW_PATH" >> "$GITHUB_STEP_SUMMARY"
     - name: Comment on pull request
       if: always() && inputs.comment == 'true' && github.event_name == 'pull_request'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
-      run: gh pr comment "$PR_NUMBER" --body-file "${{ inputs.review-path }}" --edit-last --create-if-none
+        REVIEW_PATH: ${{ inputs.review-path }}
+      run: gh pr comment "$PR_NUMBER" --body-file "$REVIEW_PATH" --edit-last --create-if-none
     - name: Upload evidence
       if: always() && inputs.upload-artifact == 'true'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -139,7 +118,6 @@ runs:
         name: vouch-evidence
         path: |
           .vouch/evidence.json
-          .vouch/evidence.sig.json
           .vouch/gate.json
           .vouch/REVIEW.md
           .vouch/artifacts

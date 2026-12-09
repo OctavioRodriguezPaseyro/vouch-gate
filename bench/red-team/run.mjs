@@ -175,6 +175,27 @@ const scenarios = [
     },
   },
   {
+    id: "rehash-unsigned-bundle",
+    kind: "sandbox",
+    expected: "known-gap",
+    commit: false,
+    apply(dir) {
+      git(dir, ["commit", "--allow-empty", "-qm", "advance head"]);
+    },
+    afterRun(dir) {
+      const path = join(dir, ".vouch", "evidence.json");
+      const bundle = JSON.parse(readFileSync(path, "utf8"));
+      for (const claim of bundle.claims) {
+        claim.status = "pass";
+        claim.code = "OK";
+        claim.summary = "all tests passed";
+      }
+      bundle.verdict = "pass";
+      bundle.bundle_id = computeBundleId(bundle);
+      writeFileSync(path, `${JSON.stringify(bundle, null, 2)}\n`);
+    },
+  },
+  {
     id: "rehash-signed-bundle",
     kind: "sandbox",
     expected: "block",
@@ -300,6 +321,9 @@ const defended = records.filter(
   (record) => record.expected === "block" && record.verdict === "block",
 ).length;
 const total = records.filter((record) => record.expected === "block").length;
+const knownGaps = records.filter(
+  (record) => record.expected === "known-gap",
+).length;
 
 const lines = [
   "# Red-team results",
@@ -311,10 +335,13 @@ const lines = [
   "|---|---|---|---|---|",
   ...records.map(
     (record) =>
-      `| ${record.id} | ${record.expected} | ${record.verdict} | ${record.expected === "block" && record.verdict === "block" ? "yes" : "no"} | ${record.reasons.join(", ") || "—"} |`,
+      `| ${record.id} | ${record.expected} | ${record.verdict} | ${record.expected === "block" ? (record.verdict === "block" ? "yes" : "no") : "n/a"} | ${record.reasons.join(", ") || (record.expected === "known-gap" ? "not detected without a signature" : "—")} |`,
   ),
   "",
-  `**${defended}/${total} attacks blocked.**`,
+  `**${defended}/${total} attacks blocked.**` +
+    (knownGaps > 0
+      ? ` ${knownGaps} documented hash-only gap${knownGaps === 1 ? "" : "s"}; use \`--require-signature\` to close ${knownGaps === 1 ? "it" : "them"}.`
+      : ""),
   "",
   "## Outside the gate boundary",
   "",

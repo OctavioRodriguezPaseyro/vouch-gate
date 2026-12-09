@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 
 export interface ProcessOptions {
   cwd: string;
@@ -16,6 +16,28 @@ export interface ProcessResult {
   error?: string;
 }
 
+function killTree(
+  child: ReturnType<typeof spawn>,
+  signal: NodeJS.Signals,
+): void {
+  if (child.pid === undefined) return;
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
+      stdio: "ignore",
+    });
+    return;
+  }
+  try {
+    process.kill(-child.pid, signal);
+  } catch {
+    try {
+      child.kill(signal);
+    } catch {
+      // The process already exited.
+    }
+  }
+}
+
 /**
  * Small process runner. Vouch only needs capture, exit code, timeout, and a
  * shell flag; keeping this local avoids a large dependency tree.
@@ -31,6 +53,7 @@ export function runProcess(
       env: options.env,
       shell: options.shell ?? false,
       stdio: ["ignore", "pipe", "pipe"],
+      detached: process.platform !== "win32",
     });
 
     let stdout = "";
@@ -56,8 +79,8 @@ export function runProcess(
     const timer = options.timeoutMs
       ? setTimeout(() => {
           timedOut = true;
-          child.kill("SIGTERM");
-          killTimer = setTimeout(() => child.kill("SIGKILL"), 1000);
+          killTree(child, "SIGTERM");
+          killTimer = setTimeout(() => killTree(child, "SIGKILL"), 1000);
           killTimer.unref();
         }, options.timeoutMs)
       : undefined;

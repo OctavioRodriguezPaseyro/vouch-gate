@@ -9,6 +9,7 @@ import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
 import {
   verifyBundleSignature,
+  verifyGateCoverage,
   verifySignatureForBundle,
 } from "../core/signature.js";
 import {
@@ -167,6 +168,7 @@ async function verifyFromNotes(
       issues.push(...signatureResult.issues);
       signatureTrusted = signatureResult.ok;
     }
+    issues.push(...verifyGateCoverage(signature, gate));
   } else if (trustKeyPath) {
     issues.push("a trust key was provided but the note is not signed");
   }
