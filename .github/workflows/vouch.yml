@@ -22,30 +22,39 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build
-      - run: node dist/cli.js validate
+      - name: Install published Vouch
+        run: npm install -g --ignore-scripts vouch-gate@0.13.7
+      - run: vouch validate
       - name: Resolve base
         id: base
         if: github.event.pull_request.base.sha != ''
-        run: echo "sha=$(git merge-base HEAD "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: |
+          BASE_SHA="$(git merge-base HEAD "$BASE_REF")"
+          if [ -z "$BASE_SHA" ]; then
+            echo "cannot resolve merge-base with $BASE_REF" >&2
+            exit 1
+          fi
+          echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
       - name: Run claims
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          if [ -n "${{ steps.base.outputs.sha }}" ]; then
-            node dist/cli.js run --base "${{ steps.base.outputs.sha }}"
-          else
-            node dist/cli.js run
-          fi
+          args=()
+          if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
+          vouch run "${args[@]}"
       - name: Gate evidence
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          if [ -n "${{ steps.base.outputs.sha }}" ]; then
-            node dist/cli.js gate --expect-base "${{ steps.base.outputs.sha }}"
-          else
-            node dist/cli.js gate
-          fi
+          args=()
+          if [ -n "$BASE_SHA" ]; then args+=(--expect-base "$BASE_SHA"); fi
+          vouch gate "${args[@]}"
 
       - name: Generate review
         if: always()
-        run: node dist/cli.js review --out .vouch/REVIEW.md
+        run: vouch review --out .vouch/REVIEW.md
 
       - name: Upload evidence
         if: always()
