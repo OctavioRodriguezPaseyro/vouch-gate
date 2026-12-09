@@ -57,6 +57,14 @@ files under `dist/`.
 - Adds glob/CMD parser and gate regressions, and the `edit-glob-shell-check`
   red-team scenario.
 
+## Correction (0.13.7)
+
+The A3 fix in this release was incomplete for Bash brace expansion and compound
+shell commands. `0.13.7` treats those forms as unresolved and fails closed
+unless the claim declares `sources[]`. The associated advisory was updated to
+affected `<=0.13.6` and patched `0.13.7`. The identity hashes above are
+unchanged.
+
 ## Compatibility and limits
 
 - `GHSA-h8v3-frmq-rv88` was updated after publication to affected `<=0.13.5`
