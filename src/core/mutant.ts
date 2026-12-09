@@ -95,10 +95,16 @@ function linkDependencies(repoRoot: string, worktreeDir: string): void {
   }
 }
 
-function copyTrustBase(repoRoot: string, worktreeDir: string): void {
-  const source = join(repoRoot, ".vouch");
+function copyTrustBase(
+  repoRoot: string,
+  worktreeDir: string,
+  vouchDir: string,
+): void {
+  const source = vouchDir;
   if (!existsSync(source)) return;
-  const target = join(worktreeDir, ".vouch");
+  const relativeVouch = relative(repoRoot, source);
+  assertRepoRelativePath(relativeVouch, "vouchDir");
+  const target = join(worktreeDir, relativeVouch);
   mkdirSync(target, { recursive: true });
   for (const name of [
     "claims.yaml",
@@ -311,6 +317,7 @@ export async function createMutantWorktree(
   commit: string,
   mutant: CalibrationMutant,
   patchRoot?: string,
+  vouchDir = join(repoRoot, ".vouch"),
 ): Promise<MutantWorktree> {
   const parentDir = mkdtempSync(join(tmpdir(), "vouch-mutant-"));
   const worktreeDir = join(parentDir, "worktree");
@@ -329,7 +336,7 @@ export async function createMutantWorktree(
     await git(repoRoot, ["worktree", "add", "--detach", worktreeDir, commit]);
     created = true;
     linkDependencies(repoRoot, worktreeDir);
-    copyTrustBase(repoRoot, worktreeDir);
+    copyTrustBase(repoRoot, worktreeDir, vouchDir);
     const applied = await applyMutant(
       repoRoot,
       worktreeDir,
