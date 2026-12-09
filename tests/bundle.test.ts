@@ -72,6 +72,15 @@ function makeBundle(overrides: Partial<BuildBundleInput> = {}) {
   });
 }
 
+describe("bundle limits", () => {
+  it("rejects a bundle above the size limit", () => {
+    const dir = tempDir();
+    const path = join(dir, "huge.json");
+    writeFileSync(path, "x".repeat(10 * 1024 * 1024 + 1));
+    expect(() => readBundle(path)).toThrow(/too large/);
+  });
+});
+
 describe("buildBundle", () => {
   it("passes a clean bundle", () => {
     expect(makeBundle().verdict).toBe("pass");

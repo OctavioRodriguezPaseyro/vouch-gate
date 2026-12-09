@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { runProcess } from "./process.js";
 import type {
@@ -27,6 +33,8 @@ export interface RunCheckOptions {
   mutant?: string;
   artifactDir?: string;
 }
+
+const MAX_RESULT_BYTES = 2 * 1024 * 1024;
 
 interface ParsedResult {
   status: CheckStatus;
@@ -347,6 +355,23 @@ function readResult(
   exitCode: number | null,
 ): ParsedResult & { fromJson: boolean } {
   if (existsSync(resultFile)) {
+    try {
+      if (statSync(resultFile).size > MAX_RESULT_BYTES) {
+        return {
+          status: "error",
+          code: "CHECK_RESULT_TOO_LARGE",
+          summary: `result file exceeds the ${MAX_RESULT_BYTES / 1024 / 1024} MiB limit`,
+          fromJson: true,
+        };
+      }
+    } catch {
+      return {
+        status: "error",
+        code: "CHECK_RESULT_INVALID",
+        summary: "result file is not readable",
+        fromJson: true,
+      };
+    }
     const parsed = parseResultObject(readFileSync(resultFile, "utf8"));
     if ("invalid" in parsed) {
       return {
