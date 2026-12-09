@@ -50,6 +50,28 @@ If the repository uses `.vouch/changes/<task>.yaml` instead of
 `vouch claims check --selected`, `vouch run`, and `vouch gate`; the bundle keeps
 the selected change file, so `review` still reads the right task.
 
+## Signed evidence
+
+The action can sign the bundle and verify it before the gate. Store the Ed25519
+private key in a secret and commit the public key:
+
+```yaml
+- uses: OctavioRodriguezPaseyro/vouch-gate@v0.12.3
+  with:
+    version: "0.12.3"
+    base: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+    sign-key: ${{ secrets.VOUCH_SIGNING_KEY }}
+    trust-key: .vouch/vouch-signing.pub
+    require-signature: "true"
+```
+
+`sign-key` is the PEM content, not a path. The action writes it to a `umask 077`
+temporary file for the signing step only, deletes it with a trap, and then runs
+`vouch gate --signature .vouch/evidence.sig.json --trust-key <path>`. Setting
+`sign-key` without `trust-key` fails before signing; `require-signature: "true"`
+also rejects an unsigned bundle. Without either option, the action keeps the
+hash-only behavior.
+
 ## Claims check
 
 If you compile claims from a catalog and tests, add a separate step before the action:
@@ -88,4 +110,4 @@ The workflow includes `merge_group`. Vouch re-runs the gate on the merge group c
 
 ## Artifacts
 
-The action uploads `.vouch/evidence.json`, `.vouch/gate.json`, `.vouch/REVIEW.md`, and `.vouch/artifacts` with a default retention period, even when the gate fails. The bundle and its artifact hashes are in `.vouch/evidence.json`; `vouch verify` checks them. For longer retention, upload to your own object store and record the URI in the bundle’s trusted base.
+The action uploads `.vouch/evidence.json`, `.vouch/evidence.sig.json` (when signed), `.vouch/gate.json`, `.vouch/REVIEW.md`, and `.vouch/artifacts` with a default retention period, even when the gate fails. The bundle and its artifact hashes are in `.vouch/evidence.json`; `vouch verify` checks them. For longer retention, upload to your own object store and record the URI in the bundle’s trusted base.
