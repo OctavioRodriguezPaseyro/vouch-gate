@@ -60,6 +60,13 @@ files under `dist/`.
   enforcement.
 - `RELEASE-0.13.1.md` distinguishes npm SHA-1 from tarball SHA-256.
 
+## Correction (0.13.3)
+
+The A3 fix in this release was incomplete for extensionless root-level check
+scripts such as `node highcheck`. `0.13.3` fixes that case. The associated
+advisory was updated to affected `<=0.13.2` and patched `0.13.3`. The identity
+hashes above are unchanged.
+
 ## Compatibility and limits
 
 - Signed notes without gate coverage are still rejected; re-sign with
