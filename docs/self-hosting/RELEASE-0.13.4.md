@@ -59,6 +59,14 @@ files under `dist/`.
 - Corrects the 0.13.3 changelog attribution: nested-shell support belongs to
   0.13.4, not 0.13.3.
 
+## Correction (0.13.5)
+
+The A3 fix in this release was incomplete for checks with dynamic dependencies,
+such as `sh -c "node $CHECK_SCRIPT"`. `0.13.5` fails closed with
+`CLAIM_INPUT_ANALYSIS_INCOMPLETE` unless the claim declares `sources[]`. The
+associated advisory was updated to affected `<=0.13.4` and patched `0.13.5`.
+The identity hashes above are unchanged.
+
 ## Compatibility and limits
 
 - `GHSA-h8v3-frmq-rv88` was updated after publication to affected `<=0.13.3`
