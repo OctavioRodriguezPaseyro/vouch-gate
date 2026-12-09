@@ -4,11 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.13.0] - 2026-12-09
 
 ### Added
 
-- `vouch sign` writes a detached Ed25519 signature over the bundle id, commit, and signer key. `vouch verify --signature --trust-key`, `vouch gate --require-signature`, and `vouch attest` verify it. `attest` embeds the signature in the git note, and `verify --notes-ref --trust-key` verifies it. The composite action accepts `sign-key`, `trust-key`, and `require-signature`. Signing is opt-in; unsigned bundles remain hash-only. See `docs/signing.md`.
+- `vouch sign` writes a detached Ed25519 signature over the bundle id, commit, and signer key. `vouch verify --signature --trust-key` and `vouch gate --require-signature` verify it; a rehashed bundle is rejected even when `bundle_id` is recomputed. Signing is opt-in and unsigned bundles remain hash-only. See `docs/signing.md`.
+- `vouch attest --signature --trust-key` verifies the bundle and embeds the signature in the git note. `vouch verify --notes-ref --trust-key` verifies the embedded signature, and `--require-signature` fails closed when a note is unsigned.
+- The composite action accepts `sign-key`, `trust-key`, and `require-signature`; the private key is used only in the signing step and deleted with a trap.
+
+### Changed
+
+- `BundleSignature` is validated by a shared schema parser. The evidence bundle wire format is unchanged; the signature remains detached and optional.
+- The red-team suite is 10/10, including `rehash-signed-bundle`.
 
 ## [0.12.3] - 2026-12-09
 
