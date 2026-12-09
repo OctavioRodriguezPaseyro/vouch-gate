@@ -39,8 +39,10 @@ That means:
   gate exit code.
 - JSON is the default interoperability surface. MCP is a later adapter over the
   same commands, not a second product.
-- A “signed verdict” needs provenance. H1 (bundle signing) is table stakes for
-  the high-assurance story; hash-only integrity is not the same claim.
+- A “signed verdict” needs provenance. Opt-in Ed25519 detached signatures
+  (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`)
+  bind the bundle id, commit, and signer key; hash-only integrity remains the
+  default. Sigstore keyless is still future.
 - Integrations should consume existing structure, not duplicate it:
   `sem impact`/`sem certify` can suggest affected tests or evidence; `land` can
   provide the merge/test verdict. Vouch adds policy, scope, waivers, approvals,
@@ -61,7 +63,8 @@ That means:
 2. Add a reviewed “suggest claims” import from existing tests/ADRs; keep the
    human approval step.
 3. Define an MCP adapter over `check`, `gate`, `review`, and `verify`.
-4. Priority H1: sign the verdict or anchor it in a trusted CI/attestation source.
+4. H1 follow-through: make a trusted signer the default in the pilot CI,
+   document key rotation, and evaluate Sigstore keyless.
 
 The success test is not “more stars.” It is whether a second operator can run
 `vouch check --json` on a real PR without the Vouch author translating the

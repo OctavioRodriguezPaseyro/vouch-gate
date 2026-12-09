@@ -67,7 +67,7 @@ Calibration. A blocker check must pass a good fixture and fail a bad fixture. A 
 
 ## Is the evidence bundle signed?
 
-Not in v0.1. It is hashed and bound to a commit. Sigstore signing and in-toto export are planned for v0.2. Hash-only bundles detect accidental tampering and stale replay; they do not protect against a compromised CI runner.
+Optional. `vouch sign --key <ed25519-private.pem>` writes a detached signature, and `vouch verify --signature <sig> --trust-key <public.pem>` binds it to the bundle id, commit, and key id. In CI, use `vouch gate --require-signature` to fail closed. Without a signature the bundle remains hash-only: it detects accidental tampering and stale replay, but not an actor who rewrites the bundle and recomputes the hash. Sigstore keyless signing and in-toto export are not implemented.
 
 ## Can I use it on a private repository?
 

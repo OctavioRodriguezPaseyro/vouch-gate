@@ -16,6 +16,7 @@ import { checkCommand } from "./commands/check.js";
 import { gateCommand } from "./commands/gate.js";
 import { reviewCommand } from "./commands/review.js";
 import { attestCommand } from "./commands/attest.js";
+import { signCommand } from "./commands/sign.js";
 import { verifyCommand } from "./commands/verify.js";
 import { compareCommand } from "./commands/compare.js";
 import { mutantsRefreshCommand } from "./commands/mutants.js";
@@ -140,6 +141,33 @@ const postMergeOption: OptionSpec = {
   long: "post-merge",
   description:
     "use the first parent of HEAD as the base for post-merge evidence on the integration branch",
+};
+
+const signingKeyOption: OptionSpec = {
+  key: "key",
+  long: "key",
+  valueName: "path",
+  description: "Ed25519 private key (PEM) for bundle signing",
+};
+
+const signatureOption: OptionSpec = {
+  key: "signature",
+  long: "signature",
+  valueName: "path",
+  description: "detached bundle signature (JSON)",
+};
+
+const trustKeyOption: OptionSpec = {
+  key: "trustKey",
+  long: "trust-key",
+  valueName: "path",
+  description: "trusted Ed25519 public key (PEM)",
+};
+
+const requireSignatureOption: OptionSpec = {
+  key: "requireSignature",
+  long: "require-signature",
+  description: "fail closed when the bundle is not signed",
 };
 
 const root: CommandSpec = {
@@ -565,6 +593,9 @@ const root: CommandSpec = {
         expectBaseOption,
         postMergeOption,
         allowTrivialBaseOption,
+        signatureOption,
+        trustKeyOption,
+        requireSignatureOption,
         {
           key: "allowDirty",
           long: "allow-dirty",
@@ -582,6 +613,9 @@ const root: CommandSpec = {
           postMerge: optionBool(options, "postMerge"),
           allowTrivialBase: optionBool(options, "allowTrivialBase"),
           allowDirty: optionBool(options, "allowDirty"),
+          signature: optionString(options, "signature"),
+          trustKey: optionString(options, "trustKey"),
+          requireSignature: optionBool(options, "requireSignature"),
         });
       },
     },
@@ -607,6 +641,20 @@ const root: CommandSpec = {
       },
     },
     {
+      name: "sign",
+      description: "sign an evidence bundle with an Ed25519 key",
+      options: [bundleOption, signingKeyOption, outOption],
+      action: async (options, context) => {
+        process.exitCode = await signCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          bundle: optionString(options, "bundle"),
+          key: optionString(options, "key"),
+          out: optionString(options, "out"),
+        });
+      },
+    },
+    {
       name: "attest",
       description: "record a passing evidence bundle in git notes",
       options: [
@@ -614,6 +662,9 @@ const root: CommandSpec = {
         notesRefOption,
         expectBaseOption,
         postMergeOption,
+        signatureOption,
+        trustKeyOption,
+        requireSignatureOption,
       ],
       action: async (options, context) => {
         process.exitCode = await attestCommand({
@@ -623,17 +674,23 @@ const root: CommandSpec = {
           notesRef: optionString(options, "notesRef"),
           expectBase: optionString(options, "expectBase"),
           postMerge: optionBool(options, "postMerge"),
+          signature: optionString(options, "signature"),
+          trustKey: optionString(options, "trustKey"),
+          requireSignature: optionBool(options, "requireSignature"),
         });
       },
     },
     {
       name: "verify",
       description:
-        "verify bundle hashes, artifacts, commit binding, or a git-notes attestation",
+        "verify bundle hashes, artifacts, commit binding, a signature, or a git-notes attestation",
       options: [
         bundleOption,
         notesRefOption,
         expectBaseOption,
+        signatureOption,
+        trustKeyOption,
+        requireSignatureOption,
         {
           key: "commit",
           long: "commit",
@@ -649,6 +706,9 @@ const root: CommandSpec = {
           notesRef: optionString(options, "notesRef"),
           commit: optionString(options, "commit"),
           expectBase: optionString(options, "expectBase"),
+          signature: optionString(options, "signature"),
+          trustKey: optionString(options, "trustKey"),
+          requireSignature: optionBool(options, "requireSignature"),
         });
       },
     },

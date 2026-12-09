@@ -7,6 +7,7 @@ import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getParentCount } from "../core/git.js";
 import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
+import { verifySignatureForBundle } from "../core/signature.js";
 import { formatSchemaIssues } from "../core/yaml.js";
 import { GateResultSchema, type GateResult } from "../schema/index.js";
 
@@ -15,6 +16,9 @@ export interface AttestOptions extends ConfigOptions {
   notesRef?: string;
   expectBase?: string;
   postMerge?: boolean;
+  signature?: string;
+  trustKey?: string;
+  requireSignature?: boolean;
 }
 
 export async function attestCommand(
@@ -41,6 +45,14 @@ export async function attestCommand(
       "Evidence bundle failed verification; refusing to attest.",
       5,
       verification.issues,
+    );
+  }
+  const signature = verifySignatureForBundle(bundle, options, config.repoRoot);
+  if (!signature.ok) {
+    throw new VouchError(
+      "Evidence bundle signature failed verification; refusing to attest.",
+      5,
+      signature.issues,
     );
   }
   if (bundle.verdict !== "pass") {
@@ -113,7 +125,15 @@ export async function attestCommand(
   );
 
   console.log(pc.green("Evidence attested to git notes."));
-  console.log(pc.dim("  provenance: hash-only; the note is not signed"));
+  if (signature.keyId) {
+    console.log(
+      pc.dim(
+        `  provenance: bundle signed by ${signature.keyId}; the note itself is not signed`,
+      ),
+    );
+  } else {
+    console.log(pc.dim("  provenance: hash-only; the note is not signed"));
+  }
   console.log(`  notes:  ${notesRef}`);
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  bundle: ${bundle.bundle_id}`);

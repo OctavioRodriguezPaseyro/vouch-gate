@@ -120,7 +120,7 @@ These protect the trust base and the evidence chain. They are the minimum before
 
 **Evidence level.** Integration.
 
-**Gaps.** Hash-only bundles do not protect against a compromised runner; signing is separate.
+**Gaps.** Hash-only bundles do not protect against a compromised runner. Opt-in Ed25519 signatures are available, but the active self-check does not require them.
 
 ### REPRODUCIBILITY
 

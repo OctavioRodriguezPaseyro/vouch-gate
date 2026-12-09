@@ -47,7 +47,7 @@ A small [agent-loop experiment](bench/agent-loop.md) tested the process, not jus
 - **Baseline:** 2/2 changes passed the tests but violated a claim. One rounded the report total and updated the test to match; the other created an out-of-scope root README.
 - **Vouch:** 0/2 unsafe changes reached the tree. One task was completed in scope; the other stopped and escalated the claim conflict instead of weakening it.
 
-A separate [`red-team`](bench/red-team/) suite tries to evade the gate: delete a claim, weaken it, edit the check or fixture, widen the scope, replay stale evidence, tamper with a bundle field without rehashing, run from a dirty worktree, or edit the test source. Current result: **9/9 blocked** for those scenarios. A bundle rewritten and rehashed by an untrusted actor is not detected; bundle provenance requires a trusted CI or a future signature layer. The attacks Vouch cannot stop alone are in [`docs/trust-boundary.md`](docs/trust-boundary.md).
+A separate [`red-team`](bench/red-team/) suite tries to evade the gate: delete a claim, weaken it, edit the check or fixture, widen the scope, replay stale evidence, tamper with a bundle field, rehash a signed bundle, run from a dirty worktree, or edit the test source. Current result: **10/10 blocked** for those scenarios. A bundle rewritten and rehashed by an untrusted actor is not detected unless it is signed; `vouch sign` adds an opt-in Ed25519 signature, and production CI should run the gate with `--require-signature`. The attacks Vouch cannot stop alone are in [`docs/trust-boundary.md`](docs/trust-boundary.md).
 
 These benchmarks are synthetic and deliberately favorable to Vouch; see [`bench/README.md`](bench/README.md) and [`bench/agent-loop.md`](bench/agent-loop.md) for the limitations. The real test is ten dogfooded PRs with review time and escaped defects.
 
@@ -224,16 +224,19 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 | `vouch validate`        | Validate claims, change selection, policy, and fixtures                |
 | `vouch run`             | Run selected claims and write `.vouch/evidence.json`                   |
 | `vouch check`           | Run selected claims and gate them in one step; `--json` for agents     |
+| `vouch sign`            | Sign a bundle with an Ed25519 key; detached signature                  |
 | `vouch test`            | Run a Jest-backed check with a minimum test count and `failing` names  |
 | `vouch gate`            | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
 | `vouch review`          | Render `REVIEW.md` from the bundle and gate result                     |
 | `vouch attest`          | Record a passing bundle and gate result in git notes                   |
-| `vouch verify`          | Verify bundle hashes, artifacts, commit binding, or a git note         |
+| `vouch verify`          | Verify hashes, artifacts, commit binding, signature, or a git note     |
 | `vouch compare`         | Compare two bundles; classify new vs pre-existing failures             |
 
 `vouch gate` exit codes: `0` pass, `1` gate failed, `2` invalid config, `3` check error, `4` stale evidence, `5` tampered/invalid bundle. `vouch run` exits `0` after writing a bundle even when a claim fails or errors; use `vouch gate` or inspect `evidence.json` for the claim outcome.
 
 `vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` to a warning for local review only. It is never valid for merge or deploy.
+
+Hash-only bundles are tamper-evident, not tamper-proof. `vouch sign --key <ed25519-private.pem>` writes a detached signature, and `vouch verify --signature <sig> --trust-key <public.pem>` binds it to the bundle id, commit, and key id. In CI, add `--require-signature` to `vouch gate`; see [`docs/signing.md`](docs/signing.md).
 
 For agents that need one command and one JSON object, `vouch check --json` runs the selected claims and the gate together, returning the gate exit code. After merging to the integration branch, use `vouch run --post-merge`, `vouch gate --post-merge`, and `vouch attest --post-merge`. The first parent (`HEAD^1`) is the base, so post-merge evidence does not need `--allow-trivial-base`.
 
@@ -259,7 +262,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.12.3` adds `vouch check`, the one-shot `run` + `gate` command with combined `--json` output for agents. It builds on 0.12.2: Actions v7/Prettier, fail-closed Action base resolution, a single-parent warning for `--post-merge`, and `format:check`/`schema` in the release path. It builds on 0.12.1: `--post-merge`, Ajv-backed schema/fixture validation, DCO, `vouch test`, and deterministic imports. It builds on the 0.12.0 audit-hardening release: strict configuration, expected-base checks, policy/check-input hashes, rename/result parsing, dirty-after-check, Node 22.5+, and safer Action/release workflows. Signed claim approvals remain off by default. The [Presencia Soberana pilot](docs/pilot/presencia-soberana.md) remains at 6/30 and is not evidence for this release; H1 bundle signing and Marketplace remain deferred.
+`v0.12.3` adds `vouch check`, the one-shot `run` + `gate` command with combined `--json` output for agents. It builds on 0.12.2: Actions v7/Prettier, fail-closed Action base resolution, a single-parent warning for `--post-merge`, and `format:check`/`schema` in the release path. It builds on 0.12.1: `--post-merge`, Ajv-backed schema/fixture validation, DCO, `vouch test`, and deterministic imports. It builds on the 0.12.0 audit-hardening release: strict configuration, expected-base checks, policy/check-input hashes, rename/result parsing, dirty-after-check, Node 22.5+, and safer Action/release workflows. Signed claim approvals remain off by default. The [Presencia Soberana pilot](docs/pilot/presencia-soberana.md) remains at 6/30 and is not evidence for this release; Marketplace remains deferred. The next release adds opt-in Ed25519 bundle signing (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`); see [`docs/signing.md`](docs/signing.md).
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 

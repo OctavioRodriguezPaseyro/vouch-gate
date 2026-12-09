@@ -80,7 +80,7 @@ A feature PR should not be able to widen its own scope or rewrite a check. The g
 - Do not expose production secrets to check environments.
 - Treat `.vouch/checks/**` and `.vouch/fixtures/**` as code.
 - Pin third-party actions by SHA.
-- Treat hash-only bundles as tamper-evident, not tamper-proof. Sigstore signing is planned.
+- Treat hash-only bundles as tamper-evident, not tamper-proof. Sign with `vouch sign` and run the gate with `--require-signature --trust-key` when you need provenance.
 
 ## Merge queue
 

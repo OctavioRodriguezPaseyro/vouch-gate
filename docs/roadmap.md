@@ -10,6 +10,7 @@
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
 - **Claim approvals are released but off by default:** `require.claim_approval` and signed `vouch-approval/*` tags are in `v0.12.0` and later.
+- **Bundle signing is opt-in:** detached Ed25519 signatures (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`) are on `main`; unsigned bundles remain hash-only. See [`signing.md`](signing.md).
 - **`require_label` was retired**: the CLI rejects it explicitly. Claim approval now uses signed `vouch-approval/*` tags behind `require.claim_approval`; the `NO-SELF-APPROVAL` check is still pending activation.
 - **Self-hosting evidence is archived**: 7/7 claims pass, gate and review pass, bundle verified.
 - **Shadow mode is documented but not active**: `docs/shadow-mode/PROTOCOL.md`; activation requires owner authorization and a real PR stream.
@@ -35,7 +36,7 @@
 - [x] `vouch claims import` / `claims check`: Markdown tables, ADR blocks, test annotations.
 - [x] Source hashes and `STALE_CLAIM_SOURCE` gating.
 - [x] Lean example and measured compiled-pack comparison.
-- [x] Red-team suite: 9/9 attacks blocked; trust-boundary document.
+- [x] Red-team suite: 10/10 attacks blocked, including a rehashed signed bundle; trust-boundary document.
 - [x] Multiple calibration cases; every bad case must fail.
 - [x] Expected failure reason per calibration case (`expect.code`).
 - [x] Input mutation testing, reported per defect class.
