@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   ChangeFileSchema,
+  BudgetResultSchema,
   ClaimsFileSchema,
   EvidenceBundleSchema,
+  EvidenceClaimSchema,
   GateResultSchema,
+  ScopeResultSchema,
   PolicySchema,
   WaiversFileSchema,
 } from "../src/schema/index.js";
@@ -75,6 +78,43 @@ describe("schema validators", () => {
     expect(issueText(waivers)).toContain(
       "waivers.0.approver_name: unknown key",
     );
+  });
+
+  it("rejects unknown keys in nested evidence objects", () => {
+    const claim = EvidenceClaimSchema.safeParse({
+      id: "C1",
+      statement: "A specific and falsifiable claim.",
+      severity: "blocker",
+      owner: "human",
+      status: "pass",
+      summary: "ok",
+      duration_ms: 1,
+      artifacts: [],
+      missing_artifacts: [],
+      unknown: true,
+    });
+    expect(claim.success).toBe(false);
+    expect(issueText(claim)).toContain("unknown: unknown key");
+
+    const scope = ScopeResultSchema.safeParse({
+      allowed: ["src/**"],
+      actual: [],
+      violations: [],
+      unknown: true,
+    });
+    expect(scope.success).toBe(false);
+    expect(issueText(scope)).toContain("unknown: unknown key");
+
+    const budget = BudgetResultSchema.safeParse({
+      max_files: 20,
+      files: 0,
+      max_changed_lines: 600,
+      changed_lines: 0,
+      ok: true,
+      unknown: true,
+    });
+    expect(budget.success).toBe(false);
+    expect(issueText(budget)).toContain("unknown: unknown key");
   });
 
   it("requires explicit security fields and a source hash", () => {

@@ -121,6 +121,7 @@ export const EvidenceArtifactSchema = defineSchema<EvidenceArtifact>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["path", "sha256", "bytes"], path, context);
 
     const artifactPath = expectString(
       record.path,
@@ -163,6 +164,7 @@ export const CalibrationCaseResultSchema =
   defineSchema<CalibrationCaseResult>((value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["name", "path", "kind", "mutant", "mutant_hash", "status", "code", "expected_code", "reason_verified", "summary"], path, context);
 
     const name = expectString(record.name, [...path, "name"], context);
     const casePath = expectString(record.path, [...path, "path"], context);
@@ -266,6 +268,7 @@ export const CalibrationResultSchema = defineSchema<CalibrationResult>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["good", "bad", "status", "cases", "good_summary", "bad_summary"], path, context);
 
     const good = parserFor(CheckStatusSchema)(
       record.good,
@@ -371,6 +374,7 @@ export const EvidenceClaimSchema = defineSchema<EvidenceClaim>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["id", "statement", "severity", "owner", "status", "code", "summary", "details", "metrics", "failing", "attempts", "flaky", "duration_ms", "artifacts", "missing_artifacts", "calibration", "source", "statement_source"], path, context);
 
     const id = expectString(record.id, [...path, "id"], context);
     const statement = expectString(
@@ -532,6 +536,7 @@ export const ScopeResultSchema = defineSchema<ScopeResult>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["allowed", "actual", "violations"], path, context);
 
     const allowed = expectArray(
       record.allowed,
@@ -609,6 +614,7 @@ const TestBudgetResultSchema = defineSchema<TestBudgetResult>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["max_files", "files", "max_changed_lines", "changed_lines", "ok"], path, context);
 
     const maxFiles = parsePositiveInteger(
       record.max_files,
@@ -655,6 +661,7 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["max_files", "files", "max_changed_lines", "changed_lines", "tests", "excluded_files", "excluded_lines", "ok"], path, context);
 
     const maxFiles = parsePositiveInteger(
       record.max_files,
@@ -731,6 +738,7 @@ export const EvidenceClaimInputSchema = defineSchema<EvidenceClaimInput>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["claim_id", "path", "sha256"], path, context);
     const claimId = expectString(
       record.claim_id,
       [...path, "claim_id"],
@@ -1058,6 +1066,7 @@ export const GateReasonSchema = defineSchema<GateReason>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["code", "severity", "message", "claim_id"], path, context);
 
     const code = expectString(record.code, [...path, "code"], context);
     const severity = expectEnum(
@@ -1110,6 +1119,7 @@ export const GateResultSchema = defineSchema<GateResult>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
+    rejectUnknownKeys(record, ["verdict", "reasons", "checked_at", "bundle_id", "approvals"], path, context);
 
     const verdict = expectEnum(
       record.verdict,

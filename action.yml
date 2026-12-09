@@ -29,6 +29,10 @@ inputs:
     description: Task name under .vouch/changes/ when the repository has no .vouch/change.yaml
     required: false
     default: ""
+  package-sha256:
+    description: Optional SHA-256 of the vouch-gate tarball; when set, the action verifies it before installing
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -49,7 +53,24 @@ runs:
       shell: bash
       env:
         VOUCH_VERSION: ${{ inputs.version }}
-      run: npm install -g --ignore-scripts "vouch-gate@$VOUCH_VERSION"
+        VOUCH_SHA256: ${{ inputs.package-sha256 }}
+      run: |
+        if [ -n "$VOUCH_SHA256" ]; then
+          if ! [[ "$VOUCH_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "invalid package-sha256: $VOUCH_SHA256" >&2
+            exit 1
+          fi
+          tarball="$RUNNER_TEMP/vouch-gate-$VOUCH_VERSION.tgz"
+          npm pack "vouch-gate@$VOUCH_VERSION" --pack-destination "$RUNNER_TEMP" >/dev/null
+          actual="$(sha256sum "$tarball" | awk '{print $1}')"
+          if [ "$actual" != "$VOUCH_SHA256" ]; then
+            echo "vouch-gate tarball SHA-256 mismatch: expected $VOUCH_SHA256, got $actual" >&2
+            exit 1
+          fi
+          npm install -g --ignore-scripts "$tarball"
+        else
+          npm install -g --ignore-scripts "vouch-gate@$VOUCH_VERSION"
+        fi
     - name: Resolve base
       id: base
       if: inputs.base != ''
