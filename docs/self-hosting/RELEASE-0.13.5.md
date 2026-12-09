@@ -59,6 +59,14 @@ files under `dist/`.
 - Adds `tests/claim-inputs.test.ts` dynamic/recursion cases, gate attack/control
   regressions, and the `edit-dynamic-shell-check` red-team scenario.
 
+## Correction (0.13.6)
+
+The A3 fix in this release was incomplete for shell globbing and Windows
+`%VAR%`/`!VAR!` expansion. `0.13.6` treats those forms as unresolved and fails
+closed unless the claim declares `sources[]`. The associated advisory was
+updated to affected `<=0.13.5` and patched `0.13.6`. The identity hashes above
+are unchanged.
+
 ## Compatibility and limits
 
 - `GHSA-h8v3-frmq-rv88` was updated after publication to affected `<=0.13.4`
