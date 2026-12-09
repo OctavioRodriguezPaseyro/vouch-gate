@@ -534,6 +534,26 @@ process.exit(0);
     expect(result.summary).toBe("fine");
   });
 
+  it("rejects a result file above the size limit", async () => {
+    const { dir, context } = tempRepo();
+    const config = loadConfig({ cwd: dir });
+    writeFileSync(
+      join(dir, ".vouch", "checks", "huge-result.mjs"),
+      `import { writeFileSync } from "node:fs";
+writeFileSync(process.env.VOUCH_RESULT_FILE, "x".repeat(2 * 1024 * 1024 + 1));
+process.exit(0);
+`,
+    );
+    const claim = {
+      ...config.claimsFile.claims[0]!,
+      check: "node .vouch/checks/huge-result.mjs",
+    };
+
+    const result = await runCheck(claim, context);
+    expect(result.status).toBe("error");
+    expect(result.code).toBe("CHECK_RESULT_TOO_LARGE");
+  });
+
   it("treats malformed JSON on stdout as an error, not a pass", async () => {
     const { dir, context } = tempRepo();
     const config = loadConfig({ cwd: dir });

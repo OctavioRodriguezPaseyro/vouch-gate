@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import {
   EvidenceBundleSchema,
@@ -95,6 +95,9 @@ export function writeBundle(path: string, bundle: EvidenceBundle): void {
   writeFileSync(path, `${JSON.stringify(bundle, null, 2)}\n`);
 }
 
+const MAX_BUNDLE_BYTES = 10 * 1024 * 1024;
+const MAX_ARTIFACT_BYTES = 50 * 1024 * 1024;
+
 export interface LoadedBundle {
   bundle: EvidenceBundle;
   raw: Record<string, unknown>;
@@ -105,6 +108,18 @@ export function readBundle(path: string): LoadedBundle {
     throw new VouchError(
       `Evidence bundle not found: ${path}. Run \`vouch run\` first.`,
     );
+  }
+
+  try {
+    if (statSync(path).size > MAX_BUNDLE_BYTES) {
+      throw new VouchError(
+        `Evidence bundle is too large (limit ${MAX_BUNDLE_BYTES / 1024 / 1024} MiB): ${path}`,
+        2,
+      );
+    }
+  } catch (error) {
+    if (error instanceof VouchError) throw error;
+    throw new VouchError(`Evidence bundle is not readable: ${path}`, 2);
   }
 
   let raw: unknown;
@@ -156,6 +171,17 @@ export function verifyBundle(
         : resolve(repoRoot, artifact.path);
       if (!existsSync(absolute)) {
         issues.push(`${claim.id}: artifact missing: ${artifact.path}`);
+        continue;
+      }
+      try {
+        if (statSync(absolute).size > MAX_ARTIFACT_BYTES) {
+          issues.push(
+            `${claim.id}: artifact exceeds the ${MAX_ARTIFACT_BYTES / 1024 / 1024} MiB limit: ${artifact.path}`,
+          );
+          continue;
+        }
+      } catch {
+        issues.push(`${claim.id}: artifact is not readable: ${artifact.path}`);
         continue;
       }
       const actual = `sha256:${sha256File(absolute)}`;
