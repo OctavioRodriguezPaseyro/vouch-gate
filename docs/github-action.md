@@ -35,9 +35,16 @@ jobs:
           comment: "true"
           upload-artifact: "true"
           task: "" # only for repositories with .vouch/changes/<task>.yaml
+          package-sha256: "" # optional; verify the tarball before installing
 ```
 
 The example uses the `v0.13.7` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release. The Vouch repository pins its own workflow actions by SHA and uses Dependabot to update them.
+
+`package-sha256` is optional. When set, the action runs `npm pack` for the
+pinned version, verifies the tarball SHA-256, and installs only the verified
+tarball. Use the `tarball_sha256` from the matching `release.json`; without it,
+the action keeps the registry/TLS install path and does not claim tarball
+integrity.
 
 `fetch-depth: 0` is required: Vouch computes the base commit and the diff. `ref` checks out the PR head rather than the merge commit, so the evidence binds to the commit you are reviewing.
 
