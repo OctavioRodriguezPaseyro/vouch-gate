@@ -2,8 +2,8 @@
 
 ## Current status — 2026-12-08
 
-- **v0.12.3 is tagged**, but npm publication is pending after a registry `404/401`; `npm latest` remains `0.12.2`. Do not treat it as published.
-- **Current focus: the Presencia Soberana pilot.** The release contains audit/adoption fixes; it is not pilot evidence. The pilot remains at 2/30. Protocol: [`pilot/presencia-soberana.md`](pilot/presencia-soberana.md).
+- **v0.12.3 is published** on npm and GitHub with provenance.
+- **Current focus: the Presencia Soberana pilot.** The release contains audit/adoption fixes; it is not pilot evidence. The pilot remains at 6/30. Protocol: [`pilot/presencia-soberana.md`](pilot/presencia-soberana.md).
 - **Product tiers:** [`product-tiers.md`](product-tiers.md) separates Core, Assurance, and Research. Core must be useful without the other two.
 - **Release consistency is automated:** `npm run release:check` runs in CI, and tag pushes run the release-identity check. See [`release-consistency.md`](release-consistency.md).
 - **Roadmap audit:** [`roadmap-audit.md`](roadmap-audit.md) separates shipped work, open debt, and deferred scope. Unchecked boxes are not automatically release blockers.
@@ -28,7 +28,7 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [x] Published npm package with provenance (`vouch-gate@0.12.2`); `0.12.3` tag pending npm.
+- [x] Published npm package with provenance (`vouch-gate@0.12.3`).
 
 ## v0.2 — compiled claims and CI (shipped)
 
@@ -119,7 +119,7 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 - [x] `vouch attest` and `vouch verify --notes-ref` for local CI and deploy without GitHub Actions.
 - [x] Explicit N-of-M retries with per-attempt evidence, `flaky`, and `CHECK_FLAKY`.
 - [x] Gate-bound attestation: `attest` requires a passing gate, notes carry the gate, and `verify --notes-ref` works without local config.
-- [x] npm and GitHub release with provenance (`v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.2`); `v0.12.3` pending npm.
+- [x] npm and GitHub release with provenance (`v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.2`, `v0.12.3`).
 
 ## Open debt
 
