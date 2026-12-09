@@ -4,11 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.4] - 2026-12-09
+
+### Fixed
+
+- `CLAIM_INPUT_CHANGED_AT_BASE` now resolves nested shell wrappers such as `sh -c "node highcheck"` and `bash -lc "node highcheck"` recursively, so extensionless scripts inside them are included in `claim_inputs` and the PR diff check. Adds `tests/claim-inputs.test.ts` cases, gate regressions, and the `edit-nested-shell-check` red-team scenario.
+
 ## [0.13.3] - 2026-12-09
 
 ### Fixed
 
-- `CLAIM_INPUT_CHANGED_AT_BASE` now resolves real files that participate in check execution even without a slash or extension, including `node highcheck`, module dependencies passed through `--require`/`--import`, and `node --check <file>`. It also resolves shell wrappers such as `sh -c "node highcheck"` and `bash -lc "node highcheck"` recursively. It does not treat output option values or external runners as inputs. Adds the exact extensionless/nested-shell regressions and the `edit-extensionless-check`/`edit-nested-shell-check` red-team scenarios.
+- `CLAIM_INPUT_CHANGED_AT_BASE` now resolves real files that participate in check execution even without a slash or extension, including `node highcheck`, module dependencies passed through `--require`/`--import`, and `node --check <file>`. It does not treat output option values or external runners as inputs. Adds the exact extensionless-check regressions and the `edit-extensionless-check` red-team scenario.
 
 ## [0.13.2] - 2026-12-09
 

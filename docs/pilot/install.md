@@ -1,6 +1,6 @@
 # Pilot installation
 
-Use a pinned published version, not `latest`. This guide uses `vouch-gate@0.13.3`.
+Use a pinned published version, not `latest`. This guide uses `vouch-gate@0.13.4`.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ Use a pinned published version, not `latest`. This guide uses `vouch-gate@0.13.3
 ## Install
 
 ```bash
-npm install -g vouch-gate@0.13.3
+npm install -g vouch-gate@0.13.4
 
 vouch --version
 vouch claims --help
@@ -33,8 +33,8 @@ If `npm link` is not appropriate for the environment, use a tarball from the
 pinned release:
 
 ```bash
-npm pack vouch-gate@0.13.3
-npm install -g ./vouch-gate-0.13.3.tgz
+npm pack vouch-gate@0.13.4
+npm install -g ./vouch-gate-0.13.4.tgz
 ```
 
 ## Add Vouch to the pilot repository
