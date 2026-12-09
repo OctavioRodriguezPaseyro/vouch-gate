@@ -60,6 +60,10 @@ SPKI public key, so a trust key can be matched without a key name or email.
 `vouch verify` also checks that the bundle content still recomputes to
 `bundle_id` and that the bundle is bound to the same commit.
 
+The composite GitHub Action supports the same flow through `sign-key`,
+`trust-key`, and `require-signature`; see
+[`github-action.md`](github-action.md).
+
 ## Trust model
 
 - The trust anchor is the public key passed to `--trust-key`. A signature from
