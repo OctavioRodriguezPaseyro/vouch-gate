@@ -1,6 +1,6 @@
 # Presencia Soberana pilot
 
-**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio merged (#218); baseline recorded; observation window open; first two changes recorded (2/30); evaluation in progress.
+**Status:** protocol prepared; integration path completed (#217); 20-claim backend portfolio merged (#218); baseline recorded; observation window open; six changes recorded (6/30); evaluation in progress.
 
 **Progress:** 0/7 success criteria.
 
@@ -12,21 +12,33 @@ verified. [Integration record](../../bench/claims-adoption/presencia-soberana/20
 
 **Baseline:** [`baseline.md`](../../bench/claims-adoption/presencia-soberana/2026-12-07/baseline.md)
 records the catalog, CI, thresholds, and the adjudication limitation. Observation
-opened on 2026-12-07. The registry currently contains **PS-223** (merge
-`e3fd8ab`) and **PS-219** (merge `6ee34fe`); `runs.csv` has 2/30 rows.
+opened on 2026-12-07. The registry contains six merges after `a890568`:
+**PS-223** (`e3fd8ab`), **PS-219** (`6ee34fe`), **PS-225** (`2954cd3`),
+**PS-226** (`08cc674`), **PS-227** (`372e1a3`), and **PS-230** (`2018082`).
+`runs.csv` has 6/30 rows; all are `author_adjudicated`.
 
-The first two rows are `author_adjudicated`. Vouch was reported as passing in
-the local `tools/ci.sh` output; the GitHub Actions test job does not run Vouch,
-and `refs/notes/vouch` has no note for either merge commit. This is recorded as
-an integration limitation, not as independent evidence.
+Vouch is not run by the GitHub Actions test job. `refs/notes/vouch` now has notes
+for #223, #219, and #227, but all three were produced with `base == commit`:
+they are trivial self-checks, not post-merge evidence. #225, #226, and #230 have
+no note. This is an integration limitation, not independent evidence.
 
-**PS-223** (`e3fd8ab`, partial): self-reported local Vouch pass; no note.
+**PS-223** (`e3fd8ab`, partial): self-reported local Vouch pass; the note is
+trivial (`base == commit`) and does not evaluate the change.
 **PS-219** (`6ee34fe`, eligible, trust-base): local Vouch run reports all 20
-claims pass/calibrated, while the gate is red only by the expected
+claims pass/calibrated; the PR gate is red only by the expected
 `SCOPE_VIOLATION` on `.vouch/claims.yaml` and the legacy JSON. The PR body says
 `CARGO-DERIVADOS-002` found the wipe/`deleteMany` path and the legacy count fell
-from 14 to 13. This is a **candidate detection**, self-reported and not
-independent; it does not complete success criterion 4.
+from 14 to 13. The note is trivial. This is a **candidate detection**,
+self-reported and not independent; it does not complete success criterion 4.
+**PS-225** (`2954cd3`, partial): new Junta de Montevideo feature; self-reported
+local Vouch pass; no note; the frozen portfolio only partially covers it.
+**PS-226** (`08cc674`, partial): tools/roleCorrection change; self-reported
+local Vouch pass; no note; TOOLS-PROD is the only clearly relevant claim.
+**PS-227** (`372e1a3`, eligible): merge-photo/sitemap fix; the PR body reports
+40 claims pass and a combined-run `BUDGET_EXCEEDED`; the note has 20 claims,
+gate pass, and `base == commit`. The discrepancy is recorded, not resolved.
+**PS-230** (`2018082`, partial): tools/roleCorrection change; self-reported
+local Vouch pass; no note; TOOLS-PROD is the only clearly relevant claim.
 
 ### Integration checklist for the next merge
 
