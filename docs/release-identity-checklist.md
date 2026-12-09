@@ -6,11 +6,11 @@
 
 | Element                  | Current state               |
 | ------------------------ | --------------------------- |
-| `action.yml` default     | `0.13.3`                    |
-| Documentation references | `0.13.3` / tag `v0.13.3`    |
-| npm `latest`             | `0.13.3`                    |
+| `action.yml` default     | `0.13.4`                    |
+| Documentation references | `0.13.4` / tag `v0.13.4`    |
+| npm `latest`             | `0.13.4`                    |
 | Frozen pilot build       | `35c0d43`, CLI `ddc6a404…`  |
-| Release base             | `9743137`, version `0.13.3` |
+| Release base             | `6a73284`, version `0.13.4` |
 | Tag `v0.3.0`             | `7ace507`, CLI `f2551540…`  |
 | Tag `v0.3.1`             | `23368e8`, CLI `8667691f…`  |
 | Tag `v0.5.0`             | `cb24d24`, CLI `aaaff5e4…`  |
@@ -31,8 +31,9 @@
 | Tag `v0.13.1`            | `1f796d5`, CLI `7e30f68a…`  |
 | Tag `v0.13.2`            | `8441eb0`, CLI `7e30f68a…`  |
 | Tag `v0.13.3`            | `9bf4acd`, CLI `7e30f68a…`  |
+| Tag `v0.13.4`            | `ec1cab9`, CLI `7e30f68a…`  |
 
-The `0.13.3` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.13.3.md`](self-hosting/RELEASE-0.13.3.md) for the manifest. The `0.13.2`, `0.13.1`, `0.13.0`, `0.12.3`, `0.12.2`, `0.12.1`, `0.12.0`, `0.11.2`, `0.11.1`, `0.11.0`, `0.10.1`, `0.10.0`, `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. `npm run release:check` runs in CI, and tag pushes run the full release-identity check; see [`release-consistency.md`](release-consistency.md). Marketplace remains deferred.
+The `0.13.4` release identity is published on npm and GitHub with provenance. See [`self-hosting/RELEASE-0.13.4.md`](self-hosting/RELEASE-0.13.4.md) for the manifest. The `0.13.3`, `0.13.2`, `0.13.1`, `0.13.0`, `0.12.3`, `0.12.2`, `0.12.1`, `0.12.0`, `0.11.2`, `0.11.1`, `0.11.0`, `0.10.1`, `0.10.0`, `0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, and `0.5.0` identities remain in their release manifests. `npm run release:check` runs in CI, and tag pushes run the full release-identity check; see [`release-consistency.md`](release-consistency.md). Marketplace remains deferred.
 
 `npm dist.shasum` is SHA-1; the tarball SHA-256 in `release.json` is a different
 value. Record both explicitly and verify them with `sha1sum` and `sha256sum`.
