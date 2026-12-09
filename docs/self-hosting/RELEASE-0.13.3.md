@@ -59,6 +59,13 @@ files under `dist/`.
 - Red-team suite 12/12, plus the documented hash-only gap closed by
   `--require-signature`.
 
+## Correction (0.13.4)
+
+The A3 fix in this release was incomplete for nested shell wrappers such as
+`sh -c "node highcheck"`. `0.13.4` fixes that case. The associated advisory was
+updated to affected `<=0.13.3` and patched `0.13.4`. The identity hashes above
+are unchanged.
+
 ## Compatibility and limits
 
 - `GHSA-h8v3-frmq-rv88` was updated after publication to affected `<=0.13.2`
