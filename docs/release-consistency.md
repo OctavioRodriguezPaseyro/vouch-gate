@@ -53,6 +53,18 @@ release against `release.json`. See
 [`self-hosting/RELEASE-0.11.1.md`](self-hosting/RELEASE-0.11.1.md) for the
 manifest format.
 
+## Self-gate release resolution
+
+The repository self-gate installs a published release instead of building the
+PR `dist` as the verifier. It resolves the latest stable tag reachable from the
+PR base commit, reads `release.json` at that tag, and verifies the npm tarball,
+the installed `dist/cli.js`, and the `dist/` tree SHA-256 before running the
+gate. If the tag, manifest, or hashes are missing or mismatched, the job fails
+closed.
+
+A new release therefore does not require a workflow edit. The trust anchor is
+the release tag plus `release.json`; protect tag creation and npm publishing.
+
 ## What is not automated
 
 - npm provenance and registry availability;
