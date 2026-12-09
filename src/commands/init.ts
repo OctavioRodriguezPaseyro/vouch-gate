@@ -166,7 +166,7 @@ const WORKFLOW_YAML = [
   "          node-version: 22",
   "      - name: Install project dependencies",
   "        run: if [ -f package-lock.json ]; then npm ci; fi",
-  "      - run: npm install -g vouch-gate@0.13.5",
+  "      - run: npm install -g vouch-gate@0.13.6",
   "      - run: vouch claims check --selected",
   "      - name: Resolve base",
   "        id: base",
