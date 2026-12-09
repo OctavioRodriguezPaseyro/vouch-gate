@@ -117,6 +117,21 @@ describe("claim input paths", () => {
     ).toBe(false);
   });
 
+  it("marks brace expansion as incomplete", () => {
+    const dir = tempDir();
+    expect(
+      analyzeCheckCommand(dir, 'bash -lc "node high{check,}.js"').complete,
+    ).toBe(false);
+  });
+
+  it("marks shell command separators as incomplete", () => {
+    const dir = tempDir();
+    expect(
+      analyzeCheckCommand(dir, 'bash -lc "node highcheck.js; echo after-check"')
+        .complete,
+    ).toBe(false);
+  });
+
   it("marks analysis incomplete past the recursion limit", () => {
     const dir = tempDir();
     expect(analyzeCheckCommand(dir, "sh -c 'node highcheck'", 9).complete).toBe(

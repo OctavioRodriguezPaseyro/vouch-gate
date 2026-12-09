@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Check analysis now treats Bash brace expansion (`high{check,}.js`) and compound shell operators (`;`, `|`, `&`, parentheses, redirections) as unresolved dependencies. A required claim with one of those forms and no `sources[]` fails with `CLAIM_INPUT_ANALYSIS_INCOMPLETE`. Adds brace/compound parser and gate regressions plus `edit-brace-shell-check` and `edit-compound-shell-check` red-team scenarios.
+
 ## [0.13.6] - 2026-12-09
 
 ### Fixed
