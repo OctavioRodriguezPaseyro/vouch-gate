@@ -93,8 +93,11 @@ function addPath(
 const INTERPRETERS = new Set([
   "bash",
   "bun",
+  "cmd",
+  "dash",
   "deno",
   "fish",
+  "ksh",
   "node",
   "nodejs",
   "perl",
@@ -202,7 +205,25 @@ function existingFile(repoRoot: string, token: string): boolean {
   }
 }
 
-function checkCommandTokens(repoRoot: string, command: string): string[] {
+function isShellCommandFlag(interpreter: string, token: string): boolean {
+  if (["bash", "dash", "fish", "ksh", "sh", "zsh"].includes(interpreter)) {
+    return /^-[A-Za-z]*c[A-Za-z]*$/.test(token);
+  }
+  if (interpreter === "cmd") {
+    return /^\/[ck]$/i.test(token);
+  }
+  if (interpreter === "powershell" || interpreter === "pwsh") {
+    return /^-(command|c)$/i.test(token);
+  }
+  return false;
+}
+
+function checkCommandTokens(
+  repoRoot: string,
+  command: string,
+  depth = 0,
+): string[] {
+  if (depth > 8) return [];
   const rawTokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? [];
   const tokens = rawTokens.map((raw) => raw.replace(/^["']|["']$/g, ""));
   const paths = new Set<string>();
@@ -218,6 +239,21 @@ function checkCommandTokens(repoRoot: string, command: string): string[] {
 
   for (let index = 1; index < tokens.length; index += 1) {
     let token = tokens[index]!;
+    if (isShellCommandFlag(firstBase, token)) {
+      const inner = tokens[index + 1];
+      if (inner !== undefined) {
+        for (const innerPath of checkCommandTokens(
+          repoRoot,
+          inner,
+          depth + 1,
+        )) {
+          paths.add(innerPath);
+        }
+        index += 1;
+        scriptSeen = true;
+      }
+      continue;
+    }
     if (token.startsWith("-")) {
       const equals = token.indexOf("=");
       if (equals >= 0) {

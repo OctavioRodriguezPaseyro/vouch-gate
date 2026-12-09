@@ -537,6 +537,101 @@ describe("evaluateGate", () => {
     expect(review).toContain("FAIL \\*\\*Verdict:\\*\\* PASS");
   });
 
+  it("blocks a shell-wrapped extensionless check", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-shell-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const wrapped: Claim = {
+        ...highClaim,
+        check: 'sh -c "node highcheck"',
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [wrapped],
+        baseClaims: [wrapped],
+        selectedClaims: ["H1"],
+        changedFiles: ["highcheck"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks a login-shell-wrapped extensionless check", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-shell-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const wrapped: Claim = {
+        ...highClaim,
+        check: 'bash -lc "node highcheck"',
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [wrapped],
+        baseClaims: [wrapped],
+        selectedClaims: ["H1"],
+        changedFiles: ["highcheck"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not block an unchanged shell-wrapped check", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-shell-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const wrapped: Claim = {
+        ...highClaim,
+        check: 'sh -c "node highcheck"',
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [wrapped],
+        baseClaims: [wrapped],
+        selectedClaims: ["H1"],
+        changedFiles: ["src/app.js"],
+        repoRoot: dir,
+      });
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_CHANGED_AT_BASE",
+        ),
+      ).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks an extensionless required check input", () => {
     const dir = mkdtempSync(join(tmpdir(), "vouch-gate-ext-"));
     writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
