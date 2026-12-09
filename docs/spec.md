@@ -186,7 +186,7 @@ If a bad or mutant case passes, calibration is `uncalibrated`. If all fail but a
   "catalog_hash": "sha256:...",
   "change_hash": "sha256:...",
   "policy_hash": "sha256:...",
-  "vouch_version": "0.13.2",
+  "vouch_version": "0.13.3",
   "claim_inputs": [
     {
       "claim_id": "API-404",
