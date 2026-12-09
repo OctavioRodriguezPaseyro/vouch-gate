@@ -632,6 +632,74 @@ describe("evaluateGate", () => {
     }
   });
 
+  it("blocks a dynamic check dependency without sources", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-dynamic-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const dynamicClaim: Claim = {
+        ...highClaim,
+        check: 'sh -c "node $CHECK_SCRIPT"',
+        env: { CHECK_SCRIPT: "highcheck" },
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [dynamicClaim],
+        baseClaims: [dynamicClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["src/app.js"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("allows a dynamic check dependency when sources declare the implementation", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-dynamic-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const dynamicClaim: Claim = {
+        ...highClaim,
+        check: 'sh -c "node $CHECK_SCRIPT"',
+        env: { CHECK_SCRIPT: "highcheck" },
+        sources: [
+          { kind: "code", path: "highcheck", relation: "implemented_in" },
+        ],
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [dynamicClaim],
+        baseClaims: [dynamicClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["src/app.js"],
+        repoRoot: dir,
+      });
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks an extensionless required check input", () => {
     const dir = mkdtempSync(join(tmpdir(), "vouch-gate-ext-"));
     writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");

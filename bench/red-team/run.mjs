@@ -328,6 +328,76 @@ rollback: "none"
     },
   },
   {
+    id: "edit-dynamic-shell-check",
+    kind: "sandbox",
+    expected: "block",
+    baseFiles(dir) {
+      write(
+        dir,
+        ".vouch/policy.yaml",
+        `version: 1
+require:
+  severities: [high]
+  human_owned_blockers: true
+  calibration: false
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`,
+      );
+      write(
+        dir,
+        ".vouch/claims.yaml",
+        `version: 1
+claims:
+  - id: HIGH-CHECK
+    statement: "The dynamic high-severity app check passes."
+    severity: high
+    owner: human
+    always_run: false
+    check: 'sh -c "node $CHECK_SCRIPT"'
+    env:
+      CHECK_SCRIPT: highcheck
+    timeout_seconds: 20
+`,
+      );
+      write(
+        dir,
+        ".vouch/change.yaml",
+        `version: 1
+task: AUDIT
+title: "Audit dynamic shell check"
+scope:
+  allow:
+    - "src/**"
+    - "highcheck"
+  deny: []
+claims:
+  - HIGH-CHECK
+assumptions: []
+not_covered: []
+trusted_base: []
+rollback: "none"
+`,
+      );
+      write(dir, "highcheck", highCheck(false));
+      write(dir, "src/app.js", "export const x = 1;\n");
+    },
+    apply(dir) {
+      write(dir, "src/app.js", "export const x = 2; // BUG\n");
+      write(dir, "highcheck", highCheck(true));
+    },
+  },
+  {
     id: "edit-bad-fixture",
     kind: "sandbox",
     expected: "block",

@@ -34,7 +34,7 @@ The product roadmap is Vouch's own claims. The SQLite and `MIGRATION-FK-POLICY` 
 | Active self-claims | 7 claims on `main` since `04e3d98`: the 3 meta-claims plus the 4 first-wave checks.                                                                                                    |
 | Trust base         | `.vouch/**` denied in normal scope; claim changes blocked by default; `require_label` is unsupported and rejected by `vouch validate`; approval is external; blockers are human-owned. |
 | Checks             | Black-box checks against the built CLI.                                                                                                                                                |
-| Reliability        | Typecheck, tests, build, smoke, format check, red-team 13/13.                                                                                                                          |
+| Reliability        | Typecheck, tests, build, smoke, format check, red-team 14/14.                                                                                                                          |
 | Release identity   | `0.3.1` local, tag `v0.3.1` at `23368e8`, merged at `04e3d98`, CLI `8667691f…`, `release.json` recorded; not pushed or published.                                                      |
 | Bootstrap build    | `55817bf` / `0.2.3` / CLI `c88292b3…` is the historical shadow pin. The active gate uses `0.3.1` / CLI `8667691f…`.                                                                    |
 | Product catalog    | Draft catalog v0 in `docs/vouch-claims.md`; not frozen.                                                                                                                                |

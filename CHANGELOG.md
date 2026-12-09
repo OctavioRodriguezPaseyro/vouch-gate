@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `CLAIM_INPUT_CHANGED_AT_BASE` now resolves nested shell wrappers such as `sh -c "node highcheck"` and `bash -lc "node highcheck"` recursively, so extensionless scripts inside them are included in `claim_inputs` and the PR diff check. Adds `tests/claim-inputs.test.ts` cases, gate regressions, and the `edit-nested-shell-check` red-team scenario.
+- `CLAIM_INPUT_CHANGED_AT_BASE` now resolves nested shell wrappers such as `sh -c "node highcheck"` and `bash -lc "node highcheck"` recursively, so extensionless scripts inside them are included in `claim_inputs` and the PR diff check. When a command contains a dynamic dependency (`$VAR`, backticks, command substitution) or exceeds the recursion limit, the gate fails closed with `CLAIM_INPUT_ANALYSIS_INCOMPLETE` unless the claim declares `sources[]`. Adds `tests/claim-inputs.test.ts` cases, gate regressions, and the `edit-nested-shell-check`/`edit-dynamic-shell-check` red-team scenarios.
 
 ## [0.13.3] - 2026-12-09
 

@@ -36,7 +36,7 @@
 - [x] `vouch claims import` / `claims check`: Markdown tables, ADR blocks, test annotations.
 - [x] Source hashes and `STALE_CLAIM_SOURCE` gating.
 - [x] Lean example and measured compiled-pack comparison.
-- [x] Red-team suite: 13/13 attacks blocked, including a rehashed signed bundle, a rewritten required high-severity check, an extensionless `node` check, and a nested `sh -c` check; one documented hash-only gap closed by `--require-signature`.
+- [x] Red-team suite: 14/14 attacks blocked, including a rehashed signed bundle, a rewritten required high-severity check, an extensionless `node` check, a nested `sh -c` check, and a dynamic shell variable that hides the check file; one documented hash-only gap closed by `--require-signature`.
 - [x] Multiple calibration cases; every bad case must fail.
 - [x] Expected failure reason per calibration case (`expect.code`).
 - [x] Input mutation testing, reported per defect class.

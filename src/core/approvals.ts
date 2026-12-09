@@ -218,17 +218,28 @@ function isShellCommandFlag(interpreter: string, token: string): boolean {
   return false;
 }
 
-function checkCommandTokens(
+export interface CheckCommandAnalysis {
+  paths: string[];
+  complete: boolean;
+}
+
+function hasDynamicToken(token: string): boolean {
+  return token.includes("$") || token.includes("`");
+}
+
+export function analyzeCheckCommand(
   repoRoot: string,
   command: string,
   depth = 0,
-): string[] {
-  if (depth > 8) return [];
+): CheckCommandAnalysis {
+  if (depth > 8) return { paths: [], complete: false };
   const rawTokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? [];
   const tokens = rawTokens.map((raw) => raw.replace(/^["']|["']$/g, ""));
   const paths = new Set<string>();
+  let complete = true;
   const first = tokens[0] ?? "";
   const firstBase = basename(first);
+  if (hasDynamicToken(first)) complete = false;
   const interpreter = INTERPRETERS.has(firstBase);
   const firstIsLocal =
     !interpreter &&
@@ -239,16 +250,15 @@ function checkCommandTokens(
 
   for (let index = 1; index < tokens.length; index += 1) {
     let token = tokens[index]!;
+    if (hasDynamicToken(token)) complete = false;
     if (isShellCommandFlag(firstBase, token)) {
       const inner = tokens[index + 1];
       if (inner !== undefined) {
-        for (const innerPath of checkCommandTokens(
-          repoRoot,
-          inner,
-          depth + 1,
-        )) {
+        const innerAnalysis = analyzeCheckCommand(repoRoot, inner, depth + 1);
+        for (const innerPath of innerAnalysis.paths) {
           paths.add(innerPath);
         }
+        if (!innerAnalysis.complete) complete = false;
         index += 1;
         scriptSeen = true;
       }
@@ -259,6 +269,7 @@ function checkCommandTokens(
       if (equals >= 0) {
         const flag = token.slice(0, equals);
         const value = token.slice(equals + 1);
+        if (hasDynamicToken(value)) complete = false;
         if (
           VALUE_FLAG_VALUES_ARE_INPUTS.has(flag) &&
           existingFile(repoRoot, value)
@@ -270,6 +281,7 @@ function checkCommandTokens(
       if (VALUE_FLAGS.has(token)) {
         const value = tokens[index + 1];
         if (value !== undefined && !value.startsWith("-")) {
+          if (hasDynamicToken(value)) complete = false;
           if (
             VALUE_FLAG_VALUES_ARE_INPUTS.has(token) &&
             existingFile(repoRoot, value)
@@ -299,7 +311,11 @@ function checkCommandTokens(
       paths.add(normalizePath(repoRoot, token));
     }
   }
-  return [...paths].sort();
+  return { paths: [...paths].sort(), complete };
+}
+
+function checkCommandTokens(repoRoot: string, command: string): string[] {
+  return analyzeCheckCommand(repoRoot, command).paths;
 }
 
 function checkCommandFiles(repoRoot: string, command: string): string[] {
@@ -487,17 +503,21 @@ export function computeClaimSubject(
   const artifacts = collectClaimArtifacts(claim, policy, repoRoot);
   const artifactsHash = hashObject(artifacts);
   const checkFiles = checkCommandFiles(repoRoot, claim.check);
+  const analysis = analyzeCheckCommand(repoRoot, claim.check);
   const hasSources = (claim.sources?.length ?? 0) > 0;
   const missingArtifacts = artifacts
     .filter((artifact) => artifact.sha256 === null)
     .map((artifact) => artifact.path);
   const checkComplete =
-    !isOpaqueCheck(claim.check) || checkFiles.length > 0 || hasSources;
+    (analysis.complete || hasSources) &&
+    (!isOpaqueCheck(claim.check) || checkFiles.length > 0 || hasSources);
   const complete = checkComplete && missingArtifacts.length === 0;
   const gaps: string[] = [];
   if (!checkComplete) {
     gaps.push(
-      `check command is opaque (${claim.check}); declare sources[] or use a file path to cover its implementation`,
+      analysis.complete
+        ? `check command is opaque (${claim.check}); declare sources[] or use a file path to cover its implementation`
+        : `check command has dynamic dependencies (${claim.check}); declare sources[] to cover its implementation`,
     );
   }
   if (missingArtifacts.length > 0) {

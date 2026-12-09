@@ -13,6 +13,7 @@ import type {
 } from "../schema/index.js";
 import { calibrationCases } from "./calibration.js";
 import {
+  analyzeCheckCommand,
   claimApprovalRequired,
   claimInputPathsFor,
   claimInputsFor,
@@ -373,6 +374,23 @@ export function evaluateGate(input: GateInput): GateResult {
       code: "CLAIM_INPUT_CHANGED_AT_BASE",
       severity: "blocker",
       message: `a required claim input changed in this PR: ${changedClaimInputs.slice(0, 5).join(", ")}; update checks, fixtures, or sources in a separate human-approved change`,
+    });
+  }
+  const unresolvedInputs = new Map<string, Claim>();
+  for (const claim of [
+    ...input.currentClaims,
+    ...(input.baseClaims ?? []),
+  ].filter(isRequiredClaim)) {
+    if ((claim.sources?.length ?? 0) > 0) continue;
+    if (!analyzeCheckCommand(input.repoRoot, claim.check).complete) {
+      unresolvedInputs.set(claim.id, claim);
+    }
+  }
+  if (unresolvedInputs.size > 0) {
+    reasons.push({
+      code: "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+      severity: "blocker",
+      message: `a required claim check has dynamic dependencies: ${[...unresolvedInputs.keys()].slice(0, 5).join(", ")}; declare sources[] or replace the dynamic command`,
     });
   }
   if (
