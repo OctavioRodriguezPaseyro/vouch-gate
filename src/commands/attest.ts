@@ -9,7 +9,11 @@ import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
 import { verifySignatureForBundle } from "../core/signature.js";
 import { formatSchemaIssues } from "../core/yaml.js";
-import { GateResultSchema, type GateResult } from "../schema/index.js";
+import {
+  GateResultSchema,
+  type EvidenceAttestation,
+  type GateResult,
+} from "../schema/index.js";
 
 export interface AttestOptions extends ConfigOptions {
   bundle?: string;
@@ -117,18 +121,24 @@ export async function attestCommand(
     );
   }
 
+  const attestation: EvidenceAttestation = {
+    schema_version: "1",
+    bundle,
+    gate,
+    ...(signature.signature ? { signature: signature.signature } : {}),
+  };
   await writeNote(
     config.repoRoot,
     notesRef,
     bundle.commit,
-    `${JSON.stringify({ schema_version: "1", bundle, gate }, null, 2)}\n`,
+    `${JSON.stringify(attestation, null, 2)}\n`,
   );
 
   console.log(pc.green("Evidence attested to git notes."));
   if (signature.keyId) {
     console.log(
       pc.dim(
-        `  provenance: bundle signed by ${signature.keyId}; the note itself is not signed`,
+        `  provenance: signed by ${signature.keyId}; the note carries the signature`,
       ),
     );
   } else {

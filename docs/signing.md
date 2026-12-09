@@ -66,9 +66,11 @@ SPKI public key, so a trust key can be matched without a key name or email.
   any other key is rejected, even if it is otherwise valid.
 - The private key must stay outside the repository. In CI, store it as a secret
   and expose it only to the signing step.
-- Distribute the signature next to the bundle. `vouch attest` verifies the
-  signature before writing the git note, but the note itself remains hash-only;
-  keep the signature file with the bundle if you need to re-verify later.
+- Distribute the signature next to the bundle, or attest it into the git note:
+  `vouch attest --signature <sig> --trust-key <public.pem>` verifies the
+  signature and embeds it in the note. `vouch verify --notes-ref --trust-key`
+  then verifies the embedded signature. Without a trust key, the note is
+  reported as signed but untrusted.
 - Key rotation and revocation are organizational. To rotate, publish the new
   public key, re-sign the bundle, and keep the old key available only while old
   evidence is still being verified.
@@ -83,6 +85,9 @@ SPKI public key, so a trust key can be matched without a key name or email.
 - run: vouch sign --key "$VOUCH_SIGNING_KEY_PATH"
 - run: vouch gate --require-signature \
     --signature .vouch/evidence.json.sig.json \
+    --trust-key .vouch/vouch-signing.pub \
+    --expect-base "${{ steps.base.outputs.sha }}"
+- run: vouch attest --signature .vouch/evidence.json.sig.json \
     --trust-key .vouch/vouch-signing.pub \
     --expect-base "${{ steps.base.outputs.sha }}"
 - uses: actions/upload-artifact@...
@@ -100,8 +105,9 @@ SPKI public key, so a trust key can be matched without a key name or email.
 - Sigstore keyless signing and in-toto export are not implemented. This is a
   detached signature with an explicit public-key trust anchor, not a
   transparency-log identity.
-- Git notes remain unsigned. `vouch verify --notes-ref` does not verify bundle
-  signatures; verify the bundle with `--signature` and `--trust-key` separately.
+- A signed note is still a mutable git object. The signature binds the bundle to
+  the signer key, but protecting `refs/notes/vouch` from unauthorized writes is
+  part of the deployment trust model.
 - The signature proves control of the private key at signing time. It does not
   prove that the claims are true, that the checks are honest, or that the
   signer is independent from the author.

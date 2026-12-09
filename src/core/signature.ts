@@ -8,36 +8,23 @@ import {
 } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
-import type { EvidenceBundle } from "../schema/index.js";
+import {
+  BundleSignatureSchema,
+  type BundleSignature,
+  type EvidenceBundle,
+} from "../schema/index.js";
 import { computeBundleId } from "./bundle.js";
 import { canonicalJson } from "./canonical.js";
 import { VouchError } from "./errors.js";
+import { formatSchemaIssues } from "./yaml.js";
 
 const MAX_SIGNATURE_BYTES = 64 * 1024;
-const SIGNATURE_KEYS = new Set([
-  "schema_version",
-  "algorithm",
-  "key_id",
-  "bundle_id",
-  "commit",
-  "signed_at",
-  "signature",
-]);
-
-export interface BundleSignature {
-  schema_version: "1";
-  algorithm: "ed25519";
-  key_id: string;
-  bundle_id: string;
-  commit: string;
-  signed_at: string;
-  signature: string;
-}
 
 export interface SignatureVerification {
   ok: boolean;
   issues: string[];
   keyId?: string;
+  signature?: BundleSignature;
 }
 
 export function signatureKeyId(publicKey: KeyObject): string {
@@ -119,15 +106,15 @@ export function readSignature(path: string): BundleSignature {
     );
   }
 
-  const issues = validateSignature(raw);
-  if (issues.length > 0) {
+  const parsed = BundleSignatureSchema.safeParse(raw);
+  if (!parsed.success) {
     throw new VouchError(
       "Bundle signature does not match schema v1.",
       2,
-      issues,
+      formatSchemaIssues(parsed.error),
     );
   }
-  return raw as BundleSignature;
+  return parsed.data;
 }
 
 export interface SignatureOptions {
@@ -223,6 +210,7 @@ export function verifyBundleSignature(
   return {
     ok: issues.length === 0,
     issues,
+    signature,
     ...(issues.length === 0 ? { keyId } : {}),
   };
 }
@@ -271,63 +259,4 @@ function loadPublicKey(path: string): KeyObject {
     );
   }
   return key;
-}
-
-function validateSignature(raw: unknown): string[] {
-  const issues: string[] = [];
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    return ["signature must be a JSON object"];
-  }
-  const record = raw as Record<string, unknown>;
-
-  for (const key of Object.keys(record)) {
-    if (!SIGNATURE_KEYS.has(key)) {
-      issues.push(`unknown field: ${key}`);
-    }
-  }
-  if (record.schema_version !== "1") {
-    issues.push("schema_version must be 1");
-  }
-  if (record.algorithm !== "ed25519") {
-    issues.push("algorithm must be ed25519");
-  }
-  for (const key of [
-    "key_id",
-    "bundle_id",
-    "commit",
-    "signed_at",
-    "signature",
-  ]) {
-    if (typeof record[key] !== "string" || record[key].length === 0) {
-      issues.push(`${key} must be a non-empty string`);
-    }
-  }
-  if (
-    typeof record.key_id === "string" &&
-    !/^sha256:[0-9a-f]{64}$/.test(record.key_id)
-  ) {
-    issues.push("key_id must be sha256:<64 lowercase hex characters>");
-  }
-  if (
-    typeof record.bundle_id === "string" &&
-    !record.bundle_id.startsWith("sha256:")
-  ) {
-    issues.push("bundle_id must start with sha256:");
-  }
-  if (
-    typeof record.signed_at === "string" &&
-    Number.isNaN(Date.parse(record.signed_at))
-  ) {
-    issues.push("signed_at must be an ISO-8601 timestamp");
-  }
-  if (typeof record.signature === "string") {
-    const decoded = Buffer.from(record.signature, "base64");
-    if (decoded.length !== 64) {
-      issues.push(
-        "signature must be a base64-encoded 64-byte Ed25519 signature",
-      );
-    }
-  }
-
-  return issues;
 }
