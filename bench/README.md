@@ -56,7 +56,7 @@ This is a demonstration of the process, not a statistically meaningful result.
 
 ## Red team
 
-The [`red-team`](red-team/) suite attacks the gate: claim deletion, blocker weakening, check tampering, fixture tampering, required high-severity check tampering, extensionless `node` check tampering, nested shell check tampering, dynamic shell dependency tampering, globbed shell check tampering, scope widening, stale evidence, bundle forgery, a rehashed signed bundle, dirty worktrees, and test-source changes. Current result: **15/15 attacks blocked**, plus one documented hash-only gap (`rehash-unsigned-bundle`) that `--require-signature` closes. The attacks that Vouch cannot defend alone — workflow tampering, malicious checks, compromised CI — are listed in [`docs/trust-boundary.md`](../docs/trust-boundary.md).
+The [`red-team`](red-team/) suite attacks the gate: claim deletion, blocker weakening, check tampering, fixture tampering, required high-severity check tampering, extensionless `node` check tampering, nested shell check tampering, dynamic shell dependency tampering, globbed shell check tampering, brace-expanded shell check tampering, compound shell command tampering, scope widening, stale evidence, bundle forgery, a rehashed signed bundle, dirty worktrees, and test-source changes. Current result: **17/17 attacks blocked**, plus one documented hash-only gap (`rehash-unsigned-bundle`) that `--require-signature` closes. The attacks that Vouch cannot defend alone — workflow tampering, malicious checks, compromised CI — are listed in [`docs/trust-boundary.md`](../docs/trust-boundary.md).
 
 ## Mutation harness
 

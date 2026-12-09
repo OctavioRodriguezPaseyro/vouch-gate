@@ -229,7 +229,8 @@ function hasDynamicToken(token: string): boolean {
     token.includes("`") ||
     /%[^%]+%/.test(token) ||
     /![^!]+!/.test(token) ||
-    /[*?[\]]/.test(token)
+    /[*?[\]]/.test(token) ||
+    /[;&|(){}\n\r<>]/.test(token)
   );
 }
 
@@ -242,7 +243,7 @@ export function analyzeCheckCommand(
   const rawTokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? [];
   const tokens = rawTokens.map((raw) => raw.replace(/^["']|["']$/g, ""));
   const paths = new Set<string>();
-  let complete = true;
+  let complete = !/[;&|(){}\n\r<>]/.test(command);
   const first = tokens[0] ?? "";
   const firstBase = basename(first);
   if (hasDynamicToken(first)) complete = false;

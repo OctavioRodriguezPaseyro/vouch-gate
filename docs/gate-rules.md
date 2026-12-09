@@ -159,9 +159,10 @@ the same PR. Update those files in a separate human-approved change. The input
 resolver follows interpreter script arguments, including extensionless files,
 and recursive shell wrappers such as `sh -c "node highcheck"`. If a command
 contains a dynamic dependency (`$VAR`, backticks, command substitution),
-shell globbing, Windows `%VAR%`/`!VAR!` expansion, or exceeds the recursion
-limit, the gate fails with `CLAIM_INPUT_ANALYSIS_INCOMPLETE` unless the claim
-declares `sources[]`. Opaque
+shell globbing, brace expansion, shell command separators/pipelines,
+Windows `%VAR%`/`!VAR!` expansion, or exceeds the recursion limit, the gate
+fails with `CLAIM_INPUT_ANALYSIS_INCOMPLETE` unless the claim declares
+`sources[]`. Opaque
 commands such as `npx jest` also need declared `sources[]` to cover their
 implementation.
 

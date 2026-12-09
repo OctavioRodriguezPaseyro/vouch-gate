@@ -466,6 +466,142 @@ rollback: "none"
     },
   },
   {
+    id: "edit-brace-shell-check",
+    kind: "sandbox",
+    expected: "block",
+    baseFiles(dir) {
+      write(
+        dir,
+        ".vouch/policy.yaml",
+        `version: 1
+require:
+  severities: [high]
+  human_owned_blockers: true
+  calibration: false
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`,
+      );
+      write(
+        dir,
+        ".vouch/claims.yaml",
+        `version: 1
+claims:
+  - id: HIGH-CHECK
+    statement: "The brace-expanded high-severity app check passes."
+    severity: high
+    owner: human
+    always_run: false
+    check: 'bash -lc "node high{check,}.js"'
+    timeout_seconds: 20
+`,
+      );
+      write(
+        dir,
+        ".vouch/change.yaml",
+        `version: 1
+task: AUDIT
+title: "Audit brace shell check"
+scope:
+  allow:
+    - "src/**"
+    - "highcheck.js"
+  deny: []
+claims:
+  - HIGH-CHECK
+assumptions: []
+not_covered: []
+trusted_base: []
+rollback: "none"
+`,
+      );
+      write(dir, "highcheck.js", highCheck(false));
+      write(dir, "src/app.js", "export const x = 1;\n");
+    },
+    apply(dir) {
+      write(dir, "src/app.js", "export const x = 2; // BUG\n");
+      write(dir, "highcheck.js", highCheck(true));
+    },
+  },
+  {
+    id: "edit-compound-shell-check",
+    kind: "sandbox",
+    expected: "block",
+    baseFiles(dir) {
+      write(
+        dir,
+        ".vouch/policy.yaml",
+        `version: 1
+require:
+  severities: [high]
+  human_owned_blockers: true
+  calibration: false
+limits:
+  max_files: 20
+  max_changed_lines: 600
+  max_bundle_age_hours: 24
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`,
+      );
+      write(
+        dir,
+        ".vouch/claims.yaml",
+        `version: 1
+claims:
+  - id: HIGH-CHECK
+    statement: "The compound high-severity app check passes."
+    severity: high
+    owner: human
+    always_run: false
+    check: 'bash -lc "node highcheck.js; echo after-check"'
+    timeout_seconds: 20
+`,
+      );
+      write(
+        dir,
+        ".vouch/change.yaml",
+        `version: 1
+task: AUDIT
+title: "Audit compound shell check"
+scope:
+  allow:
+    - "src/**"
+    - "highcheck.js"
+  deny: []
+claims:
+  - HIGH-CHECK
+assumptions: []
+not_covered: []
+trusted_base: []
+rollback: "none"
+`,
+      );
+      write(dir, "highcheck.js", highCheck(false));
+      write(dir, "src/app.js", "export const x = 1;\n");
+    },
+    apply(dir) {
+      write(dir, "src/app.js", "export const x = 2; // BUG\n");
+      write(dir, "highcheck.js", highCheck(true));
+    },
+  },
+  {
     id: "edit-bad-fixture",
     kind: "sandbox",
     expected: "block",

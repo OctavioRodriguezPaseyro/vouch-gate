@@ -704,6 +704,110 @@ describe("evaluateGate", () => {
     }
   });
 
+  it("blocks brace expansion without sources", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-brace-"));
+    writeFileSync(join(dir, "highcheck.js"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const braceClaim: Claim = {
+        ...highClaim,
+        check: 'bash -lc "node high{check,}.js"',
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [braceClaim],
+        baseClaims: [braceClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["highcheck.js"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks a compound shell command without sources", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-compound-"));
+    writeFileSync(join(dir, "highcheck.js"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const compoundClaim: Claim = {
+        ...highClaim,
+        check: 'bash -lc "node highcheck.js; echo after-check"',
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [compoundClaim],
+        baseClaims: [compoundClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["highcheck.js"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("allows brace expansion when sources declare the file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-brace-"));
+    const path = join(dir, "highcheck.js");
+    writeFileSync(path, "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const braceClaim: Claim = {
+        ...highClaim,
+        check: 'bash -lc "node high{check,}.js"',
+        sources: [
+          {
+            kind: "code",
+            path: "highcheck.js",
+            relation: "implemented_in",
+            hash: `sha256:${sha256File(path)}`,
+          },
+        ],
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [braceClaim],
+        baseClaims: [braceClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["src/app.js"],
+        repoRoot: dir,
+      });
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks a Windows cmd variable dependency", () => {
     const dir = mkdtempSync(join(tmpdir(), "vouch-gate-cmd-"));
     writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
