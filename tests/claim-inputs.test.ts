@@ -2,7 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { claimInputPathsFor } from "../src/core/approvals.js";
+import {
+  analyzeCheckCommand,
+  claimInputPathsFor,
+} from "../src/core/approvals.js";
 import type { Claim, Policy } from "../src/schema/index.js";
 
 const dirs: string[] = [];
@@ -83,10 +86,25 @@ describe("claim input paths", () => {
     ).toContain("highcheck");
   });
 
-  it("does not treat a shell wrapper with no file as an input", () => {
+  it("marks a dynamic shell variable as incomplete", () => {
     const dir = tempDir();
-    expect(claimInputPathsFor([claim('sh -c "echo hi"')], policy, dir)).toEqual(
-      [],
+    const result = analyzeCheckCommand(dir, 'sh -c "node $CHECK_SCRIPT"');
+    expect(result.complete).toBe(false);
+    expect(result.paths).toEqual([]);
+  });
+
+  it("marks a shell wrapper as complete when its script is static", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    const result = analyzeCheckCommand(dir, 'sh -c "node highcheck"');
+    expect(result.complete).toBe(true);
+    expect(result.paths).toContain("highcheck");
+  });
+
+  it("marks analysis incomplete past the recursion limit", () => {
+    const dir = tempDir();
+    expect(analyzeCheckCommand(dir, "sh -c 'node highcheck'", 9).complete).toBe(
+      false,
     );
   });
 
