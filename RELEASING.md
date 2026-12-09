@@ -34,17 +34,17 @@ Then run the workflow with the tag, and create/publish the GitHub release after 
 
 ```bash
 npm publish --provenance
-git tag -a v0.12.3 -m "v0.12.3"
+git tag -a v0.13.0 -m "v0.13.0"
 git push origin main --tags
 ```
 
-Create a GitHub release from the tag. Attach the `vouch-gate-0.12.3.tgz` tarball if you want a non-npm mirror.
+Create a GitHub release from the tag. Attach the `vouch-gate-0.13.0.tgz` tarball if you want a non-npm mirror.
 
 ## After publish
 
 - Update the default `version` in `action.yml` and in the `vouch init` workflow template.
 - Open a PR to update the docs’ install snippets.
-- Verify `npx vouch-gate@0.12.3 --version` and `npx vouch-gate@0.12.3 claims --help`.
+- Verify `npx vouch-gate@0.13.0 --version` and `npx vouch-gate@0.13.0 claims --help`.
 - Announce the release with the changelog and any breaking schema notes.
 
 ## Versioning

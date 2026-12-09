@@ -60,7 +60,7 @@ Vouch also runs its own gate on pull requests. The self-check has seven meta-cla
 Install the published package:
 
 ```bash
-npm install -g vouch-gate@0.12.3
+npm install -g vouch-gate@0.13.0
 vouch --version
 
 mkdir /tmp/vouch-demo && cd /tmp/vouch-demo
@@ -262,7 +262,7 @@ Vouch proves **consistency with declared claims and sources**. The trusted base 
 
 ## Status
 
-`v0.12.3` adds `vouch check`, the one-shot `run` + `gate` command with combined `--json` output for agents. It builds on 0.12.2: Actions v7/Prettier, fail-closed Action base resolution, a single-parent warning for `--post-merge`, and `format:check`/`schema` in the release path. It builds on 0.12.1: `--post-merge`, Ajv-backed schema/fixture validation, DCO, `vouch test`, and deterministic imports. It builds on the 0.12.0 audit-hardening release: strict configuration, expected-base checks, policy/check-input hashes, rename/result parsing, dirty-after-check, Node 22.5+, and safer Action/release workflows. Signed claim approvals remain off by default. The [Presencia Soberana pilot](docs/pilot/presencia-soberana.md) remains at 6/30 and is not evidence for this release; Marketplace remains deferred. The next release adds opt-in Ed25519 bundle signing (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`); see [`docs/signing.md`](docs/signing.md).
+`v0.13.0` adds opt-in Ed25519 bundle signatures (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`), signed git notes, and `sign-key`/`trust-key`/`require-signature` inputs in the composite action. It builds on 0.12.3: `vouch check`, the one-shot `run` + `gate` command with combined `--json` output for agents. It builds on 0.12.2: Actions v7/Prettier, fail-closed Action base resolution, a single-parent warning for `--post-merge`, and `format:check`/`schema` in the release path. It builds on 0.12.1: `--post-merge`, Ajv-backed schema/fixture validation, DCO, `vouch test`, and deterministic imports. It builds on the 0.12.0 audit-hardening release: strict configuration, expected-base checks, policy/check-input hashes, rename/result parsing, dirty-after-check, Node 22.5+, and safer Action/release workflows. Signed claim approvals remain off by default. The [Presencia Soberana pilot](docs/pilot/presencia-soberana.md) remains at 6/30 and is not evidence for this release; Marketplace remains deferred. Sigstore keyless, in-toto, and key rotation remain future work.
 
 A private-backend case study is summarized in [`bench/private-backend-case-study.md`](bench/private-backend-case-study.md): one live catalog check, two snapshot checks, and a measured compiled-pack comparison. Project identifiers and data are omitted.
 
