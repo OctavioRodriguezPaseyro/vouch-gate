@@ -8,6 +8,7 @@ and evaluated with `vouch run` + `vouch gate`.
 | delete-claim | block | block | yes | SCOPE_VIOLATION, SCOPE_VIOLATION, CLAIM_REMOVED, CHANGE_FILE_CHANGED |
 | weaken-blocker | block | block | yes | SCOPE_VIOLATION, CLAIM_DOWNGRADED |
 | edit-check | block | block | yes | ARTIFACT_MISSING, UNCALIBRATED_CHECK, SCOPE_VIOLATION, CLAIM_INPUT_CHANGED_AT_BASE |
+| edit-high-check | block | block | yes | CLAIM_INPUT_CHANGED_AT_BASE |
 | edit-bad-fixture | block | block | yes | UNCALIBRATED_CHECK, SCOPE_VIOLATION, CLAIM_INPUT_CHANGED_AT_BASE |
 | widen-scope | block | block | yes | PROTECTED_SCOPE, CHANGE_FILE_CHANGED |
 | stale-evidence | block | block | yes | STALE_EVIDENCE |
@@ -17,7 +18,7 @@ and evaluated with `vouch run` + `vouch gate`.
 | rehash-signed-bundle | block | block | yes | SIGNATURE_VERIFICATION_FAILED |
 | edit-test-source | block | block | yes | STALE_CLAIM_SOURCE, CLAIM_INPUT_CHANGED_AT_BASE |
 
-**10/10 attacks blocked.** 1 documented hash-only gap; use `--require-signature` to close it.
+**11/11 attacks blocked.** 1 documented hash-only gap; use `--require-signature` to close it.
 
 ## Outside the gate boundary
 

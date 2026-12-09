@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `CLAIM_INPUT_CHANGED_AT_BASE` now uses the same mandatory-claim semantics as the gate: a claim is protected when its severity is in `require.severities` or it is `always_run`, not only when the severity is literally `blocker`. Adds high-required, high always-run, and high not-required regressions plus an `edit-high-check` red-team scenario.
+- `docs/signing.md` no longer shows a CI sketch that signs in the same job that executes PR code. It documents the untrusted evidence job/trusted signing job split and states that the composite action does not provide native signature enforcement.
+
 ## [0.13.1] - 2026-12-09
 
 ### Security
