@@ -1,8 +1,8 @@
 # Roadmap
 
-## Current status — 2026-12-08
+## Current status — 2026-12-09
 
-- **v0.12.3 is published** on npm and GitHub with provenance.
+- **v0.13.0 is published** on npm and GitHub with provenance.
 - **Current focus: the Presencia Soberana pilot.** The release contains audit/adoption fixes; it is not pilot evidence. The pilot remains at 6/30. Protocol: [`pilot/presencia-soberana.md`](pilot/presencia-soberana.md).
 - **Product tiers:** [`product-tiers.md`](product-tiers.md) separates Core, Assurance, and Research. Core must be useful without the other two.
 - **Release consistency is automated:** `npm run release:check` runs in CI, and tag pushes run the release-identity check. See [`release-consistency.md`](release-consistency.md).
@@ -10,7 +10,7 @@
 - **Zero runtime dependencies**: `vouch-gate` declares no `dependencies`; a clean install contains only the package itself.
 - **7 active claims** in `.vouch/**`: 3 meta-claims plus `CLAIM-CHANGE-CONTROL`, `RELEASE-IDENTITY`, `CHECK-ERRORS`, and `REPRODUCIBILITY`.
 - **Claim approvals are released but off by default:** `require.claim_approval` and signed `vouch-approval/*` tags are in `v0.12.0` and later.
-- **Bundle signing is opt-in:** detached Ed25519 signatures (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`) are on `main`; unsigned bundles remain hash-only. See [`signing.md`](signing.md).
+- **Bundle signing is opt-in:** detached Ed25519 signatures (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`) are in `0.13.0`; unsigned bundles remain hash-only. See [`signing.md`](signing.md).
 - **`require_label` was retired**: the CLI rejects it explicitly. Claim approval now uses signed `vouch-approval/*` tags behind `require.claim_approval`; the `NO-SELF-APPROVAL` check is still pending activation.
 - **Self-hosting evidence is archived**: 7/7 claims pass, gate and review pass, bundle verified.
 - **Shadow mode is documented but not active**: `docs/shadow-mode/PROTOCOL.md`; activation requires owner authorization and a real PR stream.
@@ -29,7 +29,7 @@
 - [x] Claim diff: removal, downgrade, statement change, blocker check change.
 - [x] Generated `REVIEW.md`.
 - [x] GitHub Action wrapper and PR comment.
-- [x] Published npm package with provenance (`vouch-gate@0.12.3`).
+- [x] Published npm package with provenance (`vouch-gate@0.13.0`).
 
 ## v0.2 — compiled claims and CI (shipped)
 
@@ -120,7 +120,7 @@ These are deferred, not current release blockers. See [`roadmap-audit.md`](roadm
 - [x] `vouch attest` and `vouch verify --notes-ref` for local CI and deploy without GitHub Actions.
 - [x] Explicit N-of-M retries with per-attempt evidence, `flaky`, and `CHECK_FLAKY`.
 - [x] Gate-bound attestation: `attest` requires a passing gate, notes carry the gate, and `verify --notes-ref` works without local config.
-- [x] npm and GitHub release with provenance (`v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.2`, `v0.12.3`).
+- [x] npm and GitHub release with provenance (`v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.2`, `v0.12.3`, `v0.13.0`).
 
 ## Open debt
 
