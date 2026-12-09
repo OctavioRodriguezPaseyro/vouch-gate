@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `CLAIM_INPUT_CHANGED_AT_BASE` now resolves real files that participate in check execution even without a slash or extension, including `node highcheck`, module dependencies passed through `--require`/`--import`, and `node --check <file>`. It does not treat output option values or external runners as inputs. Adds the exact extensionless-check regressions and the `edit-extensionless-check` red-team scenario.
+
 ## [0.13.2] - 2026-12-09
 
 ### Fixed

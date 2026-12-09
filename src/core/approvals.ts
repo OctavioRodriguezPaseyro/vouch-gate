@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { isAbsolute, relative, resolve } from "node:path";
+import { basename, isAbsolute, relative, resolve } from "node:path";
 import { calibrationCases } from "./calibration.js";
 import { hashObject, sha256File } from "./hash.js";
 import {
@@ -90,32 +90,185 @@ function addPath(
   paths.add(normalizePath(repoRoot, path));
 }
 
-function checkCommandTokens(command: string): string[] {
-  const tokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? [];
-  const paths: string[] = [];
-  for (const raw of tokens) {
-    let token = raw.replace(/^["']|["']$/g, "");
+const INTERPRETERS = new Set([
+  "bash",
+  "bun",
+  "deno",
+  "fish",
+  "node",
+  "nodejs",
+  "perl",
+  "php",
+  "powershell",
+  "pwsh",
+  "python",
+  "python2",
+  "python3",
+  "ruby",
+  "sh",
+  "ts-node",
+  "tsx",
+  "zsh",
+]);
+
+const NON_PATH_COMMANDS = new Set([
+  "bundle",
+  "cargo",
+  "composer",
+  "dotnet",
+  "go",
+  "gradle",
+  "jest",
+  "make",
+  "mvn",
+  "npm",
+  "npx",
+  "pip",
+  "pip3",
+  "pnpm",
+  "poetry",
+  "pytest",
+  "rake",
+  "tox",
+  "uv",
+  "vitest",
+  "yarn",
+]);
+
+const VALUE_FLAGS = new Set([
+  "-c",
+  "-e",
+  "-m",
+  "-o",
+  "-p",
+  "-r",
+  "--config",
+  "--env-file",
+  "--eval",
+  "--experimental-loader",
+  "--import",
+  "--input-type",
+  "--loader",
+  "--out",
+  "--output",
+  "--print",
+  "--require",
+  "--test-name-pattern",
+  "--test-reporter",
+]);
+
+const VALUE_FLAG_VALUES_ARE_INPUTS = new Set([
+  "-r",
+  "--config",
+  "--env-file",
+  "--experimental-loader",
+  "--import",
+  "--loader",
+  "--require",
+]);
+
+const NO_VALUE_FLAGS = new Set([
+  "--check",
+  "--enable-source-maps",
+  "--experimental-strip-types",
+  "--experimental-transform-types",
+  "--help",
+  "--inspect",
+  "--inspect-brk",
+  "--no-warnings",
+  "--prof",
+  "--test",
+  "--trace-events-enabled",
+  "--version",
+  "--watch",
+  "-h",
+  "-v",
+]);
+
+function isPathLike(token: string): boolean {
+  return (
+    token.includes("/") ||
+    /\.(m?js|cjs|ts|mts|cts|py|sh|ya?ml|json|md)$/i.test(token)
+  );
+}
+
+function existingFile(repoRoot: string, token: string): boolean {
+  const absolute = isAbsolute(token) ? token : resolve(repoRoot, token);
+  if (!existsSync(absolute)) return false;
+  try {
+    return statSync(absolute).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function checkCommandTokens(repoRoot: string, command: string): string[] {
+  const rawTokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? [];
+  const tokens = rawTokens.map((raw) => raw.replace(/^["']|["']$/g, ""));
+  const paths = new Set<string>();
+  const first = tokens[0] ?? "";
+  const firstBase = basename(first);
+  const interpreter = INTERPRETERS.has(firstBase);
+  const firstIsLocal =
+    !interpreter &&
+    !NON_PATH_COMMANDS.has(firstBase) &&
+    existingFile(repoRoot, first);
+  let scriptSeen = firstIsLocal;
+  if (firstIsLocal) paths.add(normalizePath(repoRoot, first));
+
+  for (let index = 1; index < tokens.length; index += 1) {
+    let token = tokens[index]!;
     if (token.startsWith("-")) {
       const equals = token.indexOf("=");
-      if (equals < 0) continue;
-      token = token.slice(equals + 1);
-    }
-    if (!token || token.includes("=") || token.includes("://")) continue;
-    if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(token)) continue;
-    if (
-      !token.includes("/") &&
-      !/\.(m?js|cjs|ts|mts|cts|py|sh|ya?ml|json|md)$/i.test(token)
-    ) {
+      if (equals >= 0) {
+        const flag = token.slice(0, equals);
+        const value = token.slice(equals + 1);
+        if (
+          VALUE_FLAG_VALUES_ARE_INPUTS.has(flag) &&
+          existingFile(repoRoot, value)
+        ) {
+          paths.add(normalizePath(repoRoot, value));
+        }
+        continue;
+      }
+      if (VALUE_FLAGS.has(token)) {
+        const value = tokens[index + 1];
+        if (value !== undefined && !value.startsWith("-")) {
+          if (
+            VALUE_FLAG_VALUES_ARE_INPUTS.has(token) &&
+            existingFile(repoRoot, value)
+          ) {
+            paths.add(normalizePath(repoRoot, value));
+          }
+          index += 1;
+        }
+        continue;
+      }
+      if (NO_VALUE_FLAGS.has(token)) continue;
       continue;
     }
-    paths.push(token);
+    if (!token || token.includes("://")) continue;
+    if (interpreter && !scriptSeen) {
+      if (existingFile(repoRoot, token) || isPathLike(token)) {
+        paths.add(normalizePath(repoRoot, token));
+        scriptSeen = true;
+      }
+      continue;
+    }
+    if (existingFile(repoRoot, token)) {
+      paths.add(normalizePath(repoRoot, token));
+      continue;
+    }
+    if (isPathLike(token)) {
+      paths.add(normalizePath(repoRoot, token));
+    }
   }
-  return paths;
+  return [...paths].sort();
 }
 
 function checkCommandFiles(repoRoot: string, command: string): string[] {
   const paths: string[] = [];
-  for (const token of checkCommandTokens(command)) {
+  for (const token of checkCommandTokens(repoRoot, command)) {
     const absolute = isAbsolute(token) ? token : resolve(repoRoot, token);
     if (!existsSync(absolute)) continue;
     try {
@@ -240,7 +393,7 @@ export function claimInputPathsFor(
     for (const artifact of collectClaimArtifacts(claim, policy, repoRoot)) {
       paths.add(artifact.path);
     }
-    for (const token of checkCommandTokens(claim.check)) {
+    for (const token of checkCommandTokens(repoRoot, claim.check)) {
       paths.add(normalizePath(repoRoot, token));
     }
   }
