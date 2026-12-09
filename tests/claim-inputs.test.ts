@@ -101,6 +101,22 @@ describe("claim input paths", () => {
     expect(result.paths).toContain("highcheck");
   });
 
+  it("marks shell globbing as incomplete", () => {
+    const dir = tempDir();
+    const result = analyzeCheckCommand(dir, 'bash -lc "node high*.js"');
+    expect(result.complete).toBe(false);
+  });
+
+  it("marks Windows cmd variable expansion as incomplete", () => {
+    const dir = tempDir();
+    expect(
+      analyzeCheckCommand(dir, 'cmd /c "node %CHECK_SCRIPT%"').complete,
+    ).toBe(false);
+    expect(
+      analyzeCheckCommand(dir, 'cmd /v:on /c "node !CHECK_SCRIPT!"').complete,
+    ).toBe(false);
+  });
+
   it("marks analysis incomplete past the recursion limit", () => {
     const dir = tempDir();
     expect(analyzeCheckCommand(dir, "sh -c 'node highcheck'", 9).complete).toBe(

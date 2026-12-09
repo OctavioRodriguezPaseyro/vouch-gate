@@ -632,6 +632,111 @@ describe("evaluateGate", () => {
     }
   });
 
+  it("blocks a shell glob dependency without sources", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-glob-"));
+    writeFileSync(join(dir, "highcheck.js"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const globClaim: Claim = {
+        ...highClaim,
+        check: 'bash -lc "node high*.js"',
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [globClaim],
+        baseClaims: [globClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["highcheck.js"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("allows a shell glob dependency when sources declare the file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-glob-"));
+    const path = join(dir, "highcheck.js");
+    writeFileSync(path, "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const globClaim: Claim = {
+        ...highClaim,
+        check: 'bash -lc "node high*.js"',
+        sources: [
+          {
+            kind: "code",
+            path: "highcheck.js",
+            relation: "implemented_in",
+            hash: `sha256:${sha256File(path)}`,
+          },
+        ],
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [globClaim],
+        baseClaims: [globClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["src/app.js"],
+        repoRoot: dir,
+      });
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks a Windows cmd variable dependency", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vouch-gate-cmd-"));
+    writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");
+    try {
+      const highPolicy: Policy = {
+        ...policy,
+        require: { ...policy.require, severities: ["high"] },
+      };
+      const cmdClaim: Claim = {
+        ...highClaim,
+        check: 'cmd /c "node %CHECK_SCRIPT%"',
+        env: { CHECK_SCRIPT: "highcheck" },
+      };
+      const result = gate({
+        bundle: highBundle("pass"),
+        policy: highPolicy,
+        currentClaims: [cmdClaim],
+        baseClaims: [cmdClaim],
+        selectedClaims: ["H1"],
+        changedFiles: ["highcheck"],
+        repoRoot: dir,
+      });
+      expect(result.verdict).toBe("fail");
+      expect(
+        result.reasons.some(
+          (reason) => reason.code === "CLAIM_INPUT_ANALYSIS_INCOMPLETE",
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("blocks a dynamic check dependency without sources", () => {
     const dir = mkdtempSync(join(tmpdir(), "vouch-gate-dynamic-"));
     writeFileSync(join(dir, "highcheck"), "process.exit(0);\n");

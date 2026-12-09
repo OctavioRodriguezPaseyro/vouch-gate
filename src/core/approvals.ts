@@ -224,7 +224,13 @@ export interface CheckCommandAnalysis {
 }
 
 function hasDynamicToken(token: string): boolean {
-  return token.includes("$") || token.includes("`");
+  return (
+    token.includes("$") ||
+    token.includes("`") ||
+    /%[^%]+%/.test(token) ||
+    /![^!]+!/.test(token) ||
+    /[*?[\]]/.test(token)
+  );
 }
 
 export function analyzeCheckCommand(
@@ -296,6 +302,13 @@ export function analyzeCheckCommand(
       continue;
     }
     if (!token || token.includes("://")) continue;
+    if (
+      firstBase === "cmd" &&
+      token.startsWith("/") &&
+      !isShellCommandFlag(firstBase, token)
+    ) {
+      continue;
+    }
     if (interpreter && !scriptSeen) {
       if (existingFile(repoRoot, token) || isPathLike(token)) {
         paths.add(normalizePath(repoRoot, token));
