@@ -1,9 +1,9 @@
 {
-  "version": "0.13.4",
-  "tag": "v0.13.4",
+  "version": "0.13.5",
+  "tag": "v0.13.5",
   "cli_sha256": "sha256:7e30f68a03eade43c882fbbbcd0dfab4bc485445450f21bf87b3165f6ed5a949",
-  "dist_sha256": "sha256:c0426ed28a60a24f533f02e571901999cd12801d1110338fb1c1fcb80c2d8ec8",
-  "tarball_sha256": "sha256:7325399bb4a388ef5ffb5f78d9b52d7370ab5dbd0203cf8e09d913f3b2b598d1",
+  "dist_sha256": "sha256:6ee2126075306fb75e393173aa845e430a61024c97a2e9266cba422a42c8329b",
+  "tarball_sha256": "sha256:c748ac2885211e742ccd46a926a37c61fe8be814f354c199fa384cea6b366339",
   "node_version": "v24.22.1",
-  "built_at": "2026-12-09T20:36:30Z"
+  "built_at": "2026-12-09T20:59:30Z"
 }
