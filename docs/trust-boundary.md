@@ -33,6 +33,23 @@ Vouch can enforce that rule only inside the repository it can see. The rest is b
 | Human rubber-stamps the review                           | The gate is not a substitute for judgment                                                                   | Sampled post-merge audits, review SLAs                                                                                            |
 | Compromised dependency or package                        | It can run at install or check time                                                                         | Lockfiles, provenance, SBOM, pinned actions                                                                                       |
 
+## Trusted self-gate
+
+The repository's own PR gate does not run the PR `dist` as the verifier. It
+resolves the latest stable release tag reachable from the PR base commit, reads
+`release.json` at that tag, downloads the published npm tarball, and verifies
+the tarball, the installed `dist/cli.js`, and the `dist/` tree SHA-256 before
+running `vouch validate`, `run`, `gate`, and `review`.
+
+A new release does not require editing the workflow: the next PR run resolves
+the new tag. The PR cannot choose the tag because it is resolved from the base
+commit. The remaining trust anchor is release authority: protect tag creation
+and npm publishing, because a new tag is a new verifier. The workflow file
+itself remains a trust-base path and changes require explicit approval.
+
+The PR checks still run PR code, including `npm run build`; the published CLI
+is the evaluator, not a sandbox for the checks.
+
 ## The minimum production setup
 
 1. Branch protection: require the Vouch check and at least one human review.
@@ -45,7 +62,9 @@ Vouch can enforce that rule only inside the repository it can see. The rest is b
 3. Protect `.github/workflows/**` with CODEOWNERS and branch protection.
 4. Use `pull_request`, never `pull_request_target`, for PR code.
 5. Do not expose production secrets to check environments.
-6. Pin GitHub Actions by commit SHA and pin the `vouch-gate` version.
+6. Pin GitHub Actions by commit SHA. Protect release tags and npm publishing;
+   the self-gate resolves the latest stable tag reachable from the PR base and
+   verifies `release.json` hashes. Consumers may pin the `vouch-gate` version.
 7. Treat check code as production code: review it, test it, and keep it small.
 8. Run `vouch claims check` in CI so a stale source fails before the gate.
 9. If `require.claim_approval` is enabled, protect `refs/tags/vouch-approval/*`,

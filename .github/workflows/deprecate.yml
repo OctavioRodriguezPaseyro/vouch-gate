@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - name: Deprecate package version
-        run: npm deprecate "vouch-gate@${{ inputs.version }}" "${{ inputs.message }}"
         env:
+          VOUCH_VERSION: ${{ inputs.version }}
+          VOUCH_MESSAGE: ${{ inputs.message }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm deprecate "vouch-gate@$VOUCH_VERSION" "$VOUCH_MESSAGE"

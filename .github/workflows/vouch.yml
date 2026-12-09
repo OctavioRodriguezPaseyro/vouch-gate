@@ -23,29 +23,110 @@ jobs:
 
       - run: npm ci
       - run: npm run build
-      - run: node dist/cli.js validate
+      # The gate runs the latest stable release reachable from the PR base,
+      # not the PR build. The version and hashes come from that tag, so a new
+      # release does not require editing this workflow.
+      - name: Resolve trusted release
+        id: release
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          ref="${BASE_SHA:-origin/$DEFAULT_BRANCH}"
+          tag="$(git tag --merged "$ref" --list 'v[0-9]*' --sort=-v:refname \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n '1p' || true)"
+          if [ -z "$tag" ]; then
+            echo "no stable release tag reachable from $ref" >&2
+            exit 1
+          fi
+          version="${tag#v}"
+          manifest="$(git show "$tag:release.json" 2>/dev/null || true)"
+          if [ -z "$manifest" ]; then
+            echo "release.json is missing at $tag" >&2
+            exit 1
+          fi
+          MANIFEST="$manifest" node - "$version" "$tag" <<'NODE'
+          const fs = require("node:fs");
+          const version = process.argv[2];
+          const tag = process.argv[3];
+          const manifest = JSON.parse(process.env.MANIFEST);
+          if (manifest.version !== version) {
+            console.error(`release.json version ${manifest.version} does not match ${version}`);
+            process.exit(1);
+          }
+          const hashes = {};
+          for (const key of ["tarball_sha256", "cli_sha256", "dist_sha256"]) {
+            if (!/^sha256:[0-9a-f]{64}$/.test(manifest[key] ?? "")) {
+              console.error(`release.json ${key} is not a sha256 hash`);
+              process.exit(1);
+            }
+            hashes[key] = manifest[key].slice("sha256:".length);
+          }
+          fs.appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            [
+              `tag=${tag}`,
+              `version=${version}`,
+              `tarball_sha256=${hashes.tarball_sha256}`,
+              `cli_sha256=${hashes.cli_sha256}`,
+              `dist_sha256=${hashes.dist_sha256}`,
+              "",
+            ].join("\n"),
+          );
+          NODE
+          echo "trusted release: $tag"
+      - name: Install trusted Vouch
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          TARBALL_SHA256: ${{ steps.release.outputs.tarball_sha256 }}
+          CLI_SHA256: ${{ steps.release.outputs.cli_sha256 }}
+          DIST_SHA256: ${{ steps.release.outputs.dist_sha256 }}
+        run: |
+          set -euo pipefail
+          tarball="$RUNNER_TEMP/vouch-gate-$VERSION.tgz"
+          npm pack "vouch-gate@$VERSION" --pack-destination "$RUNNER_TEMP" >/dev/null
+          echo "$TARBALL_SHA256  $tarball" | sha256sum -c -
+          npm install -g --ignore-scripts "$tarball"
+          root="$(npm root -g)/vouch-gate"
+          echo "$CLI_SHA256  $root/dist/cli.js" | sha256sum -c -
+          dist="$(cd "$root" && find dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')"
+          if [ "$dist" != "$DIST_SHA256" ]; then
+            echo "installed dist tree SHA-256 mismatch: expected $DIST_SHA256, got $dist" >&2
+            exit 1
+          fi
+          vouch --version | grep -qx "$VERSION"
+      - run: vouch validate
       - name: Resolve base
         id: base
         if: github.event.pull_request.base.sha != ''
-        run: echo "sha=$(git merge-base HEAD "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: |
+          BASE_SHA="$(git merge-base HEAD "$BASE_REF")"
+          if [ -z "$BASE_SHA" ]; then
+            echo "cannot resolve merge-base with $BASE_REF" >&2
+            exit 1
+          fi
+          echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
       - name: Run claims
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          if [ -n "${{ steps.base.outputs.sha }}" ]; then
-            node dist/cli.js run --base "${{ steps.base.outputs.sha }}"
-          else
-            node dist/cli.js run
-          fi
+          args=()
+          if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
+          vouch run "${args[@]}"
       - name: Gate evidence
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          if [ -n "${{ steps.base.outputs.sha }}" ]; then
-            node dist/cli.js gate --expect-base "${{ steps.base.outputs.sha }}"
-          else
-            node dist/cli.js gate
-          fi
+          args=()
+          if [ -n "$BASE_SHA" ]; then args+=(--expect-base "$BASE_SHA"); fi
+          vouch gate "${args[@]}"
 
       - name: Generate review
         if: always()
-        run: node dist/cli.js review --out .vouch/REVIEW.md
+        run: vouch review --out .vouch/REVIEW.md
 
       - name: Upload evidence
         if: always()
