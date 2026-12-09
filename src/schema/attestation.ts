@@ -3,6 +3,8 @@ import {
   expectLiteral,
   expectRecord,
   INVALID,
+  optionalField,
+  optionalValue,
   parserFor,
 } from "./validate.js";
 import {
@@ -11,11 +13,16 @@ import {
   type EvidenceBundle,
   type GateResult,
 } from "./evidence.js";
+import {
+  BundleSignatureSchema,
+  type BundleSignature,
+} from "./signature.js";
 
 export interface EvidenceAttestation {
   schema_version: "1";
   bundle: EvidenceBundle;
   gate: GateResult;
+  signature?: BundleSignature;
 }
 
 export const EvidenceAttestationSchema = defineSchema<EvidenceAttestation>(
@@ -39,14 +46,26 @@ export const EvidenceAttestationSchema = defineSchema<EvidenceAttestation>(
       [...path, "gate"],
       context,
     );
+    const signature = optionalValue(
+      record.signature,
+      [...path, "signature"],
+      context,
+      parserFor(BundleSignatureSchema),
+    );
 
     if (
       schemaVersion === INVALID ||
       bundle === INVALID ||
-      gate === INVALID
+      gate === INVALID ||
+      signature === INVALID
     ) {
       return INVALID;
     }
-    return { schema_version: schemaVersion, bundle, gate };
+    return {
+      schema_version: schemaVersion,
+      bundle,
+      gate,
+      ...optionalField("signature", signature),
+    };
   },
 );

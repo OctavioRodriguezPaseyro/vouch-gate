@@ -12,9 +12,13 @@ Run the normal loop first, on a clean commit:
 BASE=$(git merge-base HEAD origin/main)
 vouch run --base "$BASE"
 vouch gate --expect-base "$BASE"
-vouch attest --expect-base "$BASE"
+vouch sign --key "$VOUCH_SIGNING_KEY" --out .vouch/evidence.sig.json
+vouch attest --expect-base "$BASE" \
+  --signature .vouch/evidence.sig.json \
+  --trust-key .vouch/trust.pub
 ```
 
+The signing step is optional. Without it, `attest` keeps the hash-only behavior.
 Use a base that is an ancestor of `HEAD`. If the branch is behind `origin/main`,
 passing the branch tip gives `STALE_BASE`; the merge-base is the review base.
 Record `$BASE` for deploy verification.
@@ -23,7 +27,8 @@ Record `$BASE` for deploy verification.
 artifacts, requires `verdict: pass` and a clean worktree, then requires
 `.vouch/gate.json` to be a **pass for the same `bundle_id`**. It writes both the
 bundle and the gate result as a note at the bundle commit under
-`refs/notes/vouch`.
+`refs/notes/vouch`. If `--signature` and `--trust-key` are provided, it also
+verifies the detached signature and embeds it in the note.
 
 ```bash
 vouch attest --notes-ref refs/notes/vouch --bundle .vouch/evidence.json
@@ -63,8 +68,13 @@ exclusive with `--base`/`--expect-base`; a fast-forward/rebase should not use it
 
 ```bash
 BASE=<base-sha-recorded-at-attest>
-vouch verify --notes-ref refs/notes/vouch --expect-base "$BASE"
+vouch verify --notes-ref refs/notes/vouch --expect-base "$BASE" \
+  --trust-key .vouch/trust.pub
 ```
+
+`--trust-key` is optional. With it, `verify` checks the embedded signature and
+reports `provenance: signed note by <key id>`. Without it, a signed note is
+reported as signed but untrusted; an unsigned note remains hash-only.
 
 With no `--commit`, it verifies the note at `HEAD`. To verify a specific deploy
 commit:
@@ -88,7 +98,9 @@ Verification checks:
 - the bundle verdict is `pass` and was not produced from a dirty worktree;
 - the gate result is a `pass`, has no blocker findings, and has the same
   `bundle_id`;
-- if a local evidence bundle exists, its `bundle_id` matches the note.
+- if the note embeds a signature, its bundle and commit match the note;
+- if `--trust-key` is provided, the embedded signature verifies against it;
+- if `--require-signature` is provided, the note must embed a signature.
 
 Any missing, malformed, stale, mismatched, or tampered note exits `5`.
 
@@ -109,11 +121,12 @@ git push origin refs/notes/vouch
 git fetch origin refs/notes/vouch:refs/notes/vouch
 ```
 
-Protect the notes ref like a release branch. The note is a git object, not a
-signature: a deploy that trusts a mutable notes ref must protect who can write
-to it. Vouch verifies the note content, not the identity of its author. The
-bundle hash is unkeyed; a forged bundle with a recomputed hash is not detected.
-Treat the note as provenance only when a trusted CI produced it.
+Protect the notes ref like a release branch. Without an embedded signature, the
+note is a git object, not a signature: a deploy that trusts a mutable notes ref
+must protect who can write to it. With a signature and a trust key, a rewritten
+note or bundle is rejected. The trust key still needs an independent channel;
+otherwise an attacker who can replace both the note and the key wins. Treat the
+note as provenance only when a trusted CI produced it.
 
 ## Artifacts
 

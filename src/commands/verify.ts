@@ -7,7 +7,10 @@ import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getRepoRoot } from "../core/git.js";
 import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
-import { verifySignatureForBundle } from "../core/signature.js";
+import {
+  verifyBundleSignature,
+  verifySignatureForBundle,
+} from "../core/signature.js";
 import {
   EvidenceAttestationSchema,
   EvidenceBundleSchema,
@@ -28,9 +31,9 @@ export async function verifyCommand(
   options: VerifyOptions = {},
 ): Promise<number> {
   if (options.notesRef) {
-    if (options.signature || options.trustKey || options.requireSignature) {
+    if (options.signature) {
       throw new VouchError(
-        "Bundle signatures are verified in bundle mode; --notes-ref notes remain hash-only.",
+        "Attested notes carry their own signature; omit --signature with --notes-ref.",
         2,
       );
     }
@@ -129,8 +132,45 @@ async function verifyFromNotes(
     }
     return 5;
   }
-  const { bundle, gate } = parsed.data;
+  const { bundle, gate, signature } = parsed.data;
   const issues: string[] = [];
+  const trustKeyPath = options.trustKey
+    ? isAbsolute(options.trustKey)
+      ? options.trustKey
+      : resolve(repoRoot, options.trustKey)
+    : undefined;
+  let signatureKeyId: string | undefined;
+  let signatureTrusted = false;
+
+  if (options.requireSignature && !signature) {
+    issues.push("the note does not carry a bundle signature");
+  }
+  if (signature) {
+    signatureKeyId = signature.key_id;
+    if (signature.bundle_id !== bundle.bundle_id) {
+      issues.push("the note signature is for a different bundle");
+    }
+    if (signature.commit !== bundle.commit) {
+      issues.push("the note signature is for a different commit");
+    }
+    if (options.requireSignature && !trustKeyPath) {
+      issues.push(
+        "--require-signature needs --trust-key to verify the note signature",
+      );
+    }
+    if (trustKeyPath) {
+      const signatureResult = verifyBundleSignature(
+        bundle,
+        signature,
+        trustKeyPath,
+      );
+      issues.push(...signatureResult.issues);
+      signatureTrusted = signatureResult.ok;
+    }
+  } else if (trustKeyPath) {
+    issues.push("a trust key was provided but the note is not signed");
+  }
+
   const expected = computeBundleId(bundle);
   if (bundle.bundle_id !== expected) {
     issues.push(
@@ -197,7 +237,17 @@ async function verifyFromNotes(
   }
 
   console.log(pc.green("Evidence note verified."));
-  console.log(pc.dim("  provenance: hash-only; the note is not signed"));
+  if (signatureTrusted && signatureKeyId) {
+    console.log(pc.green(`  provenance: signed note by ${signatureKeyId}`));
+  } else if (signatureKeyId) {
+    console.log(
+      pc.yellow(
+        `  provenance: signed by ${signatureKeyId}; no trust key provided`,
+      ),
+    );
+  } else {
+    console.log(pc.dim("  provenance: hash-only; the note is not signed"));
+  }
   console.log(`  notes:  ${notesRef}`);
   console.log(`  commit: ${target}`);
   console.log(`  bundle: ${bundle.bundle_id}`);

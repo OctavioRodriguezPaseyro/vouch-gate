@@ -19,6 +19,7 @@ import {
   computeBundleId,
   writeBundle,
 } from "../src/core/bundle.js";
+import { DEFAULT_NOTES_REF, readNote, writeNote } from "../src/core/notes.js";
 import {
   readSignature,
   signBundle,
@@ -396,5 +397,92 @@ describe("bundle signatures", () => {
     expect(
       readFileSync(join(dir, ".vouch", "evidence.json"), "utf8"),
     ).toContain(bundle.bundle_id);
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: DEFAULT_NOTES_REF,
+      }),
+    ).toBe(0);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: DEFAULT_NOTES_REF,
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).toBe(0);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: DEFAULT_NOTES_REF,
+        trustKey: ".vouch/trust.pub",
+        requireSignature: true,
+      }),
+    ).toBe(0);
+  });
+
+  it("rejects a tampered signed note", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    writeKeys(dir);
+    expect(
+      await signCommand({
+        cwd: dir,
+        key: ".vouch/signing.key",
+        out: ".vouch/evidence.sig.json",
+      }),
+    ).toBe(0);
+    expect(
+      await attestCommand({
+        cwd: dir,
+        signature: ".vouch/evidence.sig.json",
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).toBe(0);
+
+    const note = await readNote(dir, DEFAULT_NOTES_REF, bundle.commit);
+    const attestation = JSON.parse(note!);
+    attestation.bundle.task = "TAMPERED";
+    attestation.bundle.bundle_id = computeBundleId(attestation.bundle);
+    await writeNote(
+      dir,
+      DEFAULT_NOTES_REF,
+      bundle.commit,
+      `${JSON.stringify(attestation, null, 2)}\n`,
+    );
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: DEFAULT_NOTES_REF,
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).toBe(5);
+  });
+
+  it("requires a signature on notes when asked", async () => {
+    const dir = tempRepo();
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    writeKeys(dir);
+
+    expect(await attestCommand({ cwd: dir })).toBe(0);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: DEFAULT_NOTES_REF,
+        requireSignature: true,
+      }),
+    ).toBe(5);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: DEFAULT_NOTES_REF,
+        trustKey: ".vouch/trust.pub",
+      }),
+    ).toBe(5);
   });
 });
