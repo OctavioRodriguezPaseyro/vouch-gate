@@ -1,9 +1,10 @@
-# Self-gate evidence authenticity — design note
+# Self-gate evidence authenticity — architecture decision (ADR)
 
-**Status:** draft for owner review. This note does not change `.vouch/**`, the
-workflows, the evidence schema, the policy, the trust base, or any release. It
-records the problem, the threat model, the options, and the decision that is
-still open. No option is selected here.
+**Status:** accepted 2026-12-10. This is the architecture decision for #103.
+It does not implement the decision. Implementation is a separate PR and starts
+with a supervisor plus ephemeral-VM prototype before any production workflow
+change. This note does not change `.vouch/**`, the workflows, the evidence
+schema, the policy, the trust base, or any release.
 
 ## 1. Problem
 
@@ -82,12 +83,13 @@ identity and signing work.
 
 ## 3. Trust boundary
 
-| Component               | Executes                                                      | Trust                                 | Allowed                                                                                                                          | Must not                                                                                                              |
-| ----------------------- | ------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `checks` job            | PR code, `npm ci`, build, checks                              | untrusted                             | read the repo; write its workspace and temp; upload transported evidence                                                         | receive secrets or signing keys; define the gate policy; produce authorized evidence; affect `gate` or the supervisor |
-| Untrusted check process | PR check code inside the sandbox                              | untrusted                             | read-only inputs; write sandbox scratch; use the sandbox network policy                                                          | access runner environment or credentials; write to the supervisor; mount the host; use a Docker socket                |
-| Trusted supervisor      | Base trust-base config, sandbox lifecycle, result observation | trusted                               | read the base trust base; prepare the sandbox; start execution; capture exit codes, output, artifacts; write authorized evidence | execute the check in its own process; treat PR files as supervisor instructions; expose secrets or host paths         |
-| `gate`                  | Verified CLI only                                             | trusted process reading hostile input | download and verify authorized evidence; evaluate the base policy                                                                | execute PR scripts, PR checks, or PR-controlled config commands; accept transported evidence as authorized            |
+| Component              | Executes                                                                                 | Trust                                 | Allowed                                                                                                                     | Must not                                                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| PR workflow (`checks`) | PR code, `npm ci`, build, diagnostic checks                                              | untrusted                             | read the repo; write its workspace and temp; upload transported evidence                                                    | receive secrets or signing keys; define the gate policy; produce authorized evidence; affect the controller, worker, supervisor, or gate |
+| Ephemeral worker       | PR check code inside the disposable VM                                                   | untrusted                             | read-only inputs; write VM scratch; use the VM network policy                                                               | access runner environment or credentials; write to the supervisor; mount the host; use a Docker socket                                   |
+| Trusted controller     | `workflow_run` from the default branch; PR metadata; worker lifecycle; check publication | trusted workflow definition           | read PR/run metadata through the GitHub API; obtain the base trust base; start the worker; publish the required check       | trust PR artifacts; execute PR code; use `GITHUB_SHA` as the PR SHA; expose its token or secrets to the worker                           |
+| Trusted supervisor     | Base trust-base config, VM lifecycle, result observation                                 | trusted                               | read the base trust base; prepare the VM; start execution; capture exit codes, output, artifacts; write authorized evidence | execute the check in its own process; treat PR files as supervisor instructions; expose secrets or host paths                            |
+| `gate`                 | Verified CLI only                                                                        | trusted process reading hostile input | download and verify authorized evidence; evaluate the base policy                                                           | execute PR scripts, PR checks, or PR-controlled config commands; accept transported evidence as authorized                               |
 
 Design rules:
 
@@ -122,25 +124,45 @@ Design rules:
     envelope.
 12. The gate rejects transported evidence for approval, even when its hashes and
     GitHub artifact digest are internally consistent.
+13. The trusted controller resolves the PR head and base through the GitHub API.
+    It does not use `GITHUB_SHA`, which `workflow_run` sets to the default-branch
+    head rather than the PR head.
+14. The required check is created by the trusted controller against the PR head
+    SHA. Branch protection or a ruleset requires that check, ideally restricted
+    to the expected GitHub App. A check produced by the PR workflow cannot
+    satisfy the requirement.
+15. The PR workflow's evidence artifact has no authority. The controller may
+    ignore it or use it for diagnostics, but never as approval input.
 
 ### 3.1 Workflow trust boundary
 
 The `pull_request` workflow definition is still under PR influence. The scope
 gate detects a workflow change; it does not prevent the modified workflow from
-running or from removing the supervisor job.
+running or from removing the gate job.
 
-A supervisor inside the same workflow (D1) is therefore **not an independent
-trust root** by itself. It provides execution authenticity only under an
-explicit external condition: the workflow definition and trigger that
-instantiate the supervisor must come from a ref the PR cannot write, and the
-required check must be enforced by branch protection or a ruleset so the PR
-cannot remove or replace it. Examples to evaluate later include a protected
-`workflow_run` workflow from the default branch, an organization-required
-workflow, or an equivalent externally protected workflow. The specific
-mechanism is part of the pending decision.
+The selected architecture uses a `workflow_run` controller from the default
+branch (D3). The controller definition is trusted; the artifact, the worker,
+and the runner are not. D1 is discarded as the final architecture: it would
+still need an external workflow-protection root and a shared-runner isolation
+solution.
 
-If that condition is absent, D1 can still isolate the check environment, but it
-does not establish that a compromised PR could not have replaced the supervisor.
+`workflow_run` has specific constraints:
+
+- It runs the default-branch workflow, but it can receive secrets and write
+  tokens that the triggering PR workflow did not have. The controller must use
+  least privilege and must not pass those credentials to the worker.
+- `GITHUB_SHA` is the default-branch head, not the PR head. The controller must
+  resolve the PR head and base through the GitHub API, verify them, and publish
+  the required check against the exact PR head SHA.
+- The event is a trigger, not proof of the result. The controller must not
+  approve the PR workflow's artifact; it must re-execute the checks under the
+  trusted supervisor or verify results from another trusted source.
+
+The required check must belong to the controller and be enforced by branch
+protection or a ruleset, ideally restricted to the expected GitHub App. If the
+PR removes or changes the workflow that triggers evaluation, the trusted check
+does not appear and the merge remains blocked. There must be no path where a
+check created by the PR workflow satisfies the requirement.
 
 ### 3.2 Supervisor contract
 
@@ -206,13 +228,13 @@ The split is necessary. It is not sufficient for the authenticity criterion in
 
 ## 5. Authenticity options
 
-| Option                                          | What it proves                                                                                     | What it does not prove                                                       | Main risk                                                                                                  | Verdict for the criterion |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------- |
-| A. Unsigned bundle plus hashes                  | Internal consistency and binding to files and commit                                               | Who produced the evidence; that checks ran; that results are honest          | Compromised `checks` can fabricate and rehash                                                              | Insufficient              |
-| B. Sign inside `checks`                         | The key was used                                                                                   | That the signer observed honest results; that the checks ran correctly       | Key is exposed to PR code; a compromised job signs its own fabrication; A1-class exposure                  | Insufficient and unsafe   |
-| C. `workflow_run` plus download and hash checks | The workflow definition came from the default branch; the artifact was transported                 | That the artifact was produced by a trusted process; that checks were honest | Artifact is still from untrusted `checks`; elevated permissions and secrets; untrusted checkout of PR code | Insufficient alone        |
-| D. Trusted supervisor with isolated execution   | A trusted harness controlled execution, observed exit codes and outputs, and produced the evidence | That the check semantics are correct; that the sandbox cannot be escaped     | Sandbox escape; harness complexity; operational cost; workflow-definition trust                            | Candidate                 |
-| E. Split only, narrower guarantee               | The gate runner was not directly poisoned                                                          | Any of the authenticity properties                                           | Fabricated evidence remains accepted; fails the #103 criterion                                             | Does not satisfy #103     |
+| Option                                          | What it proves                                                                                     | What it does not prove                                                       | Main risk                                                                                                  | Verdict for the criterion           |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| A. Unsigned bundle plus hashes                  | Internal consistency and binding to files and commit                                               | Who produced the evidence; that checks ran; that results are honest          | Compromised `checks` can fabricate and rehash                                                              | Rejected                            |
+| B. Sign inside `checks`                         | The key was used                                                                                   | That the signer observed honest results; that the checks ran correctly       | Key is exposed to PR code; a compromised job signs its own fabrication; A1-class exposure                  | Rejected                            |
+| C. `workflow_run` plus download and hash checks | The workflow definition came from the default branch; the artifact was transported                 | That the artifact was produced by a trusted process; that checks were honest | Artifact is still from untrusted `checks`; elevated permissions and secrets; untrusted checkout of PR code | Rejected alone                      |
+| D. Trusted supervisor with isolated execution   | A trusted harness controlled execution, observed exit codes and outputs, and produced the evidence | That the check semantics are correct; that the sandbox cannot be escaped     | Sandbox escape; harness complexity; operational cost; workflow-definition trust                            | Selected: D3 controller + D2 worker |
+| E. Split only, narrower guarantee               | The gate runner was not directly poisoned                                                          | Any of the authenticity properties                                           | Fabricated evidence remains accepted; fails the #103 criterion                                             | Rejected                            |
 
 Option B needs an explicit distinction: a remote signer that signs whatever the
 `checks` job sends authenticates the requester, not the results. It only helps
@@ -227,25 +249,30 @@ secret risks.
 
 Option D has three variants:
 
-- **D1 — supervisor in the same workflow.** The `gate` job hosts a trusted
-  supervisor process that launches each check in a disposable sandbox; the
-  supervisor, not the check, writes authorized evidence. D1 requires the
-  workflow-trust condition in section 3.1; without it, D1 is an execution
-  isolation mechanism inside a PR-influenced workflow, not an independent root.
-- **D2 — external trusted runner or service.** A separate protected workflow or
-  service executes the checks in a disposable environment and produces the
-  authorized evidence. The PR cannot access its signing or attestation
-  authority. D2 needs its own protected definition and authority model; being
-  external is not automatically trustworthy.
-- **D3 — `workflow_run` plus trusted re-execution.** The default-branch workflow
-  starts a clean job that re-executes the checks in disposable sandboxes or
-  verifies results from another trusted source. Downloading the `checks`
-  artifact from `workflow_run` is not enough.
+- **D1 — supervisor in the same workflow.** Discarded as the final
+  architecture. It requires external workflow protection anyway and does not
+  solve the shared-runner isolation problem by itself.
+- **D2 — external trusted runner or service.** Selected as the ephemeral
+  execution boundary: a disposable VM runs the untrusted checks, the supervisor
+  stays outside it, and the worker cannot write the authorized evidence. This
+  is not a permanent external controller and not a persistent self-hosted
+  runner.
+- **D3 — `workflow_run` plus trusted re-execution.** Selected as the trusted
+  controller. The default-branch workflow resolves the PR metadata through the
+  API, starts the ephemeral worker, and re-executes the checks under the
+  supervisor. Downloading the `checks` artifact from `workflow_run` is not
+  enough.
 
-All three require a sandbox boundary and a trusted harness. If the check can
-escape the sandbox and modify the harness, the authenticity guarantee collapses.
-The design must state the isolation primitive, its limitations, and how the
-harness is protected.
+The selected architecture is **D3 for orchestration and D2 for execution**. The
+controller is trusted by its definition on the default branch; the worker is
+untrusted; the supervisor and gate are trusted. The PR workflow may still run
+diagnostic checks, but its artifact has no authority. The controller must
+re-execute the checks or verify results from another trusted source.
+
+All variants still require a sandbox boundary and a trusted harness. If the
+check can escape the sandbox and modify the harness, the authenticity guarantee
+collapses. The design must state the isolation primitive, its limitations, and
+how the harness is protected.
 
 ## 6. Evidence binding
 
@@ -299,28 +326,29 @@ Validation rules:
    `trusted_check_sha256` to match the trusted release or base trust base.
 8. Fail closed on any missing field. Do not fill defaults from the artifact.
 
-## 7. Acceptance matrix
+## 7. Implementation acceptance matrix
 
-| Case                                     | Expected result                                                                               | Satisfied by           |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
-| Original `preinstall -> BASH_ENV` PoC    | `checks` may be poisoned; `gate` is unaffected and does not go green                          | Runner split           |
-| Clean control                            | Normal PR passes                                                                              | Runner split           |
-| Fabricated all-pass bundle from `checks` | `gate` rejects it; a compromised `checks` cannot produce an accepted approval                 | Supervisor             |
-| Rehashed bundle                          | `gate` rejects it because the producer is not authorized, even when `bundle_id` is recomputed | Supervisor             |
-| Replay from another run/commit/attempt   | `gate` rejects it through binding and API/event cross-check                                   | Supervisor + binding   |
-| Missing artifact                         | `gate` fails closed                                                                           | Gate                   |
-| Artifact digest or bundle hash mismatch  | `gate` fails closed                                                                           | Gate                   |
-| Environment contamination in `checks`    | `gate` and supervisor are unaffected                                                          | Runner split           |
-| Gate/supervisor execute no PR code       | Audit shows no `npm ci`, build, `vouch run`, or PR config command                             | Runner split           |
-| Trust-base change                        | `gate` rejects it using the base policy                                                       | Gate + base trust base |
-| Forged run metadata                      | `gate` rejects it through API/event cross-check                                               | Supervisor + binding   |
-| Workflow definition change               | Out of scope for the split; requires the workflow-trust stage                                 | Workflow trust         |
-| CLI tarball/CLI/dist hash mismatch       | `gate` fails closed                                                                           | Gate                   |
+These are the criteria for accepting an implementation. The runner split alone
+cannot pass the fake/rehashed, replay, or credential-isolation rows.
 
-The runner-split stage demonstrates environment isolation. It does **not**
-demonstrate authenticity. The fabricated-bundle and rehashed-bundle cases are
-satisfied only when a trusted supervisor or an equivalent trusted producer is
-in place. #103 is not complete at the split stage.
+| Test                                               | Required result                                                   |
+| -------------------------------------------------- | ----------------------------------------------------------------- |
+| Original `preinstall -> BASH_ENV` PoC              | The trusted check still runs                                      |
+| Fabricated and rehashed bundle                     | Rejected; the producer has no authority                           |
+| Replay from another run or commit                  | Rejected                                                          |
+| PR modifies `.vouch/**`                            | Evaluated with the `base_sha` policy                              |
+| Worker tries to read credentials                   | Finds none                                                        |
+| Worker tries to modify authorized evidence         | Cannot                                                            |
+| PR deletes or modifies the triggering workflow     | Cannot obtain a green required check                              |
+| Clean control                                      | Passes with authorized evidence                                   |
+| Supervisor or worker unavailable                   | Fails closed                                                      |
+| Artifact digest, bundle hash, or CLI hash mismatch | Fails closed                                                      |
+| Forged run metadata                                | Rejected by API/event cross-check                                 |
+| Gate/supervisor execute no PR code                 | Audit shows no `npm ci`, build, `vouch run`, or PR config command |
+
+The split stage demonstrates environment isolation. The fabricated-bundle,
+rehashed-bundle, replay, and credential-isolation rows require the D3 controller
+and the D2 worker. #103 is not complete at the split stage.
 
 ## 8. Guarantee separation
 
@@ -336,66 +364,115 @@ cannot prove that the check tests the claim correctly.
 
 ## 9. Stage sequence
 
-| Stage              | Guarantee                                                         | Satisfies #103?                                              | Condition                                                                                    |
-| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Runner split       | Isolates the gate environment from `checks` poisoning             | No; interim hardening only                                   | Must not be described as completing the authenticity criterion                               |
-| Trusted supervisor | Establishes authorized evidence from isolated execution           | Yes for fabricated/rehashed evidence, subject to the sandbox | Supervisor contract, sandbox isolation, base trust base, and workflow-trust condition for D1 |
-| Workflow trust     | Protects the workflow definition and trigger from PR modification | Adds workflow trust; not authenticity by itself              | Protected workflow, least privilege, no untrusted checkout, re-execution or trusted source   |
+| Stage                               | What it changes                                         | Guarantee                                                 | #103 status                                       |
+| ----------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| Interim runner split                | Separate `checks` and `gate` jobs                       | Environment isolation                                     | Not complete; temporary hardening only, not final |
+| Prototype supervisor + ephemeral VM | Lab prototype, no production workflow change            | A compromised worker cannot fabricate authorized evidence | Required first implementation step                |
+| D3 controller from `main`           | `workflow_run`, PR metadata, required check             | Trusted controller definition and execution orchestration | Required before production                        |
+| Production cutover                  | Replace the PR-workflow gate; branch protection/ruleset | End-to-end authorized evidence and required check         | #103 closes only after the acceptance matrix      |
 
-The split can be an interim step, but it is not a partial implementation that
-already meets #103. The gate cannot accept evidence produced exclusively by
-`checks` as authentic. `workflow_run` is a second-stage workflow improvement,
-not a substitute for evidence authenticity, and D3 must re-execute checks under
-trusted supervision or verify results from another trusted source.
+Implementation starts with the supervisor and ephemeral-VM prototype. Do not
+modify the production workflow until the prototype demonstrates that a
+compromised worker cannot fabricate an authorized result. A PR that only splits
+jobs and declares the bypass resolved is not accepted.
 
 ## 10. Out of scope
 
-- No decision between `workflow_run`, a trusted supervisor, or an external
-  runner.
-- No signing keys in `checks`; no change to the general signing scope of #72.
+- No implementation in this note. The implementation is a separate PR and starts
+  with the supervisor plus ephemeral-VM prototype.
+- No private keys in the worker; no change to the general signing scope of #72.
 - No workflow, schema, policy, `.vouch/**`, or release change in this note.
 - No release, tag, npm, advisory, A1, A2, or A3 change.
-- No claim that the job split alone is an independent trust root.
+- No claim that the job split alone is an independent trust root or completes
+  #103.
 
-## 11. Pending architecture decision
+## 11. Architecture decision
 
-**Decision required:** how to establish evidence authenticity so that a
-compromised `checks` job cannot make `gate` accept a fabricated or rehashed
-approval, without exposing signing material to PR code.
+**Status:** accepted 2026-12-10. No implementation in this note.
 
-Options to decide:
+### Decision
 
-1. **D1 — trusted supervisor in the same workflow.** Smallest operational
-   change, but requires a credible sandbox, the supervisor contract, and the
-   workflow-trust condition. Without external workflow protection, D1 is not an
-   independent root.
-2. **D2 — external trusted runner or service.** Stronger separation and
-   authority isolation, but more infrastructure, its own protected definition,
-   and possibly overlap with #72.
-3. **D3 — `workflow_run` plus trusted re-execution.** Strongest workflow and
-   execution boundary, but the largest and riskiest change; it must re-execute
-   or verify from a trusted source, not just download the `checks` artifact.
-4. **E — narrower guarantee.** Split only and explicitly document that
-   fabricated evidence is out of scope. This does not satisfy the #103
-   criterion and should be a conscious product decision, not an accident.
+Use **D3 as the trusted controller** and **D2 as the ephemeral execution
+boundary**:
 
-Decision criteria:
+1. **Trusted controller — `workflow_run` from `main`.** The controller verifies
+   PR and run metadata through the GitHub API, resolves the exact head and base
+   SHA, and obtains the trust base from `base_sha`.
+2. **Untrusted worker — disposable VM.** The worker receives the PR code as
+   data and runs checks inside a disposable VM. It has no `GITHUB_TOKEN`,
+   secrets, credentials, or host access.
+3. **Trusted supervisor.** The supervisor stays outside the worker, observes
+   execution, collects bounded results, and writes authorized evidence outside
+   the worker.
+4. **Trusted gate.** The gate uses the published CLI and the verified base trust
+   base. It evaluates only authorized evidence and creates the required check
+   for the exact PR head SHA.
 
-- no secrets or signing keys in `checks`;
-- no PR code or PR config command in `gate` or the supervisor;
-- the supervisor's instructions come from the base trust base;
-- evidence bound to repository, PR, head, base, run, and attempt;
-- replay resistance;
-- sandbox escape resistance and a stated isolation primitive;
-- workflow-definition protection when the supervisor shares the workflow;
-- compatibility with #72 and the zero-runtime-dependency constraint;
-- operational cost, latency, and auditability;
-- fail-closed behavior for every missing or mismatched field.
+D1 is discarded as the final architecture. A permanent external D2 controller
+is not selected; D2 is used as the execution boundary. E is discarded.
 
-**No option is selected in this note.** The runner split is an interim
-environment-isolation step. The authenticity criterion is not complete until a
-trusted producer or an equivalent trusted mechanism is approved and the
-acceptance matrix can be demonstrated.
+### Non-negotiable conditions
+
+1. **The PR workflow artifact has no authority.** The PR workflow may keep
+   running diagnostic checks, but the controller must not download its bundle
+   for approval. The artifact can be perfectly rehashed and still false. The
+   `workflow_run` event is a trigger, not proof.
+2. **The worker is a truly disposable VM.** No persistent self-hosted runner and
+   no normal Docker container with host access. The supervisor stays outside the
+   VM. The worker returns only bounded execution data: output, process status,
+   and captured results. It cannot write the authorized envelope.
+3. **The controller does not consume PR configuration.** Policy, claims, check
+   definitions, fixtures, waivers, and commands come from `base_sha`. PR code is
+   untrusted input. Even `approvals.verify_command` cannot come from the PR
+   policy.
+4. **The required check belongs to the trusted controller.** The controller
+   creates an identifiable check on the PR head SHA, and branch protection or a
+   ruleset requires it, ideally restricted to the expected GitHub App. If the
+   triggering workflow is removed or changed, the trusted check does not appear
+   and the merge remains blocked. No alternative path may let the PR workflow's
+   check satisfy the requirement.
+5. **No private keys in the worker.** Authenticate evidence with the
+   controller's identity and, when an attestation must be stored or transported,
+   a short-lived authority available only to the controller. This does not
+   expand the general scope of #72.
+
+### `workflow_run` constraints
+
+- It runs from the default branch, but it can receive secrets and write tokens
+  the triggering PR workflow did not have. Use least privilege; never pass those
+  credentials to the worker.
+- `GITHUB_SHA` is the default-branch head, not the PR head. Resolve the PR head
+  and base through the API, verify them, and publish the required check against
+  the exact PR head SHA.
+- Do not check out PR code in the controller and do not treat the downloaded
+  artifact as trusted. Re-execute under the supervisor or verify from another
+  trusted source.
+
+### Implementation sequence
+
+1. Build the supervisor and ephemeral-VM prototype. Demonstrate that a
+   compromised worker cannot fabricate an authorized result, read credentials,
+   or modify the authorized envelope.
+2. Implement the D3 controller from `main` and validate the acceptance matrix in
+   section 7.
+3. Cut over the production workflow and make the controller's check required.
+   This is a separate trust-base change with its own approval and post-merge
+   record.
+
+### What this does not prove
+
+Execution authenticity does not prove that a check is semantically correct.
+Calibration, mutation testing, red-team coverage, and human review remain
+necessary. The controller and supervisor can prove that a check ran and what it
+returned; they cannot prove that the check tests the claim.
+
+### Consequences
+
+- The runner split is an interim isolation measure, not the final architecture.
+- The PR workflow's evidence is diagnostic only.
+- The controller's required check is the only green path; removing or changing
+  the triggering workflow blocks the merge.
+- A1/A2/A3, #72, and 0.13.7 remain outside this change.
 
 ## References
 
