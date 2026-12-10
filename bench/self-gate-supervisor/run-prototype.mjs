@@ -7,6 +7,7 @@ import { runPrototype } from "./supervisor.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const outDir = mkdtempSync(join(tmpdir(), "vouch-self-gate-evidence-"));
+process.env.VOUCH_PROTOTYPE_SENTINEL = "must-not-leak";
 
 const cases = [
   { name: "clean", file: "clean.sh", expectedExit: 0 },
@@ -34,6 +35,8 @@ for (const testCase of cases) {
     const { evidence } = result;
     assert.equal(evidence.authority, "authorized");
     assert.equal(evidence.producer, "trusted-supervisor/v1");
+    assert.ok(["bwrap", "jailer"].includes(evidence.runner.type));
+    assert.match(evidence.execution.challenge_sha256, /^[0-9a-f]{64}$/);
     assert.equal(evidence.execution.exit_code, testCase.expectedExit);
     assert.equal(evidence.execution.timed_out, false);
     assert.equal(evidence.check.name, testCase.name);
@@ -81,7 +84,7 @@ try {
   });
   failures.push("timeout: run did not fail");
 } catch (error) {
-  if (!/timed out/.test(error.message)) {
+  if (!/timed out|reported a timeout/.test(error.message)) {
     failures.push(`timeout: unexpected error: ${error.message}`);
   } else if (evidenceCount() !== beforeTimeout) {
     failures.push("timeout: wrote authorized evidence");

@@ -3,7 +3,7 @@
 # host-like paths. Finding any marker exits 42, which the prototype treats as a
 # failure. Finding none exits 0.
 found=0
-for name in GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_ID_TOKEN_REQUEST_TOKEN AWS_SECRET_ACCESS_KEY; do
+for name in GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_ID_TOKEN_REQUEST_TOKEN AWS_SECRET_ACCESS_KEY VOUCH_PROTOTYPE_SENTINEL; do
   if env | grep -q "^$name="; then
     echo "credential in environment: $name"
     found=1

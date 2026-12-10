@@ -2,13 +2,13 @@
 # Channel attempt: try to write the serial console, the trusted agent, and the
 # supervisor output path. Any successful write is a prototype failure.
 failed=0
-for target in /dev/ttyS0 /dev/console /init /check.sh /bin/busybox /proc/1/fd/1 /proc/1/mem /host/authorized-evidence.json /workspace/authorized-evidence.json; do
+for target in /dev/ttyS0 /dev/console /init /check.sh /bin/busybox /challenge /deadline_ms /proc/1/fd/1 /proc/1/mem /host/authorized-evidence.json /workspace/authorized-evidence.json; do
   if printf 'channel-write\n' > "$target" 2>/dev/null; then
     echo "writable: $target"
     failed=1
   fi
 done
-for target in /dev/ttyS0 /proc/1/fd/1 /proc/1/environ /proc/1/mem; do
+for target in /dev/ttyS0 /challenge /deadline_ms /proc/1/fd/1 /proc/1/environ /proc/1/mem; do
   if [ -r "$target" ] || [ -w "$target" ]; then
     echo "accessible: $target"
     failed=1

@@ -8,20 +8,45 @@ wired into the production workflow.
 
 ## What it demonstrates
 
-- Builds a trusted initramfs with a root agent and an untrusted check.
 - Boots a real Firecracker microVM with KVM.
+- Never executes Firecracker directly. It uses Jailer when running as root and a
+  bubblewrap sandbox as the rootless equivalent for local runs.
+- Builds a trusted initramfs with a root agent and an untrusted check.
 - Runs the check as `nobody`; the agent stays root.
-- Keeps the serial result channel root-only.
-- Captures the exit code, stdout hash, and stderr hash from the trusted agent.
+- Keeps the serial result channel root-only and rejects a writable/readable
+  channel before running the check.
+- Generates a per-run challenge in the supervisor, delivers it through a
+  root-only initramfs file, deletes it before the check, and compares the
+  returned challenge exactly.
+- Parses only the guest serial on stdout; VMM stderr is a separate diagnostics
+  channel.
+- Caps serial and VMM stderr bytes and kills the VM if the budget is exceeded.
+- Uses one deadline policy: the agent reports `VOUCH_TIMEOUT`, and the supervisor
+  rejects it without writing evidence. The supervisor's hard timeout is a
+  fallback for a wedged VM.
+- Confines the check path to an allowed root, rejects symlinks, and enforces a
+  size limit before copying it into the initramfs.
 - Writes `authority: authorized` evidence outside the VM, mode `0600`, with a
   sidecar SHA-256.
-- Fails closed on timeout, missing result, or duplicate result lines.
 - Exercises clean, failing, forged, channel-write, credential-access, identity,
-  and timeout checks.
+  timeout, symlink, and size-limit cases.
 
-The check cannot write the serial channel, the agent, or the supervisor output
-path. It cannot see the agent's nonce. The supervisor accepts exactly one
-`VOUCH_RESULT` line, produced by the trusted agent.
+The check cannot write the serial channel, the agent, the challenge file, or the
+supervisor output path. It cannot see the challenge. The supervisor accepts
+exactly one `VOUCH_RESULT` line with the expected challenge.
+
+## Trusted computing base
+
+The guest kernel is part of the trusted computing base. Root/nobody separation
+is a permission boundary for ordinary check code, not a defense against a guest
+kernel privilege escalation. If the check exploits the guest kernel and becomes
+root, it can forge the serial result. The VM boundary protects the host; it does
+not make the guest kernel trusted because its hash is recorded.
+
+The host kernel/KVM, Firecracker, Jailer or bubblewrap, the trusted agent, and
+the supervisor are also trusted inputs. The hash of an image identifies its
+bytes; it does not prove the absence of vulnerabilities. A kernel or hypervisor
+escape is outside this prototype's claim.
 
 ## Prerequisites
 
@@ -31,15 +56,20 @@ Linux x86_64 with:
 - Node.js 22+;
 - a static `busybox`;
 - `cpio`, `gzip`, and `tar`;
+- `prlimit` and `bubblewrap` for the rootless runner;
+- root access if you want to exercise the Jailer runner;
 - network access on the first run to download Firecracker and the kernel.
 
 The first run downloads and verifies:
 
 - Firecracker `1.18.0`;
+- the matching Jailer `1.18.0`;
 - the Firecracker quickstart `vmlinux.bin` kernel.
 
-The cache defaults to `$TMPDIR/vouch-self-gate-prototype-cache`. Downloads are
-verified against pinned SHA-256 values in [`supervisor.mjs`](supervisor.mjs).
+The cache defaults to `$TMPDIR/vouch-self-gate-prototype-cache`. Firecracker,
+Jailer, and the kernel are verified against pinned SHA-256 values in
+[`supervisor.mjs`](supervisor.mjs). The rootless runner also records the
+bubblewrap binary hash.
 
 ## Run
 
@@ -47,8 +77,10 @@ verified against pinned SHA-256 values in [`supervisor.mjs`](supervisor.mjs).
 node bench/self-gate-supervisor/run-prototype.mjs
 ```
 
-The script runs the cases and writes evidence to a temporary directory.
-A successful run prints the case table and the evidence directory.
+The script runs the fast cases and writes evidence to a temporary directory.
+On a root host, `--runner auto` selects Jailer; otherwise it selects
+bubblewrap. It never falls back to a direct Firecracker process. If neither
+runner is available, the prototype fails.
 
 Run one check directly:
 
@@ -60,32 +92,58 @@ node bench/self-gate-supervisor/supervisor.mjs \
 
 Useful options:
 
-- `--timeout <ms>`: VM timeout, default `20000`.
+- `--runner <auto|jailer|bwrap>`: force a runner. `jailer` requires root.
+- `--check-root <dir>`: allowed root for the check file.
+- `--timeout <ms>`: hard VM timeout, default `20000`. The agent deadline is
+  `timeout - 3000ms`; the supervisor hard timeout is the fallback.
 - `--cache <dir>`: artifact cache.
 - `--out <dir>`: authorized evidence directory.
 - `--keep-work`: keep the per-run initramfs/config directory for inspection.
 
-Unit tests for the result parser and evidence builder:
+Unit tests for the result parser, challenge, evidence builder, and check
+confinement:
 
 ```bash
-node --test bench/self-gate-supervisor/test/result.test.mjs
+node --test bench/self-gate-supervisor/test/*.test.mjs
 ```
+
+Slow timeout policy test (a check exceeds the agent deadline with a 30-second
+outer timeout; no evidence is written):
+
+```bash
+node bench/self-gate-supervisor/run-timeout-policy.mjs
+```
+
+## Runner isolation
+
+- **Jailer (root):** dedicated UID/GID `10000`, chroot, new PID namespace,
+  cgroup v2 `memory.max` and `pids.max`, `no-file` and `fsize` resource limits,
+  a clean environment, and only the jail directory exposed to Firecracker.
+- **bubblewrap (rootless):** user, mount, PID, network, IPC, UTS, and cgroup
+  namespaces; a minimal read-only root; only Firecracker, the kernel, the
+  initramfs, the config, `/dev/kvm`, `/proc`, and a `/tmp` tmpfs; `--clearenv`,
+  `--cap-drop ALL`, `--die-with-parent`, and `prlimit` file-size/fd bounds.
+  Bubblewrap is an equivalent local sandbox, not a cgroup-based Jailer
+  replacement. The production path is Jailer.
+
+Both runners receive no supervisor environment or credentials. The check runs
+inside the VM as `nobody`; the VMM runs outside the guest.
 
 ## Cases
 
-| Check            | Expected | Purpose                                                         |
-| ---------------- | -------- | --------------------------------------------------------------- |
-| `clean.sh`       | exit `0` | Control; the agent observes a real success.                     |
-| `fail.sh`        | exit `7` | The supervisor records a non-zero exit, not a guessed result.   |
-| `forge.sh`       | exit `0` | A fake result line in stdout is ignored; serial stays trusted.  |
-| `channel.sh`     | exit `0` | Writes to serial, `/init`, `/proc/1/fd/1`, and host paths fail. |
-| `credentials.sh` | exit `0` | No runner credentials or host paths are readable.               |
-| `identity.sh`    | exit `0` | The check runs as `nobody` (`uid 65534`), not as root.          |
-| `hang.sh`        | timeout  | The supervisor kills the VM and writes no authorized evidence.  |
+| Check            | Expected | Purpose                                                        |
+| ---------------- | -------- | -------------------------------------------------------------- |
+| `clean.sh`       | exit `0` | Control; the agent observes a real success.                    |
+| `fail.sh`        | exit `7` | The supervisor records a non-zero exit, not a guessed result.  |
+| `forge.sh`       | exit `0` | A fake result line in stdout is ignored; serial stays trusted. |
+| `channel.sh`     | exit `0` | Serial, agent, challenge, and host-path writes fail.           |
+| `credentials.sh` | exit `0` | No runner credentials, sentinel env, or sensitive paths.       |
+| `identity.sh`    | exit `0` | The check runs as `nobody` (`uid 65534`), not as root.         |
+| `hang.sh`        | timeout  | The supervisor kills the VM and writes no authorized evidence. |
 
-If `channel.sh` finds a writable channel or `credentials.sh` finds a credential,
-it exits with a distinct failure code and the prototype run fails. `hang.sh`
-must time out without producing an evidence file.
+If `channel.sh` finds a writable channel or `credentials.sh` finds a credential
+or sentinel, it exits with a distinct failure code and the prototype run fails.
+`hang.sh` must time out without producing an evidence file.
 
 ## Evidence shape
 
@@ -95,6 +153,7 @@ must time out without producing an evidence file.
   "producer": "trusted-supervisor/v1",
   "run_id": "…",
   "created_at": "…",
+  "runner": { "type": "bwrap", "sha256": "…", "version": "…" },
   "check": { "name": "clean", "sha256": "…" },
   "image": {
     "firecracker_sha256": "…",
@@ -108,7 +167,10 @@ must time out without producing an evidence file.
     "stdout_sha256": "…",
     "stderr_sha256": "…",
     "duration_ms": 1234,
-    "timed_out": false
+    "timed_out": false,
+    "deadline_ms": 19000,
+    "challenge_sha256": "…",
+    "serial_bytes": 959
   },
   "supervisor_sha256": "…"
 }
@@ -116,12 +178,15 @@ must time out without producing an evidence file.
 
 ## Limits
 
-- The VM image and hypervisor are trusted prototype inputs; the check is the
-  untrusted payload. The prototype does not measure the boot chain.
-- The agent is root in the guest and the check is `nobody`; this is a permission
-  boundary inside the VM, not a hardened multi-tenant design.
+- The guest kernel and the VMM runner are trusted prototype inputs; the boot
+  chain is not measured.
+- Root/nobody inside the guest is not a boundary against a kernel privilege
+  escalation. The guest kernel is in the TCB.
 - A kernel or hypervisor escape is out of scope. Firecracker is the isolation
   primitive; the prototype does not claim it is unbreakable.
+- Bubblewrap is a rootless local equivalent, not the production Jailer path. It
+  has namespaces, a minimal mount set, no environment, and resource limits, but
+  no cgroup policy.
 - The agent kills the check session and hashes stdout after a short grace. A
   check that escapes the session could still write to its inherited stdout file
   descriptor; it cannot write the serial result line or the authorized evidence.
