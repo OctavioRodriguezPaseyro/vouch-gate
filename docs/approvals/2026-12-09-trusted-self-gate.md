@@ -93,6 +93,17 @@ A second self-check used the merged commit as its own base:
 The `TRIVIAL_BASE` warning is expected: this self-check ran with `base == HEAD`
 on the merged commit. It is not deploy evidence and was not attested.
 
+## Post-approval finding (2026-12-10 UTC)
+
+The self-gate still runs `npm ci` and `npm run build` in the same job before
+the verified CLI. A `preinstall` script can write `BASH_ENV` to `GITHUB_ENV`
+and make later `run:` steps exit 0 before executing. This was reproduced
+end-to-end in
+[#103](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/103). The
+artifact identity and the approved diff are unchanged, but the self-gate does
+not yet guarantee that its execution environment is isolated from PR code. The
+fix is a separate trust-base change that separates the gate job from PR code.
+
 ## Remaining risk
 
 - The `pull_request` workflow definition is still taken from the PR. This change

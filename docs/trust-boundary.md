@@ -19,19 +19,20 @@ Vouch can enforce that rule only inside the repository it can see. The rest is b
 
 ## What Vouch does not enforce
 
-| Risk                                                     | Why Vouch cannot stop it                                                                                    | Required control                                                                                                                  |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Agent edits `.github/workflows/**` and disables the gate | Vouch does not run if the workflow is changed                                                               | CODEOWNERS, branch protection, protected workflows                                                                                |
-| Agent edits the gate command in CI                       | CI configuration is outside the evidence bundle                                                             | Protected workflow files, required checks, environment protection                                                                 |
-| Compromised CI runner or token                           | It can rewrite both evidence and source                                                                     | Least privilege, isolated runners, OIDC, signed releases                                                                          |
-| Bundle rewritten and rehashed by an untrusted actor      | `bundle_id` is an unkeyed hash; without a signature the gate cannot distinguish a rewrite from the original | Produce evidence in trusted CI; sign with `vouch sign` and verify with `--signature --trust-key`; use `--require-signature` in CI |
-| Malicious check code                                     | Checks run with the CI job’s permissions                                                                    | Review checks as code, least privilege, sandboxed checks (future)                                                                 |
-| Check always passes                                      | Calibration catches known-bad fixtures, not all defects                                                     | Calibration + mutation testing + red team                                                                                         |
-| Agent edits an approval tag or manifest                  | Tag content is not a signature; only a valid signature/verifier proves approval                             | Protect approval tags, signing keys, and `approvals.verify_command`                                                               |
-| Approval tag is valid but the signer is not trusted      | Vouch delegates trust to git/Sigstore/the external verifier                                                 | Key trust policy, allowed signers, protected tag refs                                                                             |
-| Source document is wrong                                 | A hash proves integrity, not truth                                                                          | Source authority review, trusted base                                                                                             |
-| Human rubber-stamps the review                           | The gate is not a substitute for judgment                                                                   | Sampled post-merge audits, review SLAs                                                                                            |
-| Compromised dependency or package                        | It can run at install or check time                                                                         | Lockfiles, provenance, SBOM, pinned actions                                                                                       |
+| Risk                                                     | Why Vouch cannot stop it                                                                                                 | Required control                                                                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Agent edits `.github/workflows/**` and disables the gate | Vouch does not run if the workflow is changed                                                                            | CODEOWNERS, branch protection, protected workflows                                                                                         |
+| Agent edits the gate command in CI                       | CI configuration is outside the evidence bundle                                                                          | Protected workflow files, required checks, environment protection                                                                          |
+| Compromised CI runner or token                           | It can rewrite both evidence and source                                                                                  | Least privilege, isolated runners, OIDC, signed releases                                                                                   |
+| Bundle rewritten and rehashed by an untrusted actor      | `bundle_id` is an unkeyed hash; without a signature the gate cannot distinguish a rewrite from the original              | Produce evidence in trusted CI; sign with `vouch sign` and verify with `--signature --trust-key`; use `--require-signature` in CI          |
+| Malicious check code                                     | Checks run with the CI job’s permissions                                                                                 | Review checks as code, least privilege, sandboxed checks (future)                                                                          |
+| PR lifecycle scripts poison the self-gate runner         | `npm ci` and `npm run build` run PR code before the gate in the same job; `GITHUB_ENV`/`BASH_ENV` can change later steps | Run the gate in a separate job that does not execute PR code; see [#103](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/103) |
+| Check always passes                                      | Calibration catches known-bad fixtures, not all defects                                                                  | Calibration + mutation testing + red team                                                                                                  |
+| Agent edits an approval tag or manifest                  | Tag content is not a signature; only a valid signature/verifier proves approval                                          | Protect approval tags, signing keys, and `approvals.verify_command`                                                                        |
+| Approval tag is valid but the signer is not trusted      | Vouch delegates trust to git/Sigstore/the external verifier                                                              | Key trust policy, allowed signers, protected tag refs                                                                                      |
+| Source document is wrong                                 | A hash proves integrity, not truth                                                                                       | Source authority review, trusted base                                                                                                      |
+| Human rubber-stamps the review                           | The gate is not a substitute for judgment                                                                                | Sampled post-merge audits, review SLAs                                                                                                     |
+| Compromised dependency or package                        | It can run at install or check time                                                                                      | Lockfiles, provenance, SBOM, pinned actions                                                                                                |
 
 ## Trusted self-gate
 
@@ -47,8 +48,13 @@ commit. The remaining trust anchor is release authority: protect tag creation
 and npm publishing, because a new tag is a new verifier. The workflow file
 itself remains a trust-base path and changes require explicit approval.
 
-The PR checks still run PR code, including `npm run build`; the published CLI
-is the evaluator, not a sandbox for the checks.
+The same job first runs `npm ci` and `npm run build`, which execute PR code. A
+malicious lifecycle script can write `BASH_ENV` to `GITHUB_ENV` and make later
+`run:` steps exit 0 before their commands. This was reproduced end-to-end in
+[#103](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/103).
+Until the gate runs in a separate job that does not execute PR code, the
+self-gate verifies the artifact but is not an independent trust root. Artifact
+hashes do not protect the shell that invokes the artifact.
 
 ## The minimum production setup
 
