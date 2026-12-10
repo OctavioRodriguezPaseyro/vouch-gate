@@ -70,8 +70,11 @@ runs `npm ci` and `npm run build` before the gate in the same runner. A PR
 lifecycle script can write `BASH_ENV` to `GITHUB_ENV`; later `run:` steps then
 exit 0 before executing. See
 [#103](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/103).
-Until the gate runs in a clean job, this is a reproducibility and maintenance
-improvement, not an independent trust root.
+Until the trusted controller and isolated worker are implemented, this is a
+reproducibility and maintenance improvement, not an independent trust root. The
+accepted architecture decision (D3 controller + D2 worker), including the
+evidence-authenticity boundary, is in
+[`self-gate-evidence-authenticity.md`](self-gate-evidence-authenticity.md).
 
 ## What is not automated
 

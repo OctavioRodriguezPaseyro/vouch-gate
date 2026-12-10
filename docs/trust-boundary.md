@@ -52,9 +52,12 @@ The same job first runs `npm ci` and `npm run build`, which execute PR code. A
 malicious lifecycle script can write `BASH_ENV` to `GITHUB_ENV` and make later
 `run:` steps exit 0 before their commands. This was reproduced end-to-end in
 [#103](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/103).
-Until the gate runs in a separate job that does not execute PR code, the
-self-gate verifies the artifact but is not an independent trust root. Artifact
-hashes do not protect the shell that invokes the artifact.
+Until the trusted controller and isolated worker are implemented, the self-gate
+verifies the artifact but is not an independent trust root. Artifact hashes do
+not protect the shell that invokes the artifact. The accepted architecture
+decision (D3 controller + D2 worker), including the evidence-authenticity
+boundary, is in
+[`self-gate-evidence-authenticity.md`](self-gate-evidence-authenticity.md).
 
 ## The minimum production setup
 
