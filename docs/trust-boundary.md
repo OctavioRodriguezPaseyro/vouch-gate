@@ -54,7 +54,9 @@ malicious lifecycle script can write `BASH_ENV` to `GITHUB_ENV` and make later
 [#103](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/103).
 Until the gate runs in a separate job that does not execute PR code, the
 self-gate verifies the artifact but is not an independent trust root. Artifact
-hashes do not protect the shell that invokes the artifact.
+hashes do not protect the shell that invokes the artifact. The pending design,
+including the evidence-authenticity question, is in
+[`self-gate-evidence-authenticity.md`](self-gate-evidence-authenticity.md).
 
 ## The minimum production setup
 

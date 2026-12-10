@@ -71,7 +71,9 @@ lifecycle script can write `BASH_ENV` to `GITHUB_ENV`; later `run:` steps then
 exit 0 before executing. See
 [#103](https://github.com/OctavioRodriguezPaseyro/vouch-gate/issues/103).
 Until the gate runs in a clean job, this is a reproducibility and maintenance
-improvement, not an independent trust root.
+improvement, not an independent trust root. The pending design, including the
+evidence-authenticity question, is in
+[`self-gate-evidence-authenticity.md`](self-gate-evidence-authenticity.md).
 
 ## What is not automated
 
