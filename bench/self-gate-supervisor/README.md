@@ -129,6 +129,25 @@ node bench/self-gate-supervisor/run-timeout-policy.mjs
 Both runners receive no supervisor environment or credentials. The check runs
 inside the VM as `nobody`; the VMM runs outside the guest.
 
+## Hosted runner deployment note
+
+A real run on GitHub-hosted `ubuntu-latest` (x86_64, Ubuntu 26.04, 4 vCPU)
+confirmed:
+
+- `/dev/kvm` exists as `root:kvm` mode `660`; the `runner` user is not in the
+  `kvm` group, so opening it fails with permission denied by default.
+- The documented udev rule (`MODE="0666"`, `static_node=kvm`) makes it
+  accessible; `KVM_GET_API_VERSION` returns 12.
+- The full prototype matrix passed with bubblewrap on that runner:
+  [run 48460563310](https://github.com/OctavioRodriguezPaseyro/vouch-gate/actions/runs/48460563310).
+
+This is not an officially supported GitHub feature. The GitHub documentation
+describes nested virtualization as technically possible but experimental, with
+no stability, performance, or compatibility guarantee. Hosted ARM64 runners do
+not expose KVM. If an officially supported worker is required, use an ephemeral
+self-hosted KVM host or an external microVM service; the controller must check
+for `/dev/kvm` and fail closed when it is absent.
+
 ## Cases
 
 | Check            | Expected | Purpose                                                        |
