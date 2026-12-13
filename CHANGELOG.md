@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `vouch claims discover` reports claim candidates from ADR decisions, catalog rows, and tests with RFC 0002 strengths (`declared`, `suggested`, `candidate`, `coverage-gap`, `gap`). It reuses the importer's parsers and claim format, never edits the lock, and writes optional drafts only outside `.vouch/`. Inferred drafts are unselected, agent-owned, and `low` unless a human declares otherwise; test-only placeholders require `--include-gaps`. Where the commit that added a test also changed a few source files, discovery suggests a `revert` mutant as a starting bad case.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed

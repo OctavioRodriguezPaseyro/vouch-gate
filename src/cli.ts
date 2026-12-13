@@ -4,6 +4,7 @@ import { initCommand } from "./commands/init.js";
 import {
   claimsApproveCommand,
   claimsCheckCommand,
+  claimsDiscoverCommand,
   claimsDoctorCommand,
   claimsGraphCommand,
   claimsImportCommand,
@@ -270,6 +271,46 @@ const root: CommandSpec = {
               runner: optionString(options, "runner") as Runner | undefined,
               selected: optionBool(options, "selected"),
               task: optionString(options, "task"),
+            });
+          },
+        },
+        {
+          name: "discover",
+          description:
+            "suggest claim candidates from ADRs, catalogs, and tests; never enables a claim",
+          options: [
+            catalogOption,
+            adrOption,
+            testsOption,
+            {
+              ...outOption,
+              description: "write a draft claims file (not the lock)",
+            },
+            repoOption,
+            runnerOption,
+            {
+              key: "json",
+              long: "json",
+              description: "print the candidates and draft as JSON",
+            },
+            {
+              key: "includeGaps",
+              long: "include-gaps",
+              description:
+                "also draft placeholder claims from test names without statements",
+            },
+          ],
+          action: async (options, context) => {
+            process.exitCode = await claimsDiscoverCommand({
+              cwd: context.cwd,
+              catalog: optionStrings(options, "catalog"),
+              adr: optionStrings(options, "adr"),
+              tests: optionStrings(options, "tests"),
+              out: optionString(options, "out"),
+              repo: optionString(options, "repo"),
+              runner: optionString(options, "runner") as Runner | undefined,
+              json: optionBool(options, "json"),
+              includeGaps: optionBool(options, "includeGaps"),
             });
           },
         },
