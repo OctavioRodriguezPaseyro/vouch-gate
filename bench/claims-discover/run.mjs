@@ -12,29 +12,23 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const cli = join(root, "dist", "cli.js");
-if (!existsSync(cli)) {
-  console.error("Build Vouch first: npm run build");
-  process.exit(1);
-}
+if (!existsSync(cli)) throw new Error("Build Vouch first: npm run build");
 const write = process.argv.includes("--write");
-
-function run(args, cwd) {
-  const started = performance.now();
-  const result = spawnSync(process.execPath, [cli, ...args], {
+const run = (args, cwd) => {
+  const t = performance.now();
+  const r = spawnSync(process.execPath, [cli, ...args], {
     cwd,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (result.status !== 0) throw new Error(result.stderr);
+  if (r.status !== 0) throw new Error(r.stderr);
   return {
-    report: JSON.parse(result.stdout),
-    ms: Math.round(performance.now() - started),
+    report: JSON.parse(r.stdout),
+    ms: Math.round(performance.now() - t),
   };
-}
-
+};
 function freshRepo() {
   const dir = mkdtempSync(join(tmpdir(), "vouch-discover-bench-"));
   for (const [path, text] of [
@@ -56,7 +50,6 @@ function freshRepo() {
   }
   return dir;
 }
-
 const scenarios = [
   [
     "lean example",
@@ -82,12 +75,9 @@ const rows = [];
 for (const [label, cwd, args] of scenarios) {
   try {
     const { report, ms } = run(["claims", "discover", "--json", ...args], cwd);
-    const c = Object.fromEntries(
-      report.candidates.reduce(
-        (map, item) =>
-          map.set(item.strength, (map.get(item.strength) ?? 0) + 1),
-        new Map(),
-      ),
+    const by = report.candidates.reduce(
+      (m, c) => m.set(c.strength, (m.get(c.strength) ?? 0) + 1),
+      new Map(),
     );
     rows.push([
       label,
@@ -95,10 +85,10 @@ for (const [label, cwd, args] of scenarios) {
       report.scanned.test_files,
       report.scanned.adr_documents,
       report.candidates.length,
-      ...fields.map((f) => c[f] ?? 0),
+      ...fields.map((f) => by.get(f) ?? 0),
       report.claims.length,
-      report.claims.filter((claim) => claim.calibration).length,
-      report.claims.filter((claim) => claim.tags.includes("test-only")).length,
+      report.claims.filter((c) => c.calibration).length,
+      report.claims.filter((c) => c.tags.includes("test-only")).length,
     ]);
   } finally {
     if (cwd.startsWith(tmpdir())) rmSync(cwd, { recursive: true, force: true });

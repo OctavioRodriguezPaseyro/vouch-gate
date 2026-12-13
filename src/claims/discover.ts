@@ -111,6 +111,11 @@ export function discoverClaims(options: DiscoveryOptions): DiscoveryReport {
   const usedIds = new Set<string>();
   const linkedTests = new Set<string>();
   const testText = new Map<string, string>();
+  let mutants: MutantIndex = {
+    repoRoot,
+    addedBy: new Map(),
+    changedBy: new Map(),
+  };
 
   const catalogs = (options.catalog ?? []).map((path) =>
     requirePath(repoRoot, path, "Catalog not found"),
@@ -171,6 +176,10 @@ export function discoverClaims(options: DiscoveryOptions): DiscoveryReport {
     for (const file of listTestFiles(root)) testFiles.add(file);
   }
   const sortedTests = [...testFiles].sort((a, b) => a.localeCompare(b));
+  mutants = buildMutantIndex(
+    repoRoot,
+    sortedTests.map((test) => toPosix(relative(repoRoot, test))),
+  );
   const annotationList = scanAnnotations(
     options.tests ?? ["."],
     repoRoot,
@@ -191,7 +200,7 @@ export function discoverClaims(options: DiscoveryOptions): DiscoveryReport {
     if (annotation && testFiles.has(annotation.file)) {
       const declared = compileClaim(source, annotation, repoRoot, runner);
       const test = toPosix(relative(repoRoot, annotation.file));
-      claims.push(applyCalibration(declared, test, repoRoot));
+      claims.push(applyCalibration(declared, test, mutants));
       usedIds.add(declared.id);
       linkedTests.add(annotation.file);
       candidates.push(
@@ -234,7 +243,7 @@ export function discoverClaims(options: DiscoveryOptions): DiscoveryReport {
     suggested.owner = "agent";
     suggested.tags = [...(suggested.tags ?? []), "suggested", match];
     const testPath = toPosix(relative(repoRoot, test));
-    claims.push(applyCalibration(suggested, testPath, repoRoot));
+    claims.push(applyCalibration(suggested, testPath, mutants));
     usedIds.add(suggested.id);
     linkedTests.add(test);
     candidates.push(
@@ -281,7 +290,7 @@ export function discoverClaims(options: DiscoveryOptions): DiscoveryReport {
           tags: ["suggested", "annotation-statement"],
         };
         usedIds.add(draft.id);
-        claims.push(applyCalibration(draft, testPath, repoRoot));
+        claims.push(applyCalibration(draft, testPath, mutants));
         candidates.push(
           candidateFor(draft, "gap", {
             test: testPath,
@@ -330,7 +339,7 @@ export function discoverClaims(options: DiscoveryOptions): DiscoveryReport {
         artifacts: [],
         tags: ["suggested", "test-only"],
       };
-      claims.push(applyCalibration(draft, testPath, repoRoot));
+      claims.push(applyCalibration(draft, testPath, mutants));
     }
   }
 
@@ -552,8 +561,68 @@ function provisionalId(
   return id;
 }
 
-function applyCalibration(claim: Claim, test: string, repoRoot: string): Claim {
-  const mutant = suggestRevert(repoRoot, test);
+interface MutantIndex {
+  repoRoot: string;
+  addedBy: Map<string, string>;
+  changedBy: Map<string, string[]>;
+}
+
+const LOG_PATHS = [
+  "log",
+  "--diff-filter=A",
+  "--no-renames",
+  "--format=%x00%H",
+  "--name-only",
+  "--",
+];
+
+// Two git calls for the whole repo, not one per test file: a 417-test repo
+// previously spawned thousands of processes and took ~70s.
+function buildMutantIndex(repoRoot: string, tests: string[]): MutantIndex {
+  const index: MutantIndex = {
+    repoRoot,
+    addedBy: new Map(),
+    changedBy: new Map(),
+  };
+  if (tests.length === 0) return index;
+  // git log is newest-first; overwriting leaves the oldest adding commit.
+  parsePaths(git(repoRoot, [...LOG_PATHS, ...tests]), (c, p) =>
+    index.addedBy.set(p, c),
+  );
+  const commits = [...new Set(index.addedBy.values())];
+  if (commits.length > 0) {
+    parsePaths(
+      git(repoRoot, [
+        "log",
+        "--no-walk",
+        "--no-renames",
+        "--format=%x00%H",
+        "--name-only",
+        ...commits,
+      ]),
+      (c, p) => index.changedBy.set(c, [...(index.changedBy.get(c) ?? []), p]),
+    );
+  }
+  return index;
+}
+
+function parsePaths(
+  output: string,
+  visit: (commit: string, path: string) => void,
+): void {
+  let commit = "";
+  for (const line of output.split("\n")) {
+    if (line[0] === "\u0000") commit = line.slice(1).trim();
+    else if (commit && line.trim()) visit(commit, toPosix(line.trim()));
+  }
+}
+
+function applyCalibration(
+  claim: Claim,
+  test: string,
+  index: MutantIndex,
+): Claim {
+  const mutant = suggestRevert(index, test);
   if (!mutant) return claim;
   const calibration: Calibration = {
     cases: [{ name: "pre-fix-revert", mutant }],
@@ -563,56 +632,32 @@ function applyCalibration(claim: Claim, test: string, repoRoot: string): Claim {
 }
 
 function suggestRevert(
-  repoRoot: string,
+  index: MutantIndex,
   test: string,
 ): { revert: string; paths: string[] } | undefined {
-  const added = git(repoRoot, [
-    "log",
-    "--diff-filter=A",
-    "--format=%H",
-    "--",
-    test,
-  ]);
-  if (!added) return undefined;
-  const commit = added.split("\n")[0]?.trim();
-  if (!commit || /^[0a-f]{40}$/.test(commit)) return undefined; // root commit
-  if (
-    gitStatus(repoRoot, ["merge-base", "--is-ancestor", commit, "HEAD"]) !== 0
-  ) {
-    return undefined;
-  }
-  const changed = git(repoRoot, [
-    "show",
-    "--pretty=format:",
-    "--name-only",
-    "--no-renames",
-    commit,
-  ])
-    .split("\n")
-    .map((path) => path.trim())
-    .filter(Boolean)
-    .filter(
-      (path) =>
-        path !== test &&
-        !TEST_FILE.test(path) &&
-        !path.endsWith(".md") &&
-        !/(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|uv\.lock)$/.test(
-          path,
-        ) &&
-        existsSync(join(repoRoot, path)),
-    );
+  const commit = index.addedBy.get(test);
+  if (!commit) return undefined;
+  const changed = [...new Set(index.changedBy.get(commit) ?? [])].filter(
+    (path) =>
+      path !== test &&
+      !TEST_FILE.test(path) &&
+      !path.endsWith(".md") &&
+      !/(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|uv\.lock)$/.test(
+        path,
+      ) &&
+      existsSync(join(index.repoRoot, path)),
+  );
   if (changed.length === 0 || changed.length > 5) return undefined;
   return { revert: commit, paths: changed };
 }
 
 function git(repoRoot: string, args: string[]): string {
-  const result = spawnSync("git", args, { cwd: repoRoot, encoding: "utf8" });
+  const result = spawnSync("git", args, {
+    cwd: repoRoot,
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
   return result.status === 0 ? (result.stdout ?? "").trim() : "";
-}
-
-function gitStatus(repoRoot: string, args: string[]): number {
-  const result = spawnSync("git", args, { cwd: repoRoot, encoding: "utf8" });
-  return result.status ?? 1;
 }
 
 function truncate(value: string, width: number): string {
@@ -621,50 +666,33 @@ function truncate(value: string, width: number): string {
 }
 
 export function renderDiscoveryReport(report: DiscoveryReport): string {
-  const lines: string[] = [];
-  lines.push("# Claim discovery");
-  lines.push("");
-  lines.push(
-    `Scanned ${report.scanned.test_files} test file(s), ${report.scanned.adr_documents} ADR document(s), ` +
-      `${report.scanned.statement_sources} statement source(s), ${report.scanned.annotations} annotation(s).`,
-  );
-  lines.push(
+  const s = report.scanned;
+  const lines = [
+    "# Claim discovery",
+    "",
+    `Scanned ${s.test_files} test(s), ${s.adr_documents} ADR(s), ${s.statement_sources} statement source(s), ${s.annotations} annotation(s).`,
     `Draft: ${report.claims.length} claim(s). Nothing was enabled; review each statement before copying it into .vouch/claims.yaml.`,
-  );
-  lines.push("");
-  if (report.candidates.length === 0) {
-    lines.push("No candidates found.");
-  } else {
-    lines.push(["ID", "STRENGTH", "SEVERITY", "STATEMENT / HINT"].join("  "));
-    for (const candidate of report.candidates) {
+    "",
+  ];
+  if (report.candidates.length === 0) lines.push("No candidates found.");
+  else {
+    lines.push("ID  STRENGTH  SEVERITY  STATEMENT / HINT");
+    for (const c of report.candidates) {
       lines.push(
-        [
-          candidate.id.padEnd(24),
-          candidate.strength.padEnd(12),
-          (candidate.severity ?? "—").padEnd(8),
-          truncate(
-            candidate.statement ?? candidate.hint ?? candidate.test ?? "",
-            88,
-          ),
-        ]
-          .join("  ")
-          .trimEnd(),
+        `${c.id.padEnd(24)} ${c.strength.padEnd(12)} ${(c.severity ?? "—").padEnd(8)} ${truncate(c.statement ?? c.hint ?? c.test ?? "", 88)}`,
       );
     }
   }
   if (report.warnings.length > 0) {
-    lines.push("", "Warnings");
-    for (const warning of report.warnings) lines.push(`  - ${warning}`);
+    lines.push("", "Warnings", ...report.warnings.map((w) => `  - ${w}`));
   }
-  lines.push("");
-  lines.push("Next steps");
-  lines.push("  1. Rewrite suggested statements as invariants a human owns.");
   lines.push(
+    "",
+    "Next steps",
+    "  1. Rewrite suggested statements as invariants a human owns.",
     "  2. Copy accepted claims into .vouch/claims.yaml in a human-reviewed change.",
-  );
-  lines.push(
     "  3. Review suggested mutants with `vouch run`; replace weak ones with fixtures.",
+    "",
   );
-  lines.push("");
   return lines.join("\n");
 }

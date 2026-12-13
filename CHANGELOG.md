@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `vouch claims discover` reports claim candidates from ADR decisions, catalog rows, and tests with RFC 0002 strengths (`declared`, `suggested`, `candidate`, `coverage-gap`, `gap`). It reuses the importer's parsers and claim format, never edits the lock, and writes optional drafts only outside `.vouch/`. Inferred drafts are unselected, agent-owned, and `low` unless a human declares otherwise; test-only placeholders require `--include-gaps`. Where the commit that added a test also changed a few source files, discovery suggests a `revert` mutant as a starting bad case.
+- `vouch claims discover` reports claim candidates from ADR decisions, catalog rows, and tests with RFC 0002 strengths (`declared`, `suggested`, `candidate`, `coverage-gap`, `gap`). It reuses the importer's parsers and claim format, never edits the lock, and writes optional drafts only outside `.vouch/`. Inferred drafts are unselected, agent-owned, and `low` unless a human declares otherwise; test-only placeholders require `--include-gaps`. Where the commit that added a test also changed a few source files, discovery suggests a `revert` mutant as a starting bad case. The mutant index is built in a few git calls instead of one per test file: `--include-gaps` on a 417-test repository went from ~70 s to ~2.7 s with identical output.
 
 ## [0.13.7] - 2026-12-09
 
