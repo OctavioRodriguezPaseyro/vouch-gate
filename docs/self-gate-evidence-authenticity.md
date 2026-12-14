@@ -474,6 +474,46 @@ returned; they cannot prove that the check tests the claim.
   the triggering workflow blocks the merge.
 - A1/A2/A3, #72, and 0.13.7 remain outside this change.
 
+## 12. Deployment target
+
+**Status:** accepted 2026-12-10.
+
+The controller and worker run on GitHub-hosted x86_64 Linux, pinned to
+`ubuntu-24.04` rather than `ubuntu-latest`. This is an ephemeral runner; no
+persistent self-hosted runner is required.
+
+The job must perform a preflight:
+
+1. Require `/dev/kvm` to be a character device.
+2. Apply the documented udev rule so the runner user can open it:
+
+   ```bash
+   echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+     | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+   sudo udevadm control --reload-rules
+   sudo udevadm trigger --name-match=kvm
+   ```
+
+3. Open `/dev/kvm` and require `KVM_GET_API_VERSION` to return `12`.
+4. Fail closed if any step fails. Do not fall back to a non-isolated worker.
+
+The hosted path uses bubblewrap as the rootless runner. Jailer remains the
+runner for a dedicated root/KVM host and is not required on the hosted path.
+
+A live check on `ubuntu-latest` (Ubuntu 26.04, 4 vCPU) and `ubuntu-24.04`
+(x86_64) found `/dev/kvm` as `root:kvm` mode `660`; after the udev rule it was
+`0666` and `KVM_GET_API_VERSION` returned `12`. The full prototype matrix then
+passed on hosted `ubuntu-latest` with bubblewrap in
+[run 48460563310](https://github.com/OctavioRodriguezPaseyro/vouch-gate/actions/runs/48460563310).
+
+GitHub documents nested virtualization as technically possible but
+**experimental and not officially supported**. The hosted ARM64 fleet does not
+expose KVM. This deployment is accepted with that risk: pin the runner image,
+run the preflight, and treat a missing or changed `/dev/kvm` as a gate failure.
+The controller must remain worker-agnostic: if an officially supported worker is
+required, it must be able to target an external or ephemeral KVM worker without
+changing the evidence protocol.
+
 ## References
 
 - [#101](https://github.com/OctavioRodriguezPaseyro/vouch-gate/pull/101) —
