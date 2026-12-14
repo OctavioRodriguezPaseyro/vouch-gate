@@ -158,6 +158,7 @@ test("runs the worker and hashes the bundle", () => {
       headSha: repo.head,
       baseSha: repo.base,
       mergeBase: repo.base,
+      skipBuild: true,
     });
     try {
       assert.match(worker.bundleSha256, /^[0-9a-f]{64}$/);

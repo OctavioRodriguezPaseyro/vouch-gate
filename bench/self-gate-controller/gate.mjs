@@ -8,6 +8,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
 } from "node:fs";
 import { constants as fsConstants } from "node:fs";
 import { tmpdir } from "node:os";
@@ -152,6 +153,11 @@ export function prepareGateWorkspace({ repoRoot, headSha, baseSha }) {
     );
   }
 
+  const nodeModules = join(repoRoot, "node_modules");
+  const nodeModulesTarget = join(worktree, "node_modules");
+  if (existsSync(nodeModules) && !existsSync(nodeModulesTarget)) {
+    symlinkSync(nodeModules, nodeModulesTarget, "dir");
+  }
   chmodSync(baseDir, 0o700);
 
   return {
@@ -175,9 +181,28 @@ export function runVouchWorker({
   baseSha,
   mergeBase,
   timeoutMs = 180_000,
+  skipBuild = false,
 }) {
   const workspace = prepareGateWorkspace({ repoRoot, headSha, baseSha });
   try {
+    if (!skipBuild) {
+      const build = spawnSync("npm", ["run", "build"], {
+        cwd: workspace.worktree,
+        env: {
+          ...process.env,
+          NODE_PATH: join(repoRoot, "node_modules"),
+        },
+        encoding: "utf8",
+        timeout: 120_000,
+        maxBuffer: 32 * 1024 * 1024,
+      });
+      if (build.status !== 0) {
+        throw new ControllerError(
+          "WORKER_UNAVAILABLE",
+          `npm run build failed: ${(build.stderr || build.stdout || "").slice(0, 500)}`,
+        );
+      }
+    }
     const result = spawnSync(
       cli.path,
       ["--cwd", workspace.worktree, "run", "--base", mergeBase],
@@ -185,7 +210,6 @@ export function runVouchWorker({
         cwd: workspace.worktree,
         env: {
           ...process.env,
-          VOUCH_REPO_ROOT: repoRoot,
           NODE_PATH: join(repoRoot, "node_modules"),
         },
         encoding: "utf8",
