@@ -176,6 +176,17 @@ export async function isAncestor(
   return result.exitCode === 0;
 }
 
+export async function listCommits(
+  repoRoot: string,
+  range: string,
+): Promise<string[]> {
+  const output = await git(repoRoot, ["rev-list", "--reverse", range]);
+  return output
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
 export async function getChangedFiles(
   repoRoot: string,
   base: string,

@@ -174,6 +174,85 @@ describe("git notes attestation", () => {
     ).toBe(0);
   });
 
+  it("verifies every attested commit since a ref", async () => {
+    const dir = tempRepo();
+    const root = git(dir, "rev-list", "--max-parents=0", "HEAD");
+
+    let bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    expect(await attestCommand({ cwd: dir })).toBe(0);
+
+    writeFileSync(join(dir, "next"), "next\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "next");
+    bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    expect(await attestCommand({ cwd: dir })).toBe(0);
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        since: root,
+      }),
+    ).toBe(0);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        since: "HEAD~1",
+      }),
+    ).toBe(0);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        since: "HEAD",
+      }),
+    ).toBe(0);
+  });
+
+  it("fails a range when an intermediate commit has no note", async () => {
+    const dir = tempRepo();
+    const root = git(dir, "rev-list", "--max-parents=0", "HEAD");
+    writeFileSync(join(dir, "next"), "next\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "next");
+
+    const bundle = bundleFor(dir);
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+    expect(await attestCommand({ cwd: dir })).toBe(0);
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        since: root,
+      }),
+    ).toBe(5);
+  });
+
+  it("rejects a --since ref that is not an ancestor of HEAD", async () => {
+    const dir = tempRepo();
+    git(dir, "checkout", "-b", "other");
+    writeFileSync(join(dir, "other"), "other\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "other");
+    const other = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "main");
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        since: other,
+      }),
+    ).toBe(5);
+  });
+
   it("fails note verification when the base does not match --expect-base", async () => {
     const dir = tempRepo();
     const bundle = bundleFor(dir);
