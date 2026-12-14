@@ -248,3 +248,78 @@ test("stable stringify is deterministic", () => {
     stableStringify({ a: { c: 3, d: 2 }, b: 1 }),
   );
 });
+
+test("runs the published gate adapter on authorized evidence", async () => {
+  const calls = [];
+  const { result, outDir } = await run({
+    worker: async () => ({
+      evidence: evidence(),
+      bundlePath: "/repo/bundle.json",
+    }),
+    gate: async (input) => {
+      calls.push(input);
+      return {
+        ok: true,
+        exitCode: 0,
+        stdout: "Vouch gate passed.",
+        stderr: "",
+        timedOut: false,
+        cli: { version: "0.13.7", sha256: "f".repeat(64) },
+      };
+    },
+  });
+  try {
+    assert.equal(result.ok, true);
+    assert.equal(result.checkResult.conclusion, "success");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].bundlePath, "/repo/bundle.json");
+    assert.equal(calls[0].headSha, head);
+    assert.equal(result.controllerEvidence.gate.ok, true);
+    assert.equal(result.controllerEvidence.gate.exit_code, 0);
+    assert.equal(result.controllerEvidence.gate.cli_version, "0.13.7");
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("a failed published gate turns the check red", async () => {
+  const { result, outDir } = await run({
+    worker: async () => ({
+      evidence: evidence(),
+      bundlePath: "/repo/bundle.json",
+    }),
+    gate: async () => ({
+      ok: false,
+      exitCode: 1,
+      stdout: "Vouch gate failed.",
+      stderr: "BLOCKER SCOPE_VIOLATION",
+      timedOut: false,
+      cli: { version: "0.13.7", sha256: "f".repeat(64) },
+    }),
+  });
+  try {
+    assert.equal(result.ok, false);
+    assert.equal(result.errorCode, "GATE_FAILED");
+    assert.equal(result.checkResult.conclusion, "failure");
+    assert.equal(result.controllerEvidence.gate.ok, false);
+    assert.equal(result.checkResult.head_sha, head);
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("a gate without a bundle fails closed", async () => {
+  const { result, outDir } = await run({
+    worker: async () => evidence(),
+    gate: async () => {
+      throw new Error("should not be called");
+    },
+  });
+  try {
+    assert.equal(result.ok, false);
+    assert.equal(result.errorCode, "EVIDENCE_BUNDLE_MISSING");
+    assert.equal(result.checkResult.head_sha, head);
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});

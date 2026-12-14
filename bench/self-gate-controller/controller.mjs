@@ -312,6 +312,7 @@ export function bindEvidence({
   checkName,
   checkSha256,
   supervisorEvidence,
+  gate,
   controllerSha256,
   createdAt,
 }) {
@@ -345,6 +346,19 @@ export function bindEvidence({
         supervisorEvidence.supervisor_sha256 ??
         supervisorEvidence.execution.supervisor_sha256,
     },
+    ...(gate
+      ? {
+          gate: {
+            ok: gate.ok,
+            exit_code: gate.exitCode,
+            timed_out: gate.timedOut ?? false,
+            cli_version: gate.cli?.version ?? null,
+            cli_sha256: gate.cli?.sha256 ?? null,
+            summary:
+              (gate.stderr || gate.stdout || "").trim().slice(0, 500) || null,
+          },
+        }
+      : {}),
     created_at: createdAt,
     controller_sha256: controllerSha256,
   };
@@ -390,6 +404,7 @@ export async function runController({
   checkPath,
   checkName,
   worker,
+  gate,
   defaultSha,
   outDir,
   deps = {},
@@ -432,9 +447,9 @@ export async function runController({
       );
     }
 
-    let supervisorEvidence;
+    let workerOutput;
     try {
-      supervisorEvidence = await worker({
+      workerOutput = await worker({
         checkName,
         checkPath,
         checkSha256,
@@ -452,10 +467,40 @@ export async function runController({
         `worker failed: ${error.message}`,
       );
     }
+    const supervisorEvidence = workerOutput?.evidence ?? workerOutput;
+    const bundlePath = workerOutput?.bundlePath ?? null;
     validateSupervisorEvidence(supervisorEvidence, {
       checkName,
       checkSha256,
     });
+
+    let gateResult = null;
+    if (gate) {
+      if (!bundlePath) {
+        throw new ControllerError(
+          "EVIDENCE_BUNDLE_MISSING",
+          "the gate requires an authorized bundle path",
+        );
+      }
+      try {
+        gateResult = await gate({
+          bundlePath,
+          headSha: prInfo.headSha,
+          baseSha: prInfo.baseSha,
+          mergeBaseSha,
+          checkSha256,
+          supervisorEvidence,
+        });
+      } catch (error) {
+        throw new ControllerError(
+          "GATE_FAILED",
+          `gate failed: ${error.message}`,
+        );
+      }
+      if (!gateResult || typeof gateResult.ok !== "boolean") {
+        throw new ControllerError("GATE_FAILED", "gate returned no result");
+      }
+    }
 
     const controllerEvidence = bindEvidence({
       eventInfo,
@@ -465,6 +510,7 @@ export async function runController({
       checkName,
       checkSha256,
       supervisorEvidence,
+      gate: gateResult,
       controllerSha256,
       createdAt,
     });
@@ -477,15 +523,17 @@ export async function runController({
       controllerEvidencePath,
       controllerEvidence,
     );
+    const checkPassed = supervisorEvidence.execution.exit_code === 0;
+    const gatePassed = gateResult ? gateResult.ok : true;
+    const passed = checkPassed && gatePassed;
+    const gateNote = gateResult
+      ? `; gate exit ${gateResult.exitCode ?? "timeout"}`
+      : "";
     const checkResult = makeCheckResult({
       headSha: prInfo.headSha,
-      conclusion:
-        supervisorEvidence.execution.exit_code === 0 ? "success" : "failure",
-      title:
-        supervisorEvidence.execution.exit_code === 0
-          ? "Trusted gate passed"
-          : "Trusted gate failed",
-      summary: `check ${checkName} exited ${supervisorEvidence.execution.exit_code}; authorized evidence ${controllerEvidenceSha256}`,
+      conclusion: passed ? "success" : "failure",
+      title: passed ? "Trusted gate passed" : "Trusted gate failed",
+      summary: `check ${checkName} exited ${supervisorEvidence.execution.exit_code}${gateNote}; authorized evidence ${controllerEvidenceSha256}`,
       runId: eventInfo.runId,
       controllerEvidenceSha256,
       createdAt,
@@ -501,6 +549,7 @@ export async function runController({
       controllerEvidenceSha256,
       eventInfo,
       prInfo,
+      ...(gateResult && !gateResult.ok ? { errorCode: "GATE_FAILED" } : {}),
     };
   } catch (error) {
     const checkResult = makeCheckResult({
