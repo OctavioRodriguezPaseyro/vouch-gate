@@ -96,18 +96,19 @@ export async function attestCommand(
     );
   }
 
-  if (options.expectBase && options.postMerge) {
-    throw new VouchError(
-      "Use either --expect-base or --post-merge, not both.",
-      2,
-    );
-  }
   const head = await getHead(config.repoRoot);
-  const expectedBase = options.postMerge
-    ? await getCommit(config.repoRoot, "HEAD^1")
-    : options.expectBase
-      ? await getCommit(config.repoRoot, options.expectBase)
-      : undefined;
+  let expectedBase: string | undefined;
+  if (options.postMerge && !options.expectBase) {
+    if ((await getParentCount(config.repoRoot)) === 1) {
+      throw new VouchError(
+        "--post-merge: HEAD has one parent. A fast-forward or rebase needs an explicit pre-merge base: use --expect-base <pre-merge-main> with --post-merge.",
+        2,
+      );
+    }
+    expectedBase = await getCommit(config.repoRoot, "HEAD^1");
+  } else if (options.expectBase) {
+    expectedBase = await getCommit(config.repoRoot, options.expectBase);
+  }
   if (expectedBase && bundle.base !== expectedBase) {
     throw new VouchError(
       `Bundle base ${bundle.base.slice(0, 12)} does not match the expected base ${expectedBase.slice(0, 12)}. Refusing to attest.`,
@@ -118,13 +119,6 @@ export async function attestCommand(
     throw new VouchError(
       "Refusing to attest a bundle whose base equals its commit: no diff, scope, or claim diff was evaluated.",
       2,
-    );
-  }
-  if (options.postMerge && (await getParentCount(config.repoRoot)) === 1) {
-    console.log(
-      pc.yellow(
-        "  warning: HEAD has one parent; --post-merge assumes a merge or squash integration. A fast-forward/rebase needs an explicit pre-merge base.",
-      ),
     );
   }
   if (bundle.commit !== head) {

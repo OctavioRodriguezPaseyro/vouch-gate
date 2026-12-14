@@ -140,7 +140,7 @@ const postMergeOption: OptionSpec = {
   key: "postMerge",
   long: "post-merge",
   description:
-    "use the first parent of HEAD as the base for post-merge evidence on the integration branch",
+    "use the pre-merge base for post-merge evidence; for a rebase or fast-forward, pass the base explicitly with --base or --expect-base",
 };
 
 const signingKeyOption: OptionSpec = {

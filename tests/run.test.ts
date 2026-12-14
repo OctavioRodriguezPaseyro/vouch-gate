@@ -282,7 +282,7 @@ waivers:
     expect(await attestCommand({ cwd: dir, postMerge: true })).toBe(0);
   });
 
-  it("warns when --post-merge is used on a single-parent commit", async () => {
+  it("rejects --post-merge on a single-parent commit without a base", async () => {
     const dir = tempRepo();
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: dir, stdio: "ignore" });
@@ -291,21 +291,47 @@ waivers:
     git("add", "-A");
     git("commit", "-m", "squash-like commit");
 
-    await runCommand({ cwd: dir, postMerge: true });
-    expect(await gateCommand({ cwd: dir, postMerge: true })).toBe(0);
-    const gate = JSON.parse(
-      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
-    ) as GateResult;
-    expect(
-      gate.reasons.some((reason) => reason.code === "POST_MERGE_SINGLE_PARENT"),
-    ).toBe(true);
+    await runCommand({ cwd: dir, base: "HEAD~1" });
+    expect(await gateCommand({ cwd: dir, expectBase: "HEAD~1" })).toBe(0);
+
+    await expect(runCommand({ cwd: dir, postMerge: true })).rejects.toThrow(
+      /one parent/,
+    );
+    await expect(gateCommand({ cwd: dir, postMerge: true })).rejects.toThrow(
+      /one parent/,
+    );
+    await expect(attestCommand({ cwd: dir, postMerge: true })).rejects.toThrow(
+      /one parent/,
+    );
   });
 
-  it("rejects --base together with --post-merge", async () => {
+  it("accepts an explicit pre-merge base for a rebase", async () => {
     const dir = tempRepo();
-    await expect(
-      runCommand({ cwd: dir, base: "HEAD", postMerge: true }),
-    ).rejects.toThrow(/either --base or --post-merge/);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, stdio: "ignore" });
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(
+      join(dir, "src", "rebased.ts"),
+      "export const rebased = 1;\n",
+    );
+    git("add", "-A");
+    git("commit", "-m", "rebased commit");
+
+    await runCommand({ cwd: dir, postMerge: true, base: "HEAD~1" });
+    expect(
+      await gateCommand({
+        cwd: dir,
+        postMerge: true,
+        expectBase: "HEAD~1",
+      }),
+    ).toBe(0);
+    expect(
+      await attestCommand({
+        cwd: dir,
+        postMerge: true,
+        expectBase: "HEAD~1",
+      }),
+    ).toBe(0);
   });
 
   it("fails the gate when a check file changes after the run", async () => {

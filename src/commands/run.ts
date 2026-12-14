@@ -45,19 +45,18 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     else console.error(message);
   };
 
-  if (options.base && options.postMerge) {
-    throw new VouchError("Use either --base or --post-merge, not both.", 2);
-  }
   const head = await getHead(config.repoRoot);
-  const base = options.postMerge
-    ? await getCommit(config.repoRoot, "HEAD^1")
-    : await getBase(config.repoRoot, options.base);
-  if (options.postMerge && (await getParentCount(config.repoRoot)) === 1) {
-    logger(
-      pc.yellow(
-        "--post-merge: HEAD has one parent; this is correct for a squash integration, but a fast-forward/rebase needs --base <pre-merge-main> and --expect-base <pre-merge-main>.",
-      ),
-    );
+  let base: string;
+  if (options.postMerge && !options.base) {
+    if ((await getParentCount(config.repoRoot)) === 1) {
+      throw new VouchError(
+        "--post-merge: HEAD has one parent. A fast-forward or rebase needs an explicit pre-merge base: use --base <pre-merge-main> with --post-merge.",
+        2,
+      );
+    }
+    base = await getCommit(config.repoRoot, "HEAD^1");
+  } else {
+    base = await getBase(config.repoRoot, options.base);
   }
   const branch = await getBranch(config.repoRoot);
   const dirty = await isDirty(config.repoRoot);
