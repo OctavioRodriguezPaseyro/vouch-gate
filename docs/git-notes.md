@@ -52,19 +52,17 @@ vouch gate --post-merge
 vouch attest --post-merge
 ```
 
-`--post-merge` resolves `HEAD^1`. It is correct for a merge commit or a squash
-integration whose parent is the pre-merge main tip, not for a fast-forward or a
-rebase of multiple commits: there `HEAD^1` is the previous feature commit. In
-that case use the explicit base:
+`--post-merge` resolves `HEAD^1` for a merge commit. For a fast-forward or a
+rebase, pass the pre-merge base explicitly:
 
 ```bash
-vouch run --base <pre-merge-main> --expect-base <pre-merge-main>
-vouch gate --post-merge --expect-base <pre-merge-main>  # or gate --expect-base
-vouch attest --expect-base <pre-merge-main>
+vouch run --post-merge --base <pre-merge-main>
+vouch gate --post-merge --expect-base <pre-merge-main>
+vouch attest --post-merge --expect-base <pre-merge-main>
 ```
 
-`--post-merge` prints a warning when `HEAD` has one parent. The flag is mutually
-exclusive with `--base`/`--expect-base`; a fast-forward/rebase should not use it.
+A single-parent `HEAD` without an explicit base fails closed; Vouch does not
+guess a base from the previous feature commit.
 
 ## Verify from deploy
 

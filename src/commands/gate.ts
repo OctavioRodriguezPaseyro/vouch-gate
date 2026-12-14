@@ -94,18 +94,19 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     return 5;
   }
 
-  if (options.expectBase && options.postMerge) {
-    throw new VouchError(
-      "Use either --expect-base or --post-merge, not both.",
-      2,
-    );
-  }
   const head = await getHead(config.repoRoot);
-  const expectedBase = options.postMerge
-    ? await getCommit(config.repoRoot, "HEAD^1")
-    : options.expectBase
-      ? await getCommit(config.repoRoot, options.expectBase)
-      : undefined;
+  let expectedBase: string | undefined;
+  if (options.postMerge && !options.expectBase) {
+    if ((await getParentCount(repoRoot)) === 1) {
+      throw new VouchError(
+        "--post-merge: HEAD has one parent. A fast-forward or rebase needs an explicit pre-merge base: use --expect-base <pre-merge-main> with --post-merge.",
+        2,
+      );
+    }
+    expectedBase = await getCommit(config.repoRoot, "HEAD^1");
+  } else if (options.expectBase) {
+    expectedBase = await getCommit(config.repoRoot, options.expectBase);
+  }
   const baseClaims = await loadBaseClaims(
     config.repoRoot,
     bundle.base,
@@ -165,14 +166,6 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     }
   }
 
-  if (options.postMerge && (await getParentCount(repoRoot)) === 1) {
-    result.reasons.push({
-      code: "POST_MERGE_SINGLE_PARENT",
-      severity: "warning",
-      message:
-        "HEAD has one parent; --post-merge assumes a merge or squash integration. A fast-forward/rebase needs --base <pre-merge-main> and --expect-base <pre-merge-main>.",
-    });
-  }
   writeFileSync(config.gatePath, `${JSON.stringify(result, null, 2)}\n`);
 
   const blockers = result.reasons.filter(

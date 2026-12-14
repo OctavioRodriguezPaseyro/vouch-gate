@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Shallow clones now fail with an explicit Vouch error and the `fetch-depth: 0`/`git fetch --unshallow` instruction instead of a raw git merge-base failure.
+- `vouch run`, `vouch gate`, and `vouch attest` accept an explicit pre-merge base with `--post-merge` for a rebase or fast-forward. A single-parent `HEAD` without an explicit base now fails closed instead of using `HEAD^1` and warning.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed
