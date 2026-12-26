@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- Added `docs/migrations.md`: version-by-version breaking changes (0.11.0–0.13.7) with symptoms and exact `ci.sh`/`deploy.sh` updates, including the 0.12.0 `TRIVIAL_BASE` migration.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed
