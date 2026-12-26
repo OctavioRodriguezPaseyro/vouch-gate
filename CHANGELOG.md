@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Waivers now support `kind: scope` (named path globs, never trust-base paths) and `kind: budget` (exact commit, code/tests/docs category, raised limits) in addition to `kind: claim`. Applied scope and budget exceptions produce `SCOPE_WAIVED` / `BUDGET_WAIVED` warnings and record the approver, reason, and expiry in the bundle and review.
 - `limits.docs` gives documentation its own budget (`budget.docs`, `DOCS_BUDGET_EXCEEDED`) alongside `limits.tests`, so large documentation changes do not compete with code limits.
+- `policy.protected_paths` declares CI entrypoints and deploy verifiers as protected trust base; `scope.allow` cannot match them (`PROTECTED_SCOPE`).
+- `vouch doctor` (with `--json` / `--strict`) scans tracked scripts that invoke Vouch and warns about unprotected CI entrypoints, an empty `protected_paths` list, and shallow clones that break mutant calibration. `vouch init` scaffolds `protected_paths` and points to `vouch doctor`.
 
 ## [0.13.7] - 2026-12-09
 

@@ -247,6 +247,7 @@ function protectedPaths(config: ReturnType<typeof loadConfig>): string[] {
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
     `${vouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
   ];
 }
 

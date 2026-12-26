@@ -131,6 +131,7 @@ export interface Policy {
   claim_changes: PolicyClaimChanges;
   waivers: PolicyWaivers;
   approvals?: PolicyApprovals;
+  protected_paths?: string[];
 }
 
 export const PolicySchema = defineSchema<Policy>((value, path, context) => {
@@ -138,7 +139,15 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   if (record === INVALID) return INVALID;
   rejectUnknownKeys(
     record,
-    ["version", "require", "limits", "claim_changes", "waivers", "approvals"],
+    [
+      "version",
+      "require",
+      "limits",
+      "claim_changes",
+      "waivers",
+      "approvals",
+      "protected_paths",
+    ],
     path,
     context,
   );
@@ -460,13 +469,21 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     }
   }
 
+  const protectedPaths = optionalValue(
+    record.protected_paths,
+    [...path, "protected_paths"],
+    context,
+    parseStringArray,
+  );
+
   if (
     version === INVALID ||
     requireSection === INVALID ||
     limitsSection === INVALID ||
     claimChangesSection === INVALID ||
     waiversSection === INVALID ||
-    approvalsSection === INVALID
+    approvalsSection === INVALID ||
+    protectedPaths === INVALID
   ) {
     return INVALID;
   }
@@ -478,6 +495,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     claim_changes: claimChangesSection,
     waivers: waiversSection,
     approvals: approvalsSection,
+    ...optionalField("protected_paths", protectedPaths),
   };
 });
 

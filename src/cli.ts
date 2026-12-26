@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import pc from "./core/colors.js";
 import { initCommand } from "./commands/init.js";
+import { doctorCommand } from "./commands/doctor.js";
 import {
   claimsApproveCommand,
   claimsCheckCommand,
@@ -437,6 +438,31 @@ const root: CommandSpec = {
           },
         },
       ],
+    },
+    {
+      name: "doctor",
+      description:
+        "diagnose CI trust-base protection, entrypoints, and git history",
+      options: [
+        {
+          key: "json",
+          long: "json",
+          description: "print the doctor report as JSON",
+        },
+        {
+          key: "strict",
+          long: "strict",
+          description: "exit non-zero when warnings are present",
+        },
+      ],
+      action: async (options, context) => {
+        process.exitCode = await doctorCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          json: optionBool(options, "json"),
+          strict: optionBool(options, "strict"),
+        });
+      },
     },
     {
       name: "validate",

@@ -210,6 +210,14 @@
       "additionalProperties": false
     }
   },
+  "protected_paths": {
+    "default": [],
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
   "required": [
     "version"
   ],

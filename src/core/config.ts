@@ -290,6 +290,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
     `${vouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
   ];
   for (const issue of activeWaiversAt(
     config.waiversFile.waivers,
@@ -403,6 +404,28 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     }
   }
 
+  for (const pattern of config.policy.protected_paths ?? []) {
+    try {
+      validatePattern(pattern);
+    } catch (error) {
+      issues.push(
+        `protected_paths: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  const vouchDir = displayPath(config.repoRoot, config.vouchDir);
+  const protectedPaths = [
+    displayPath(config.repoRoot, config.claimsPath),
+    displayPath(config.repoRoot, config.changePath),
+    `${vouchDir}/changes/**`,
+    displayPath(config.repoRoot, config.policyPath),
+    displayPath(config.repoRoot, config.waiversPath),
+    `${vouchDir}/checks/**`,
+    `${vouchDir}/fixtures/**`,
+    `${vouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
+  ];
   for (const protectedPath of protectedPaths) {
     const allowed = config.changeFile.scope.allow.some((pattern) =>
       isMatch(protectedPath, pattern),
