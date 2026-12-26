@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Waivers now support `kind: scope` (named path globs, never trust-base paths) and `kind: budget` (exact commit, code/tests/docs category, raised limits) in addition to `kind: claim`. Applied scope and budget exceptions produce `SCOPE_WAIVED` / `BUDGET_WAIVED` warnings and record the approver, reason, and expiry in the bundle and review.
+- `limits.docs` gives documentation its own budget (`budget.docs`, `DOCS_BUDGET_EXCEEDED`) alongside `limits.tests`, so large documentation changes do not compete with code limits.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed

@@ -1,3 +1,4 @@
+import { isMatch, validatePattern } from "./glob.js";
 import type { Claim, Policy, Waiver } from "../schema/index.js";
 
 export interface WaiverIssue {
@@ -14,10 +15,15 @@ function parsedTime(value: string): number | null {
   return Number.isFinite(time) ? time : null;
 }
 
+export function waiverKind(waiver: Waiver): "claim" | "scope" | "budget" {
+  return waiver.kind ?? "claim";
+}
+
 export function waiverStructureIssues(
   waivers: Waiver[],
   claims: Claim[],
   policy: Policy,
+  protectedPaths: string[] = [],
 ): WaiverIssue[] {
   const issues: WaiverIssue[] = [];
   const claimIds = new Set(claims.map((claim) => claim.id));
@@ -42,23 +48,89 @@ export function waiverStructureIssues(
     }
     seenIds.add(waiver.id);
 
-    if (seenClaims.has(waiver.claim_id)) {
-      issues.push({
-        code: "WAIVER_DUPLICATE",
-        waiver_id: waiver.id,
-        claim_id: waiver.claim_id,
-        message: `duplicate waiver for claim: ${waiver.claim_id}`,
-      });
-    }
-    seenClaims.add(waiver.claim_id);
+    const kind = waiverKind(waiver);
+    if (kind === "scope") {
+      if (waiver.claim_id) {
+        issues.push({
+          code: "WAIVER_INVALID_SCOPE",
+          waiver_id: waiver.id,
+          message: `scope waiver ${waiver.id} must not name a claim_id`,
+        });
+      }
+      if (!waiver.paths || waiver.paths.length === 0) {
+        issues.push({
+          code: "WAIVER_INVALID_SCOPE",
+          waiver_id: waiver.id,
+          message: `scope waiver ${waiver.id} needs at least one path pattern`,
+        });
+      } else {
+        for (const pattern of waiver.paths) {
+          try {
+            validatePattern(pattern);
+          } catch (error) {
+            issues.push({
+              code: "WAIVER_INVALID_SCOPE",
+              waiver_id: waiver.id,
+              message: `scope waiver ${waiver.id} has an invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+            });
+            continue;
+          }
+          for (const protectedPath of [".vouch/**", ...protectedPaths]) {
+            if (isMatch(protectedPath, pattern)) {
+              issues.push({
+                code: "WAIVER_PROTECTED_PATH",
+                waiver_id: waiver.id,
+                message: `scope waiver ${waiver.id} pattern "${pattern}" would cover protected path ${protectedPath}; trust-base changes need explicit human approval`,
+              });
+              break;
+            }
+          }
+        }
+      }
+    } else if (kind === "budget") {
+      if (waiver.claim_id || waiver.paths) {
+        issues.push({
+          code: "WAIVER_INVALID_BUDGET",
+          waiver_id: waiver.id,
+          message: `budget waiver ${waiver.id} must not name a claim_id or paths`,
+        });
+      }
+      if (!waiver.commit) {
+        issues.push({
+          code: "WAIVER_INVALID_BUDGET",
+          waiver_id: waiver.id,
+          message: `budget waiver ${waiver.id} must name the exact commit it covers`,
+        });
+      }
+      if (
+        waiver.max_files === undefined &&
+        waiver.max_changed_lines === undefined
+      ) {
+        issues.push({
+          code: "WAIVER_INVALID_BUDGET",
+          waiver_id: waiver.id,
+          message: `budget waiver ${waiver.id} needs max_files or max_changed_lines`,
+        });
+      }
+    } else {
+      if (seenClaims.has(waiver.claim_id ?? "")) {
+        issues.push({
+          code: "WAIVER_DUPLICATE",
+          waiver_id: waiver.id,
+          claim_id: waiver.claim_id,
+          message: `duplicate waiver for claim: ${waiver.claim_id}`,
+        });
+      }
+      if (waiver.claim_id) seenClaims.add(waiver.claim_id);
 
-    if (!claimIds.has(waiver.claim_id)) {
-      issues.push({
-        code: "WAIVER_UNKNOWN_CLAIM",
-        waiver_id: waiver.id,
-        claim_id: waiver.claim_id,
-        message: `waiver ${waiver.id} references unknown claim ${waiver.claim_id}`,
-      });
+      if (!waiver.claim_id || !claimIds.has(waiver.claim_id)) {
+        issues.push({
+          code: "WAIVER_UNKNOWN_CLAIM",
+          waiver_id: waiver.id,
+          claim_id: waiver.claim_id,
+          message: `waiver ${waiver.id} references unknown claim ${waiver.claim_id ?? "(missing)"}`,
+        });
+      }
     }
 
     if (policy.waivers.require_approver && waiver.approver.trim() === "") {
@@ -105,6 +177,8 @@ export function waiverStructureIssues(
 
 export interface ActiveWaivers {
   active: Map<string, Waiver>;
+  scope: Waiver[];
+  budget: Waiver[];
   issues: WaiverIssue[];
 }
 
@@ -113,10 +187,11 @@ export function activeWaiversAt(
   claims: Claim[],
   policy: Policy,
   now = Date.now(),
+  protectedPaths: string[] = [],
 ): ActiveWaivers {
-  const issues = waiverStructureIssues(waivers, claims, policy);
+  const issues = waiverStructureIssues(waivers, claims, policy, protectedPaths);
   if (!policy.waivers.enabled) {
-    return { active: new Map(), issues };
+    return { active: new Map(), scope: [], budget: [], issues };
   }
   const invalidIds = new Set(
     issues
@@ -124,6 +199,8 @@ export function activeWaiversAt(
       .filter((id): id is string => typeof id === "string"),
   );
   const active = new Map<string, Waiver>();
+  const scope: Waiver[] = [];
+  const budget: Waiver[] = [];
 
   for (const waiver of waivers) {
     if (invalidIds.has(waiver.id)) continue;
@@ -148,8 +225,35 @@ export function activeWaiversAt(
       });
       continue;
     }
-    active.set(waiver.claim_id, waiver);
+    const kind = waiverKind(waiver);
+    if (kind === "scope") scope.push(waiver);
+    else if (kind === "budget") budget.push(waiver);
+    else active.set(waiver.claim_id!, waiver);
   }
 
-  return { active, issues };
+  return { active, scope, budget, issues };
+}
+
+export function matchingScopeWaiver(
+  waivers: Waiver[],
+  path: string,
+  commit: string,
+): Waiver | undefined {
+  return waivers.find(
+    (waiver) =>
+      (!waiver.commit || waiver.commit === commit) &&
+      (waiver.paths ?? []).some((pattern) => isMatch(path, pattern)),
+  );
+}
+
+export function matchingBudgetWaiver(
+  waivers: Waiver[],
+  budget: "code" | "tests" | "docs",
+  commit: string,
+): Waiver | undefined {
+  return waivers.find(
+    (waiver) =>
+      (waiver.budget ?? "code") === budget &&
+      (!waiver.commit || waiver.commit === commit),
+  );
 }
