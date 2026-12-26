@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `vouch override` creates a signed, commit-bound human override record for a red gate. `vouch attest --override <file> --trust-key <pub.pem>` certifies that exact commit with `decision: "human_override"` while preserving the failing gate result. `vouch verify --notes-ref` fails closed unless `--trust-key` and `--allow-override` are provided, and then prints `WARN HUMAN_OVERRIDE` instead of a green gate.
+- Only policy-shape blocker codes (`SCOPE_VIOLATION`, budget codes, `CHANGE_FILE_CHANGED`, `TASK_FILE_MISSING_AT_BASE`) can be overridden; integrity, claim-diff, calibration, ownership, and stale-evidence findings cannot. See `docs/overrides.md`.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed

@@ -7,6 +7,7 @@ import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getRepoRoot } from "../core/git.js";
 import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
 import { displayPath } from "../core/paths.js";
+import { validateOverride } from "../core/overrides.js";
 import {
   verifyBundleSignature,
   verifyGateCoverage,
@@ -26,6 +27,7 @@ export interface VerifyOptions extends ConfigOptions {
   signature?: string;
   trustKey?: string;
   requireSignature?: boolean;
+  allowOverride?: boolean;
 }
 
 export async function verifyCommand(
@@ -133,7 +135,7 @@ async function verifyFromNotes(
     }
     return 5;
   }
-  const { bundle, gate, signature } = parsed.data;
+  const { bundle, gate, signature, decision, override } = parsed.data;
   const issues: string[] = [];
   const trustKeyPath = options.trustKey
     ? isAbsolute(options.trustKey)
@@ -142,6 +144,7 @@ async function verifyFromNotes(
     : undefined;
   let signatureKeyId: string | undefined;
   let signatureTrusted = false;
+  let overrideTrusted = false;
 
   if (options.requireSignature && !signature) {
     issues.push("the note does not carry a bundle signature");
@@ -169,7 +172,7 @@ async function verifyFromNotes(
       signatureTrusted = signatureResult.ok;
     }
     issues.push(...verifyGateCoverage(signature, gate));
-  } else if (trustKeyPath) {
+  } else if (trustKeyPath && !override) {
     issues.push("a trust key was provided but the note is not signed");
   }
 
@@ -192,7 +195,7 @@ async function verifyFromNotes(
       `note is bound to ${bundle.commit.slice(0, 12)} but target is ${target.slice(0, 12)}`,
     );
   }
-  if (bundle.verdict !== "pass") {
+  if (!override && bundle.verdict !== "pass") {
     issues.push(`attested bundle verdict is ${bundle.verdict}, not pass`);
   }
   if (bundle.worktree_dirty) {
@@ -203,10 +206,44 @@ async function verifyFromNotes(
       `gate result is for ${gate.bundle_id || "(no bundle)"}, not ${bundle.bundle_id}`,
     );
   }
-  if (gate.verdict !== "pass") {
+  if (decision === "human_override") {
+    if (!override) {
+      issues.push(
+        "attestation claims a human override but carries no override record",
+      );
+    } else {
+      if (!trustKeyPath) {
+        issues.push(
+          "--trust-key is required to verify a human override in a git-notes attestation",
+        );
+      } else {
+        const validation = validateOverride(
+          override,
+          bundle,
+          gate,
+          trustKeyPath,
+        );
+        issues.push(...validation.issues);
+        overrideTrusted = validation.ok;
+      }
+      if (!options.allowOverride) {
+        issues.push(
+          `attestation carries a human override (${override.id} by ${override.approver} for ${override.codes.join(", ")}); review it and pass --allow-override`,
+        );
+      }
+    }
+  } else if (override) {
+    issues.push(
+      "attestation carries an override record without decision: human_override",
+    );
+  }
+  if (!override && gate.verdict !== "pass") {
     issues.push(`attested gate verdict is ${gate.verdict}, not pass`);
   }
-  if (gate.reasons.some((reason) => reason.severity === "blocker")) {
+  if (
+    !override &&
+    gate.reasons.some((reason) => reason.severity === "blocker")
+  ) {
     issues.push("attested gate result contains blocker findings");
   }
   if (!Number.isFinite(Date.parse(gate.checked_at))) {
@@ -238,7 +275,11 @@ async function verifyFromNotes(
     return 5;
   }
 
-  console.log(pc.green("Evidence note verified."));
+  console.log(
+    override
+      ? pc.yellow("Evidence note verified with HUMAN OVERRIDE.")
+      : pc.green("Evidence note verified."),
+  );
   if (signatureTrusted && signatureKeyId) {
     console.log(pc.green(`  provenance: signed note by ${signatureKeyId}`));
   } else if (signatureKeyId) {
@@ -250,10 +291,17 @@ async function verifyFromNotes(
   } else {
     console.log(pc.dim("  provenance: hash-only; the note is not signed"));
   }
+  if (override) {
+    console.log(
+      pc.yellow(
+        `  WARN HUMAN_OVERRIDE: ${override.id} (${override.kind}) by ${override.approver} for ${override.codes.join(", ")}${overrideTrusted ? "; signature trusted" : "; signature NOT trusted"}: ${override.reason}`,
+      ),
+    );
+  }
   console.log(`  notes:  ${notesRef}`);
   console.log(`  commit: ${target}`);
   console.log(`  bundle: ${bundle.bundle_id}`);
-  console.log(`  gate:   pass`);
+  console.log(`  gate:   ${override ? "fail (human override)" : "pass"}`);
   console.log(`  claims: ${bundle.claims.length}`);
   if (!existsSync(localPath)) {
     console.log(

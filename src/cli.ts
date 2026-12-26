@@ -16,6 +16,7 @@ import { checkCommand } from "./commands/check.js";
 import { gateCommand } from "./commands/gate.js";
 import { reviewCommand } from "./commands/review.js";
 import { attestCommand } from "./commands/attest.js";
+import { overrideCommand } from "./commands/override.js";
 import { signCommand } from "./commands/sign.js";
 import { verifyCommand } from "./commands/verify.js";
 import { compareCommand } from "./commands/compare.js";
@@ -663,6 +664,58 @@ const root: CommandSpec = {
       },
     },
     {
+      name: "override",
+      description:
+        "create a signed human override record for a red gate (certifiable, never a green gate)",
+      options: [
+        bundleOption,
+        gateOption,
+        outOption,
+        signingKeyOption,
+        approverOption,
+        {
+          key: "id",
+          long: "id",
+          valueName: "id",
+          description: "override id (default: O-<date>-<commit>)",
+        },
+        {
+          key: "kind",
+          long: "kind",
+          valueName: "kind",
+          description: "human_override (default) or trust_base_approval",
+        },
+        {
+          key: "reason",
+          long: "reason",
+          valueName: "text",
+          description: "reason for the human exception (required)",
+        },
+        {
+          key: "expiresAt",
+          long: "expires-at",
+          valueName: "iso",
+          description: "expiry timestamp ISO (default: 24h)",
+        },
+      ],
+      action: async (options, context) => {
+        process.exitCode = await overrideCommand({
+          cwd: context.cwd,
+          vouchDir: context.vouchDir,
+          bundle: optionString(options, "bundle"),
+          gate: optionString(options, "gate"),
+          out: optionString(options, "out"),
+          id: optionString(options, "id"),
+          kind: optionString(options, "kind") as
+            "human_override" | "trust_base_approval" | undefined,
+          reason: optionString(options, "reason"),
+          approver: optionString(options, "approver"),
+          expiresAt: optionString(options, "expiresAt"),
+          key: optionString(options, "key"),
+        });
+      },
+    },
+    {
       name: "attest",
       description: "record a passing evidence bundle in git notes",
       options: [
@@ -673,6 +726,12 @@ const root: CommandSpec = {
         signatureOption,
         trustKeyOption,
         requireSignatureOption,
+        {
+          key: "override",
+          long: "override",
+          valueName: "path",
+          description: "signed human override record for a red gate",
+        },
       ],
       action: async (options, context) => {
         process.exitCode = await attestCommand({
@@ -685,6 +744,7 @@ const root: CommandSpec = {
           signature: optionString(options, "signature"),
           trustKey: optionString(options, "trustKey"),
           requireSignature: optionBool(options, "requireSignature"),
+          override: optionString(options, "override"),
         });
       },
     },
@@ -705,6 +765,12 @@ const root: CommandSpec = {
           valueName: "ref",
           description: "commit to verify from git notes (default HEAD)",
         },
+        {
+          key: "allowOverride",
+          long: "allow-override",
+          description:
+            "accept a human-override attestation after verifying its signature, approver, and covered codes",
+        },
       ],
       action: async (options, context) => {
         process.exitCode = await verifyCommand({
@@ -717,6 +783,7 @@ const root: CommandSpec = {
           signature: optionString(options, "signature"),
           trustKey: optionString(options, "trustKey"),
           requireSignature: optionBool(options, "requireSignature"),
+          allowOverride: optionBool(options, "allowOverride"),
         });
       },
     },
