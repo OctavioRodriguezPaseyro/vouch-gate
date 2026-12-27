@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- `docs/writing-claims.md` and runnable `examples/static-guard/`: static checks must strip comments/strings or use an AST, and calibration must include a bad fixture where the guard appears only in comments or strings (`GUARD_MISSING`).
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed
