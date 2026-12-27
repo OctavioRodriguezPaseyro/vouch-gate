@@ -140,6 +140,34 @@ verified when `vouch attest` ran. If a local evidence bundle is present, Vouch
 compares its `bundle_id` to the note. Use `vouch verify` without `--notes-ref`
 when artifact bytes are available and must be re-hashed.
 
+## Portable attestations for cloud agent sessions
+
+Cloud agent sessions often cannot push `refs/notes/vouch`. Produce the same
+attestation as a portable file on the agent, then publish it from the laptop:
+
+```sh
+# Cloud session: signed by default when --key or VOUCH_SIGNING_KEY is set.
+vouch run --base "$BASE"
+vouch gate --expect-base "$BASE"
+vouch attest --expect-base "$BASE" --key /secure/vouch-signing.pem \
+  --out vouch-attestation.json
+```
+
+```sh
+# Laptop: verify the file, then write the git note and push it.
+vouch verify --attestation vouch-attestation.json \
+  --trust-key /secure/vouch-signing.pub --expect-base "$BASE"
+vouch attest --from-file vouch-attestation.json \
+  --trust-key /secure/vouch-signing.pub
+git push origin refs/notes/vouch
+```
+
+`vouch verify --attestation` and `vouch attest --from-file` use the same
+validation as git notes: commit/base binding, bundle/gate hashes, signature,
+human override (with `--allow-override`), and worktree cleanliness. The deploy
+host can also verify a portable file directly with `vouch verify --attestation
+<file> --trust-key <pub.pem>` without notes or `.vouch/` on disk.
+
 ## Local CI example
 
 ```bash

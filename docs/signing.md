@@ -25,6 +25,10 @@ vouch verify --signature .vouch/evidence.sig.json \
 # Verify before writing the git note. Attestation requires gate coverage.
 vouch attest --signature .vouch/evidence.sig.json \
   --trust-key vouch-signing.pub
+
+# Or sign while attesting (also enabled by VOUCH_SIGNING_KEY); this signs the
+# bundle together with the gate result, so no separate sign step is needed.
+vouch attest --key vouch-signing.pem
 ```
 
 For a bundle-only signature (created without `--gate`), `vouch gate

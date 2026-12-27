@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import pc from "../core/colors.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
@@ -10,6 +10,11 @@ import { verifyStackBase } from "../core/stack.js";
 import { displayPath } from "../core/paths.js";
 import { validateOverride } from "../core/overrides.js";
 import {
+  readAttestationFile,
+  validateAttestation,
+} from "../core/attestation.js";
+import {
+  signBundle,
   verifyGateCoverage,
   verifySignatureForBundle,
 } from "../core/signature.js";
@@ -33,11 +38,17 @@ export interface AttestOptions extends ConfigOptions {
   requireSignature?: boolean;
   override?: string;
   allowOverride?: boolean;
+  out?: string;
+  key?: string;
+  fromFile?: string;
 }
 
 export async function attestCommand(
   options: AttestOptions = {},
 ): Promise<number> {
+  if (options.fromFile) {
+    return attestFromFile(options);
+  }
   const config = loadBaseConfig(options);
   const bundlePath = options.bundle
     ? isAbsolute(options.bundle)
@@ -115,8 +126,16 @@ export async function attestCommand(
   }
 
   const gate = loadGateResult(config.gatePath, bundle.bundle_id);
-  if (signature.signature) {
-    const coverage = verifyGateCoverage(signature.signature, gate);
+  const signingKey = options.key ?? process.env.VOUCH_SIGNING_KEY;
+  let embeddedSignature = signature.signature;
+  if (signingKey && !embeddedSignature) {
+    const keyPath = isAbsolute(signingKey)
+      ? signingKey
+      : resolve(config.repoRoot, signingKey);
+    embeddedSignature = signBundle(bundle, keyPath, undefined, gate);
+  }
+  if (embeddedSignature) {
+    const coverage = verifyGateCoverage(embeddedSignature, gate);
     if (coverage.length > 0) {
       throw new VouchError(
         "The bundle signature does not cover the gate result; refusing to attest.",
@@ -192,33 +211,49 @@ export async function attestCommand(
     schema_version: "1",
     bundle,
     gate,
-    ...(signature.signature ? { signature: signature.signature } : {}),
+    ...(embeddedSignature ? { signature: embeddedSignature } : {}),
     ...(override ? { decision: "human_override" as const, override } : {}),
   };
-  await writeNote(
-    config.repoRoot,
-    notesRef,
-    bundle.commit,
-    `${JSON.stringify(attestation, null, 2)}\n`,
-  );
+  const serialized = `${JSON.stringify(attestation, null, 2)}\n`;
+  if (options.out) {
+    const outPath = isAbsolute(options.out)
+      ? options.out
+      : resolve(config.repoRoot, options.out);
+    writeFileSync(outPath, serialized);
+  } else {
+    await writeNote(config.repoRoot, notesRef, bundle.commit, serialized);
+  }
 
   console.log(
     override
       ? pc.yellow(
-          `Evidence attested with HUMAN OVERRIDE (${override.id} by ${override.approver}); the gate result remains FAIL.`,
+          `Evidence ${options.out ? "written" : "attested"} with HUMAN OVERRIDE (${override.id} by ${override.approver}); the gate result remains FAIL.`,
         )
-      : pc.green("Evidence attested to git notes."),
+      : pc.green(
+          options.out
+            ? "Evidence attestation written to file."
+            : "Evidence attested to git notes.",
+        ),
   );
-  if (signature.keyId) {
+  if (embeddedSignature) {
     console.log(
       pc.dim(
-        `  provenance: signed by ${signature.keyId}; the note carries the signature`,
+        `  provenance: signed by ${embeddedSignature.key_id}; the attestation carries the signature`,
       ),
     );
   } else {
-    console.log(pc.dim("  provenance: hash-only; the note is not signed"));
+    console.log(
+      pc.dim("  provenance: hash-only; the attestation is not signed"),
+    );
   }
-  console.log(`  notes:  ${notesRef}`);
+  if (options.out) {
+    const outPath = isAbsolute(options.out)
+      ? options.out
+      : resolve(config.repoRoot, options.out);
+    console.log(`  file:   ${displayPath(config.repoRoot, outPath)}`);
+  } else {
+    console.log(`  notes:  ${notesRef}`);
+  }
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  bundle: ${bundle.bundle_id}`);
   console.log(
@@ -229,6 +264,61 @@ export async function attestCommand(
       `  file:   ${displayPath(config.repoRoot, bundlePath)} (not committed)`,
     ),
   );
+  return 0;
+}
+
+async function attestFromFile(options: AttestOptions): Promise<number> {
+  const config = loadBaseConfig(options);
+  const path = isAbsolute(options.fromFile!)
+    ? options.fromFile!
+    : resolve(config.repoRoot, options.fromFile!);
+  const loaded = readAttestationFile(path);
+  if ("error" in loaded) {
+    throw new VouchError(loaded.error, 5);
+  }
+  const head = await getHead(config.repoRoot);
+  const expectedBase = options.expectBase
+    ? await getCommit(config.repoRoot, options.expectBase)
+    : undefined;
+  const validation = validateAttestation(loaded, {
+    repoRoot: config.repoRoot,
+    target: head,
+    expectBase: expectedBase,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+    skipLocalBundle: true,
+  });
+  if (!validation.ok) {
+    throw new VouchError(
+      "Portable attestation failed verification; refusing to write git note.",
+      5,
+      validation.issues,
+    );
+  }
+  const serialized = `${JSON.stringify(loaded, null, 2)}\n`;
+  if (options.out) {
+    const outPath = isAbsolute(options.out)
+      ? options.out
+      : resolve(config.repoRoot, options.out);
+    writeFileSync(outPath, serialized);
+  } else {
+    await writeNote(
+      config.repoRoot,
+      options.notesRef ?? DEFAULT_NOTES_REF,
+      head,
+      serialized,
+    );
+  }
+  console.log(
+    pc.green(
+      options.out
+        ? "Portable attestation copied to file."
+        : "Portable attestation written to git notes.",
+    ),
+  );
+  console.log(`  commit: ${head}`);
+  console.log(`  bundle: ${loaded.bundle.bundle_id}`);
   return 0;
 }
 
