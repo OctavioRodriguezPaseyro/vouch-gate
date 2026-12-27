@@ -1,0 +1,151 @@
+import { execFileSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { attestCommand } from "../src/commands/attest.js";
+import { gateCommand } from "../src/commands/gate.js";
+import { initCommand } from "../src/commands/init.js";
+import { runCommand } from "../src/commands/run.js";
+import { buildBundle, writeBundle } from "../src/core/bundle.js";
+import { writeNote } from "../src/core/notes.js";
+import type { EvidenceBundle, GateResult } from "../src/schema/index.js";
+
+const dirs: string[] = [];
+
+function git(dir: string, ...args: string[]): string {
+  return execFileSync("git", args, {
+    cwd: dir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+}
+
+function tempRepo(): string {
+  const dir = mkdtempSync(join(tmpdir(), "vouch-stack-"));
+  dirs.push(dir);
+  initCommand({ cwd: dir });
+  git(dir, "init", "-b", "main");
+  git(dir, "config", "user.email", "stack@example.com");
+  git(dir, "config", "user.name", "Stack");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-m", "init");
+  return dir;
+}
+
+function attestCommit(dir: string, commit: string, base: string): void {
+  const bundle: EvidenceBundle = buildBundle({
+    commit,
+    base,
+    branch: "parent",
+    task: "EXAMPLE-1",
+    catalogHash: "sha256:catalog",
+    changeHash: "sha256:change",
+    claims: [],
+    scope: { allowed: ["src/**"], actual: [], violations: [] },
+    budget: {
+      max_files: 20,
+      files: 0,
+      max_changed_lines: 600,
+      changed_lines: 0,
+      ok: true,
+    },
+    trustedBase: [],
+    assumptions: [],
+    notCovered: [],
+    worktreeDirty: false,
+    startedAt: "2026-12-07T00:00:00.000Z",
+    finishedAt: "2026-12-07T00:00:01.000Z",
+  });
+  const gate: GateResult = {
+    verdict: "pass",
+    reasons: [],
+    checked_at: "2026-12-07T00:00:02.000Z",
+    bundle_id: bundle.bundle_id,
+  };
+  writeNote(
+    dir,
+    "refs/notes/vouch",
+    commit,
+    `${JSON.stringify({ schema_version: "1", bundle, gate }, null, 2)}\n`,
+  );
+  writeBundle(join(dir, ".vouch", "evidence.json"), bundle);
+}
+
+beforeEach(() => {
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  for (const dir of dirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("stacked PR base attestation", () => {
+  it("fails with UNATTESTED_STACK_BASE when the parent commit has no note", async () => {
+    const dir = tempRepo();
+    const main = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-b", "parent");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "parent.ts"), "export const p = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "parent");
+    const parent = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-b", "child");
+    writeFileSync(join(dir, "src", "child.ts"), "export const c = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "child");
+
+    await runCommand({ cwd: dir, base: parent });
+    expect(await gateCommand({ cwd: dir, expectBase: parent })).toBe(1);
+    const gate = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    ) as GateResult;
+    expect(
+      gate.reasons.some((reason) => reason.code === "UNATTESTED_STACK_BASE"),
+    ).toBe(true);
+    await expect(
+      attestCommand({ cwd: dir, expectBase: parent }),
+    ).rejects.toThrow(/not attested/);
+    expect(main).not.toBe(parent);
+  });
+
+  it("accepts an attested parent base and counts only the child diff", async () => {
+    const dir = tempRepo();
+    const main = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-b", "parent");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "parent.ts"), "export const p = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "parent");
+    const parent = git(dir, "rev-parse", "HEAD");
+    attestCommit(dir, parent, main);
+    git(dir, "checkout", "-b", "child");
+    writeFileSync(join(dir, "src", "child.ts"), "export const c = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "child");
+
+    await runCommand({ cwd: dir, base: parent });
+    expect(await gateCommand({ cwd: dir, expectBase: parent })).toBe(0);
+    const gate = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    ) as GateResult;
+    expect(
+      gate.reasons.some((reason) => reason.code === "UNATTESTED_STACK_BASE"),
+    ).toBe(false);
+    const bundle = JSON.parse(
+      readFileSync(join(dir, ".vouch", "evidence.json"), "utf8"),
+    ) as EvidenceBundle;
+    expect(bundle.scope.actual).toEqual(["src/child.ts"]);
+    expect(await attestCommand({ cwd: dir, expectBase: parent })).toBe(0);
+  });
+});

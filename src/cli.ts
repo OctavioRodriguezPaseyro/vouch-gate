@@ -604,6 +604,13 @@ const root: CommandSpec = {
         signatureOption,
         trustKeyOption,
         requireSignatureOption,
+        notesRefOption,
+        {
+          key: "allowOverride",
+          long: "allow-override",
+          description:
+            "accept an attested stacked-PR base that carries a human override",
+        },
         {
           key: "allowDirty",
           long: "allow-dirty",
@@ -624,6 +631,8 @@ const root: CommandSpec = {
           signature: optionString(options, "signature"),
           trustKey: optionString(options, "trustKey"),
           requireSignature: optionBool(options, "requireSignature"),
+          notesRef: optionString(options, "notesRef"),
+          allowOverride: optionBool(options, "allowOverride"),
         });
       },
     },
@@ -731,6 +740,10 @@ const root: CommandSpec = {
           long: "override",
           valueName: "path",
           description: "signed human override record for a red gate",
+          key: "allowOverride",
+          long: "allow-override",
+          description:
+            "accept an attested stacked-PR base that carries a human override",
         },
       ],
       action: async (options, context) => {
@@ -745,6 +758,7 @@ const root: CommandSpec = {
           trustKey: optionString(options, "trustKey"),
           requireSignature: optionBool(options, "requireSignature"),
           override: optionString(options, "override"),
+          allowOverride: optionBool(options, "allowOverride"),
         });
       },
     },
