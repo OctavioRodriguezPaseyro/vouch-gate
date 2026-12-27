@@ -14,6 +14,7 @@ export interface CheckOptions extends ConfigOptions {
   json?: boolean;
   allowDirty?: boolean;
   allowTrivialBase?: boolean;
+  allowMissingServices?: boolean;
 }
 
 /**
