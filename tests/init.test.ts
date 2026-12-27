@@ -1,4 +1,10 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -80,6 +86,26 @@ describe("init", () => {
     expect(workflow).toContain(".vouch/evidence.json");
     expect(workflow).toContain(".vouch/gate.json");
     expect(workflow).toContain("npm ci");
+  });
+
+  it("scaffolds a task file under changes/ with --task", () => {
+    const dir = tempRepo();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    initCommand({ cwd: dir, task: "feat/PS-1" });
+
+    expect(existsSync(join(dir, ".vouch", "change.yaml"))).toBe(false);
+    const task = readFileSync(
+      join(dir, ".vouch", "changes", "feat", "PS-1.yaml"),
+      "utf8",
+    );
+    expect(task).toContain("task: feat/PS-1");
+  });
+
+  it("rejects an invalid task name", () => {
+    const dir = tempRepo();
+    expect(() => initCommand({ cwd: dir, task: "../escape" })).toThrow(
+      /Invalid task name/,
+    );
   });
 
   it("does not warn when .vouch is already ignored", () => {

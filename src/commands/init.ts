@@ -13,6 +13,7 @@ import { VOUCH_DIR_NAME } from "../core/paths.js";
 export interface InitOptions {
   cwd?: string;
   force?: boolean;
+  task?: string;
 }
 
 const CLAIMS_YAML = `version: 1
@@ -213,6 +214,19 @@ const FILES: Array<{ path: string; content: string; mode?: number }> = [
 export function initCommand(options: InitOptions = {}): void {
   const cwd = resolve(options.cwd ?? process.cwd());
   const vouchDir = join(cwd, VOUCH_DIR_NAME);
+  const taskName = options.task?.trim();
+  if (taskName && !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(taskName)) {
+    throw new VouchError(
+      `Invalid task name "${taskName}"; use letters, digits, ".", "_", "/", or "-".`,
+      2,
+    );
+  }
+  const changeYaml = taskName
+    ? CHANGE_YAML.replace("task: EXAMPLE-1", `task: ${taskName}`)
+    : CHANGE_YAML;
+  const changeFilePath = taskName
+    ? join("changes", `${taskName}.yaml`)
+    : "change.yaml";
 
   if (existsSync(vouchDir) && !options.force) {
     throw new VouchError(
@@ -222,7 +236,13 @@ export function initCommand(options: InitOptions = {}): void {
 
   mkdirSync(vouchDir, { recursive: true });
 
-  for (const file of FILES) {
+  const files = FILES.map((file) =>
+    file.path === "change.yaml"
+      ? { ...file, path: changeFilePath, content: changeYaml }
+      : file,
+  );
+
+  for (const file of files) {
     const target = join(vouchDir, file.path);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, file.content);
@@ -271,7 +291,9 @@ export function initCommand(options: InitOptions = {}): void {
   }
   console.log("");
   console.log("Next:");
-  console.log("  1. Edit .vouch/claims.yaml and .vouch/change.yaml");
+  console.log(
+    `  1. Edit .vouch/claims.yaml and .vouch/${changeFilePath.replace(/\\/g, "/")}`,
+  );
   console.log("  2. vouch validate");
   console.log("  3. Commit the scaffold before `vouch run`");
   console.log("  4. vouch run");

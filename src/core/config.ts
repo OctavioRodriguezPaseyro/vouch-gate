@@ -397,5 +397,38 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     }
   }
 
+  const taskLimits = config.policy.task_limits;
+  if (taskLimits) {
+    const taskFiles = listChangeFiles(config.changesDir);
+    if (
+      taskLimits.max_tasks !== undefined &&
+      taskFiles.length > taskLimits.max_tasks
+    ) {
+      issues.push(
+        `TASK_LIMIT_EXCEEDED: ${taskFiles.length} task files under ${displayPath(config.repoRoot, config.changesDir)}; limit is ${taskLimits.max_tasks}`,
+      );
+    }
+    for (const file of taskFiles) {
+      const rel = displayPath(config.repoRoot, file);
+      try {
+        const task = readYamlFile(file, ChangeFileSchema, config.repoRoot);
+        if (task.scope.allow.length > taskLimits.max_scope_patterns) {
+          issues.push(
+            `TASK_SCOPE_TOO_BROAD: ${rel} has ${task.scope.allow.length} scope patterns; limit is ${taskLimits.max_scope_patterns}`,
+          );
+        }
+        if (task.claims.length > taskLimits.max_claims) {
+          issues.push(
+            `TASK_TOO_MANY_CLAIMS: ${rel} selects ${task.claims.length} claims; limit is ${taskLimits.max_claims}`,
+          );
+        }
+      } catch (error) {
+        issues.push(
+          `${rel}: invalid task file: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+  }
+
   return { config, issues };
 }

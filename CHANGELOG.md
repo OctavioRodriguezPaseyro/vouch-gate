@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `vouch init --task <name>` scaffolds `.vouch/changes/<name>.yaml` for parallel work instead of a single `change.yaml`.
+- `policy.task_limits` (`max_scope_patterns`, `max_claims`, `max_tasks`) lets the owner set ceilings that every task declaration must respect (`TASK_SCOPE_TOO_BROAD`, `TASK_TOO_MANY_CLAIMS`, `TASK_LIMIT_EXCEEDED`).
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed

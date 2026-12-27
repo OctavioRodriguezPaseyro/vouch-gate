@@ -108,6 +108,12 @@ export interface PolicyLimits {
   tests?: PolicyTestLimits;
 }
 
+export interface PolicyTaskLimits {
+  max_scope_patterns: number;
+  max_claims: number;
+  max_tasks?: number;
+}
+
 export interface PolicyClaimChanges {
   allow_remove: boolean;
   allow_downgrade: boolean;
@@ -128,6 +134,7 @@ export interface Policy {
   claim_changes: PolicyClaimChanges;
   waivers: PolicyWaivers;
   approvals?: PolicyApprovals;
+  task_limits?: PolicyTaskLimits;
 }
 
 export const PolicySchema = defineSchema<Policy>((value, path, context) => {
@@ -135,7 +142,15 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   if (record === INVALID) return INVALID;
   rejectUnknownKeys(
     record,
-    ["version", "require", "limits", "claim_changes", "waivers", "approvals"],
+    [
+      "version",
+      "require",
+      "limits",
+      "claim_changes",
+      "waivers",
+      "approvals",
+      "task_limits",
+    ],
     path,
     context,
   );
@@ -448,13 +463,58 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     }
   }
 
+  const taskLimits = optionalValue(
+    record.task_limits,
+    [...path, "task_limits"],
+    context,
+    (value, taskPath, taskContext) => {
+      const taskRecord = expectRecord(value, taskPath, taskContext);
+      if (taskRecord === INVALID) return INVALID;
+      rejectUnknownKeys(
+        taskRecord,
+        ["max_scope_patterns", "max_claims", "max_tasks"],
+        taskPath,
+        taskContext,
+      );
+      const maxScopePatterns = parsePositiveInteger(
+        taskRecord.max_scope_patterns,
+        [...taskPath, "max_scope_patterns"],
+        taskContext,
+      );
+      const maxClaims = parsePositiveInteger(
+        taskRecord.max_claims,
+        [...taskPath, "max_claims"],
+        taskContext,
+      );
+      const maxTasks = optionalValue(
+        taskRecord.max_tasks,
+        [...taskPath, "max_tasks"],
+        taskContext,
+        parsePositiveInteger,
+      );
+      if (
+        maxScopePatterns === INVALID ||
+        maxClaims === INVALID ||
+        maxTasks === INVALID
+      ) {
+        return INVALID;
+      }
+      return {
+        max_scope_patterns: maxScopePatterns,
+        max_claims: maxClaims,
+        ...optionalField("max_tasks", maxTasks),
+      };
+    },
+  );
+
   if (
     version === INVALID ||
     requireSection === INVALID ||
     limitsSection === INVALID ||
     claimChangesSection === INVALID ||
     waiversSection === INVALID ||
-    approvalsSection === INVALID
+    approvalsSection === INVALID ||
+    taskLimits === INVALID
   ) {
     return INVALID;
   }
@@ -466,6 +526,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     claim_changes: claimChangesSection,
     waivers: waiversSection,
     approvals: approvalsSection,
+    ...optionalField("task_limits", taskLimits),
   };
 });
 

@@ -205,9 +205,18 @@ const root: CommandSpec = {
           long: "force",
           description: "overwrite an existing .vouch scaffold",
         },
+        {
+          ...taskOption,
+          description:
+            "scaffold .vouch/changes/<task>.yaml for parallel work instead of change.yaml",
+        },
       ],
       action: (options, context) => {
-        initCommand({ cwd: context.cwd, force: optionBool(options, "force") });
+        initCommand({
+          cwd: context.cwd,
+          force: optionBool(options, "force"),
+          task: optionString(options, "task"),
+        });
       },
     },
     {

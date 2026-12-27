@@ -181,6 +181,31 @@
       "additionalProperties": false
     }
   },
+  "task_limits": {
+    "type": "object",
+    "properties": {
+      "max_scope_patterns": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "max_claims": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "max_tasks": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "max_scope_patterns",
+      "max_claims"
+    ],
+    "additionalProperties": false
+  },
   "required": [
     "version"
   ],
