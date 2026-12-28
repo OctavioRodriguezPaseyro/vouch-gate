@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `vouch mcp` exposes `check`, `gate`, `review` and `verify` as MCP tools over stdio JSON-RPC. Tools call the same command functions and report their exit codes; no signing or approval tool is exposed and no runtime dependency was added.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed

@@ -37,8 +37,8 @@ That means:
 - The first run must get cheaper. `vouch check --json` is the agent-friendly
   one-shot: run the selected claims, gate them, return `{ bundle, gate }` and the
   gate exit code.
-- JSON is the default interoperability surface. MCP is a later adapter over the
-  same commands, not a second product.
+- JSON is the default interoperability surface. `vouch mcp` is a thin MCP
+  adapter over the same commands, not a second product.
 - A “signed verdict” needs provenance. Opt-in Ed25519 detached signatures
   (`vouch sign`, `vouch verify --signature`, `vouch gate --require-signature`)
   bind the bundle id, commit, and signer key; hash-only integrity remains the
@@ -47,6 +47,18 @@ That means:
   `sem impact`/`sem certify` can suggest affected tests or evidence; `land` can
   provide the merge/test verdict. Vouch adds policy, scope, waivers, approvals,
   and durable evidence for changes that need them.
+
+## MCP adapter
+
+`vouch mcp` speaks newline-delimited JSON-RPC 2.0 on stdin/stdout (MCP stdio transport). It answers `initialize`, `ping`, `tools/list` and `tools/call`; notifications get no response. The tools are `check`, `gate`, `review` and `verify`. Each calls the same command function as the CLI, reports its exit code, and sets `isError` when it is non-zero. Command output is captured so it cannot corrupt the JSON-RPC stream.
+
+```json
+{
+  "mcpServers": { "vouch": { "command": "npx", "args": ["vouch-gate", "mcp"] } }
+}
+```
+
+Pin the version in production. There are no signing, approval, or trust-base-mutation tools; `cwd` and `vouchDir` select the repository. `check` and `gate` write the same generated evidence and gate files as the CLI. No runtime dependency was added.
 
 ## Non-goals
 
@@ -62,7 +74,7 @@ That means:
    pilot and measure whether setup time drops.
 2. Add a reviewed “suggest claims” import from existing tests/ADRs; keep the
    human approval step.
-3. Define an MCP adapter over `check`, `gate`, `review`, and `verify`.
+3. MCP adapter: shipped as `vouch mcp`; see the section below.
 4. H1 follow-through: make a trusted signer the default in the pilot CI,
    document key rotation, and evaluate Sigstore keyless.
 

@@ -227,6 +227,7 @@ If no JSON is produced, Vouch falls back to the check's exit code: `0` pass, `1`
 | `vouch sign`            | Sign a bundle and gate with an Ed25519 key; detached signature         |
 | `vouch test`            | Run a Jest-backed check with a minimum test count and `failing` names  |
 | `vouch gate`            | Evaluate policy; exit 1 fail, 3 check error, 4 stale, 5 invalid bundle |
+| `vouch mcp`             | Serve check/gate/review/verify as MCP tools over stdio JSON-RPC        |
 | `vouch review`          | Render `REVIEW.md` from the bundle and gate result                     |
 | `vouch attest`          | Record a passing bundle and gate result in git notes                   |
 | `vouch verify`          | Verify hashes, artifacts, commit binding, signature, or a git note     |

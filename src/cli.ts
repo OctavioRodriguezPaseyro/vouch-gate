@@ -19,6 +19,7 @@ import { attestCommand } from "./commands/attest.js";
 import { signCommand } from "./commands/sign.js";
 import { verifyCommand } from "./commands/verify.js";
 import { compareCommand } from "./commands/compare.js";
+import { startMcpServer } from "./mcp/server.js";
 import { mutantsRefreshCommand } from "./commands/mutants.js";
 import { testCommand } from "./commands/test.js";
 import { VouchError } from "./core/errors.js";
@@ -755,6 +756,15 @@ const root: CommandSpec = {
           json: optionBool(options, "json"),
           strict: optionBool(options, "strict"),
         });
+      },
+    },
+    {
+      name: "mcp",
+      description:
+        "serve check/gate/review/verify as MCP tools over stdio JSON-RPC",
+      options: [],
+      action: (_options, context) => {
+        startMcpServer({ cwd: context.cwd });
       },
     },
   ],
