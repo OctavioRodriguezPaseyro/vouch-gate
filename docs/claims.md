@@ -77,6 +77,37 @@ vouch claims check \
 
 `import` writes `.vouch/claims.yaml` (the lock). `check` verifies the lock and its source hashes. Add `--selected` to check only the claims selected by `.vouch/change.yaml`; the GitHub Action uses that mode.
 
+## Discover candidates first
+
+When the repository has tests and decisions but no catalog, start with discovery instead of writing claims from scratch:
+
+```bash
+vouch claims discover                       # report only; changes nothing
+vouch claims discover --json                # candidates + draft as JSON
+vouch claims discover --out claims.draft.yaml
+vouch claims discover --tests tests --adr docs/adr --catalog docs/checks.md --runner jest
+```
+
+Discovery reads ADR decisions, Markdown catalog rows, and tests. It reuses the importer's parsers and claim format; there is no second claim schema. Each candidate carries an explicit strength:
+
+| Strength       | Meaning                                                             |
+| -------------- | ------------------------------------------------------------------- |
+| `declared`     | ADR/catalog statement plus a test annotated with the same claim id  |
+| `suggested`    | Declared statement plus a test linked only by an id or path mention |
+| `candidate`    | ADR decision without a `vouch:claim` block                          |
+| `coverage-gap` | Declared statement with no test found                               |
+| `gap`          | Test with no statement (or an annotation with no statement source)  |
+
+Safety rules:
+
+- Discovery never edits `.vouch/claims.yaml`, the change file, or any other trust-base file. `--out` refuses paths inside `.vouch/` and never overwrites an existing file.
+- Only `declared`, `suggested`, and stated `gap` candidates become draft claims. ADR `candidate` and `coverage-gap` rows stay in the report with the human action needed.
+- Inferred drafts are `owner: agent`, unselected, and (for test-only placeholders) `severity: low`. They cannot satisfy a human-owned blocker until a human rewrites and enables them.
+- Test-only statements are placeholders built from test names. They describe what the test proves, not an invariant. `--include-gaps` drafts them explicitly; the default keeps them in the report only so "every test is a claim" does not become the path of least resistance.
+- When the commit that added a test also changed a small number of source files, discovery proposes a `revert` mutant as a starting bad case. It is a suggestion: `vouch run` decides whether it actually fails. Replace weak mutants with deliberate fixtures.
+
+Review the draft as you would any claim: rewrite each statement as a falsifiable invariant a human owns, then copy accepted claims into `.vouch/claims.yaml` in a separate human-reviewed change. See [`../bench/claims-discover`](../bench/claims-discover/) for the first-run measurement protocol; its author-run numbers are not independent adoption evidence.
+
 ## Inspect and maintain
 
 ```bash

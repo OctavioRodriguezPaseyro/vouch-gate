@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import pc from "../core/colors.js";
 import { importClaims, renderClaims, type Runner } from "../claims/importer.js";
+import { discoverClaims, renderDiscoveryReport } from "../claims/discover.js";
 import { checkClaimSources } from "../core/sources.js";
 import { loadBaseConfig, loadConfig } from "../core/config.js";
 import { diagnoseClaims, type DoctorReport } from "../core/claim-doctor.js";
@@ -20,7 +21,8 @@ import {
   type ClaimGraph,
 } from "../core/claim-graph.js";
 import { VouchError } from "../core/errors.js";
-import { resolveVouchDir } from "../core/paths.js";
+import { getRepoRoot } from "../core/git.js";
+import { displayPath, resolveVouchDir, toPosix } from "../core/paths.js";
 import {
   ClaimsFileSchema,
   type Claim,
@@ -50,6 +52,18 @@ export interface ClaimsDoctorOptions {
   repo?: string;
   json?: boolean;
   strict?: boolean;
+}
+
+export interface ClaimsDiscoverOptions {
+  cwd?: string;
+  repo?: string;
+  catalog?: string[];
+  adr?: string[];
+  tests?: string[];
+  out?: string;
+  runner?: Runner;
+  json?: boolean;
+  includeGaps?: boolean;
 }
 
 export interface ClaimsApproveOptions {
@@ -215,6 +229,83 @@ export function claimsCheckCommand(options: ClaimsOptions): number {
   console.log(
     pc.green(`Claims lock is current (${claimsFile.claims.length} claims).`),
   );
+  return 0;
+}
+
+/**
+ * Read-only discovery. `--out` writes a separate draft; it never touches the
+ * active lock, the change file, or any other trust-base file.
+ */
+export async function claimsDiscoverCommand(
+  options: ClaimsDiscoverOptions = {},
+): Promise<number> {
+  const cwd = resolve(options.cwd ?? process.cwd());
+  let repoRoot = cwd;
+  if (options.repo) {
+    repoRoot = resolve(cwd, options.repo);
+  } else {
+    try {
+      // Match the other claims commands when a scaffold exists.
+      repoRoot = resolveVouchDir({ cwd }).repoRoot;
+    } catch {
+      try {
+        // A first-run repository may have no .vouch scaffold yet.
+        repoRoot = await getRepoRoot(cwd);
+      } catch {
+        repoRoot = cwd;
+      }
+    }
+  }
+
+  const report = discoverClaims({
+    repoRoot,
+    ...(options.catalog ? { catalog: options.catalog } : {}),
+    ...(options.adr ? { adr: options.adr } : {}),
+    ...(options.tests ? { tests: options.tests } : {}),
+    ...(options.runner ? { runner: options.runner } : {}),
+    includeGaps: options.includeGaps === true,
+  });
+
+  if (options.out) {
+    const out = resolve(repoRoot, options.out);
+    const rel = toPosix(relative(repoRoot, out));
+    if (rel === ".vouch" || rel.startsWith(".vouch/")) {
+      throw new VouchError(
+        "A discovery draft must stay outside the trust base; choose a path outside .vouch/.",
+        2,
+      );
+    }
+    if (report.claims.length === 0) {
+      throw new VouchError(
+        "No claim candidates were drafted. Review the report before writing a draft.",
+        2,
+      );
+    }
+    if (existsSync(out)) {
+      throw new VouchError(
+        `Discovery draft already exists: ${displayPath(repoRoot, out)}. Remove it before regenerating.`,
+        2,
+      );
+    }
+    const header = [
+      "# DRAFT from `vouch claims discover` — not the active claim lock.",
+      "# Review every statement. Inferred claims are owner: agent and are not enabled.",
+      "# Copy accepted claims into .vouch/claims.yaml in a human-reviewed change.",
+      "",
+    ].join("\n");
+    writeFileSync(out, renderClaims(report.claims, header));
+  }
+
+  if (options.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(renderDiscoveryReport(report));
+  }
+  if (options.out) {
+    console.log(
+      `Draft written to ${displayPath(repoRoot, resolve(repoRoot, options.out))}`,
+    );
+  }
   return 0;
 }
 
