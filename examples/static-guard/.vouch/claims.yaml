@@ -1,0 +1,23 @@
+version: 1
+claims:
+  - id: PROD-GUARD-001
+    statement: "Report writers call assertProdGuard in executable code, not only in comments or strings."
+    severity: blocker
+    owner: human
+    always_run: true
+    check: "node .vouch/checks/prod-guard.mjs"
+    timeout_seconds: 60
+    calibration:
+      good: .vouch/fixtures/good.mjs
+      bad: .vouch/fixtures/bad.mjs
+      cases:
+        - name: missing guard
+          bad: .vouch/fixtures/bad.mjs
+          expect:
+            code: GUARD_MISSING
+        - name: guard only in comments and strings
+          bad: .vouch/fixtures/comment-guard.mjs
+          expect:
+            code: GUARD_MISSING
+    artifacts: []
+    tags: [static]

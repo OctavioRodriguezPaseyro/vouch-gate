@@ -25,6 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `requires_services` on claims and `VOUCH_REQUIRES_SERVICES` in the check environment; checks can report `code: "SERVICE_UNAVAILABLE"` when a declared service is unreachable.
 - `--allow-missing-services` on `run`, `check`, and `gate` is a local-only diagnostic that downgrades declared `SERVICE_UNAVAILABLE` claims to `not_applicable` with a warning and skipped calibration. `vouch attest` refuses such bundles, so merge and deploy stay fail-closed.
 
+### Documentation
+
+- `docs/writing-claims.md` and runnable `examples/static-guard/`: static checks must strip comments/strings or use an AST, and calibration must include a bad fixture where the guard appears only in comments or strings (`GUARD_MISSING`).
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed
