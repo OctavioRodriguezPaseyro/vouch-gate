@@ -146,7 +146,14 @@ async function verifyFromNotes(
   let signatureTrusted = false;
   let overrideTrusted = false;
 
-  if (options.requireSignature && !signature) {
+  // A signed human override is itself a trusted Ed25519 record bound to this
+  // exact bundle and gate; with --trust-key it satisfies --require-signature
+  // without a separate bundle signature (validated below via validateOverride).
+  if (
+    options.requireSignature &&
+    !signature &&
+    !(decision === "human_override" && override)
+  ) {
     issues.push("the note does not carry a bundle signature");
   }
   if (signature) {

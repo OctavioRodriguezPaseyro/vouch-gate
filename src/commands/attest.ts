@@ -60,10 +60,12 @@ export async function attestCommand(
     );
   }
   // With --override and no detached bundle signature, --trust-key verifies the
-  // override signature rather than a missing bundle signature.
+  // override signature rather than a missing bundle signature. loadOverride
+  // requires --trust-key and validates the override cryptographically, so the
+  // override signature satisfies --require-signature in this case.
   const signatureOptions =
     !options.signature && options.override
-      ? { ...options, trustKey: undefined }
+      ? { ...options, trustKey: undefined, requireSignature: false }
       : options;
   const signature = verifySignatureForBundle(
     bundle,

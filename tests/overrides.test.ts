@@ -358,4 +358,67 @@ describe("human overrides", () => {
     expect(logs.join("\n")).toContain("WARN HUMAN_OVERRIDE");
     expect(logs.join("\n")).toContain("gate:   fail (human override)");
   });
+
+  it("allows --require-signature with a signed human override and --trust-key", async () => {
+    const dir = tempRepo();
+    const { privateKey, publicKey } = keys(dir);
+    const bundle = bundleFor(dir, {
+      scope: {
+        allowed: ["src/**"],
+        actual: ["docs/roadmap.md"],
+        violations: [
+          { path: "docs/roadmap.md", reason: "outside the allowed scope" },
+        ],
+      },
+    });
+    writeBundle(join(dir, ".vouch", "evidence.json"), bundle);
+    writeRedGate(dir, bundle);
+
+    expect(
+      await overrideCommand({
+        cwd: dir,
+        kind: "trust_base_approval",
+        reason: "Owner-approved scope exception.",
+        approver: "Owner",
+        key: privateKey,
+        out: ".vouch/override.json",
+      }),
+    ).toBe(0);
+    expect(
+      await attestCommand({
+        cwd: dir,
+        override: ".vouch/override.json",
+        trustKey: publicKey,
+        requireSignature: true,
+      }),
+    ).toBe(0);
+
+    const errors: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((message) => {
+      errors.push(String(message));
+    });
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        trustKey: publicKey,
+        allowOverride: true,
+        requireSignature: true,
+      }),
+    ).toBe(0);
+    expect(errors.join("\n")).toBe("");
+
+    errors.length = 0;
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        notesRef: "refs/notes/vouch",
+        allowOverride: true,
+        requireSignature: true,
+      }),
+    ).toBe(5);
+    expect(errors.join("\n")).toContain("--trust-key");
+  });
 });
