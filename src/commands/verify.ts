@@ -150,15 +150,14 @@ async function verifyFromNotes(
   repoRoot: string,
 ): Promise<number> {
   const notesRef = options.notesRef ?? DEFAULT_NOTES_REF;
-  const error = options.silent ? () => {} : console.error;
   const target = options.commit
     ? await getCommit(repoRoot, options.commit)
     : await getHead(repoRoot);
   const note = await readNote(repoRoot, notesRef, target);
   if (!note) {
-    error(pc.red("No Vouch evidence note found."));
-    error(pc.red(`  notes:  ${notesRef}`));
-    error(pc.red(`  commit: ${target}`));
+    console.error(pc.red("No Vouch evidence note found."));
+    console.error(pc.red(`  notes:  ${notesRef}`));
+    console.error(pc.red(`  commit: ${target}`));
     return 5;
   }
 
@@ -166,22 +165,22 @@ async function verifyFromNotes(
   try {
     raw = JSON.parse(note);
   } catch {
-    error(pc.red("Evidence note is not valid JSON."));
+    console.error(pc.red("Evidence note is not valid JSON."));
     return 5;
   }
   const parsed = EvidenceAttestationSchema.safeParse(raw);
   if (!parsed.success) {
     if (EvidenceBundleSchema.safeParse(raw).success) {
-      error(
+      console.error(
         pc.red(
           "Evidence note is a legacy 0.11.0 note without a gate result. Re-attest with `vouch attest` 0.11.1 or later.",
         ),
       );
       return 5;
     }
-    error(pc.red("Evidence note does not match schema v1."));
+    console.error(pc.red("Evidence note does not match schema v1."));
     for (const issue of formatSchemaIssues(parsed.error)) {
-      error(pc.red(`  - ${issue}`));
+      console.error(pc.red(`  - ${issue}`));
     }
     return 5;
   }
@@ -208,14 +207,25 @@ async function verifyFromNotes(
   });
 
   if (validation.issues.length > 0) {
-    error(pc.red("Evidence note verification failed:"));
+    console.error(pc.red("Evidence note verification failed:"));
+    if (options.silent) console.error(pc.red(`  commit: ${target}`));
     for (const issue of validation.issues) {
-      error(pc.red(`  - ${issue}`));
+      console.error(pc.red(`  - ${issue}`));
     }
     return 5;
   }
 
-  if (options.silent) return 0;
+  if (options.silent) {
+    const { override } = parsed.data;
+    if (override) {
+      console.log(
+        pc.yellow(
+          `  WARN HUMAN_OVERRIDE ${target.slice(0, 12)}: ${override.id} (${override.kind}) by ${override.approver} for ${override.codes.join(", ")}: ${override.reason}`,
+        ),
+      );
+    }
+    return 0;
+  }
   printAttestationVerification(
     parsed.data,
     validation,

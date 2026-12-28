@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
 ### Added
 
 - Waivers now support `kind: scope` (named path globs, never trust-base paths) and `kind: budget` (exact commit, code/tests/docs category, raised limits) in addition to `kind: claim`. Applied scope and budget exceptions produce `SCOPE_WAIVED` / `BUDGET_WAIVED` warnings and record the approver, reason, and expiry in the bundle and review.
@@ -13,29 +15,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `vouch override` creates a signed, commit-bound human override record for a red gate. `vouch attest --override <file> --trust-key <pub.pem>` certifies that exact commit with `decision: "human_override"` while preserving the failing gate result. `vouch verify --notes-ref` fails closed unless `--trust-key` and `--allow-override` are provided, and then prints `WARN HUMAN_OVERRIDE` instead of a green gate.
 - Only policy-shape blocker codes (`SCOPE_VIOLATION`, budget codes, `CHANGE_FILE_CHANGED`, `TASK_FILE_MISSING_AT_BASE`) can be overridden; integrity, claim-diff, calibration, ownership, and stale-evidence findings cannot. See `docs/overrides.md`.
 - Stacked PRs can use an unmerged parent commit as `--base`/`--expect-base` if that commit has a valid Vouch attestation in `refs/notes/vouch` (`UNATTESTED_STACK_BASE` otherwise). `gate` and `attest` check the parent note's bundle/gate binding, signature (when `--trust-key` is given), and human override (with `--allow-override`). See `docs/stacked-prs.md`.
-
 - `vouch attest --out <file>` writes a portable attestation (bundle + gate + optional signature/override) without touching git notes; `vouch attest --from-file <file>` verifies it (and can sign it with `--key` in a trusted environment) and publishes the note, and `vouch verify --attestation <file>` verifies it bound to `--commit` or `HEAD`. All three share `validateAttestation` and stacked-parent verification with `verify --notes-ref`.
 - `vouch attest --key <private.pem>` (or `VOUCH_SIGNING_KEY`) signs the bundle together with the gate result when a key is configured in a trusted environment; agent sessions must run without a signing key.
 - `policy.protected_paths` declares CI entrypoints and deploy verifiers as protected trust base; `scope.allow` cannot match them (`PROTECTED_SCOPE`).
 - `vouch doctor` (with `--json` / `--strict`) scans tracked scripts that invoke Vouch and warns about unprotected CI entrypoints, an empty `protected_paths` list, and shallow clones that break mutant calibration. `vouch init` scaffolds `protected_paths` and points to `vouch doctor`.
-
-### Documentation
-
-- Added `docs/migrations.md`: version-by-version breaking changes (0.11.0–0.13.7) with symptoms and exact `ci.sh`/`deploy.sh` updates, including the 0.12.0 `TRIVIAL_BASE` migration.
 - `requires_services` on claims and `VOUCH_REQUIRES_SERVICES` in the check environment; checks can report `code: "SERVICE_UNAVAILABLE"` when a declared service is unreachable.
 - `--allow-missing-services` on `run`, `check`, and `gate` is a local-only diagnostic that downgrades declared `SERVICE_UNAVAILABLE` claims to `not_applicable` with a warning and skipped calibration. `vouch attest` refuses such bundles, so merge and deploy stay fail-closed.
-
-### Documentation
-
-- `docs/writing-claims.md` and runnable `examples/static-guard/`: static checks must strip comments/strings or use an AST, and calibration must include a bad fixture where the guard appears only in comments or strings (`GUARD_MISSING`).
-- `vouch init --task <name>` scaffolds `.vouch/changes/<name>.yaml` for parallel work instead of a single `change.yaml`.
+- `vouch init --task <name>` scaffolds `.vouch/changes/<name>.yaml` for parallel work instead of a single `change.yaml`. In a repository that already has `.vouch/`, it writes only the task file.
 - `policy.task_limits` (`max_scope_patterns`, `max_claims`, `max_tasks`) lets the owner set ceilings that every task declaration must respect (`TASK_SCOPE_TOO_BROAD`, `TASK_TOO_MANY_CLAIMS`, `TASK_LIMIT_EXCEEDED`).
+- `vouch verify --since <ref>` verifies every attested commit after the ref through HEAD. Missing, stale, or invalid notes fail the range with the reason and the affected commits, and every accepted human override is printed. The catalog hash must also remain constant across every commit in the range (`CLAIM_CATALOG_CHANGED_IN_RANGE`), so a claim deleted and restored inside a rebase merge cannot pass on the net diff.
+- `policy.integration_branches` lists branches other than the default branch and `main`/`master` whose history counts as integrated for the stacked-PR base check.
+
+### Changed
+
+- `vouch run`, `vouch gate`, and `vouch attest` accept an explicit pre-merge base with `--post-merge` for a rebase or fast-forward. A single-parent `HEAD` without an explicit base now fails closed instead of using `HEAD^1` and warning.
+- `vouch gate` and `vouch attest` fail with `UNATTESTED_STACK_BASE` when the base is not on the default branch, `main`/`master`, or a declared integration branch, and has no attestation. Repositories that integrate elsewhere must set `policy.integration_branches`.
+- `vouch run` requires full git history. A shallow clone that contained the base commit used to work; set `fetch-depth: 0` or run `git fetch --unshallow`.
 
 ### Fixed
 
 - Shallow clones now fail with an explicit Vouch error and the `fetch-depth: 0`/`git fetch --unshallow` instruction instead of a raw git merge-base failure.
-- `vouch run`, `vouch gate`, and `vouch attest` accept an explicit pre-merge base with `--post-merge` for a rebase or fast-forward. A single-parent `HEAD` without an explicit base now fails closed instead of using `HEAD^1` and warning.
-- `vouch verify --since <ref>` verifies every attested commit after the ref through HEAD. Missing, stale, or invalid notes fail the range and list the affected commits. The catalog hash must also remain constant across every commit in the range (`CLAIM_CATALOG_CHANGED_IN_RANGE`), so a claim deleted and restored inside a rebase merge cannot pass on the net diff.
+
+### Documentation
+
+- Added `docs/migrations.md`: version-by-version breaking changes (0.11.0–0.13.7) with symptoms and exact `ci.sh`/`deploy.sh` updates, including the 0.12.0 `TRIVIAL_BASE` migration.
+- `docs/writing-claims.md` and runnable `examples/static-guard/`: static checks must strip comments/strings or use an AST, and calibration must include a bad fixture where the guard appears only in comments or strings (`GUARD_MISSING`).
 
 ## [0.13.7] - 2026-12-09
 

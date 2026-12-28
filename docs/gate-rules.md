@@ -276,7 +276,7 @@ Protect them with CODEOWNERS or server-side branch rules as well.
 `vouch doctor` scans tracked files for scripts that invoke `vouch
 run|gate|attest|verify|override|sign|check` and warns about any entrypoint not
 covered by `protected_paths`, an empty `protected_paths` list, or a shallow git
-clone (which breaks mutant calibration). Use `vouch doctor --strict` in local
+clone (`vouch run` needs full history). Use `vouch doctor --strict` in local
 CI to fail on warnings.
 
 ## Service-dependent claims

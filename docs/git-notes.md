@@ -203,3 +203,15 @@ restored in the next cannot pass on the net diff of a rebase merge. On a deploy
 host, pass `--trust-key <pub.pem> --require-signature`: catalog hashes are read
 from the notes themselves, so signature verification is what binds the range to
 a trusted signer rather than whoever can write `refs/notes/vouch`.
+
+The check does not distinguish an approved catalog change from an unapproved
+one: a range that contains any commit where `claims.yaml` changed fails, even
+when a claim was only added. To continue after an approved change, verify the
+range up to the commit before it (with that commit checked out), review and
+verify the catalog commit on its own with
+`vouch verify --notes-ref refs/notes/vouch --commit <catalog-commit>`, and use
+`--since <catalog-commit>` for the commits after it.
+
+A signed human override expires after at most 7 days. After that, its commit no
+longer verifies, alone or inside a range, so a later redeploy or rollback to it
+needs a new override and attestation.

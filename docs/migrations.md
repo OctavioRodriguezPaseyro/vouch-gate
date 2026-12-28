@@ -114,6 +114,43 @@ whose base equals its commit`, or a `path.matchesGlob` runtime error.
 - **Action:** replace the dynamic command with an explicit script path or
   declare `sources[]` for the check implementation.
 
+## 0.14.0 — explicit post-merge base, full history, integration branches
+
+- **What changed:**
+  - `--post-merge` on `run`, `gate`, and `attest` no longer guesses `HEAD^1` for
+    a single-parent `HEAD` (squash, rebase, or fast-forward). Merge commits are
+    unaffected.
+  - Shallow clones are rejected, even when the base commit is present.
+  - `gate` and `attest` require the base to be integrated history (default
+    branch, `main`/`master`, or `policy.integration_branches`) or an attested
+    parent commit. See [`stacked-prs.md`](stacked-prs.md).
+  - New optional fields: `kind: scope|budget` waivers, `limits.docs`,
+    `protected_paths`, `integration_branches`, `task_limits`, and
+    `requires_services`. Versions before 0.14.0 reject them as unknown keys, so
+    upgrade every runner and deploy host before using them.
+  - Attestations may carry `decision: "human_override"`. Versions before 0.14.0
+    reject those notes; upgrade the deploy host first.
+- **Symptoms:** `--post-merge: HEAD has one parent`, `Shallow clone detected`,
+  `UNATTESTED_STACK_BASE`, or `unknown key` on a runner that was not upgraded.
+- **Action in `tools/ci.sh` / `scripts/ci.sh`:**
+
+  ```sh
+  # Squash, rebase, or fast-forward integration on main:
+  # PRE_MERGE is the tip of main before the integration.
+  vouch run --post-merge --base "$PRE_MERGE"
+  vouch gate --post-merge --expect-base "$PRE_MERGE"
+  vouch attest --post-merge --expect-base "$PRE_MERGE"
+  ```
+
+  Fetch full history (`fetch-depth: 0` or `git fetch --unshallow`). If pull
+  requests target a branch such as `develop`, add
+  `integration_branches: ["develop"]` to `policy.yaml` in a separate
+  human-approved commit. Run `vouch doctor` and declare the reported scripts in
+  `protected_paths`.
+
+  `vouch verify --since` is optional. It fails a range that contains any claim
+  catalog change; see [`git-notes.md`](git-notes.md).
+
 ## Quick upgrade checklist for a local CI (`tools/ci.sh`)
 
 ```sh

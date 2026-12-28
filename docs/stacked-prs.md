@@ -18,6 +18,16 @@ If `P` has no attestation note, `gate` fails with `UNATTESTED_STACK_BASE` and
 `attest` refuses to write the child's note. A base on `main` needs no extra
 note; this does not change the ordinary PR flow.
 
+A base also counts as integrated when it is an ancestor of the remote default
+branch (`origin/HEAD`), `main`/`master`, or a branch the owner lists in
+`policy.yaml`. `actions/checkout` does not set `origin/HEAD`, so a repository
+that integrates into another branch, such as `develop` or `release/1.x`, must
+declare it:
+
+```yaml
+integration_branches: ["develop"]
+```
+
 ## Workflow
 
 ```sh

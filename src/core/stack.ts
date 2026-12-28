@@ -11,6 +11,7 @@ export interface StackBaseOptions {
   trustKey?: string;
   requireSignature?: boolean;
   allowOverride?: boolean;
+  integrationBranches?: string[];
 }
 
 export interface StackBaseVerification {
@@ -19,12 +20,21 @@ export interface StackBaseVerification {
   checked: boolean;
 }
 
-const MAIN_REFS = ["origin/main", "main", "origin/master", "master"];
+const MAIN_REFS = [
+  "origin/HEAD",
+  "origin/main",
+  "main",
+  "origin/master",
+  "master",
+];
 
 /**
  * A stacked PR uses an unmerged parent commit as its base. That base is only
  * trustworthy if it is itself attested in git notes, forming a chain of
  * evidence instead of silently trusting an arbitrary ref.
+ *
+ * Bases on the remote default branch, main/master, or a branch listed in
+ * policy.integration_branches are integrated history and need no note.
  *
  * Fail closed: if the main ref cannot be resolved at all, the base is treated
  * as unmerged and must carry a valid attestation note.
@@ -35,7 +45,10 @@ export async function verifyStackBase(
   options: StackBaseOptions = {},
 ): Promise<StackBaseVerification> {
   let onMain = false;
-  for (const ref of MAIN_REFS) {
+  const integrationRefs = (options.integrationBranches ?? []).flatMap(
+    (branch) => [`refs/remotes/origin/${branch}`, `refs/heads/${branch}`],
+  );
+  for (const ref of [...MAIN_REFS, ...integrationRefs]) {
     let mainTip: string;
     try {
       mainTip = await getCommit(repoRoot, ref);
@@ -58,7 +71,7 @@ export async function verifyStackBase(
       ok: false,
       checked: true,
       issues: [
-        `stack base ${base.slice(0, 12)} is not an ancestor of main and has no Vouch attestation in ${notesRef}; attest the parent commit first`,
+        `stack base ${base.slice(0, 12)} is not an ancestor of main and has no Vouch attestation in ${notesRef}; attest the parent commit first, or list the target branch in policy.integration_branches if it is not a stacked PR`,
       ],
     };
   }

@@ -138,6 +138,7 @@ export interface Policy {
   waivers: PolicyWaivers;
   approvals?: PolicyApprovals;
   protected_paths?: string[];
+  integration_branches?: string[];
   task_limits?: PolicyTaskLimits;
 }
 
@@ -154,6 +155,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
       "waivers",
       "approvals",
       "protected_paths",
+      "integration_branches",
       "task_limits",
     ],
     path,
@@ -484,6 +486,14 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     parseStringArray,
   );
 
+  const integrationBranches = optionalValue(
+    record.integration_branches,
+    [...path, "integration_branches"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectArray(entry, entryPath, entryContext, parseNonEmptyString),
+  );
+
   const taskLimits = optionalValue(
     record.task_limits,
     [...path, "task_limits"],
@@ -536,6 +546,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     waiversSection === INVALID ||
     approvalsSection === INVALID ||
     protectedPaths === INVALID ||
+    integrationBranches === INVALID ||
     taskLimits === INVALID
   ) {
     return INVALID;
@@ -549,6 +560,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     waivers: waiversSection,
     approvals: approvalsSection,
     ...optionalField("protected_paths", protectedPaths),
+    ...optionalField("integration_branches", integrationBranches),
     ...optionalField("task_limits", taskLimits),
   };
 });

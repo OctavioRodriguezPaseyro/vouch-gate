@@ -104,7 +104,7 @@ export async function diagnoseCiTrustBase(
       code: "SHALLOW_HISTORY",
       severity: "warning",
       message:
-        "shallow git clone detected; mutant calibration needs fix commits in history — run `git fetch --depth=300` or `git fetch --unshallow`",
+        "shallow git clone detected; `vouch run` and `vouch verify --since` need full history and fail on a shallow clone; run `git fetch --unshallow` or set `fetch-depth: 0`",
     });
   }
 

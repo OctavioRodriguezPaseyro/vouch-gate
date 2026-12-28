@@ -41,7 +41,10 @@ Create a task-scoped scaffold directly:
 vouch init --task PS-1
 ```
 
-This writes `.vouch/changes/PS-1.yaml` instead of `.vouch/change.yaml`. Commit it
+In a repository without `.vouch/`, this creates the whole scaffold with
+`.vouch/changes/PS-1.yaml` instead of `.vouch/change.yaml`. When `.vouch/`
+already exists, it writes only the task file; `--force` replaces that task file
+and never touches claims, policy, waivers, or checks. Commit it
 in a separate human-approved commit on `main` before starting the feature PR
 (`TASK_FILE_MISSING_AT_BASE`).
 

@@ -27,9 +27,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.13.7
+      - uses: OctavioRodriguezPaseyro/vouch-gate@v0.14.0
         with:
-          version: "0.13.7"
+          version: "0.14.0"
           base: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           install-command: ""
           comment: "true"
@@ -38,7 +38,7 @@ jobs:
           package-sha256: "" # optional; verify the tarball before installing
 ```
 
-The example uses the `v0.13.7` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release. The Vouch repository pins its own workflow actions by SHA and uses Dependabot to update them.
+The example uses the `v0.14.0` tag for readability. In production, pin the action by commit SHA and pin `version` to a published `vouch-gate` release. The Vouch repository pins its own workflow actions by SHA and uses Dependabot to update them.
 
 `package-sha256` is optional. When set, the action runs `npm pack` for the
 pinned version, verifies the tarball SHA-256, and installs only the verified

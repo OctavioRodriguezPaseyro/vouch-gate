@@ -218,6 +218,13 @@
       "minLength": 1
     }
   },
+  "integration_branches": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
   "task_limits": {
     "type": "object",
     "properties": {

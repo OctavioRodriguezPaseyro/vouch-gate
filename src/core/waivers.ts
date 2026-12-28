@@ -1,4 +1,4 @@
-import { isMatch, validatePattern } from "./glob.js";
+import { isMatch, matchesAny, validatePattern } from "./glob.js";
 import type { Claim, Policy, Waiver } from "../schema/index.js";
 
 export interface WaiverIssue {
@@ -245,7 +245,18 @@ export function matchingScopeWaiver(
   waivers: Waiver[],
   path: string,
   commit: string,
+  protectedPaths: string[] = [],
 ): Waiver | undefined {
+  // Glob-versus-glob overlap cannot be decided when the waiver is validated
+  // ("deploy/*/verify.sh" against "deploy/scripts/**"), so the concrete path
+  // is checked here as well.
+  if (
+    path === ".vouch" ||
+    path.startsWith(".vouch/") ||
+    matchesAny(path, protectedPaths)
+  ) {
+    return undefined;
+  }
   return waivers.find(
     (waiver) =>
       (!waiver.commit || waiver.commit === commit) &&

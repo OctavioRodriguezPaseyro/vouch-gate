@@ -146,6 +146,7 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
       trustKey: options.trustKey,
       requireSignature: options.requireSignature,
       allowOverride: options.allowOverride,
+      integrationBranches: config.policy.integration_branches,
     },
   );
 
