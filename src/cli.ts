@@ -735,6 +735,15 @@ const root: CommandSpec = {
         signatureOption,
         trustKeyOption,
         requireSignatureOption,
+        signingKeyOption,
+        outOption,
+        {
+          key: "fromFile",
+          long: "from-file",
+          valueName: "path",
+          description:
+            "verify a portable attestation file and write it to git notes",
+        },
         {
           key: "override",
           long: "override",
@@ -761,6 +770,9 @@ const root: CommandSpec = {
           requireSignature: optionBool(options, "requireSignature"),
           override: optionString(options, "override"),
           allowOverride: optionBool(options, "allowOverride"),
+          out: optionString(options, "out"),
+          key: optionString(options, "key"),
+          fromFile: optionString(options, "fromFile"),
         });
       },
     },
@@ -779,7 +791,14 @@ const root: CommandSpec = {
           key: "commit",
           long: "commit",
           valueName: "ref",
-          description: "commit to verify from git notes (default HEAD)",
+          description:
+            "commit to bind a git-note or portable-file attestation to (default HEAD)",
+        },
+        {
+          key: "attestation",
+          long: "attestation",
+          valueName: "path",
+          description: "verify a portable attestation file without git notes",
         },
         {
           key: "allowOverride",
@@ -800,6 +819,7 @@ const root: CommandSpec = {
           trustKey: optionString(options, "trustKey"),
           requireSignature: optionBool(options, "requireSignature"),
           allowOverride: optionBool(options, "allowOverride"),
+          attestation: optionString(options, "attestation"),
         });
       },
     },

@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Only policy-shape blocker codes (`SCOPE_VIOLATION`, budget codes, `CHANGE_FILE_CHANGED`, `TASK_FILE_MISSING_AT_BASE`) can be overridden; integrity, claim-diff, calibration, ownership, and stale-evidence findings cannot. See `docs/overrides.md`.
 - Stacked PRs can use an unmerged parent commit as `--base`/`--expect-base` if that commit has a valid Vouch attestation in `refs/notes/vouch` (`UNATTESTED_STACK_BASE` otherwise). `gate` and `attest` check the parent note's bundle/gate binding, signature (when `--trust-key` is given), and human override (with `--allow-override`). See `docs/stacked-prs.md`.
 
+- `vouch attest --out <file>` writes a portable attestation (bundle + gate + optional signature/override) without touching git notes; `vouch attest --from-file <file>` verifies it (and can sign it with `--key` in a trusted environment) and publishes the note, and `vouch verify --attestation <file>` verifies it bound to `--commit` or `HEAD`. All three share `validateAttestation` and stacked-parent verification with `verify --notes-ref`.
+- `vouch attest --key <private.pem>` (or `VOUCH_SIGNING_KEY`) signs the bundle together with the gate result when a key is configured in a trusted environment; agent sessions must run without a signing key.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed
