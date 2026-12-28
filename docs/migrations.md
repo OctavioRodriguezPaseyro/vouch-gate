@@ -125,7 +125,7 @@ vouch gate --expect-base "$BASE"
 vouch review --out .vouch/REVIEW.md
 vouch attest --expect-base "$BASE"
 
-# main after merge (merge or squash commit)
+# main after a two-parent merge commit
 vouch run --post-merge
 vouch gate --post-merge
 vouch attest --post-merge
@@ -135,6 +135,8 @@ git push origin refs/notes/vouch
 vouch verify --notes-ref refs/notes/vouch
 ```
 
-For a fast-forward or multi-commit rebase, `--post-merge` needs an explicit
-pre-merge base: `vouch run --post-merge --base <pre-merge-main>` and
-`vouch gate/attest --post-merge --expect-base <pre-merge-main>`.
+For a squash commit, fast-forward, or multi-commit rebase, `--post-merge` needs
+an explicit pre-merge base: `vouch run --post-merge --base <pre-merge-main>` and
+`vouch gate/attest --post-merge --expect-base <pre-merge-main>`. A single-parent
+`HEAD` without an explicit base fails closed instead of silently guessing
+`HEAD^1`.
