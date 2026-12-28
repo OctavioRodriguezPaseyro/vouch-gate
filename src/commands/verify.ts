@@ -9,7 +9,14 @@ import {
 } from "../core/attestation.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
-import { getCommit, getHead, getRepoRoot } from "../core/git.js";
+import {
+  getCommit,
+  getHead,
+  getRepoRoot,
+  isAncestor,
+  listCommits,
+  requireFullHistory,
+} from "../core/git.js";
 import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
 import { verifyStackBase } from "../core/stack.js";
 import { displayPath } from "../core/paths.js";
@@ -30,6 +37,9 @@ export interface VerifyOptions extends ConfigOptions {
   bundle?: string;
   notesRef?: string;
   commit?: string;
+  since?: string;
+  silent?: boolean;
+  skipLocalBundle?: boolean;
   expectBase?: string;
   signature?: string;
   trustKey?: string;
@@ -42,11 +52,7 @@ export async function verifyCommand(
   options: VerifyOptions = {},
 ): Promise<number> {
   if (options.attestation) {
-    if (
-      options.notesRef ||
-      ("since" in options && options.since) ||
-      options.bundle
-    ) {
+    if (options.notesRef || options.since || options.bundle) {
       throw new VouchError(
         "--attestation is standalone; omit --notes-ref, --since, and --bundle (--commit is allowed to bind the file to a deployed commit).",
         2,
@@ -54,6 +60,26 @@ export async function verifyCommand(
     }
     const repoRoot = await getRepoRoot(options.cwd ?? process.cwd());
     return verifyAttestationFile(options, repoRoot);
+  }
+
+  if (options.since) {
+    if (options.bundle) {
+      throw new VouchError(
+        "--since verifies git-notes attestations; omit --bundle.",
+        2,
+      );
+    }
+    if (options.commit) {
+      throw new VouchError("Use either --since or --commit, not both.", 2);
+    }
+    if (options.signature) {
+      throw new VouchError(
+        "--signature is for a single bundle; use --trust-key/--require-signature with --since.",
+        2,
+      );
+    }
+    const repoRoot = await getRepoRoot(options.cwd ?? process.cwd());
+    return verifyFromNotesRange(options, repoRoot);
   }
 
   if (options.notesRef) {
@@ -124,14 +150,15 @@ async function verifyFromNotes(
   repoRoot: string,
 ): Promise<number> {
   const notesRef = options.notesRef ?? DEFAULT_NOTES_REF;
+  const error = options.silent ? () => {} : console.error;
   const target = options.commit
     ? await getCommit(repoRoot, options.commit)
     : await getHead(repoRoot);
   const note = await readNote(repoRoot, notesRef, target);
   if (!note) {
-    console.error(pc.red("No Vouch evidence note found."));
-    console.error(pc.red(`  notes:  ${notesRef}`));
-    console.error(pc.red(`  commit: ${target}`));
+    error(pc.red("No Vouch evidence note found."));
+    error(pc.red(`  notes:  ${notesRef}`));
+    error(pc.red(`  commit: ${target}`));
     return 5;
   }
 
@@ -139,22 +166,22 @@ async function verifyFromNotes(
   try {
     raw = JSON.parse(note);
   } catch {
-    console.error(pc.red("Evidence note is not valid JSON."));
+    error(pc.red("Evidence note is not valid JSON."));
     return 5;
   }
   const parsed = EvidenceAttestationSchema.safeParse(raw);
   if (!parsed.success) {
     if (EvidenceBundleSchema.safeParse(raw).success) {
-      console.error(
+      error(
         pc.red(
           "Evidence note is a legacy 0.11.0 note without a gate result. Re-attest with `vouch attest` 0.11.1 or later.",
         ),
       );
       return 5;
     }
-    console.error(pc.red("Evidence note does not match schema v1."));
+    error(pc.red("Evidence note does not match schema v1."));
     for (const issue of formatSchemaIssues(parsed.error)) {
-      console.error(pc.red(`  - ${issue}`));
+      error(pc.red(`  - ${issue}`));
     }
     return 5;
   }
@@ -177,16 +204,18 @@ async function verifyFromNotes(
     requireSignature: options.requireSignature,
     allowOverride: options.allowOverride,
     localBundlePath: localPath,
+    skipLocalBundle: options.skipLocalBundle,
   });
 
   if (validation.issues.length > 0) {
-    console.error(pc.red("Evidence note verification failed:"));
+    error(pc.red("Evidence note verification failed:"));
     for (const issue of validation.issues) {
-      console.error(pc.red(`  - ${issue}`));
+      error(pc.red(`  - ${issue}`));
     }
     return 5;
   }
 
+  if (options.silent) return 0;
   printAttestationVerification(
     parsed.data,
     validation,
@@ -287,5 +316,77 @@ async function verifyAttestationFile(
     `  file:   ${displayPath(repoRoot, path)}`,
     true,
   );
+  return 0;
+}
+
+async function verifyFromNotesRange(
+  options: VerifyOptions,
+  repoRoot: string,
+): Promise<number> {
+  const notesRef = options.notesRef ?? DEFAULT_NOTES_REF;
+  const since = await getCommit(repoRoot, options.since!);
+  const head = await getHead(repoRoot);
+  await requireFullHistory(repoRoot);
+  if (!(await isAncestor(repoRoot, since, head))) {
+    console.error(
+      pc.red(
+        `--since ${since.slice(0, 12)} is not an ancestor of HEAD ${head.slice(0, 12)}.`,
+      ),
+    );
+    return 5;
+  }
+  const commits = await listCommits(repoRoot, `${since}..${head}`);
+  if (commits.length === 0) {
+    console.log(
+      pc.green(
+        `Evidence range is empty: ${since.slice(0, 12)}..${head.slice(0, 12)}.`,
+      ),
+    );
+    return 0;
+  }
+
+  const failed: string[] = [];
+  for (const commit of commits) {
+    const code = await verifyFromNotes(
+      {
+        ...options,
+        notesRef,
+        commit,
+        since: undefined,
+        silent: true,
+        skipLocalBundle: true,
+      },
+      repoRoot,
+    );
+    if (code === 0) {
+      if (!options.silent) console.log(`  ok ${commit.slice(0, 12)}`);
+    } else {
+      failed.push(commit);
+    }
+  }
+
+  if (failed.length > 0) {
+    console.error(
+      pc.red(
+        `Evidence range failed for ${failed.length} of ${commits.length} commit(s):`,
+      ),
+    );
+    for (const commit of failed) {
+      console.error(pc.red(`  - ${commit}`));
+    }
+    console.error(
+      pc.red(
+        `Range: ${since.slice(0, 12)}..${head.slice(0, 12)}; notes: ${notesRef}`,
+      ),
+    );
+    return 5;
+  }
+
+  console.log(
+    pc.green(
+      `Evidence range verified: ${commits.length} commit(s) from ${since.slice(0, 12)}..${head.slice(0, 12)}.`,
+    ),
+  );
+  console.log(`  notes: ${notesRef}`);
   return 0;
 }

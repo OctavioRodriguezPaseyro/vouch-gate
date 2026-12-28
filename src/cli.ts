@@ -118,6 +118,14 @@ const bundleOption: OptionSpec = {
   description: "path to an evidence bundle",
 };
 
+const sinceOption: OptionSpec = {
+  key: "since",
+  long: "since",
+  valueName: "ref",
+  description:
+    "verify every attested commit after this ref through HEAD (git-notes range mode)",
+};
+
 const notesRefOption: OptionSpec = {
   key: "notesRef",
   long: "notes-ref",
@@ -831,6 +839,7 @@ const root: CommandSpec = {
       options: [
         bundleOption,
         notesRefOption,
+        sinceOption,
         expectBaseOption,
         signatureOption,
         trustKeyOption,
@@ -862,6 +871,7 @@ const root: CommandSpec = {
           bundle: optionString(options, "bundle"),
           notesRef: optionString(options, "notesRef"),
           commit: optionString(options, "commit"),
+          since: optionString(options, "since"),
           expectBase: optionString(options, "expectBase"),
           signature: optionString(options, "signature"),
           trustKey: optionString(options, "trustKey"),
