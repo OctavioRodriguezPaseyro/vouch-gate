@@ -1,0 +1,19 @@
+version: 1
+task: STATIC-GUARD-1
+title: "Calibrated static guard that ignores comments and strings"
+scope:
+  allow:
+    - "src/**"
+  deny: []
+claims:
+  - PROD-GUARD-001
+assumptions:
+  - "The check reads VOUCH_FIXTURE during calibration to prove both bad fixtures fail with GUARD_MISSING."
+not_covered:
+  - "Only a minimal JS example; use a real parser/AST for production languages."
+trusted_base:
+  - ".vouch/checks/prod-guard.mjs"
+  - ".vouch/fixtures/good.mjs"
+  - ".vouch/fixtures/bad.mjs"
+  - ".vouch/fixtures/comment-guard.mjs"
+rollback: "Revert the change."
