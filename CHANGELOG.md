@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Waivers now support `kind: scope` (named path globs, never trust-base paths) and `kind: budget` (exact commit, code/tests/docs category, raised limits) in addition to `kind: claim`. Applied scope and budget exceptions produce `SCOPE_WAIVED` / `BUDGET_WAIVED` warnings and record the approver, reason, and expiry in the bundle and review.
+- `limits.docs` gives documentation its own budget (`budget.docs`, `DOCS_BUDGET_EXCEEDED`) alongside `limits.tests`, so large documentation changes do not compete with code limits.
+- `vouch override` creates a signed, commit-bound human override record for a red gate. `vouch attest --override <file> --trust-key <pub.pem>` certifies that exact commit with `decision: "human_override"` while preserving the failing gate result. `vouch verify --notes-ref` fails closed unless `--trust-key` and `--allow-override` are provided, and then prints `WARN HUMAN_OVERRIDE` instead of a green gate.
+- Only policy-shape blocker codes (`SCOPE_VIOLATION`, budget codes, `CHANGE_FILE_CHANGED`, `TASK_FILE_MISSING_AT_BASE`) can be overridden; integrity, claim-diff, calibration, ownership, and stale-evidence findings cannot. See `docs/overrides.md`.
+- Stacked PRs can use an unmerged parent commit as `--base`/`--expect-base` if that commit has a valid Vouch attestation in `refs/notes/vouch` (`UNATTESTED_STACK_BASE` otherwise). `gate` and `attest` check the parent note's bundle/gate binding, signature (when `--trust-key` is given), and human override (with `--allow-override`). See `docs/stacked-prs.md`.
+
+- `vouch attest --out <file>` writes a portable attestation (bundle + gate + optional signature/override) without touching git notes; `vouch attest --from-file <file>` verifies it (and can sign it with `--key` in a trusted environment) and publishes the note, and `vouch verify --attestation <file>` verifies it bound to `--commit` or `HEAD`. All three share `validateAttestation` and stacked-parent verification with `verify --notes-ref`.
+- `vouch attest --key <private.pem>` (or `VOUCH_SIGNING_KEY`) signs the bundle together with the gate result when a key is configured in a trusted environment; agent sessions must run without a signing key.
+- `policy.protected_paths` declares CI entrypoints and deploy verifiers as protected trust base; `scope.allow` cannot match them (`PROTECTED_SCOPE`).
+- `vouch doctor` (with `--json` / `--strict`) scans tracked scripts that invoke Vouch and warns about unprotected CI entrypoints, an empty `protected_paths` list, and shallow clones that break mutant calibration. `vouch init` scaffolds `protected_paths` and points to `vouch doctor`.
+
+### Documentation
+
+- Added `docs/migrations.md`: version-by-version breaking changes (0.11.0–0.13.7) with symptoms and exact `ci.sh`/`deploy.sh` updates, including the 0.12.0 `TRIVIAL_BASE` migration.
+- `requires_services` on claims and `VOUCH_REQUIRES_SERVICES` in the check environment; checks can report `code: "SERVICE_UNAVAILABLE"` when a declared service is unreachable.
+- `--allow-missing-services` on `run`, `check`, and `gate` is a local-only diagnostic that downgrades declared `SERVICE_UNAVAILABLE` claims to `not_applicable` with a warning and skipped calibration. `vouch attest` refuses such bundles, so merge and deploy stay fail-closed.
+
 ### Documentation
 
 - `docs/writing-claims.md` and runnable `examples/static-guard/`: static checks must strip comments/strings or use an AST, and calibration must include a bad fixture where the guard appears only in comments or strings (`GUARD_MISSING`).

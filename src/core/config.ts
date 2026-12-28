@@ -203,10 +203,21 @@ export function loadBaseConfig(options: ConfigOptions = {}): BaseConfig {
   const claimsById = new Map(
     claimsFile.claims.map((claim) => [claim.id, claim]),
   );
+  const vouchDirDisplay = displayPath(repoRoot, vouchDir);
+  const protectedPaths = [
+    displayPath(repoRoot, paths.claimsPath),
+    displayPath(repoRoot, paths.policyPath),
+    displayPath(repoRoot, paths.waiversPath),
+    `${vouchDirDisplay}/changes/**`,
+    `${vouchDirDisplay}/checks/**`,
+    `${vouchDirDisplay}/fixtures/**`,
+    `${vouchDirDisplay}/mutants/**`,
+  ];
   const waiverIssues = waiverStructureIssues(
     waiversFile.waivers,
     claimsFile.claims,
     policy,
+    protectedPaths,
   );
   if (waiverIssues.length > 0) {
     throw new VouchError(
@@ -269,10 +280,24 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     return { issues };
   }
 
+  const waiverVouchDir = displayPath(config.repoRoot, config.vouchDir);
+  const waiverProtectedPaths = [
+    displayPath(config.repoRoot, config.claimsPath),
+    displayPath(config.repoRoot, config.changePath),
+    `${waiverVouchDir}/changes/**`,
+    displayPath(config.repoRoot, config.policyPath),
+    displayPath(config.repoRoot, config.waiversPath),
+    `${waiverVouchDir}/checks/**`,
+    `${waiverVouchDir}/fixtures/**`,
+    `${waiverVouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
+  ];
   for (const issue of activeWaiversAt(
     config.waiversFile.waivers,
     config.claimsFile.claims,
     config.policy,
+    Date.now(),
+    waiverProtectedPaths,
   ).issues) {
     issues.push(issue.message);
   }
@@ -363,14 +388,28 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
       `limits.exclude: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
-  if (config.policy.limits.tests) {
+  for (const [label, category] of [
+    ["limits.tests.include", config.policy.limits.tests],
+    ["limits.docs.include", config.policy.limits.docs],
+  ] as const) {
+    if (!category) continue;
     try {
-      for (const pattern of config.policy.limits.tests.include) {
+      for (const pattern of category.include) {
         validatePattern(pattern);
       }
     } catch (error) {
       issues.push(
-        `limits.tests.include: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+        `${label}: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  for (const pattern of config.policy.protected_paths ?? []) {
+    try {
+      validatePattern(pattern);
+    } catch (error) {
+      issues.push(
+        `protected_paths: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
@@ -385,6 +424,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
     `${vouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
   ];
   for (const protectedPath of protectedPaths) {
     const allowed = config.changeFile.scope.allow.some((pattern) =>

@@ -1,5 +1,6 @@
 import {
   defineSchema,
+  expectEnum,
   expectLiteral,
   expectRecord,
   INVALID,
@@ -17,13 +18,20 @@ import {
   BundleSignatureSchema,
   type BundleSignature,
 } from "./signature.js";
+import { HumanOverrideSchema, type HumanOverride } from "./override.js";
+
+export type AttestationDecision = "pass" | "human_override";
 
 export interface EvidenceAttestation {
   schema_version: "1";
   bundle: EvidenceBundle;
   gate: GateResult;
   signature?: BundleSignature;
+  decision?: AttestationDecision;
+  override?: HumanOverride;
 }
+
+const DECISIONS = ["pass", "human_override"] as const;
 
 export const EvidenceAttestationSchema = defineSchema<EvidenceAttestation>(
   (value, path, context) => {
@@ -52,12 +60,27 @@ export const EvidenceAttestationSchema = defineSchema<EvidenceAttestation>(
       context,
       parserFor(BundleSignatureSchema),
     );
+    const decision = optionalValue(
+      record.decision,
+      [...path, "decision"],
+      context,
+      (entry, entryPath, entryContext) =>
+        expectEnum(entry, entryPath, entryContext, DECISIONS),
+    );
+    const override = optionalValue(
+      record.override,
+      [...path, "override"],
+      context,
+      parserFor(HumanOverrideSchema),
+    );
 
     if (
       schemaVersion === INVALID ||
       bundle === INVALID ||
       gate === INVALID ||
-      signature === INVALID
+      signature === INVALID ||
+      decision === INVALID ||
+      override === INVALID
     ) {
       return INVALID;
     }
@@ -66,6 +89,8 @@ export const EvidenceAttestationSchema = defineSchema<EvidenceAttestation>(
       bundle,
       gate,
       ...optionalField("signature", signature),
+      ...optionalField("decision", decision),
+      ...optionalField("override", override),
     };
   },
 );

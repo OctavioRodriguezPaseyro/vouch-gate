@@ -3,6 +3,7 @@ import {
   expectArray,
   expectEnum,
   expectLiteral,
+  expectNumber,
   expectRecord,
   expectString,
   INVALID,
@@ -11,9 +12,18 @@ import {
   type Parser,
 } from "./validate.js";
 
+export type WaiverKind = "claim" | "scope" | "budget";
+export type WaiverBudget = "code" | "tests" | "docs";
+
 export interface Waiver {
   id: string;
-  claim_id: string;
+  kind?: WaiverKind;
+  claim_id?: string;
+  paths?: string[];
+  budget?: WaiverBudget;
+  commit?: string;
+  max_files?: number;
+  max_changed_lines?: number;
   reason: string;
   approver: string;
   created_at: string;
@@ -31,22 +41,95 @@ export interface EvidenceWaiver extends Waiver {
   status: WaiverStatus;
 }
 
+const WAIVER_KINDS = ["claim", "scope", "budget"] as const;
+const WAIVER_BUDGETS = ["code", "tests", "docs"] as const;
 const EVIDENCE_WAIVER_STATUSES = ["applied", "unused"] as const;
+
+const parseStringArray: Parser<string[]> = (value, path, context) =>
+  expectArray(value, path, context, (entry, entryPath, entryContext) =>
+    expectString(entry, entryPath, entryContext, { min: 1 }),
+  );
+
+const parsePositiveInteger: Parser<number> = (value, path, context) =>
+  expectNumber(value, path, context, { integer: true, min: 1 });
 
 const parseWaiver: Parser<Waiver> = (value, path, context) => {
   const record = expectRecord(value, path, context);
   if (record === INVALID) return INVALID;
   rejectUnknownKeys(
     record,
-    ["id", "claim_id", "reason", "approver", "created_at", "expires_at"],
+    [
+      "id",
+      "kind",
+      "claim_id",
+      "paths",
+      "budget",
+      "commit",
+      "max_files",
+      "max_changed_lines",
+      "reason",
+      "approver",
+      "created_at",
+      "expires_at",
+    ],
     path,
     context,
   );
 
   const id = expectString(record.id, [...path, "id"], context, { min: 1 });
-  const claimId = expectString(record.claim_id, [...path, "claim_id"], context, {
-    min: 1,
-  });
+  const kind = withDefault(
+    record.kind,
+    [...path, "kind"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectEnum(entry, entryPath, entryContext, WAIVER_KINDS),
+    "claim" as WaiverKind,
+  );
+  const claimId = withDefault(
+    record.claim_id,
+    [...path, "claim_id"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectString(entry, entryPath, entryContext, { min: 1 }),
+    undefined,
+  );
+  const paths = withDefault(
+    record.paths,
+    [...path, "paths"],
+    context,
+    parseStringArray,
+    undefined,
+  );
+  const budget = withDefault(
+    record.budget,
+    [...path, "budget"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectEnum(entry, entryPath, entryContext, WAIVER_BUDGETS),
+    undefined,
+  );
+  const commit = withDefault(
+    record.commit,
+    [...path, "commit"],
+    context,
+    (entry, entryPath, entryContext) =>
+      expectString(entry, entryPath, entryContext, { min: 1 }),
+    undefined,
+  );
+  const maxFiles = withDefault(
+    record.max_files,
+    [...path, "max_files"],
+    context,
+    parsePositiveInteger,
+    undefined,
+  );
+  const maxChangedLines = withDefault(
+    record.max_changed_lines,
+    [...path, "max_changed_lines"],
+    context,
+    parsePositiveInteger,
+    undefined,
+  );
   const reason = expectString(record.reason, [...path, "reason"], context, {
     min: 1,
   });
@@ -73,7 +156,13 @@ const parseWaiver: Parser<Waiver> = (value, path, context) => {
 
   if (
     id === INVALID ||
+    kind === INVALID ||
     claimId === INVALID ||
+    paths === INVALID ||
+    budget === INVALID ||
+    commit === INVALID ||
+    maxFiles === INVALID ||
+    maxChangedLines === INVALID ||
     reason === INVALID ||
     approver === INVALID ||
     createdAt === INVALID ||
@@ -84,7 +173,15 @@ const parseWaiver: Parser<Waiver> = (value, path, context) => {
 
   return {
     id,
-    claim_id: claimId,
+    ...(kind === "claim" ? {} : { kind }),
+    ...(claimId ? { claim_id: claimId } : {}),
+    ...(paths ? { paths } : {}),
+    ...(budget ? { budget } : {}),
+    ...(commit ? { commit } : {}),
+    ...(maxFiles !== undefined ? { max_files: maxFiles } : {}),
+    ...(maxChangedLines !== undefined
+      ? { max_changed_lines: maxChangedLines }
+      : {}),
     reason,
     approver,
     created_at: createdAt,
@@ -127,13 +224,15 @@ export const WaiversFileSchema = defineSchema<WaiversFile>(
         );
       }
       seenIds.add(waiver.id);
-      if (seenClaims.has(waiver.claim_id)) {
-        context.add(
-          [...path, "waivers", index, "claim_id"],
-          `duplicate waiver for claim: ${waiver.claim_id}`,
-        );
+      if (waiver.claim_id) {
+        if (seenClaims.has(waiver.claim_id)) {
+          context.add(
+            [...path, "waivers", index, "claim_id"],
+            `duplicate waiver for claim: ${waiver.claim_id}`,
+          );
+        }
+        seenClaims.add(waiver.claim_id);
       }
-      seenClaims.add(waiver.claim_id);
     }
 
     return { version, waivers };

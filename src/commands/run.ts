@@ -22,10 +22,18 @@ import { evaluateScope } from "../core/scope.js";
 import { runCheckWithRetry, type RunContext } from "../core/runner.js";
 import { VouchError } from "../core/errors.js";
 import { oneLine } from "../core/text.js";
+import {
+  matchingBudgetWaiver,
+  matchingScopeWaiver,
+  waiverKind,
+} from "../core/waivers.js";
 import type {
+  BudgetResult,
   Claim,
   EvidenceClaim,
   EvidenceWaiver,
+  Policy,
+  ScopeResult,
   Waiver,
 } from "../schema/index.js";
 
@@ -36,6 +44,7 @@ export interface RunOptions extends ConfigOptions {
   postMerge?: boolean;
   json?: boolean;
   silent?: boolean;
+  allowMissingServices?: boolean;
 }
 
 export async function runCommand(options: RunOptions = {}): Promise<void> {
@@ -71,22 +80,35 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
       !config.policy.limits.exclude.some((pattern) => isMatch(file, pattern)),
   );
   const testConfig = config.policy.limits.tests;
+  const docsConfig = config.policy.limits.docs;
   const testFiles = testConfig
     ? budgetFiles.filter((file) => matchesAny(file, testConfig.include))
     : [];
-  const codeFiles = testConfig
-    ? budgetFiles.filter((file) => !matchesAny(file, testConfig.include))
-    : budgetFiles;
+  const docsFiles = docsConfig
+    ? budgetFiles.filter(
+        (file) =>
+          !testFiles.includes(file) && matchesAny(file, docsConfig.include),
+      )
+    : [];
+  const categorized = new Set([...testFiles, ...docsFiles]);
+  const codeFiles = budgetFiles.filter((file) => !categorized.has(file));
   const stats = await getDiffStats(config.repoRoot, base, codeFiles);
   const testStats = testConfig
     ? await getDiffStats(config.repoRoot, base, testFiles)
+    : null;
+  const docsStats = docsConfig
+    ? await getDiffStats(config.repoRoot, base, docsFiles)
     : null;
   const allStats =
     files.length === budgetFiles.length
       ? null
       : await getDiffStats(config.repoRoot, base, files);
-  const countedFiles = stats.files + (testStats?.files ?? 0);
-  const countedLines = stats.changed_lines + (testStats?.changed_lines ?? 0);
+  const countedFiles =
+    stats.files + (testStats?.files ?? 0) + (docsStats?.files ?? 0);
+  const countedLines =
+    stats.changed_lines +
+    (testStats?.changed_lines ?? 0) +
+    (docsStats?.changed_lines ?? 0);
   const codeOk =
     stats.files <= config.policy.limits.max_files &&
     stats.changed_lines <= config.policy.limits.max_changed_lines;
@@ -95,6 +117,11 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     (testStats !== null &&
       testStats.files <= testConfig.max_files &&
       testStats.changed_lines <= testConfig.max_changed_lines);
+  const docsOk =
+    !docsConfig ||
+    (docsStats !== null &&
+      docsStats.files <= docsConfig.max_files &&
+      docsStats.changed_lines <= docsConfig.max_changed_lines);
   const scope = evaluateScope(files, config.changeFile.scope);
   const budget = {
     max_files: config.policy.limits.max_files,
@@ -114,11 +141,24 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
           },
         }
       : {}),
+    ...(docsConfig && docsStats
+      ? {
+          docs: {
+            max_files: docsConfig.max_files,
+            files: docsStats.files,
+            max_changed_lines: docsConfig.max_changed_lines,
+            changed_lines: docsStats.changed_lines,
+            ok:
+              docsStats.files <= docsConfig.max_files &&
+              docsStats.changed_lines <= docsConfig.max_changed_lines,
+          },
+        }
+      : {}),
     excluded_files: allStats
       ? allStats.files - countedFiles
       : files.length - countedFiles,
     excluded_lines: allStats ? allStats.changed_lines - countedLines : 0,
-    ok: codeOk && testsOk,
+    ok: codeOk && testsOk && docsOk,
   };
 
   const selected = selectClaims(
@@ -155,7 +195,20 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   for (const claim of selected) {
     logger(pc.dim(`RUN ${claim.id} — ${oneLine(claim.statement)}`));
     const result = await runCheckWithRetry(claim, context);
-    if (claim.calibration) {
+    const serviceUnavailable =
+      (claim.requires_services?.length ?? 0) > 0 &&
+      result.status === "error" &&
+      result.code === "SERVICE_UNAVAILABLE";
+    if (serviceUnavailable && options.allowMissingServices) {
+      result.status = "not_applicable";
+      result.summary = `required service unavailable (${claim.requires_services!.join(", ")}): ${result.summary}`;
+      result.calibration = {
+        good: "not_applicable",
+        bad: "not_applicable",
+        status: "skipped",
+        cases: [],
+      };
+    } else if (claim.calibration) {
       result.calibration = await runCalibration(claim, context, result);
     }
     results.push(result);
@@ -224,7 +277,14 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
     assumptions: config.changeFile.assumptions,
     notCovered: config.changeFile.not_covered,
     rollback: config.changeFile.rollback,
-    waivers: evidenceWaivers(config.waiversFile.waivers, results),
+    waivers: evidenceWaivers(
+      config.waiversFile.waivers,
+      results,
+      scope,
+      budget,
+      head,
+      config.policy,
+    ),
     waiversHash: hashObject(config.waiversFile),
     worktreeDirty: dirty || dirtyAfterChecks,
     startedAt,
@@ -272,6 +332,11 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
       `  budget (tests): ${budget.tests.files}/${budget.tests.max_files} files, ${budget.tests.changed_lines}/${budget.tests.max_changed_lines} lines ${budget.tests.ok ? pc.green("ok") : pc.red("exceeded")}`,
     );
   }
+  if (budget.docs) {
+    logger(
+      `  budget (docs): ${budget.docs.files}/${budget.docs.max_files} files, ${budget.docs.changed_lines}/${budget.docs.max_changed_lines} lines ${budget.docs.ok ? pc.green("ok") : pc.red("exceeded")}`,
+    );
+  }
   logger("");
   logger(`Bundle written to ${config.bundlePath}`);
   logger(pc.dim("Run `vouch gate` to evaluate the policy."));
@@ -280,14 +345,53 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
 function evidenceWaivers(
   waivers: Waiver[],
   claims: EvidenceClaim[],
+  scope: ScopeResult,
+  budget: BudgetResult,
+  commit: string,
+  policy: Policy,
 ): EvidenceWaiver[] {
   const failed = new Set(
     claims.filter((claim) => claim.status === "fail").map((claim) => claim.id),
   );
-  return waivers.map((waiver) => ({
-    ...waiver,
-    status: failed.has(waiver.claim_id) ? "applied" : "unused",
-  }));
+  return waivers.map((waiver) => {
+    const kind = waiverKind(waiver);
+    let applied = false;
+    if (kind === "claim") {
+      applied = failed.has(waiver.claim_id ?? "");
+    } else if (kind === "scope") {
+      applied = scope.violations.some(
+        (violation) =>
+          matchingScopeWaiver([waiver], violation.path, commit) === waiver,
+      );
+    } else {
+      const name = waiver.budget ?? "code";
+      const category = name === "code" ? null : budget[name];
+      const limits =
+        name === "code"
+          ? {
+              max_files: policy.limits.max_files,
+              max_changed_lines: policy.limits.max_changed_lines,
+            }
+          : category;
+      const actualFiles = category ? category.files : budget.files;
+      const actualChangedLines = category
+        ? category.changed_lines
+        : budget.changed_lines;
+      const exceeded =
+        !!limits &&
+        (actualFiles > (waiver.max_files ?? limits.max_files) ||
+          actualChangedLines >
+            (waiver.max_changed_lines ?? limits.max_changed_lines));
+      // A budget waiver is applied when it matches the commit and raises the
+      // effective limit above the policy default for this bundle.
+      applied =
+        matchingBudgetWaiver([waiver], name, commit) === waiver &&
+        (exceeded ||
+          (waiver.max_files ?? 0) > (limits?.max_files ?? 0) ||
+          (waiver.max_changed_lines ?? 0) > (limits?.max_changed_lines ?? 0));
+    }
+    return { ...waiver, status: applied ? "applied" : "unused" };
+  });
 }
 
 function selectClaims(

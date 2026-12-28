@@ -1,12 +1,19 @@
 import { existsSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import pc from "../core/colors.js";
-import { computeBundleId, readBundle, verifyBundle } from "../core/bundle.js";
+import { readBundle, verifyBundle } from "../core/bundle.js";
+import {
+  readAttestationFile,
+  validateAttestation,
+  type AttestationValidation,
+} from "../core/attestation.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getRepoRoot } from "../core/git.js";
 import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
+import { verifyStackBase } from "../core/stack.js";
 import { displayPath } from "../core/paths.js";
+import { validateOverride } from "../core/overrides.js";
 import {
   verifyBundleSignature,
   verifyGateCoverage,
@@ -15,6 +22,7 @@ import {
 import {
   EvidenceAttestationSchema,
   EvidenceBundleSchema,
+  type EvidenceAttestation,
 } from "../schema/index.js";
 import { formatSchemaIssues } from "../core/yaml.js";
 
@@ -26,11 +34,28 @@ export interface VerifyOptions extends ConfigOptions {
   signature?: string;
   trustKey?: string;
   requireSignature?: boolean;
+  allowOverride?: boolean;
+  attestation?: string;
 }
 
 export async function verifyCommand(
   options: VerifyOptions = {},
 ): Promise<number> {
+  if (options.attestation) {
+    if (
+      options.notesRef ||
+      ("since" in options && options.since) ||
+      options.bundle
+    ) {
+      throw new VouchError(
+        "--attestation is standalone; omit --notes-ref, --since, and --bundle (--commit is allowed to bind the file to a deployed commit).",
+        2,
+      );
+    }
+    const repoRoot = await getRepoRoot(options.cwd ?? process.cwd());
+    return verifyAttestationFile(options, repoRoot);
+  }
+
   if (options.notesRef) {
     if (options.signature) {
       throw new VouchError(
@@ -133,86 +158,9 @@ async function verifyFromNotes(
     }
     return 5;
   }
-  const { bundle, gate, signature } = parsed.data;
-  const issues: string[] = [];
-  const trustKeyPath = options.trustKey
-    ? isAbsolute(options.trustKey)
-      ? options.trustKey
-      : resolve(repoRoot, options.trustKey)
+  const expectedBase = options.expectBase
+    ? await getCommit(repoRoot, options.expectBase)
     : undefined;
-  let signatureKeyId: string | undefined;
-  let signatureTrusted = false;
-
-  if (options.requireSignature && !signature) {
-    issues.push("the note does not carry a bundle signature");
-  }
-  if (signature) {
-    signatureKeyId = signature.key_id;
-    if (signature.bundle_id !== bundle.bundle_id) {
-      issues.push("the note signature is for a different bundle");
-    }
-    if (signature.commit !== bundle.commit) {
-      issues.push("the note signature is for a different commit");
-    }
-    if (options.requireSignature && !trustKeyPath) {
-      issues.push(
-        "--require-signature needs --trust-key to verify the note signature",
-      );
-    }
-    if (trustKeyPath) {
-      const signatureResult = verifyBundleSignature(
-        bundle,
-        signature,
-        trustKeyPath,
-      );
-      issues.push(...signatureResult.issues);
-      signatureTrusted = signatureResult.ok;
-    }
-    issues.push(...verifyGateCoverage(signature, gate));
-  } else if (trustKeyPath) {
-    issues.push("a trust key was provided but the note is not signed");
-  }
-
-  const expected = computeBundleId(bundle);
-  if (bundle.bundle_id !== expected) {
-    issues.push(
-      `bundle_id mismatch: recorded ${bundle.bundle_id}, computed ${expected}`,
-    );
-  }
-  if (options.expectBase) {
-    const expectedBase = await getCommit(repoRoot, options.expectBase);
-    if (bundle.base !== expectedBase) {
-      issues.push(
-        `bundle base ${bundle.base.slice(0, 12)} does not match the expected base ${expectedBase.slice(0, 12)}`,
-      );
-    }
-  }
-  if (bundle.commit !== target) {
-    issues.push(
-      `note is bound to ${bundle.commit.slice(0, 12)} but target is ${target.slice(0, 12)}`,
-    );
-  }
-  if (bundle.verdict !== "pass") {
-    issues.push(`attested bundle verdict is ${bundle.verdict}, not pass`);
-  }
-  if (bundle.worktree_dirty) {
-    issues.push("attested bundle was produced from a dirty worktree");
-  }
-  if (gate.bundle_id !== bundle.bundle_id) {
-    issues.push(
-      `gate result is for ${gate.bundle_id || "(no bundle)"}, not ${bundle.bundle_id}`,
-    );
-  }
-  if (gate.verdict !== "pass") {
-    issues.push(`attested gate verdict is ${gate.verdict}, not pass`);
-  }
-  if (gate.reasons.some((reason) => reason.severity === "blocker")) {
-    issues.push("attested gate result contains blocker findings");
-  }
-  if (!Number.isFinite(Date.parse(gate.checked_at))) {
-    issues.push("attested gate result has an invalid checked_at timestamp");
-  }
-
   const vouchDir = options.vouchDir
     ? resolve(options.cwd ?? process.cwd(), options.vouchDir)
     : join(repoRoot, ".vouch");
@@ -221,44 +169,123 @@ async function verifyFromNotes(
       ? options.bundle
       : resolve(repoRoot, options.bundle)
     : join(vouchDir, "evidence.json");
-  if (existsSync(localPath)) {
-    const local = readBundle(localPath);
-    if (local.bundle.bundle_id !== bundle.bundle_id) {
-      issues.push(
-        `local bundle ${local.bundle.bundle_id} differs from note ${bundle.bundle_id}`,
-      );
-    }
-  }
+  const validation = validateAttestation(parsed.data, {
+    repoRoot,
+    target,
+    expectBase: expectedBase,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+    localBundlePath: localPath,
+  });
 
-  if (issues.length > 0) {
+  if (validation.issues.length > 0) {
     console.error(pc.red("Evidence note verification failed:"));
-    for (const issue of issues) {
+    for (const issue of validation.issues) {
       console.error(pc.red(`  - ${issue}`));
     }
     return 5;
   }
 
-  console.log(pc.green("Evidence note verified."));
-  if (signatureTrusted && signatureKeyId) {
-    console.log(pc.green(`  provenance: signed note by ${signatureKeyId}`));
-  } else if (signatureKeyId) {
+  printAttestationVerification(
+    parsed.data,
+    validation,
+    `  notes:  ${notesRef}`,
+    !existsSync(localPath),
+  );
+  return 0;
+}
+
+function printAttestationVerification(
+  attestation: EvidenceAttestation,
+  validation: AttestationValidation,
+  sourceLine: string,
+  noLocalBundle: boolean,
+): void {
+  const { bundle, override } = attestation;
+  console.log(
+    override
+      ? pc.yellow("Evidence verified with HUMAN OVERRIDE.")
+      : pc.green("Evidence verified."),
+  );
+  if (validation.signatureTrusted && validation.signatureKeyId) {
+    console.log(
+      pc.green(`  provenance: signed by ${validation.signatureKeyId}`),
+    );
+  } else if (validation.signatureKeyId) {
     console.log(
       pc.yellow(
-        `  provenance: signed by ${signatureKeyId}; no trust key provided`,
+        `  provenance: signed by ${validation.signatureKeyId}; no trust key provided`,
       ),
     );
   } else {
-    console.log(pc.dim("  provenance: hash-only; the note is not signed"));
+    console.log(pc.dim("  provenance: hash-only; not signed"));
   }
-  console.log(`  notes:  ${notesRef}`);
-  console.log(`  commit: ${target}`);
+  if (override) {
+    console.log(
+      pc.yellow(
+        `  WARN HUMAN_OVERRIDE: ${override.id} (${override.kind}) by ${override.approver} for ${override.codes.join(", ")}${validation.overrideTrusted ? "; signature trusted" : "; signature NOT trusted"}: ${override.reason}`,
+      ),
+    );
+  }
+  console.log(sourceLine);
+  console.log(`  commit: ${bundle.commit}`);
   console.log(`  bundle: ${bundle.bundle_id}`);
-  console.log(`  gate:   pass`);
+  console.log(`  gate:   ${override ? "fail (human override)" : "pass"}`);
   console.log(`  claims: ${bundle.claims.length}`);
-  if (!existsSync(localPath)) {
+  if (noLocalBundle) {
     console.log(
       pc.dim("  artifacts not checked: no local evidence bundle present"),
     );
   }
+}
+
+async function verifyAttestationFile(
+  options: VerifyOptions,
+  repoRoot: string,
+): Promise<number> {
+  const path = isAbsolute(options.attestation!)
+    ? options.attestation!
+    : resolve(options.cwd ?? process.cwd(), options.attestation!);
+  const loaded = readAttestationFile(path);
+  if ("error" in loaded) {
+    console.error(pc.red(loaded.error));
+    return 5;
+  }
+  const expectedBase = options.expectBase
+    ? await getCommit(repoRoot, options.expectBase)
+    : undefined;
+  const target = options.commit
+    ? await getCommit(repoRoot, options.commit)
+    : await getHead(repoRoot);
+  const validation = validateAttestation(loaded, {
+    repoRoot,
+    target,
+    expectBase: expectedBase,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+    skipLocalBundle: true,
+  });
+  const stackBase = await verifyStackBase(repoRoot, loaded.bundle.base, {
+    notesRef: options.notesRef,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+  });
+  const issues = [...validation.issues, ...stackBase.issues];
+  if (issues.length > 0) {
+    console.error(pc.red("Attestation file verification failed:"));
+    for (const issue of issues) {
+      console.error(pc.red(`  - ${issue}`));
+    }
+    return 5;
+  }
+  printAttestationVerification(
+    loaded,
+    validation,
+    `  file:   ${displayPath(repoRoot, path)}`,
+    true,
+  );
   return 0;
 }
