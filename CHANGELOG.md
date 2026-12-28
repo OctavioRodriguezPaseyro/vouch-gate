@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Documentation
 
 - Added `docs/migrations.md`: version-by-version breaking changes (0.11.0–0.13.7) with symptoms and exact `ci.sh`/`deploy.sh` updates, including the 0.12.0 `TRIVIAL_BASE` migration.
+- `requires_services` on claims and `VOUCH_REQUIRES_SERVICES` in the check environment; checks can report `code: "SERVICE_UNAVAILABLE"` when a declared service is unreachable.
+- `--allow-missing-services` on `run`, `check`, and `gate` is a local-only diagnostic that downgrades declared `SERVICE_UNAVAILABLE` claims to `not_applicable` with a warning and skipped calibration. `vouch attest` refuses such bundles, so merge and deploy stay fail-closed.
 
 ## [0.13.7] - 2026-12-09
 

@@ -44,6 +44,7 @@ export interface RunOptions extends ConfigOptions {
   postMerge?: boolean;
   json?: boolean;
   silent?: boolean;
+  allowMissingServices?: boolean;
 }
 
 export async function runCommand(options: RunOptions = {}): Promise<void> {
@@ -194,7 +195,20 @@ export async function runCommand(options: RunOptions = {}): Promise<void> {
   for (const claim of selected) {
     logger(pc.dim(`RUN ${claim.id} — ${oneLine(claim.statement)}`));
     const result = await runCheckWithRetry(claim, context);
-    if (claim.calibration) {
+    const serviceUnavailable =
+      (claim.requires_services?.length ?? 0) > 0 &&
+      result.status === "error" &&
+      result.code === "SERVICE_UNAVAILABLE";
+    if (serviceUnavailable && options.allowMissingServices) {
+      result.status = "not_applicable";
+      result.summary = `required service unavailable (${claim.requires_services!.join(", ")}): ${result.summary}`;
+      result.calibration = {
+        good: "not_applicable",
+        bad: "not_applicable",
+        status: "skipped",
+        cases: [],
+      };
+    } else if (claim.calibration) {
       result.calibration = await runCalibration(claim, context, result);
     }
     results.push(result);

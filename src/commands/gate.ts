@@ -41,6 +41,7 @@ export interface GateOptions extends ConfigOptions {
   requireSignature?: boolean;
   notesRef?: string;
   allowOverride?: boolean;
+  allowMissingServices?: boolean;
 }
 
 export async function gateCommand(options: GateOptions = {}): Promise<number> {
@@ -170,6 +171,7 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     claimApprovals: approvalReport?.claims,
     allowDirty: options.allowDirty,
     stackBaseIssues: stackBase.issues,
+    allowMissingServices: options.allowMissingServices,
   });
 
   if (approvalReport && approvalReport.issues.length > 0) {

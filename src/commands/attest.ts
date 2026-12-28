@@ -124,6 +124,15 @@ export async function attestCommand(
       stackBase.issues,
     );
   }
+  const unavailable = bundle.claims.filter(
+    (claim) => claim.code === "SERVICE_UNAVAILABLE",
+  );
+  if (unavailable.length > 0) {
+    throw new VouchError(
+      `Refusing to attest a bundle with unavailable services: ${unavailable.map((claim) => claim.id).join(", ")}. Run with the required services available.`,
+      2,
+    );
+  }
 
   const gate = loadGateResult(config.gatePath, bundle.bundle_id);
   const signingKey = options.key ?? process.env.VOUCH_SIGNING_KEY;

@@ -179,6 +179,13 @@ const requireSignatureOption: OptionSpec = {
   description: "fail closed when the bundle is not signed",
 };
 
+const allowMissingServicesOption: OptionSpec = {
+  key: "allowMissingServices",
+  long: "allow-missing-services",
+  description:
+    "local-only: downgrade SERVICE_UNAVAILABLE claims to a warning; never valid for merge or deploy",
+};
+
 const root: CommandSpec = {
   name: "vouch",
   description:
@@ -507,6 +514,7 @@ const root: CommandSpec = {
         },
         postMergeOption,
         taskOption,
+        allowMissingServicesOption,
       ],
       action: async (options, context) => {
         await runCommand({
@@ -518,6 +526,7 @@ const root: CommandSpec = {
           postMerge: optionBool(options, "postMerge"),
           json: optionBool(options, "json"),
           task: optionString(options, "task"),
+          allowMissingServices: optionBool(options, "allowMissingServices"),
         });
       },
     },
@@ -596,6 +605,7 @@ const root: CommandSpec = {
         },
         taskOption,
         allowTrivialBaseOption,
+        allowMissingServicesOption,
         {
           key: "allowDirty",
           long: "allow-dirty",
@@ -615,6 +625,7 @@ const root: CommandSpec = {
           task: optionString(options, "task"),
           allowTrivialBase: optionBool(options, "allowTrivialBase"),
           allowDirty: optionBool(options, "allowDirty"),
+          allowMissingServices: optionBool(options, "allowMissingServices"),
         });
       },
     },
@@ -627,6 +638,7 @@ const root: CommandSpec = {
         expectBaseOption,
         postMergeOption,
         allowTrivialBaseOption,
+        allowMissingServicesOption,
         signatureOption,
         trustKeyOption,
         requireSignatureOption,
@@ -654,6 +666,7 @@ const root: CommandSpec = {
           postMerge: optionBool(options, "postMerge"),
           allowTrivialBase: optionBool(options, "allowTrivialBase"),
           allowDirty: optionBool(options, "allowDirty"),
+          allowMissingServices: optionBool(options, "allowMissingServices"),
           signature: optionString(options, "signature"),
           trustKey: optionString(options, "trustKey"),
           requireSignature: optionBool(options, "requireSignature"),

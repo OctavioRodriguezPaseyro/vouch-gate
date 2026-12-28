@@ -279,6 +279,12 @@ covered by `protected_paths`, an empty `protected_paths` list, or a shallow git
 clone (which breaks mutant calibration). Use `vouch doctor --strict` in local
 CI to fail on warnings.
 
+## Service-dependent claims
+
+A claim may declare `requires_services: [mongo]` when its check needs an external service. Checks receive `VOUCH_REQUIRES_SERVICES` and should report `status: "error"` with `code: "SERVICE_UNAVAILABLE"` when the service cannot be reached.
+
+By default that is an `error` blocker (exit 3), indistinguishable in severity from a broken check but explicit in its code. For cloud agent sessions without the service, `vouch run --allow-missing-services` (also on `vouch check` and `vouch gate`) downgrades only those declared `SERVICE_UNAVAILABLE` claims to `not_applicable` and produces a `SERVICE_UNAVAILABLE` warning with skipped calibration. This is **local-only**, like `--allow-dirty`: `vouch attest` refuses any bundle containing a `SERVICE_UNAVAILABLE` claim, so a merge or deploy gate can never certify an unverified blocker.
+
 ## Local dirty mode
 
 `vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` from a blocker to a warning. Use it only for local review while the worktree still has uncommitted changes. It is never valid for merge or deploy, and the warning says so.

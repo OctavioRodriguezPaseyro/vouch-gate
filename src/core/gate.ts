@@ -57,6 +57,7 @@ export interface GateInput {
   claimApprovals?: ClaimApproval[];
   allowDirty?: boolean;
   stackBaseIssues?: string[];
+  allowMissingServices?: boolean;
 }
 
 export function evaluateGate(input: GateInput): GateResult {
@@ -148,7 +149,21 @@ export function evaluateGate(input: GateInput): GateResult {
 
     const severity = catalogClaim.severity;
     const alwaysRun = catalogClaim.always_run;
-    const needsPass = required.has(severity) || alwaysRun;
+    const unavailableLocal =
+      !!input.allowMissingServices &&
+      (catalogClaim.requires_services?.length ?? 0) > 0 &&
+      claim.status === "not_applicable" &&
+      claim.code === "SERVICE_UNAVAILABLE";
+    if (unavailableLocal) {
+      reasons.push({
+        code: "SERVICE_UNAVAILABLE",
+        severity: "warning",
+        claim_id: claim.id,
+        message: `${claim.id} could not run locally without ${catalogClaim.requires_services!.join(", ")}; local-only diagnostic, never valid for merge or deploy: ${claim.summary}`,
+      });
+    }
+    const needsPass =
+      (required.has(severity) || alwaysRun) && !unavailableLocal;
     if (needsPass && claim.status !== "pass") {
       const waiver =
         claim.status === "fail" ? waiverState.active.get(claim.id) : undefined;
@@ -199,7 +214,11 @@ export function evaluateGate(input: GateInput): GateResult {
       });
     }
 
-    if (required.has(severity) && input.policy.require.calibration) {
+    if (
+      required.has(severity) &&
+      input.policy.require.calibration &&
+      !unavailableLocal
+    ) {
       if (!catalogClaim.calibration) {
         reasons.push({
           code: "UNCALIBRATED_CHECK",
