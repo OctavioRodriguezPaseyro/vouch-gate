@@ -250,6 +250,12 @@ Rules:
 
 There are no silent skips.
 
+## Human overrides
+
+When a human owner deliberately merges a red gate, `vouch override` creates a signed, commit-bound override record for the exact bundle and gate result. `vouch attest --override <file> --trust-key <pub.pem>` writes an attestation with `decision: "human_override"` while preserving `gate.verdict: "fail"` and every red reason. `vouch verify --notes-ref --trust-key <pub.pem>` fails closed unless `--allow-override` is also given, and then prints `WARN HUMAN_OVERRIDE` rather than a green gate.
+
+Only policy-shape blockers are overridable: `SCOPE_VIOLATION`, `BUDGET_EXCEEDED`, `TEST_BUDGET_EXCEEDED`, `DOCS_BUDGET_EXCEEDED`, `CHANGE_FILE_CHANGED`, and `TASK_FILE_MISSING_AT_BASE`. Integrity, claim-diff, calibration, ownership, stale-evidence, and dirty-worktree findings are never overridable. See [`overrides.md`](overrides.md).
+
 ## Local dirty mode
 
 `vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` from a blocker to a warning. Use it only for local review while the worktree still has uncommitted changes. It is never valid for merge or deploy, and the warning says so.
