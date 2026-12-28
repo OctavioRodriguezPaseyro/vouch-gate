@@ -162,4 +162,7 @@ vouch verify --notes-ref refs/notes/vouch --commit "$DEPLOY_COMMIT"
 every attested commit after the ref through HEAD. In addition to note validity,
 it requires the claim catalog hash to remain constant across the whole range
 (`CLAIM_CATALOG_CHANGED_IN_RANGE`), so a claim removed in one commit and
-restored in the next cannot pass on the net diff of a rebase merge.
+restored in the next cannot pass on the net diff of a rebase merge. On a deploy
+host, pass `--trust-key <pub.pem> --require-signature`: catalog hashes are read
+from the notes themselves, so signature verification is what binds the range to
+a trusted signer rather than whoever can write `refs/notes/vouch`.
