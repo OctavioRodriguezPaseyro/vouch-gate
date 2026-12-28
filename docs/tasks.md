@@ -33,6 +33,32 @@ trusted_base:
 rollback: "Revert the commit."
 ```
 
+## Scaffolding and owner-set caps
+
+Create a task-scoped scaffold directly:
+
+```sh
+vouch init --task PS-1
+```
+
+This writes `.vouch/changes/PS-1.yaml` instead of `.vouch/change.yaml`. Commit it
+in a separate human-approved commit on `main` before starting the feature PR
+(`TASK_FILE_MISSING_AT_BASE`).
+
+To stop parallel threads from widening their own authority, the owner can set
+upper bounds in `policy.yaml`:
+
+```yaml
+task_limits:
+  max_scope_patterns: 6
+  max_claims: 10
+  max_tasks: 20 # optional cap on the number of task files
+```
+
+`vouch validate` (and `vouch run`) checks every file under `.vouch/changes/`
+against those caps and reports `TASK_SCOPE_TOO_BROAD`, `TASK_TOO_MANY_CLAIMS`,
+or `TASK_LIMIT_EXCEEDED`. A task file still cannot change in a feature PR.
+
 ## Selection
 
 `vouch run`, `vouch validate`, `vouch gate`, and `vouch claims check --selected`

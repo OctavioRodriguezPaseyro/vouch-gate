@@ -27,6 +27,7 @@ import {
   type GateResult,
 } from "../schema/index.js";
 import { evaluateClaimApprovals } from "../core/approvals.js";
+import { verifyStackBase } from "../core/stack.js";
 
 export interface GateOptions extends ConfigOptions {
   bundle?: string;
@@ -38,6 +39,9 @@ export interface GateOptions extends ConfigOptions {
   signature?: string;
   trustKey?: string;
   requireSignature?: boolean;
+  notesRef?: string;
+  allowOverride?: boolean;
+  allowMissingServices?: boolean;
 }
 
 export async function gateCommand(options: GateOptions = {}): Promise<number> {
@@ -134,6 +138,17 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
           config.repoRoot,
         );
 
+  const stackBase = await verifyStackBase(
+    config.repoRoot,
+    expectedBase ?? bundle.base,
+    {
+      notesRef: options.notesRef,
+      trustKey: options.trustKey,
+      requireSignature: options.requireSignature,
+      allowOverride: options.allowOverride,
+    },
+  );
+
   const result = evaluateGate({
     bundle,
     policy: config.policy,
@@ -156,6 +171,8 @@ export async function gateCommand(options: GateOptions = {}): Promise<number> {
     allowTrivialBase: options.allowTrivialBase,
     claimApprovals: approvalReport?.claims,
     allowDirty: options.allowDirty,
+    stackBaseIssues: stackBase.issues,
+    allowMissingServices: options.allowMissingServices,
   });
 
   if (approvalReport && approvalReport.issues.length > 0) {
@@ -240,6 +257,7 @@ function protectedPaths(config: ReturnType<typeof loadConfig>): string[] {
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
     `${vouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
   ];
 }
 

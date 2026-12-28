@@ -563,6 +563,7 @@ export interface Claim {
   artifacts: string[];
   tags: string[];
   env?: Record<string, string>;
+  requires_services?: string[];
 }
 
 const parseClaimIdArray: Parser<ClaimId[]> = (value, path, context) =>
@@ -618,6 +619,7 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
       "artifacts",
       "tags",
       "env",
+      "requires_services",
     ],
     path,
     context,
@@ -728,6 +730,12 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     context,
     parseEnv,
   );
+  const requiresServices = optionalValue(
+    record.requires_services,
+    [...path, "requires_services"],
+    context,
+    parseStringArray,
+  );
 
   if (
     id === INVALID ||
@@ -745,7 +753,8 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     supersedes === INVALID ||
     artifacts === INVALID ||
     tags === INVALID ||
-    env === INVALID
+    env === INVALID ||
+    requiresServices === INVALID
   ) {
     return INVALID;
   }
@@ -767,6 +776,7 @@ const parseClaim: Parser<Claim> = (value, path, context) => {
     artifacts,
     tags,
     ...optionalField("env", env),
+    ...optionalField("requires_services", requiresServices),
   };
 };
 

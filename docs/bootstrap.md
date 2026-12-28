@@ -60,6 +60,16 @@ vouch review --out .vouch/REVIEW.md
 vouch attest --post-merge
 ```
 
+`--post-merge` uses the first parent (`HEAD^1`) as the base. This is correct for
+a merge commit or a squash integration. For a fast-forward or a multi-commit
+rebase, `HEAD^1` is the previous feature commit; pass the pre-merge main tip
+explicitly instead (`vouch run --base <pre-merge-main> --expect-base
+<pre-merge-main>` and gate/attest with the same expected base). Vouch warns when
+`--post-merge` sees a single-parent commit. `--allow-trivial-base` is only for
+the single-commit self-validation; do not use it for post-merge evidence. If the bootstrap commit must be deployable, the owner can certify it with a
+signed human override (`vouch override --kind trust_base_approval`, then
+`vouch attest --override ... --trust-key ...`). The gate result stays red and
+the deploy verifier requires `--allow-override`. See [`overrides.md`](overrides.md).
 `--post-merge` uses the first parent (`HEAD^1`) as the base for a merge commit.
 For a fast-forward or a multi-commit rebase, `HEAD^1` is the previous feature
 commit; pass the pre-merge main tip explicitly instead (`vouch run --post-merge
