@@ -100,12 +100,15 @@ export interface PolicyApprovals {
   subject_paths?: string[];
 }
 
+export type PolicyDocsLimits = PolicyTestLimits;
+
 export interface PolicyLimits {
   max_files: number;
   max_changed_lines: number;
   max_bundle_age_hours: number;
   exclude: string[];
   tests?: PolicyTestLimits;
+  docs?: PolicyDocsLimits;
 }
 
 export interface PolicyClaimChanges {
@@ -222,6 +225,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
         "max_bundle_age_hours",
         "exclude",
         "tests",
+        "docs",
       ],
       [...path, "limits"],
       context,
@@ -260,12 +264,19 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
       context,
       parseTestLimits,
     );
+    const docs = optionalValue(
+      limitsRecord.docs,
+      [...path, "limits", "docs"],
+      context,
+      parseTestLimits,
+    );
     if (
       maxFiles !== INVALID &&
       maxChangedLines !== INVALID &&
       maxBundleAge !== INVALID &&
       exclude !== INVALID &&
-      tests !== INVALID
+      tests !== INVALID &&
+      docs !== INVALID
     ) {
       limitsSection = {
         max_files: maxFiles,
@@ -273,6 +284,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
         max_bundle_age_hours: maxBundleAge,
         exclude,
         ...optionalField("tests", tests),
+        ...optionalField("docs", docs),
       };
     }
   }

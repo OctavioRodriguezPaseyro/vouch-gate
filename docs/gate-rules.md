@@ -72,7 +72,9 @@ The trust base (`.vouch/**` or the configured Vouch directory) is automatically 
 
 `limits.tests` gives test files their own budget instead of hiding them in `exclude`. Files that match `tests.include` count only toward the test budget; every other non-excluded file counts toward the code budget. Test files remain in scope and remain visible in the review. If any test file does not match `include`, it counts against the code budget, which fails closed toward more review rather than less.
 
-The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. The gate compares the recorded counts against the **current** `policy.limits`; if the bundle recorded different maxima, it fails with `POLICY_MISMATCH` rather than trusting the bundle's limits. The bundle also records `policy_hash`; changing any policy field, including `limits.exclude` or `tests.include`, fails with `POLICY_MISMATCH` until the evidence is rerun. Without `limits.tests`, all non-excluded files count toward the single budget, as before.
+`limits.docs` works the same way for documentation (`**/*.md`, `docs/**`, or any declared globs), with its own `budget.docs` and `DOCS_BUDGET_EXCEEDED`. A file matched by both `tests.include` and `docs.include` counts once as a test. If no category is declared, all non-excluded files count toward the single code budget, as before.
+
+The bundle records `budget.tests` and `budget.docs` with their own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` and `DOCS_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires every configured budget to pass. The gate compares the recorded counts against the **current** `policy.limits`; if the bundle recorded different maxima, it fails with `POLICY_MISMATCH` rather than trusting the bundle's limits. The bundle also records `policy_hash`; changing any policy field, including `limits.exclude`, `tests.include`, or `docs.include`, fails with `POLICY_MISMATCH` until the evidence is rerun.
 
 ### Freshness
 
@@ -205,29 +207,46 @@ When claim approvals are enforced, `gate.json` also includes an `approvals` arra
 
 ## Waivers
 
-A waiver is a human-owned, claim-specific, time-limited exception declared in `.vouch/waivers.yaml`:
+A waiver is a human-owned, time-limited exception declared in `.vouch/waivers.yaml`. It can cover one of three things (`kind`, default `claim`):
 
 ```yaml
 version: 1
 waivers:
   - id: W-2026-12-06-1
+    kind: claim
     claim_id: CHECK-ERRORS
     reason: "Known provider outage; fix tracked in issue #123."
     approver: "owner"
     created_at: "2026-12-06T00:00:00.000Z"
     expires_at: "2026-12-13T00:00:00.000Z"
+  - id: W-2026-12-20-1
+    kind: scope
+    paths: [".github/**", ".opencode/**"]
+    reason: "Agent configuration reviewed in PR #303."
+    approver: "owner"
+    created_at: "2026-12-20T00:00:00.000Z"
+    expires_at: "2026-12-21T00:00:00.000Z"
+  - id: W-2026-12-20-2
+    kind: budget
+    budget: docs # code (default), tests, or docs
+    commit: "<exact commit sha>"
+    max_changed_lines: 2600
+    reason: "Roadmap rewrite; reviewed in two passes."
+    approver: "owner"
+    created_at: "2026-12-20T00:00:00.000Z"
+    expires_at: "2026-12-21T00:00:00.000Z"
 ```
 
 Rules:
 
-- `policy.waivers.enabled` must be `true`.
-- A waiver names one claim and gives a reason and an approver. `policy.waivers.require_approver` enforces a non-empty approver.
-- `created_at` and `expires_at` are required. `expires_at` must be after `created_at`, and the lifetime must not exceed `policy.waivers.max_days`.
-- A waiver only applies to a claim with status `fail`. It does **not** waive an `error`, a missing artifact, a scope or budget violation, stale evidence, a dirty worktree, a trust-base change, or an uncalibrated/human-owned blocker.
+- `policy.waivers.enabled` must be `true`; every waiver needs a reason, an approver, `created_at`, and `expires_at`. `expires_at` must be after `created_at`, and the lifetime must not exceed `policy.waivers.max_days`. `policy.waivers.require_approver` enforces a non-empty approver.
+- `kind: claim` names one claim and applies only when its status is `fail`. It does **not** waive an `error`, a missing artifact, stale evidence, a dirty worktree, or an uncalibrated/human-owned blocker.
+- `kind: scope` lists path globs and applies only to matching `SCOPE_VIOLATION` findings. It **never** covers protected trust-base paths (`.vouch/**`, checks, fixtures, policy, waivers), `PROTECTED_SCOPE`, or `CLAIM_INPUT_CHANGED_AT_BASE`. It does not modify `scope.allow`.
+- `kind: budget` names the exact `commit`, the budget category (`code`, `tests`, `docs`), and raised `max_files` and/or `max_changed_lines`. It applies only to that commit and can only raise limits, never lower them.
 - The gate revalidates the current waiver file against the bundle hash. If the file changed after `vouch run`, the gate fails with `STALE_WAIVERS`.
-- An applied waiver is recorded in the bundle and review and produces a `CLAIM_WAIVED` warning. It does not turn the claim into a pass.
-- An expired, too-long, missing-approver, unknown-claim, duplicate, or disabled waiver is a blocker. An unused waiver produces a `WAIVER_UNUSED` warning.
-- `.vouch/waivers.yaml` is protected trust base: `scope.allow` must not include it.
+- An applied waiver is recorded in the bundle and review and produces a `CLAIM_WAIVED`, `SCOPE_WAIVED`, or `BUDGET_WAIVED` warning. The original violation remains visible.
+- An expired, too-long, missing-approver, unknown-claim, duplicate, invalid-target, or disabled waiver is a blocker. An unused waiver produces a `WAIVER_UNUSED` warning.
+- `.vouch/waivers.yaml` is protected trust base: `scope.allow` must not include it. Only a human with trust-base write access can grant an exception; an agent cannot waive its own gate.
 
 There are no silent skips.
 
