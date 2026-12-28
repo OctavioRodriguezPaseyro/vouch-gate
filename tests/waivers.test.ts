@@ -383,6 +383,27 @@ describe("scope and budget waivers", () => {
     };
   }
 
+  it("never waives a protected path reached by an overlapping glob", () => {
+    const path = "deploy/scripts/verify.sh";
+    const result = gate({
+      bundle: bundle({
+        claims: [evidenceClaim("pass", { status: "pass" })],
+        verdict: "pass",
+        scope: {
+          allowed: ["src/**"],
+          actual: [path],
+          violations: [{ path, reason: "outside the allowed scope" }],
+        },
+      }),
+      currentWaivers: [scopeWaiver({ paths: ["deploy/*/verify.sh"] })],
+      protectedPaths: [".vouch/waivers.yaml", "deploy/scripts/**"],
+    });
+    const codes = result.reasons.map((reason) => reason.code);
+    expect(result.verdict).toBe("fail");
+    expect(codes).toContain("SCOPE_VIOLATION");
+    expect(codes).not.toContain("SCOPE_WAIVED");
+  });
+
   it("waives a matching scope violation with a warning", () => {
     const b = bundle({
       claims: [evidenceClaim("pass", { status: "pass" })],

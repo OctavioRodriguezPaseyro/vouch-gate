@@ -249,6 +249,30 @@ export function initCommand(options: InitOptions = {}): void {
     ? join("changes", `${taskName}.yaml`)
     : "change.yaml";
 
+  if (taskName && existsSync(vouchDir)) {
+    // An existing trust base is never rescaffolded for a new task: only the
+    // task file is written, and --force replaces that file alone.
+    const target = join(vouchDir, changeFilePath);
+    const display = `${VOUCH_DIR_NAME}/${changeFilePath.replace(/\\/g, "/")}`;
+    if (existsSync(target) && !options.force) {
+      throw new VouchError(
+        `${display} already exists in ${cwd}. Use --force to overwrite that task file.`,
+        2,
+      );
+    }
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, changeYaml);
+    console.log(pc.green(`Created ${display}.`));
+    console.log("");
+    console.log("Next:");
+    console.log(`  1. Edit ${display}: scope, claims, and assumptions`);
+    console.log(`  2. vouch validate --task ${taskName}`);
+    console.log(
+      "  3. Commit it in a separate human-approved commit before the feature PR",
+    );
+    return;
+  }
+
   if (existsSync(vouchDir) && !options.force) {
     throw new VouchError(
       `.vouch already exists in ${cwd}. Use --force to overwrite the scaffold.`,

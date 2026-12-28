@@ -342,6 +342,7 @@ export function evaluateGate(input: GateInput): GateResult {
         waiverState.scope,
         violation.path,
         input.bundle.commit,
+        input.protectedPaths,
       );
       if (waiver) {
         usedWaivers.add(waiver.id);

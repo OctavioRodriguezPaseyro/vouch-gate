@@ -101,6 +101,31 @@ describe("init", () => {
     expect(task).toContain("task: feat/PS-1");
   });
 
+  it("adds a task to an existing trust base without touching it", () => {
+    const dir = tempRepo();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    initCommand({ cwd: dir });
+    const claims = join(dir, ".vouch", "claims.yaml");
+    const policy = join(dir, ".vouch", "policy.yaml");
+    const task = join(dir, ".vouch", "changes", "PS-1.yaml");
+    writeFileSync(claims, "# owner claims\n");
+    writeFileSync(policy, "# owner policy\n");
+
+    initCommand({ cwd: dir, task: "PS-1" });
+    expect(readFileSync(task, "utf8")).toContain("task: PS-1");
+
+    writeFileSync(task, "# edited\n");
+    expect(() => initCommand({ cwd: dir, task: "PS-1" })).toThrow(
+      /already exists/,
+    );
+    expect(readFileSync(task, "utf8")).toBe("# edited\n");
+
+    initCommand({ cwd: dir, task: "PS-1", force: true });
+    expect(readFileSync(task, "utf8")).toContain("task: PS-1");
+    expect(readFileSync(claims, "utf8")).toBe("# owner claims\n");
+    expect(readFileSync(policy, "utf8")).toBe("# owner policy\n");
+  });
+
   it("rejects an invalid task name", () => {
     const dir = tempRepo();
     for (const name of ["../escape", "a/../../../escape", "a//b", "a/./b"]) {

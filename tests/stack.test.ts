@@ -121,6 +121,47 @@ describe("stacked PR base attestation", () => {
     expect(main).not.toBe(parent);
   });
 
+  it("accepts an integration branch that is not named main", async () => {
+    const dir = tempRepo();
+    git(dir, "branch", "-m", "develop");
+    const base = git(dir, "rev-parse", "HEAD");
+
+    expect((await verifyStackBase(dir, base)).ok).toBe(false);
+    expect(
+      (await verifyStackBase(dir, base, { integrationBranches: ["develop"] }))
+        .ok,
+    ).toBe(true);
+
+    git(dir, "update-ref", "refs/remotes/origin/develop", base);
+    git(
+      dir,
+      "symbolic-ref",
+      "refs/remotes/origin/HEAD",
+      "refs/remotes/origin/develop",
+    );
+    expect((await verifyStackBase(dir, base)).ok).toBe(true);
+  });
+
+  it("reads integration_branches from the policy in gate", async () => {
+    const dir = tempRepo();
+    git(dir, "branch", "-m", "develop");
+    const policy = join(dir, ".vouch", "policy.yaml");
+    writeFileSync(
+      policy,
+      `${readFileSync(policy, "utf8")}integration_branches: [develop]\n`,
+    );
+    git(dir, "commit", "-am", "policy");
+    const base = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-b", "feat");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "a.ts"), "export const a = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "feat");
+
+    await runCommand({ cwd: dir, base });
+    expect(await gateCommand({ cwd: dir, expectBase: base })).toBe(0);
+  });
+
   it("accepts an attested parent base and counts only the child diff", async () => {
     const dir = tempRepo();
     const main = git(dir, "rev-parse", "HEAD");

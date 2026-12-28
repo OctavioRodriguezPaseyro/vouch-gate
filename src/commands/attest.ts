@@ -116,6 +116,7 @@ export async function attestCommand(
     trustKey: options.trustKey,
     requireSignature: options.requireSignature,
     allowOverride: options.allowOverride,
+    integrationBranches: config.policy.integration_branches,
   });
   if (!stackBase.ok) {
     throw new VouchError(
@@ -297,6 +298,7 @@ async function attestFromFile(options: AttestOptions): Promise<number> {
     trustKey: options.trustKey,
     requireSignature: options.requireSignature,
     allowOverride: options.allowOverride,
+    integrationBranches: config.policy.integration_branches,
   });
   if (!validation.ok || !stackBase.ok) {
     throw new VouchError(

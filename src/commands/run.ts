@@ -360,7 +360,12 @@ function evidenceWaivers(
     } else if (kind === "scope") {
       applied = scope.violations.some(
         (violation) =>
-          matchingScopeWaiver([waiver], violation.path, commit) === waiver,
+          matchingScopeWaiver(
+            [waiver],
+            violation.path,
+            commit,
+            policy.protected_paths,
+          ) === waiver,
       );
     } else {
       const name = waiver.budget ?? "code";
