@@ -18,6 +18,24 @@ async function git(
   return result.stdout.trim();
 }
 
+export async function isShallowRepository(repoRoot: string): Promise<boolean> {
+  const result = await runProcess(
+    "git",
+    ["rev-parse", "--is-shallow-repository"],
+    { cwd: repoRoot },
+  );
+  if (result.exitCode !== 0) return false;
+  return result.stdout.trim() === "true";
+}
+
+export async function requireFullHistory(repoRoot: string): Promise<void> {
+  if (!(await isShallowRepository(repoRoot))) return;
+  throw new VouchError(
+    `Shallow clone detected at ${repoRoot}. Vouch needs full git history for base resolution and changed-file checks. Run \`git fetch --unshallow\` or set \`fetch-depth: 0\` in actions/checkout, then rerun.`,
+    2,
+  );
+}
+
 export async function getHead(repoRoot: string): Promise<string> {
   try {
     return await git(repoRoot, ["rev-parse", "HEAD"]);
@@ -118,6 +136,7 @@ export async function getBase(
   repoRoot: string,
   explicit?: string,
 ): Promise<string> {
+  await requireFullHistory(repoRoot);
   if (explicit) {
     return git(repoRoot, ["rev-parse", "--verify", `${explicit}^{commit}`]);
   }
@@ -161,6 +180,7 @@ export async function getChangedFiles(
   repoRoot: string,
   base: string,
 ): Promise<string[]> {
+  await requireFullHistory(repoRoot);
   const tracked = await git(repoRoot, [
     "diff",
     "--name-only",
@@ -189,6 +209,7 @@ export async function getDiffStats(
   base: string,
   files: string[],
 ): Promise<DiffStats> {
+  await requireFullHistory(repoRoot);
   const included = new Set(files.map((path) => toPosix(path)));
   const numstat = await git(repoRoot, [
     "diff",

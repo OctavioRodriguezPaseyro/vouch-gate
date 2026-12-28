@@ -70,6 +70,14 @@ the single-commit self-validation; do not use it for post-merge evidence. If the
 signed human override (`vouch override --kind trust_base_approval`, then
 `vouch attest --override ... --trust-key ...`). The gate result stays red and
 the deploy verifier requires `--allow-override`. See [`overrides.md`](overrides.md).
+`--post-merge` uses the first parent (`HEAD^1`) as the base for a merge commit.
+For a fast-forward or a multi-commit rebase, `HEAD^1` is the previous feature
+commit; pass the pre-merge main tip explicitly instead (`vouch run --post-merge
+--base <pre-merge-main>` and gate/attest with `--post-merge --expect-base
+<pre-merge-main>`). A single-parent `HEAD` without an explicit base fails
+closed. `--allow-trivial-base` is only for the single-commit self-validation;
+do not use it for post-merge evidence. If a deploy gate requires a note, bootstrap that note manually with
+the owner's approval.
 
 ## Rules
 

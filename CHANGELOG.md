@@ -31,6 +31,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `vouch init --task <name>` scaffolds `.vouch/changes/<name>.yaml` for parallel work instead of a single `change.yaml`.
 - `policy.task_limits` (`max_scope_patterns`, `max_claims`, `max_tasks`) lets the owner set ceilings that every task declaration must respect (`TASK_SCOPE_TOO_BROAD`, `TASK_TOO_MANY_CLAIMS`, `TASK_LIMIT_EXCEEDED`).
 
+### Fixed
+
+- Shallow clones now fail with an explicit Vouch error and the `fetch-depth: 0`/`git fetch --unshallow` instruction instead of a raw git merge-base failure.
+- `vouch run`, `vouch gate`, and `vouch attest` accept an explicit pre-merge base with `--post-merge` for a rebase or fast-forward. A single-parent `HEAD` without an explicit base now fails closed instead of using `HEAD^1` and warning.
+
 ## [0.13.7] - 2026-12-09
 
 ### Fixed
