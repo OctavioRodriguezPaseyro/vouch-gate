@@ -256,6 +256,29 @@ When a human owner deliberately merges a red gate, `vouch override` creates a si
 
 Only policy-shape blockers are overridable: `SCOPE_VIOLATION`, `BUDGET_EXCEEDED`, `TEST_BUDGET_EXCEEDED`, `DOCS_BUDGET_EXCEEDED`, `CHANGE_FILE_CHANGED`, and `TASK_FILE_MISSING_AT_BASE`. Integrity, claim-diff, calibration, ownership, stale-evidence, and dirty-worktree findings are never overridable. See [`overrides.md`](overrides.md).
 
+## CI trust base
+
+Without GitHub branch protection, protecting `.github/` stops nothing: the real
+risk is the script that runs the gate (`tools/ci.sh`) and the script that
+verifies evidence at deploy (`deploy/scripts/`). Declare them in
+`policy.protected_paths`:
+
+```yaml
+protected_paths:
+  - "tools/ci.sh"
+  - "deploy/scripts/**"
+```
+
+Those paths behave like the rest of the trust base: `scope.allow` must not
+match them (`PROTECTED_SCOPE`), and gate scope validation fails if it does.
+Protect them with CODEOWNERS or server-side branch rules as well.
+
+`vouch doctor` scans tracked files for scripts that invoke `vouch
+run|gate|attest|verify|override|sign|check` and warns about any entrypoint not
+covered by `protected_paths`, an empty `protected_paths` list, or a shallow git
+clone (which breaks mutant calibration). Use `vouch doctor --strict` in local
+CI to fail on warnings.
+
 ## Local dirty mode
 
 `vouch gate --allow-dirty` downgrades `DIRTY_WORKTREE` from a blocker to a warning. Use it only for local review while the worktree still has uncommitted changes. It is never valid for merge or deploy, and the warning says so.

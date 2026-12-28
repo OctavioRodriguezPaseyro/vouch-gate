@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `vouch attest --out <file>` writes a portable attestation (bundle + gate + optional signature/override) without touching git notes; `vouch attest --from-file <file>` verifies it (and can sign it with `--key` in a trusted environment) and publishes the note, and `vouch verify --attestation <file>` verifies it bound to `--commit` or `HEAD`. All three share `validateAttestation` and stacked-parent verification with `verify --notes-ref`.
 - `vouch attest --key <private.pem>` (or `VOUCH_SIGNING_KEY`) signs the bundle together with the gate result when a key is configured in a trusted environment; agent sessions must run without a signing key.
+- `policy.protected_paths` declares CI entrypoints and deploy verifiers as protected trust base; `scope.allow` cannot match them (`PROTECTED_SCOPE`).
+- `vouch doctor` (with `--json` / `--strict`) scans tracked scripts that invoke Vouch and warns about unprotected CI entrypoints, an empty `protected_paths` list, and shallow clones that break mutant calibration. `vouch init` scaffolds `protected_paths` and points to `vouch doctor`.
 
 ## [0.13.7] - 2026-12-09
 
