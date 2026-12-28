@@ -280,16 +280,16 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     return { issues };
   }
 
-  const vouchDir = displayPath(config.repoRoot, config.vouchDir);
-  const protectedPaths = [
+  const waiverVouchDir = displayPath(config.repoRoot, config.vouchDir);
+  const waiverProtectedPaths = [
     displayPath(config.repoRoot, config.claimsPath),
     displayPath(config.repoRoot, config.changePath),
-    `${vouchDir}/changes/**`,
+    `${waiverVouchDir}/changes/**`,
     displayPath(config.repoRoot, config.policyPath),
     displayPath(config.repoRoot, config.waiversPath),
-    `${vouchDir}/checks/**`,
-    `${vouchDir}/fixtures/**`,
-    `${vouchDir}/mutants/**`,
+    `${waiverVouchDir}/checks/**`,
+    `${waiverVouchDir}/fixtures/**`,
+    `${waiverVouchDir}/mutants/**`,
     ...(config.policy.protected_paths ?? []),
   ];
   for (const issue of activeWaiversAt(
@@ -297,7 +297,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     config.claimsFile.claims,
     config.policy,
     Date.now(),
-    protectedPaths,
+    waiverProtectedPaths,
   ).issues) {
     issues.push(issue.message);
   }

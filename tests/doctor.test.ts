@@ -113,4 +113,26 @@ claims: [EXAMPLE-001]
       gate.reasons.some((reason) => reason.code === "PROTECTED_SCOPE"),
     ).toBe(true);
   });
+
+  it("rejects a scope waiver covering a policy-protected CI entrypoint", () => {
+    const dir = tempRepo();
+    setPolicy(dir, ["tools/ci.sh"]);
+    writeFileSync(
+      join(dir, ".vouch", "waivers.yaml"),
+      `version: 1
+waivers:
+  - id: W-CI
+    kind: scope
+    paths: ["tools/**"]
+    reason: "Attempt to waive CI entrypoint."
+    approver: "owner"
+    created_at: "2026-12-27T00:00:00Z"
+    expires_at: "2027-01-03T00:00:00Z"
+`,
+    );
+    const { issues } = validateConfig({ cwd: dir });
+    expect(issues.join("\n")).toContain(
+      "would cover protected path tools/ci.sh",
+    );
+  });
 });
