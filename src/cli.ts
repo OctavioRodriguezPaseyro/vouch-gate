@@ -740,6 +740,8 @@ const root: CommandSpec = {
           long: "override",
           valueName: "path",
           description: "signed human override record for a red gate",
+        },
+        {
           key: "allowOverride",
           long: "allow-override",
           description:

@@ -15,6 +15,8 @@ import { initCommand } from "../src/commands/init.js";
 import { runCommand } from "../src/commands/run.js";
 import { buildBundle, writeBundle } from "../src/core/bundle.js";
 import { writeNote } from "../src/core/notes.js";
+import { createOverride } from "../src/core/overrides.js";
+import { verifyStackBase } from "../src/core/stack.js";
 import type { EvidenceBundle, GateResult } from "../src/schema/index.js";
 
 const dirs: string[] = [];
@@ -147,5 +149,163 @@ describe("stacked PR base attestation", () => {
     ) as EvidenceBundle;
     expect(bundle.scope.actual).toEqual(["src/child.ts"]);
     expect(await attestCommand({ cwd: dir, expectBase: parent })).toBe(0);
+  });
+
+  it("fails closed when no main or master ref exists", async () => {
+    const dir = tempRepo();
+    const main = git(dir, "rev-parse", "HEAD");
+    git(dir, "branch", "-m", "trunk");
+    git(dir, "checkout", "-b", "parent");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "parent.ts"), "export const p = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "parent");
+    const parent = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-b", "child");
+    writeFileSync(join(dir, "src", "child.ts"), "export const c = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "child");
+
+    await runCommand({ cwd: dir, base: parent });
+    expect(await gateCommand({ cwd: dir, expectBase: parent })).toBe(1);
+    const gate = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    ) as GateResult;
+    expect(
+      gate.reasons.some((reason) => reason.code === "UNATTESTED_STACK_BASE"),
+    ).toBe(true);
+    await expect(
+      attestCommand({ cwd: dir, expectBase: parent }),
+    ).rejects.toThrow(/not attested/);
+    expect(main).not.toBe(parent);
+  });
+
+  it("validates the parent human override signature instead of trusting a forged record", async () => {
+    const dir = tempRepo();
+    const main = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-b", "parent");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "parent.ts"), "export const p = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "parent");
+    const parent = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-b", "child");
+    writeFileSync(join(dir, "src", "child.ts"), "export const c = 1;\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "child");
+
+    const privateKey = join(dir, "signing.pem");
+    const publicKey = join(dir, "signing.pub");
+    execFileSync(
+      "openssl",
+      ["genpkey", "-algorithm", "Ed25519", "-out", privateKey],
+      { stdio: "ignore" },
+    );
+    execFileSync(
+      "openssl",
+      ["pkey", "-in", privateKey, "-pubout", "-out", publicKey],
+      { stdio: "ignore" },
+    );
+
+    const bundle = buildBundle({
+      commit: parent,
+      base: main,
+      branch: "parent",
+      task: "EXAMPLE-1",
+      catalogHash: "sha256:catalog",
+      changeHash: "sha256:change",
+      claims: [],
+      scope: { allowed: ["src/**"], actual: [], violations: [] },
+      budget: {
+        max_files: 20,
+        files: 0,
+        max_changed_lines: 600,
+        changed_lines: 0,
+        ok: true,
+      },
+      trustedBase: [],
+      assumptions: [],
+      notCovered: [],
+      worktreeDirty: false,
+      startedAt: "2026-12-07T00:00:00.000Z",
+      finishedAt: "2026-12-07T00:00:01.000Z",
+    });
+    const gate: GateResult = {
+      verdict: "fail",
+      reasons: [
+        {
+          code: "SCOPE_VIOLATION",
+          severity: "blocker",
+          message: "outside allowed scope",
+        },
+      ],
+      checked_at: "2026-12-07T00:00:02.000Z",
+      bundle_id: bundle.bundle_id,
+      approvals: [],
+    };
+    const override = createOverride({
+      id: "O-PARENT",
+      kind: "human_override",
+      bundle,
+      gate,
+      approver: "Owner",
+      reason: "Owner-approved scope exception.",
+      createdAt: "2026-12-27T00:00:00.000Z",
+      expiresAt: "2027-01-02T00:00:00.000Z",
+      keyPath: privateKey,
+    });
+
+    // Forged override must be rejected even with --allow-override --trust-key.
+    writeNote(
+      dir,
+      "refs/notes/vouch",
+      parent,
+      `${JSON.stringify(
+        {
+          schema_version: "1",
+          bundle,
+          gate,
+          decision: "human_override",
+          override: { ...override, signature: "AAAA", key_id: "sha256:0000" },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    const forged = await verifyStackBase(dir, parent, {
+      trustKey: publicKey,
+      allowOverride: true,
+    });
+    expect(forged.ok).toBe(false);
+    expect(forged.issues.join("\n")).toContain("signature does not verify");
+
+    // Properly signed override is accepted with --trust-key --allow-override
+    // and rejected without --allow-override.
+    writeNote(
+      dir,
+      "refs/notes/vouch",
+      parent,
+      `${JSON.stringify(
+        {
+          schema_version: "1",
+          bundle,
+          gate,
+          decision: "human_override",
+          override,
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    const withoutAllow = await verifyStackBase(dir, parent, {
+      trustKey: publicKey,
+    });
+    expect(withoutAllow.ok).toBe(false);
+    expect(withoutAllow.issues.join("\n")).toContain("--allow-override");
+    const trusted = await verifyStackBase(dir, parent, {
+      trustKey: publicKey,
+      allowOverride: true,
+    });
+    expect(trusted.ok).toBe(true);
   });
 });
