@@ -13,6 +13,7 @@ import { attestCommand } from "../src/commands/attest.js";
 import { overrideCommand } from "../src/commands/override.js";
 import { verifyCommand } from "../src/commands/verify.js";
 import { buildBundle, writeBundle } from "../src/core/bundle.js";
+import { computeBundleId } from "../src/core/bundle.js";
 import type {
   EvidenceAttestation,
   EvidenceBundle,
@@ -283,5 +284,98 @@ describe("portable attestations and signing by default", () => {
         allowOverride: true,
       }),
     ).toBe(0);
+  });
+
+  it("binds portable verification to HEAD or --commit and refuses base == commit", async () => {
+    const dir = tempRepo();
+    const bundle = makeBundle(dir);
+    writeBundle(join(dir, ".vouch", "evidence.json"), bundle);
+    writeGate(dir, bundle);
+
+    expect(await attestCommand({ cwd: dir, out: "unsigned.json" })).toBe(0);
+    const head = git(dir, "rev-parse", "HEAD");
+    writeFileSync(join(dir, "followup.txt"), "next\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "followup");
+
+    const errors: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((message) => {
+      errors.push(String(message));
+    });
+    expect(
+      await verifyCommand({ cwd: dir, attestation: "unsigned.json" }),
+    ).toBe(5);
+    expect(errors.join("\n")).toContain("target is");
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        attestation: "unsigned.json",
+        commit: head,
+      }),
+    ).toBe(0);
+
+    const baseEqualsCommit = {
+      ...bundle,
+      base: bundle.commit,
+    };
+    const degenerate = {
+      schema_version: "1",
+      bundle: {
+        ...baseEqualsCommit,
+        bundle_id: computeBundleId(baseEqualsCommit),
+      },
+      gate: {
+        verdict: "pass",
+        reasons: [],
+        checked_at: "2026-12-07T00:00:02.000Z",
+        approvals: [],
+        bundle_id: computeBundleId(baseEqualsCommit),
+      },
+    };
+    writeFileSync(
+      join(dir, "degenerate.json"),
+      `${JSON.stringify(degenerate, null, 2)}\n`,
+    );
+    await expect(
+      attestCommand({ cwd: dir, fromFile: "degenerate.json" }),
+    ).rejects.toMatchObject({
+      details: expect.arrayContaining([
+        expect.stringContaining("base == commit"),
+      ]),
+    });
+  });
+
+  it("signs an unsigned portable file in a trusted step and warns on override output", async () => {
+    const dir = tempRepo();
+    const { privateKey, publicKey } = keys(dir);
+    const bundle = makeBundle(dir);
+    writeBundle(join(dir, ".vouch", "evidence.json"), bundle);
+    writeGate(dir, bundle);
+    expect(await attestCommand({ cwd: dir, out: "unsigned.json" })).toBe(0);
+
+    expect(
+      await attestCommand({
+        cwd: dir,
+        fromFile: "unsigned.json",
+        key: privateKey,
+        out: "signed.json",
+      }),
+    ).toBe(0);
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        attestation: "signed.json",
+        trustKey: publicKey,
+        requireSignature: true,
+      }),
+    ).toBe(0);
+    await expect(
+      attestCommand({
+        cwd: dir,
+        fromFile: "signed.json",
+        key: privateKey,
+        out: "again.json",
+      }),
+    ).rejects.toThrow(/already carries a signature/);
   });
 });

@@ -791,7 +791,8 @@ const root: CommandSpec = {
           key: "commit",
           long: "commit",
           valueName: "ref",
-          description: "commit to verify from git notes (default HEAD)",
+          description:
+            "commit to bind a git-note or portable-file attestation to (default HEAD)",
         },
         {
           key: "attestation",

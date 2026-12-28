@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { computeBundleId, readBundle } from "./bundle.js";
 import { validateOverride } from "./overrides.js";
@@ -48,7 +48,14 @@ export function validateAttestation(
       : resolve(options.repoRoot, options.trustKey)
     : undefined;
 
-  if (options.requireSignature && !signature) {
+  // A signed human override is itself a trusted Ed25519 record bound to this
+  // exact bundle and gate; with --trust-key it satisfies --require-signature
+  // without a separate bundle signature (validated below via validateOverride).
+  if (
+    options.requireSignature &&
+    !signature &&
+    !(decision === "human_override" && override)
+  ) {
     issues.push("the attestation does not carry a bundle signature");
   }
   if (signature) {
@@ -88,6 +95,11 @@ export function validateAttestation(
   if (bundle.commit !== options.target) {
     issues.push(
       `attestation is bound to ${bundle.commit.slice(0, 12)} but target is ${options.target.slice(0, 12)}`,
+    );
+  }
+  if (bundle.base === bundle.commit) {
+    issues.push(
+      "attestation bundle has base == commit: no diff, scope, or claim diff was evaluated",
     );
   }
   if (!override && bundle.verdict !== "pass") {
@@ -167,9 +179,20 @@ export function validateAttestation(
   };
 }
 
+const MAX_ATTESTATION_BYTES = 10 * 1024 * 1024;
+
 export function readAttestationFile(
   path: string,
 ): EvidenceAttestation | { error: string } {
+  try {
+    if (statSync(path).size > MAX_ATTESTATION_BYTES) {
+      return {
+        error: `Attestation file is too large (limit ${MAX_ATTESTATION_BYTES / 1024 / 1024} MiB): ${path}`,
+      };
+    }
+  } catch {
+    return { error: `Attestation file not found: ${path}` };
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(path, "utf8"));

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { isAbsolute, resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import pc from "../core/colors.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
@@ -287,16 +287,40 @@ async function attestFromFile(options: AttestOptions): Promise<number> {
     trustKey: options.trustKey,
     requireSignature: options.requireSignature,
     allowOverride: options.allowOverride,
-    skipLocalBundle: true,
+    localBundlePath: join(config.repoRoot, ".vouch", "evidence.json"),
   });
-  if (!validation.ok) {
+  const stackBase = await verifyStackBase(config.repoRoot, loaded.bundle.base, {
+    notesRef: options.notesRef,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+  });
+  if (!validation.ok || !stackBase.ok) {
     throw new VouchError(
-      "Portable attestation failed verification; refusing to write git note.",
+      "Portable attestation failed verification; refusing to publish it.",
       5,
-      validation.issues,
+      [...validation.issues, ...stackBase.issues],
     );
   }
-  const serialized = `${JSON.stringify(loaded, null, 2)}\n`;
+  const attestation: EvidenceAttestation = { ...loaded };
+  if (options.key) {
+    if (attestation.signature) {
+      throw new VouchError(
+        "Refusing to re-sign a portable attestation that already carries a signature.",
+        2,
+      );
+    }
+    const keyPath = isAbsolute(options.key)
+      ? options.key
+      : resolve(config.repoRoot, options.key);
+    attestation.signature = signBundle(
+      attestation.bundle,
+      keyPath,
+      undefined,
+      attestation.gate,
+    );
+  }
+  const serialized = `${JSON.stringify(attestation, null, 2)}\n`;
   if (options.out) {
     const outPath = isAbsolute(options.out)
       ? options.out
@@ -310,15 +334,40 @@ async function attestFromFile(options: AttestOptions): Promise<number> {
       serialized,
     );
   }
+  const override =
+    attestation.decision === "human_override"
+      ? attestation.override
+      : undefined;
   console.log(
-    pc.green(
-      options.out
-        ? "Portable attestation copied to file."
-        : "Portable attestation written to git notes.",
-    ),
+    override
+      ? pc.yellow(
+          `Portable attestation ${options.out ? "copied to file" : "written to git notes"} with HUMAN OVERRIDE (${override.id} by ${override.approver}); the gate result remains FAIL.`,
+        )
+      : pc.green(
+          options.out
+            ? "Portable attestation copied to file."
+            : "Portable attestation written to git notes.",
+        ),
   );
+  if (override) {
+    console.log(
+      pc.yellow(
+        `  WARN HUMAN_OVERRIDE: ${override.id} for ${override.codes.join(", ")}: ${override.reason}`,
+      ),
+    );
+  }
+  if (attestation.signature) {
+    console.log(
+      pc.dim(
+        `  provenance: signed by ${attestation.signature.key_id}; ${validation.signatureTrusted ? "signature trusted" : "signature NOT trusted"}`,
+      ),
+    );
+  }
   console.log(`  commit: ${head}`);
-  console.log(`  bundle: ${loaded.bundle.bundle_id}`);
+  console.log(`  bundle: ${attestation.bundle.bundle_id}`);
+  console.log(
+    `  gate:   ${override ? "fail (human override)" : "pass"} (${attestation.gate.reasons.length} finding(s))`,
+  );
   return 0;
 }
 

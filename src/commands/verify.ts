@@ -11,6 +11,7 @@ import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getRepoRoot } from "../core/git.js";
 import { DEFAULT_NOTES_REF, readNote } from "../core/notes.js";
+import { verifyStackBase } from "../core/stack.js";
 import { displayPath } from "../core/paths.js";
 import { validateOverride } from "../core/overrides.js";
 import {
@@ -44,11 +45,10 @@ export async function verifyCommand(
     if (
       options.notesRef ||
       ("since" in options && options.since) ||
-      options.bundle ||
-      options.commit
+      options.bundle
     ) {
       throw new VouchError(
-        "--attestation is standalone; omit --notes-ref, --since, --bundle, and --commit.",
+        "--attestation is standalone; omit --notes-ref, --since, and --bundle (--commit is allowed to bind the file to a deployed commit).",
         2,
       );
     }
@@ -255,18 +255,28 @@ async function verifyAttestationFile(
   const expectedBase = options.expectBase
     ? await getCommit(repoRoot, options.expectBase)
     : undefined;
+  const target = options.commit
+    ? await getCommit(repoRoot, options.commit)
+    : await getHead(repoRoot);
   const validation = validateAttestation(loaded, {
     repoRoot,
-    target: loaded.bundle.commit,
+    target,
     expectBase: expectedBase,
     trustKey: options.trustKey,
     requireSignature: options.requireSignature,
     allowOverride: options.allowOverride,
     skipLocalBundle: true,
   });
-  if (validation.issues.length > 0) {
+  const stackBase = await verifyStackBase(repoRoot, loaded.bundle.base, {
+    notesRef: options.notesRef,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+  });
+  const issues = [...validation.issues, ...stackBase.issues];
+  if (issues.length > 0) {
     console.error(pc.red("Attestation file verification failed:"));
-    for (const issue of validation.issues) {
+    for (const issue of issues) {
       console.error(pc.red(`  - ${issue}`));
     }
     return 5;

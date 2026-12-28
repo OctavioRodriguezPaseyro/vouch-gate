@@ -26,10 +26,17 @@ vouch verify --signature .vouch/evidence.sig.json \
 vouch attest --signature .vouch/evidence.sig.json \
   --trust-key vouch-signing.pub
 
-# Or sign while attesting (also enabled by VOUCH_SIGNING_KEY); this signs the
-# bundle together with the gate result, so no separate sign step is needed.
+# Or sign while attesting in a trusted environment (also enabled by
+# VOUCH_SIGNING_KEY); this signs the bundle together with the gate result,
+# so no separate sign step is needed.
 vouch attest --key vouch-signing.pem
 ```
+
+**Never set `--key` or `VOUCH_SIGNING_KEY` in an agent session or any job that
+executed PR code.** An agent with access to the private key can forge signed
+evidence; `--trust-key` cannot detect a compromised signer. Use key-free,
+hash-only `attest --out` in the untrusted session and sign the portable file
+in a trusted step (see [`git-notes.md`](git-notes.md)).
 
 For a bundle-only signature (created without `--gate`), `vouch gate
 --require-signature --signature <sig> --trust-key <pub>` fails closed when the
@@ -37,8 +44,9 @@ bundle is unsigned or the signature is invalid. That gate run writes a new
 `gate.json`; do not use it in the signed-attestation flow, because the signature
 would no longer cover the new gate result.
 
-Without `--signature`, `vouch verify`, `vouch gate`, and `vouch attest` keep the
-hash-only behavior and print `provenance: hash-only; not a signature`. An
+Without `--signature`, `--key`, or `VOUCH_SIGNING_KEY`, `vouch verify`, `vouch
+gate`, and `vouch attest` keep the hash-only behavior and print `provenance:
+hash-only; not a signature`. An
 unsigned `vouch gate` run also prints `WARN UNSIGNED_BUNDLE`; it is a warning,
 not a failure, unless `--require-signature` is set. A signature without
 `--trust-key`, or `--require-signature` without a signature, fails closed.

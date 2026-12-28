@@ -22,7 +22,8 @@ vouch attest --expect-base "$BASE" \
   --trust-key .vouch/trust.pub
 ```
 
-The signing step is optional. Without it, `attest` keeps the hash-only behavior.
+The signing step is optional and must run only in a trusted environment that
+did not execute PR code. Without a key, `attest` keeps the hash-only behavior.
 Use a base that is an ancestor of `HEAD`. If the branch is behind `origin/main`,
 passing the branch tip gives `STALE_BASE`; the merge-base is the review base.
 Record `$BASE` for deploy verification.
@@ -146,27 +147,33 @@ Cloud agent sessions often cannot push `refs/notes/vouch`. Produce the same
 attestation as a portable file on the agent, then publish it from the laptop:
 
 ```sh
-# Cloud session: signed by default when --key or VOUCH_SIGNING_KEY is set.
+# Cloud agent session: NEVER expose --key or VOUCH_SIGNING_KEY here.
 vouch run --base "$BASE"
 vouch gate --expect-base "$BASE"
-vouch attest --expect-base "$BASE" --key /secure/vouch-signing.pem \
-  --out vouch-attestation.json
+vouch attest --expect-base "$BASE" --out vouch-attestation.json
 ```
 
 ```sh
-# Laptop: verify the file, then write the git note and push it.
+# Trusted laptop/CI (no PR code executed): verify, sign, and publish.
 vouch verify --attestation vouch-attestation.json \
-  --trust-key /secure/vouch-signing.pub --expect-base "$BASE"
+  --expect-base "$BASE" --commit HEAD
 vouch attest --from-file vouch-attestation.json \
-  --trust-key /secure/vouch-signing.pub
+  --key /secure/vouch-signing.pem --out vouch-signed.json
+vouch verify --attestation vouch-signed.json \
+  --trust-key /secure/vouch-signing.pub --require-signature \
+  --expect-base "$BASE" --commit HEAD
+vouch attest --from-file vouch-signed.json \
+  --trust-key /secure/vouch-signing.pub --expect-base "$BASE"
 git push origin refs/notes/vouch
 ```
 
 `vouch verify --attestation` and `vouch attest --from-file` use the same
-validation as git notes: commit/base binding, bundle/gate hashes, signature,
-human override (with `--allow-override`), and worktree cleanliness. The deploy
-host can also verify a portable file directly with `vouch verify --attestation
-<file> --trust-key <pub.pem>` without notes or `.vouch/` on disk.
+validation as git notes: commit/base binding (to `--commit` or `HEAD`),
+bundle/gate hashes, signature, stacked-PR parent note, human override (with
+`--allow-override`), and worktree cleanliness. The deploy host can also verify
+a portable file directly with `vouch verify --attestation <file> --commit
+<deployed-sha> --trust-key <pub.pem> --require-signature` without notes or
+`.vouch/` on disk.
 
 ## Local CI example
 
