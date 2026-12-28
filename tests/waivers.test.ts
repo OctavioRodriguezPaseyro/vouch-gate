@@ -6,6 +6,7 @@ import { initCommand } from "../src/commands/init.js";
 import { loadConfig, validateConfig } from "../src/core/config.js";
 import { evaluateGate, type GateInput } from "../src/core/gate.js";
 import { renderReview } from "../src/core/review.js";
+import { waiverStructureIssues } from "../src/core/waivers.js";
 import {
   WaiversFileSchema,
   type Claim,
@@ -359,5 +360,232 @@ describe("gate waivers", () => {
     expect(review).toContain("## Waivers");
     expect(review).toContain("Known provider outage");
     expect(review).toContain("applied");
+  });
+});
+
+describe("scope and budget waivers", () => {
+  function scopeWaiver(overrides: Partial<Waiver> = {}): Waiver {
+    return {
+      ...waiver({ claim_id: undefined }),
+      kind: "scope",
+      paths: [".github/**"],
+      ...overrides,
+    };
+  }
+
+  function budgetWaiver(overrides: Partial<Waiver> = {}): Waiver {
+    return {
+      ...waiver({ claim_id: undefined }),
+      kind: "budget",
+      commit: "head",
+      max_changed_lines: 900,
+      ...overrides,
+    };
+  }
+
+  it("waives a matching scope violation with a warning", () => {
+    const b = bundle({
+      claims: [evidenceClaim("pass", { status: "pass" })],
+      verdict: "pass",
+      scope: {
+        allowed: ["src/**"],
+        actual: [".github/workflows/ci.yml"],
+        violations: [
+          {
+            path: ".github/workflows/ci.yml",
+            reason: "outside the allowed scope",
+          },
+        ],
+      },
+    });
+    const result = gate({
+      bundle: b,
+      currentWaivers: [scopeWaiver()],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(result.verdict).toBe("pass");
+    expect(
+      result.reasons.some((reason) => reason.code === "SCOPE_WAIVED"),
+    ).toBe(true);
+    expect(
+      result.reasons.some((reason) => reason.code === "SCOPE_VIOLATION"),
+    ).toBe(false);
+  });
+
+  it("does not waive a scope violation on a different commit", () => {
+    const b = bundle({
+      claims: [evidenceClaim("pass", { status: "pass" })],
+      verdict: "pass",
+      scope: {
+        allowed: ["src/**"],
+        actual: [".github/workflows/ci.yml"],
+        violations: [
+          {
+            path: ".github/workflows/ci.yml",
+            reason: "outside the allowed scope",
+          },
+        ],
+      },
+    });
+    const result = gate({
+      bundle: b,
+      currentWaivers: [scopeWaiver({ commit: "other-commit" })],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(result.verdict).toBe("fail");
+    expect(
+      result.reasons.some((reason) => reason.code === "SCOPE_VIOLATION"),
+    ).toBe(true);
+  });
+
+  it("rejects a scope waiver that covers the trust base", () => {
+    const result = gate({
+      currentWaivers: [scopeWaiver({ paths: [".vouch/**"] })],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(result.verdict).toBe("fail");
+    expect(
+      result.reasons.some((reason) => reason.code === "WAIVER_PROTECTED_PATH"),
+    ).toBe(true);
+  });
+
+  it("rejects a concrete path under .vouch/ and policy-protected paths", () => {
+    const direct = gate({
+      currentWaivers: [scopeWaiver({ paths: [".vouch/changes/TASK.yaml"] })],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(direct.verdict).toBe("fail");
+    expect(
+      direct.reasons.some((reason) => reason.code === "WAIVER_PROTECTED_PATH"),
+    ).toBe(true);
+
+    const ci = gate({
+      currentWaivers: [scopeWaiver({ paths: ["tools/**"] })],
+      currentWaiversHash: "sha256:waivers",
+      protectedPaths: ["tools/ci.sh"],
+    });
+    expect(ci.verdict).toBe("fail");
+    expect(
+      ci.reasons.some((reason) => reason.code === "WAIVER_PROTECTED_PATH"),
+    ).toBe(true);
+  });
+
+  it("waives a code budget overrun only for the exact commit", () => {
+    const b = bundle({
+      claims: [evidenceClaim("pass", { status: "pass" })],
+      verdict: "fail",
+      budget: {
+        max_files: 20,
+        files: 3,
+        max_changed_lines: 600,
+        changed_lines: 850,
+        ok: false,
+      },
+    });
+    const applied = gate({
+      bundle: b,
+      currentWaivers: [budgetWaiver()],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(applied.verdict).toBe("pass");
+    expect(
+      applied.reasons.some((reason) => reason.code === "BUDGET_WAIVED"),
+    ).toBe(true);
+
+    const other = gate({
+      bundle: b,
+      currentWaivers: [budgetWaiver({ commit: "other-commit" })],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(other.verdict).toBe("fail");
+    expect(
+      other.reasons.some((reason) => reason.code === "BUDGET_EXCEEDED"),
+    ).toBe(true);
+  });
+
+  it("gives documentation its own budget and reports DOCS_BUDGET_EXCEEDED", () => {
+    const docsPolicy = policy({
+      limits: {
+        ...policy().limits,
+        docs: {
+          include: ["**/*.md", "docs/**"],
+          max_files: 2,
+          max_changed_lines: 500,
+        },
+      },
+    });
+    const b = bundle({
+      claims: [evidenceClaim("pass", { status: "pass" })],
+      verdict: "fail",
+      budget: {
+        max_files: 20,
+        files: 0,
+        max_changed_lines: 600,
+        changed_lines: 0,
+        docs: {
+          max_files: 2,
+          files: 2,
+          max_changed_lines: 500,
+          changed_lines: 2074,
+          ok: false,
+        },
+        ok: false,
+      },
+    });
+    const failing = gate({
+      bundle: b,
+      policy: docsPolicy,
+      currentWaivers: [],
+    });
+    expect(failing.verdict).toBe("fail");
+    expect(
+      failing.reasons.some((reason) => reason.code === "DOCS_BUDGET_EXCEEDED"),
+    ).toBe(true);
+
+    const waived = gate({
+      bundle: b,
+      policy: docsPolicy,
+      currentWaivers: [
+        budgetWaiver({
+          budget: "docs",
+          max_changed_lines: 2600,
+        }),
+      ],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(waived.verdict).toBe("pass");
+    expect(
+      waived.reasons.some((reason) => reason.code === "BUDGET_WAIVED"),
+    ).toBe(true);
+  });
+
+  it("rejects malformed scope and budget waivers in the schema", () => {
+    const noPaths = WaiversFileSchema.safeParse({
+      version: 1,
+      waivers: [scopeWaiver({ paths: [] })],
+    });
+    expect(noPaths.success).toBe(true);
+    const issues = waiverStructureIssues(
+      noPaths.success ? noPaths.data.waivers : [],
+      [claim],
+      policy(),
+    );
+    expect(issues.some((issue) => issue.code === "WAIVER_INVALID_SCOPE")).toBe(
+      true,
+    );
+
+    const noCommit = WaiversFileSchema.safeParse({
+      version: 1,
+      waivers: [budgetWaiver({ commit: undefined })],
+    });
+    expect(noCommit.success).toBe(true);
+    const budgetIssues = waiverStructureIssues(
+      noCommit.success ? noCommit.data.waivers : [],
+      [claim],
+      policy(),
+    );
+    expect(
+      budgetIssues.some((issue) => issue.code === "WAIVER_INVALID_BUDGET"),
+    ).toBe(true);
   });
 });

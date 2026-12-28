@@ -381,3 +381,72 @@ process.exit(0);
     ).toBe(false);
   });
 });
+
+describe("run docs budget", () => {
+  it("counts docs separately from code and reports DOCS_BUDGET_EXCEEDED", async () => {
+    const dir = tempRepo();
+    mkdirSync(join(dir, "docs"), { recursive: true });
+    writeFileSync(
+      join(dir, ".vouch", "change.yaml"),
+      `version: 1
+task: DOCS-BUDGET
+scope:
+  allow: ["src/**", "docs/**", "**/*.md"]
+  deny: []
+claims: [EXAMPLE-001]
+`,
+    );
+    writeFileSync(
+      join(dir, ".vouch", "policy.yaml"),
+      `version: 1
+require:
+  severities: [blocker]
+  human_owned_blockers: true
+  calibration: true
+limits:
+  max_files: 1
+  max_changed_lines: 10
+  exclude: []
+  docs:
+    include: ["**/*.md", "docs/**"]
+    max_files: 2
+    max_changed_lines: 20
+claim_changes:
+  allow_remove: false
+  allow_downgrade: false
+  allow_change_file: false
+waivers:
+  enabled: true
+  max_days: 7
+  require_approver: true
+`,
+    );
+    commitAll(dir, "configure docs budget");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src", "a.ts"), "export const a = 1;\n");
+    writeFileSync(
+      join(dir, "docs", "roadmap.md"),
+      `${Array.from({ length: 40 }, (_, i) => `line ${i}`).join("\n")}\n`,
+    );
+
+    await runCommand({ cwd: dir, base: "HEAD~1" });
+    const bundle = evidence(dir);
+    expect(bundle.budget.files).toBe(1);
+    expect(bundle.budget.changed_lines).toBeLessThanOrEqual(10);
+    expect(bundle.budget.docs?.ok).toBe(false);
+    expect(bundle.budget.ok).toBe(false);
+
+    expect(await gateCommand({ cwd: dir })).toBe(1);
+    const gateResult = JSON.parse(
+      readFileSync(join(dir, ".vouch", "gate.json"), "utf8"),
+    ) as GateResult;
+    expect(
+      gateResult.reasons.some(
+        (reason) => reason.code === "DOCS_BUDGET_EXCEEDED",
+      ),
+    ).toBe(true);
+    expect(
+      gateResult.reasons.some((reason) => reason.code === "BUDGET_EXCEEDED"),
+    ).toBe(false);
+  });
+});

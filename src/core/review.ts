@@ -58,6 +58,15 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
         `(${testBudgetOk ? "within test budget" : "over test budget"})`,
     );
   }
+  if (bundle.budget.docs) {
+    const docsOk =
+      bundle.budget.docs.files <= bundle.budget.docs.max_files &&
+      bundle.budget.docs.changed_lines <= bundle.budget.docs.max_changed_lines;
+    lines.push(
+      `**Docs:** ${bundle.budget.docs.files} files, ${bundle.budget.docs.changed_lines} changed lines ` +
+        `(${docsOk ? "within docs budget" : "over docs budget"})`,
+    );
+  }
   lines.push(
     `**Claims:** ${bundle.claims.filter((claim) => claim.status === "pass").length}/${bundle.claims.length} pass, ` +
       `${bundle.claims.filter((claim) => claim.calibration?.status === "calibrated").length} calibrated, ` +
@@ -82,16 +91,23 @@ export function renderReview(bundle: EvidenceBundle, gate: GateResult): string {
   if (bundle.waivers.length > 0) {
     lines.push("## Waivers");
     lines.push("");
-    lines.push("| ID | Claim | Approver | Expires | Status | Reason |");
-    lines.push("|---|---|---|---|---|---|");
+    lines.push("| ID | Kind | Target | Approver | Expires | Status | Reason |");
+    lines.push("|---|---|---|---|---|---|---|");
     for (const waiver of bundle.waivers) {
+      const kind = waiver.kind ?? "claim";
+      const target =
+        kind === "scope"
+          ? (waiver.paths ?? []).join(", ")
+          : kind === "budget"
+            ? `${waiver.budget ?? "code"} budget at ${waiver.commit?.slice(0, 12) ?? "(any commit)"}`
+            : (waiver.claim_id ?? "");
       lines.push(
-        `| ${escapeCell(waiver.id)} | ${escapeCell(waiver.claim_id)} | ${escapeCell(waiver.approver || "(missing)")} | ${escapeCell(waiver.expires_at)} | ${waiver.status} | ${escapeCell(waiver.reason)} |`,
+        `| ${escapeCell(waiver.id)} | ${kind} | ${escapeCell(target)} | ${escapeCell(waiver.approver || "(missing)")} | ${escapeCell(waiver.expires_at)} | ${waiver.status} | ${escapeCell(waiver.reason)} |`,
       );
     }
     lines.push("");
     lines.push(
-      "A waiver records explicit risk acceptance for a failed claim. It does not turn the claim into a pass, and it cannot waive errors, missing artifacts, scope, stale evidence, or trust-base changes.",
+      "A waiver records explicit human risk acceptance for a failed claim, a named scope violation, or a commit-bound budget overrun. Scope waivers cannot cover the trust base, and no waiver can hide errors, missing artifacts, stale evidence, or altered checks.",
     );
     lines.push("");
   }

@@ -83,6 +83,9 @@ export async function runCheck(
     VOUCH_ARTIFACT_DIR: artifactDir,
     VOUCH_RESULT_FILE: resultFile,
     VOUCH_MODE: options.mode ?? "normal",
+    ...(claim.requires_services?.length
+      ? { VOUCH_REQUIRES_SERVICES: claim.requires_services.join(",") }
+      : {}),
     ...(context.changedFilesPath
       ? { VOUCH_CHANGED_FILES: context.changedFilesPath }
       : {}),

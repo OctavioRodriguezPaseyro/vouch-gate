@@ -57,4 +57,54 @@ describe("JSON schema parity", () => {
     expect(schema("change.schema.json").additionalProperties).toBe(false);
     expect(schema("policy.schema.json").additionalProperties).toBe(false);
   });
+
+  it("accepts scope and budget waivers in the evidence bundle schema", async () => {
+    const { Ajv2020 } = await import("ajv/dist/2020.js");
+    const ajv = new Ajv2020({ allErrors: true, strict: false });
+    const validate = ajv.compile(
+      JSON.parse(
+        readFileSync(
+          join(process.cwd(), "schema", "evidence.schema.json"),
+          "utf8",
+        ),
+      ),
+    );
+    const fixture = JSON.parse(
+      readFileSync(
+        join(
+          process.cwd(),
+          "tests",
+          "fixtures",
+          "schema",
+          "evidence.valid.json",
+        ),
+        "utf8",
+      ),
+    ) as { waivers: unknown[] };
+    fixture.waivers = [
+      {
+        id: "W-SCOPE",
+        kind: "scope",
+        paths: ["src/**"],
+        reason: "Approved scope exception.",
+        approver: "owner",
+        created_at: "2026-12-27T00:00:00Z",
+        expires_at: "2027-01-03T00:00:00Z",
+        status: "applied",
+      },
+      {
+        id: "W-BUDGET",
+        kind: "budget",
+        commit: "0123456789abcdef",
+        budget: "docs",
+        max_changed_lines: 3000,
+        reason: "Approved docs exception.",
+        approver: "owner",
+        created_at: "2026-12-27T00:00:00Z",
+        expires_at: "2027-01-03T00:00:00Z",
+        status: "unused",
+      },
+    ];
+    expect(validate(fixture)).toBe(true);
+  });
 });

@@ -73,6 +73,9 @@ waivers:
   enabled: true
   max_days: 7
   require_approver: true
+# Declare your local CI entrypoint and deploy verifier here so agents cannot
+# edit the runner or the verifier. Run vouch doctor to check coverage.
+protected_paths: []
 `;
 
 const WAIVERS_YAML = `# Human-owned exceptions. Keep this file protected.
@@ -325,7 +328,7 @@ export function initCommand(options: InitOptions = {}): void {
   );
   console.log(
     pc.dim(
-      "The generated workflow is a starting point. Protect .vouch/** with CODEOWNERS, pin GitHub Actions by SHA, and pin the vouch-gate version before production use.",
+      "The generated workflow is a starting point. Protect .vouch/** with CODEOWNERS, pin GitHub Actions by SHA, and pin the vouch-gate version before production use. For local CI/deploy scripts, declare protected_paths in policy.yaml and run `vouch doctor`.",
     ),
   );
 }

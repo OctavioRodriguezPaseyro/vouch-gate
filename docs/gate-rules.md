@@ -72,7 +72,9 @@ The trust base (`.vouch/**` or the configured Vouch directory) is automatically 
 
 `limits.tests` gives test files their own budget instead of hiding them in `exclude`. Files that match `tests.include` count only toward the test budget; every other non-excluded file counts toward the code budget. Test files remain in scope and remain visible in the review. If any test file does not match `include`, it counts against the code budget, which fails closed toward more review rather than less.
 
-The bundle records `budget.tests` with its own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires both budgets to pass. The gate compares the recorded counts against the **current** `policy.limits`; if the bundle recorded different maxima, it fails with `POLICY_MISMATCH` rather than trusting the bundle's limits. The bundle also records `policy_hash`; changing any policy field, including `limits.exclude` or `tests.include`, fails with `POLICY_MISMATCH` until the evidence is rerun. Without `limits.tests`, all non-excluded files count toward the single budget, as before.
+`limits.docs` works the same way for documentation (`**/*.md`, `docs/**`, or any declared globs), with its own `budget.docs` and `DOCS_BUDGET_EXCEEDED`. A file matched by both `tests.include` and `docs.include` counts once as a test. If no category is declared, all non-excluded files count toward the single code budget, as before.
+
+The bundle records `budget.tests` and `budget.docs` with their own `max_files`, `files`, `max_changed_lines`, `changed_lines`, and `ok`. The gate reports `TEST_BUDGET_EXCEEDED` and `DOCS_BUDGET_EXCEEDED` separately from `BUDGET_EXCEEDED`, and `budget.ok` requires every configured budget to pass. The gate compares the recorded counts against the **current** `policy.limits`; if the bundle recorded different maxima, it fails with `POLICY_MISMATCH` rather than trusting the bundle's limits. The bundle also records `policy_hash`; changing any policy field, including `limits.exclude`, `tests.include`, or `docs.include`, fails with `POLICY_MISMATCH` until the evidence is rerun.
 
 ### Freshness
 
@@ -205,31 +207,83 @@ When claim approvals are enforced, `gate.json` also includes an `approvals` arra
 
 ## Waivers
 
-A waiver is a human-owned, claim-specific, time-limited exception declared in `.vouch/waivers.yaml`:
+A waiver is a human-owned, time-limited exception declared in `.vouch/waivers.yaml`. It can cover one of three things (`kind`, default `claim`):
 
 ```yaml
 version: 1
 waivers:
   - id: W-2026-12-06-1
+    kind: claim
     claim_id: CHECK-ERRORS
     reason: "Known provider outage; fix tracked in issue #123."
     approver: "owner"
     created_at: "2026-12-06T00:00:00.000Z"
     expires_at: "2026-12-13T00:00:00.000Z"
+  - id: W-2026-12-20-1
+    kind: scope
+    paths: [".github/**", ".opencode/**"]
+    reason: "Agent configuration reviewed in PR #303."
+    approver: "owner"
+    created_at: "2026-12-20T00:00:00.000Z"
+    expires_at: "2026-12-21T00:00:00.000Z"
+  - id: W-2026-12-20-2
+    kind: budget
+    budget: docs # code (default), tests, or docs
+    commit: "<exact commit sha>"
+    max_changed_lines: 2600
+    reason: "Roadmap rewrite; reviewed in two passes."
+    approver: "owner"
+    created_at: "2026-12-20T00:00:00.000Z"
+    expires_at: "2026-12-21T00:00:00.000Z"
 ```
 
 Rules:
 
-- `policy.waivers.enabled` must be `true`.
-- A waiver names one claim and gives a reason and an approver. `policy.waivers.require_approver` enforces a non-empty approver.
-- `created_at` and `expires_at` are required. `expires_at` must be after `created_at`, and the lifetime must not exceed `policy.waivers.max_days`.
-- A waiver only applies to a claim with status `fail`. It does **not** waive an `error`, a missing artifact, a scope or budget violation, stale evidence, a dirty worktree, a trust-base change, or an uncalibrated/human-owned blocker.
+- `policy.waivers.enabled` must be `true`; every waiver needs a reason, an approver, `created_at`, and `expires_at`. `expires_at` must be after `created_at`, and the lifetime must not exceed `policy.waivers.max_days`. `policy.waivers.require_approver` enforces a non-empty approver.
+- `kind: claim` names one claim and applies only when its status is `fail`. It does **not** waive an `error`, a missing artifact, stale evidence, a dirty worktree, or an uncalibrated/human-owned blocker.
+- `kind: scope` lists path globs and applies only to matching `SCOPE_VIOLATION` findings. It **never** covers protected trust-base paths (`.vouch/**`, checks, fixtures, policy, waivers), `PROTECTED_SCOPE`, or `CLAIM_INPUT_CHANGED_AT_BASE`. It does not modify `scope.allow`.
+- `kind: budget` names the exact `commit`, the budget category (`code`, `tests`, `docs`), and raised `max_files` and/or `max_changed_lines`. It applies only to that commit and can only raise limits, never lower them.
 - The gate revalidates the current waiver file against the bundle hash. If the file changed after `vouch run`, the gate fails with `STALE_WAIVERS`.
-- An applied waiver is recorded in the bundle and review and produces a `CLAIM_WAIVED` warning. It does not turn the claim into a pass.
-- An expired, too-long, missing-approver, unknown-claim, duplicate, or disabled waiver is a blocker. An unused waiver produces a `WAIVER_UNUSED` warning.
-- `.vouch/waivers.yaml` is protected trust base: `scope.allow` must not include it.
+- An applied waiver is recorded in the bundle and review and produces a `CLAIM_WAIVED`, `SCOPE_WAIVED`, or `BUDGET_WAIVED` warning. The original violation remains visible.
+- An expired, too-long, missing-approver, unknown-claim, duplicate, invalid-target, or disabled waiver is a blocker. An unused waiver produces a `WAIVER_UNUSED` warning.
+- `.vouch/waivers.yaml` is protected trust base: `scope.allow` must not include it. Only a human with trust-base write access can grant an exception; an agent cannot waive its own gate.
 
 There are no silent skips.
+
+## Human overrides
+
+When a human owner deliberately merges a red gate, `vouch override` creates a signed, commit-bound override record for the exact bundle and gate result. `vouch attest --override <file> --trust-key <pub.pem>` writes an attestation with `decision: "human_override"` while preserving `gate.verdict: "fail"` and every red reason. `vouch verify --notes-ref --trust-key <pub.pem>` fails closed unless `--allow-override` is also given, and then prints `WARN HUMAN_OVERRIDE` rather than a green gate.
+
+Only policy-shape blockers are overridable: `SCOPE_VIOLATION`, `BUDGET_EXCEEDED`, `TEST_BUDGET_EXCEEDED`, `DOCS_BUDGET_EXCEEDED`, `CHANGE_FILE_CHANGED`, and `TASK_FILE_MISSING_AT_BASE`. Integrity, claim-diff, calibration, ownership, stale-evidence, and dirty-worktree findings are never overridable. See [`overrides.md`](overrides.md).
+
+## CI trust base
+
+Without GitHub branch protection, protecting `.github/` stops nothing: the real
+risk is the script that runs the gate (`tools/ci.sh`) and the script that
+verifies evidence at deploy (`deploy/scripts/`). Declare them in
+`policy.protected_paths`:
+
+```yaml
+protected_paths:
+  - "tools/ci.sh"
+  - "deploy/scripts/**"
+```
+
+Those paths behave like the rest of the trust base: `scope.allow` must not
+match them (`PROTECTED_SCOPE`), and gate scope validation fails if it does.
+Protect them with CODEOWNERS or server-side branch rules as well.
+
+`vouch doctor` scans tracked files for scripts that invoke `vouch
+run|gate|attest|verify|override|sign|check` and warns about any entrypoint not
+covered by `protected_paths`, an empty `protected_paths` list, or a shallow git
+clone (which breaks mutant calibration). Use `vouch doctor --strict` in local
+CI to fail on warnings.
+
+## Service-dependent claims
+
+A claim may declare `requires_services: [mongo]` when its check needs an external service. Checks receive `VOUCH_REQUIRES_SERVICES` and should report `status: "error"` with `code: "SERVICE_UNAVAILABLE"` when the service cannot be reached.
+
+By default that is an `error` blocker (exit 3), indistinguishable in severity from a broken check but explicit in its code. For cloud agent sessions without the service, `vouch run --allow-missing-services` (also on `vouch check` and `vouch gate`) downgrades only those declared `SERVICE_UNAVAILABLE` claims to `not_applicable` and produces a `SERVICE_UNAVAILABLE` warning with skipped calibration. This is **local-only**, like `--allow-dirty`: `vouch attest` refuses any bundle containing a `SERVICE_UNAVAILABLE` claim, so a merge or deploy gate can never certify an unverified blocker.
 
 ## Local dirty mode
 
