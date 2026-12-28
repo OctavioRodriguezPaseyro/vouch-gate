@@ -5,4 +5,5 @@ export * from "./policy.js";
 export * from "./waivers.js";
 export * from "./evidence.js";
 export * from "./signature.js";
+export * from "./override.js";
 export * from "./attestation.js";

@@ -56,6 +56,7 @@ export interface GateInput {
   allowTrivialBase?: boolean;
   claimApprovals?: ClaimApproval[];
   allowDirty?: boolean;
+  stackBaseIssues?: string[];
 }
 
 export function evaluateGate(input: GateInput): GateResult {
@@ -99,6 +100,14 @@ export function evaluateGate(input: GateInput): GateResult {
       severity: "blocker",
       claim_id: issue.claim_id,
       message: issue.message,
+    });
+  }
+
+  for (const message of input.stackBaseIssues ?? []) {
+    reasons.push({
+      code: "UNATTESTED_STACK_BASE",
+      severity: "blocker",
+      message,
     });
   }
 
