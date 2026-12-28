@@ -160,6 +160,33 @@ env:
 
 `${NAME}` is expanded from the process running `vouch run`. `${NAME:-default}` uses the fallback when the variable is missing or empty, so a local run works without the CI secret. Without a fallback, a missing reference stays literal and visible. Do not commit secret values directly. `vouch test --env KEY=VALUE` can also add one-off variables for a test command.
 
+## Static checks: comments, strings, and calibration
+
+A guard found by raw text search is not an executable guard. In the Presencia
+Soberana pilot, `TOOLS-PROD-001` could accept a comment containing a
+production-guard string. Static checks must inspect **code**, either with a
+parser/AST or by stripping comments and string literals first, and calibration
+must prove it:
+
+```yaml
+calibration:
+  good: .vouch/fixtures/good.mjs
+  bad: .vouch/fixtures/bad.mjs
+  cases:
+    - name: missing guard
+      bad: .vouch/fixtures/bad.mjs
+      expect:
+        code: GUARD_MISSING
+    - name: guard only in comments and strings
+      bad: .vouch/fixtures/comment-guard.mjs
+      expect:
+        code: GUARD_MISSING
+```
+
+If a bad fixture with guard-looking text in a comment still passes, the check
+is calibrated on the wrong universe. A runnable example is in
+[`examples/static-guard`](../examples/static-guard/).
+
 ## Assumptions and gaps
 
 Record them in the human-owned `change.yaml`:

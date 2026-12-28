@@ -203,10 +203,21 @@ export function loadBaseConfig(options: ConfigOptions = {}): BaseConfig {
   const claimsById = new Map(
     claimsFile.claims.map((claim) => [claim.id, claim]),
   );
+  const vouchDirDisplay = displayPath(repoRoot, vouchDir);
+  const protectedPaths = [
+    displayPath(repoRoot, paths.claimsPath),
+    displayPath(repoRoot, paths.policyPath),
+    displayPath(repoRoot, paths.waiversPath),
+    `${vouchDirDisplay}/changes/**`,
+    `${vouchDirDisplay}/checks/**`,
+    `${vouchDirDisplay}/fixtures/**`,
+    `${vouchDirDisplay}/mutants/**`,
+  ];
   const waiverIssues = waiverStructureIssues(
     waiversFile.waivers,
     claimsFile.claims,
     policy,
+    protectedPaths,
   );
   if (waiverIssues.length > 0) {
     throw new VouchError(
@@ -269,10 +280,24 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     return { issues };
   }
 
+  const waiverVouchDir = displayPath(config.repoRoot, config.vouchDir);
+  const waiverProtectedPaths = [
+    displayPath(config.repoRoot, config.claimsPath),
+    displayPath(config.repoRoot, config.changePath),
+    `${waiverVouchDir}/changes/**`,
+    displayPath(config.repoRoot, config.policyPath),
+    displayPath(config.repoRoot, config.waiversPath),
+    `${waiverVouchDir}/checks/**`,
+    `${waiverVouchDir}/fixtures/**`,
+    `${waiverVouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
+  ];
   for (const issue of activeWaiversAt(
     config.waiversFile.waivers,
     config.claimsFile.claims,
     config.policy,
+    Date.now(),
+    waiverProtectedPaths,
   ).issues) {
     issues.push(issue.message);
   }
@@ -363,14 +388,28 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
       `limits.exclude: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
-  if (config.policy.limits.tests) {
+  for (const [label, category] of [
+    ["limits.tests.include", config.policy.limits.tests],
+    ["limits.docs.include", config.policy.limits.docs],
+  ] as const) {
+    if (!category) continue;
     try {
-      for (const pattern of config.policy.limits.tests.include) {
+      for (const pattern of category.include) {
         validatePattern(pattern);
       }
     } catch (error) {
       issues.push(
-        `limits.tests.include: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+        `${label}: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  for (const pattern of config.policy.protected_paths ?? []) {
+    try {
+      validatePattern(pattern);
+    } catch (error) {
+      issues.push(
+        `protected_paths: invalid glob: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
@@ -385,6 +424,7 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
     `${vouchDir}/checks/**`,
     `${vouchDir}/fixtures/**`,
     `${vouchDir}/mutants/**`,
+    ...(config.policy.protected_paths ?? []),
   ];
   for (const protectedPath of protectedPaths) {
     const allowed = config.changeFile.scope.allow.some((pattern) =>
@@ -394,6 +434,39 @@ export function validateConfig(options: ConfigOptions = {}): ValidationResult {
       issues.push(
         `scope.allow must not include protected path ${protectedPath}; the trust base is human-owned`,
       );
+    }
+  }
+
+  const taskLimits = config.policy.task_limits;
+  if (taskLimits) {
+    const taskFiles = listChangeFiles(config.changesDir);
+    if (
+      taskLimits.max_tasks !== undefined &&
+      taskFiles.length > taskLimits.max_tasks
+    ) {
+      issues.push(
+        `TASK_LIMIT_EXCEEDED: ${taskFiles.length} task files under ${displayPath(config.repoRoot, config.changesDir)}; limit is ${taskLimits.max_tasks}`,
+      );
+    }
+    for (const file of taskFiles) {
+      const rel = displayPath(config.repoRoot, file);
+      try {
+        const task = readYamlFile(file, ChangeFileSchema, config.repoRoot);
+        if (task.scope.allow.length > taskLimits.max_scope_patterns) {
+          issues.push(
+            `TASK_SCOPE_TOO_BROAD: ${rel} has ${task.scope.allow.length} scope patterns; limit is ${taskLimits.max_scope_patterns}`,
+          );
+        }
+        if (task.claims.length > taskLimits.max_claims) {
+          issues.push(
+            `TASK_TOO_MANY_CLAIMS: ${rel} selects ${task.claims.length} claims; limit is ${taskLimits.max_claims}`,
+          );
+        }
+      } catch (error) {
+        issues.push(
+          `${rel}: invalid task file: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     }
   }
 

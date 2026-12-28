@@ -461,6 +461,42 @@
           ],
           "additionalProperties": false
         },
+        "docs": {
+          "type": "object",
+          "properties": {
+            "max_files": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "files": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "max_changed_lines": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "changed_lines": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "ok": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "max_files",
+            "files",
+            "max_changed_lines",
+            "changed_lines",
+            "ok"
+          ],
+          "additionalProperties": false
+        },
         "excluded_files": {
           "type": "integer",
           "minimum": 0,
@@ -517,8 +553,42 @@
           "id": {
             "type": "string"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "claim",
+              "scope",
+              "budget"
+            ]
+          },
           "claim_id": {
             "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "code",
+              "tests",
+              "docs"
+            ]
+          },
+          "commit": {
+            "type": "string"
+          },
+          "max_files": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_changed_lines": {
+            "type": "integer",
+            "minimum": 1
           },
           "reason": {
             "type": "string"
@@ -542,7 +612,6 @@
         },
         "required": [
           "id",
-          "claim_id",
           "reason",
           "approver",
           "created_at",
