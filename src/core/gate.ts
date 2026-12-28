@@ -21,7 +21,11 @@ import {
 import { sha256File } from "./hash.js";
 import { hashObject } from "./hash.js";
 import { checkClaimSources } from "./sources.js";
-import { activeWaiversAt } from "./waivers.js";
+import {
+  activeWaiversAt,
+  matchingBudgetWaiver,
+  matchingScopeWaiver,
+} from "./waivers.js";
 
 const SEVERITY_RANK: Record<Severity, number> = {
   low: 1,
@@ -52,6 +56,7 @@ export interface GateInput {
   allowTrivialBase?: boolean;
   claimApprovals?: ClaimApproval[];
   allowDirty?: boolean;
+  stackBaseIssues?: string[];
   allowMissingServices?: boolean;
 }
 
@@ -68,6 +73,8 @@ export function evaluateGate(input: GateInput): GateResult {
     input.currentWaivers,
     input.currentClaims,
     input.policy,
+    Date.now(),
+    input.protectedPaths,
   );
   const usedWaivers = new Set<string>();
   const invalidWaiverIds = new Set(
@@ -94,6 +101,14 @@ export function evaluateGate(input: GateInput): GateResult {
       severity: "blocker",
       claim_id: issue.claim_id,
       message: issue.message,
+    });
+  }
+
+  for (const message of input.stackBaseIssues ?? []) {
+    reasons.push({
+      code: "UNATTESTED_STACK_BASE",
+      severity: "blocker",
+      message,
     });
   }
 
@@ -323,6 +338,20 @@ export function evaluateGate(input: GateInput): GateResult {
 
   if (input.bundle.scope.violations.length > 0) {
     for (const violation of input.bundle.scope.violations) {
+      const waiver = matchingScopeWaiver(
+        waiverState.scope,
+        violation.path,
+        input.bundle.commit,
+      );
+      if (waiver) {
+        usedWaivers.add(waiver.id);
+        reasons.push({
+          code: "SCOPE_WAIVED",
+          severity: "warning",
+          message: `${violation.path} is outside the allowed scope but waived by ${waiver.approver || "(no approver)"} until ${waiver.expires_at}: ${waiver.reason}`,
+        });
+        continue;
+      }
       const bootstrap =
         violation.path === ".vouch" || violation.path.startsWith(".vouch/");
       reasons.push({
@@ -436,15 +465,21 @@ export function evaluateGate(input: GateInput): GateResult {
       message: `bundle records budget limits ${budget.max_files} files / ${budget.max_changed_lines} lines; current policy requires ${policyLimits.max_files} / ${policyLimits.max_changed_lines}`,
     });
   }
+  const codeLimit = budgetLimit(
+    waiverState.budget,
+    "code",
+    "code",
+    budget,
+    policyLimits,
+    input.bundle.commit,
+    usedWaivers,
+    reasons,
+  );
   const codeBudgetOk =
-    budget.files <= policyLimits.max_files &&
-    budget.changed_lines <= policyLimits.max_changed_lines;
+    budget.files <= codeLimit.max_files &&
+    budget.changed_lines <= codeLimit.max_changed_lines;
   if (!codeBudgetOk) {
-    reasons.push({
-      code: "BUDGET_EXCEEDED",
-      severity: "blocker",
-      message: `code change has ${budget.files} files and ${budget.changed_lines} changed lines; limits are ${policyLimits.max_files} files and ${policyLimits.max_changed_lines} lines`,
-    });
+    budgetExceededReason(reasons, "code", codeLimit, budget);
   }
 
   const testLimits = policyLimits.tests;
@@ -469,15 +504,21 @@ export function evaluateGate(input: GateInput): GateResult {
           message: `bundle records test limits ${budget.tests.max_files} files / ${budget.tests.max_changed_lines} lines; current policy requires ${testLimits.max_files} / ${testLimits.max_changed_lines}`,
         });
       }
+      const effective = budgetLimit(
+        waiverState.budget,
+        "tests",
+        "test",
+        budget.tests,
+        testLimits,
+        input.bundle.commit,
+        usedWaivers,
+        reasons,
+      );
       testBudgetOk =
-        budget.tests.files <= testLimits.max_files &&
-        budget.tests.changed_lines <= testLimits.max_changed_lines;
+        budget.tests.files <= effective.max_files &&
+        budget.tests.changed_lines <= effective.max_changed_lines;
       if (!testBudgetOk) {
-        reasons.push({
-          code: "TEST_BUDGET_EXCEEDED",
-          severity: "blocker",
-          message: `test change has ${budget.tests.files} files and ${budget.tests.changed_lines} changed lines; limits are ${testLimits.max_files} files and ${testLimits.max_changed_lines} lines`,
-        });
+        budgetExceededReason(reasons, "test", effective, budget.tests);
       }
     }
   } else if (budget.tests) {
@@ -489,7 +530,67 @@ export function evaluateGate(input: GateInput): GateResult {
         "bundle records a test budget but the current policy does not define one",
     });
   }
-  if (!budget.ok && codeBudgetOk && testBudgetOk) {
+
+  const docsLimits = policyLimits.docs;
+  let docsBudgetOk = true;
+  if (docsLimits) {
+    if (!budget.docs) {
+      docsBudgetOk = false;
+      reasons.push({
+        code: "POLICY_MISMATCH",
+        severity: "blocker",
+        message:
+          "current policy defines a docs budget but the bundle has no docs budget",
+      });
+    } else {
+      if (
+        budget.docs.max_files !== docsLimits.max_files ||
+        budget.docs.max_changed_lines !== docsLimits.max_changed_lines
+      ) {
+        reasons.push({
+          code: "POLICY_MISMATCH",
+          severity: "blocker",
+          message: `bundle records docs limits ${budget.docs.max_files} files / ${budget.docs.max_changed_lines} lines; current policy requires ${docsLimits.max_files} / ${docsLimits.max_changed_lines}`,
+        });
+      }
+      const effective = budgetLimit(
+        waiverState.budget,
+        "docs",
+        "docs",
+        budget.docs,
+        docsLimits,
+        input.bundle.commit,
+        usedWaivers,
+        reasons,
+      );
+      docsBudgetOk =
+        budget.docs.files <= effective.max_files &&
+        budget.docs.changed_lines <= effective.max_changed_lines;
+      if (!docsBudgetOk) {
+        budgetExceededReason(reasons, "docs", effective, budget.docs);
+      }
+    }
+  } else if (budget.docs) {
+    docsBudgetOk = false;
+    reasons.push({
+      code: "POLICY_MISMATCH",
+      severity: "blocker",
+      message:
+        "bundle records a docs budget but the current policy does not define one",
+    });
+  }
+  const budgetWaiverApplied = waiverState.budget.some(
+    (waiver) =>
+      usedWaivers.has(waiver.id) &&
+      (!waiver.commit || waiver.commit === input.bundle.commit),
+  );
+  if (
+    !budget.ok &&
+    codeBudgetOk &&
+    testBudgetOk &&
+    docsBudgetOk &&
+    !budgetWaiverApplied
+  ) {
     reasons.push({
       code: "BUDGET_EXCEEDED",
       severity: "blocker",
@@ -635,6 +736,64 @@ export function evaluateGate(input: GateInput): GateResult {
     bundle_id: input.bundle.bundle_id,
     approvals: input.claimApprovals ?? [],
   };
+}
+
+interface EffectiveBudgetLimit {
+  max_files: number;
+  max_changed_lines: number;
+  waiver?: Waiver;
+}
+
+function budgetLimit(
+  waivers: Waiver[],
+  category: "code" | "tests" | "docs",
+  label: string,
+  recorded: { files: number; changed_lines: number },
+  policy: { max_files: number; max_changed_lines: number },
+  commit: string,
+  usedWaivers: Set<string>,
+  reasons: GateReason[],
+): EffectiveBudgetLimit {
+  const waiver = matchingBudgetWaiver(waivers, category, commit);
+  if (!waiver) return policy;
+  const effective = {
+    max_files: Math.max(policy.max_files, waiver.max_files ?? policy.max_files),
+    max_changed_lines: Math.max(
+      policy.max_changed_lines,
+      waiver.max_changed_lines ?? policy.max_changed_lines,
+    ),
+    waiver,
+  };
+  if (
+    effective.max_files > policy.max_files ||
+    effective.max_changed_lines > policy.max_changed_lines
+  ) {
+    usedWaivers.add(waiver.id);
+    reasons.push({
+      code: "BUDGET_WAIVED",
+      severity: "warning",
+      message: `${label} change has ${recorded.files} files and ${recorded.changed_lines} changed lines; limits are ${effective.max_files} files and ${effective.max_changed_lines} lines, waived by ${waiver.approver || "(no approver)"} until ${waiver.expires_at}: ${waiver.reason}`,
+    });
+  }
+  return effective;
+}
+
+function budgetExceededReason(
+  reasons: GateReason[],
+  label: string,
+  effective: EffectiveBudgetLimit,
+  recorded: { files: number; changed_lines: number },
+): void {
+  reasons.push({
+    code:
+      label === "test"
+        ? "TEST_BUDGET_EXCEEDED"
+        : label === "docs"
+          ? "DOCS_BUDGET_EXCEEDED"
+          : "BUDGET_EXCEEDED",
+    severity: "blocker",
+    message: `${label} change has ${recorded.files} files and ${recorded.changed_lines} changed lines; limits are ${effective.max_files} files and ${effective.max_changed_lines} lines`,
+  });
 }
 
 function diffCatalogs(

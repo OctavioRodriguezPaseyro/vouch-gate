@@ -1,21 +1,31 @@
-import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, resolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, resolve } from "node:path";
 import pc from "../core/colors.js";
 import { readBundle, verifyBundle } from "../core/bundle.js";
 import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getParentCount } from "../core/git.js";
 import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
+import { verifyStackBase } from "../core/stack.js";
 import { displayPath } from "../core/paths.js";
+import { validateOverride } from "../core/overrides.js";
 import {
+  readAttestationFile,
+  validateAttestation,
+} from "../core/attestation.js";
+import {
+  signBundle,
   verifyGateCoverage,
   verifySignatureForBundle,
 } from "../core/signature.js";
 import { formatSchemaIssues } from "../core/yaml.js";
 import {
   GateResultSchema,
+  HumanOverrideSchema,
   type EvidenceAttestation,
+  type EvidenceBundle,
   type GateResult,
+  type HumanOverride,
 } from "../schema/index.js";
 
 export interface AttestOptions extends ConfigOptions {
@@ -26,11 +36,19 @@ export interface AttestOptions extends ConfigOptions {
   signature?: string;
   trustKey?: string;
   requireSignature?: boolean;
+  override?: string;
+  allowOverride?: boolean;
+  out?: string;
+  key?: string;
+  fromFile?: string;
 }
 
 export async function attestCommand(
   options: AttestOptions = {},
 ): Promise<number> {
+  if (options.fromFile) {
+    return attestFromFile(options);
+  }
   const config = loadBaseConfig(options);
   const bundlePath = options.bundle
     ? isAbsolute(options.bundle)
@@ -54,7 +72,19 @@ export async function attestCommand(
       verification.issues,
     );
   }
-  const signature = verifySignatureForBundle(bundle, options, config.repoRoot);
+  // With --override and no detached bundle signature, --trust-key verifies the
+  // override signature rather than a missing bundle signature. loadOverride
+  // requires --trust-key and validates the override cryptographically, so the
+  // override signature satisfies --require-signature in this case.
+  const signatureOptions =
+    !options.signature && options.override
+      ? { ...options, trustKey: undefined, requireSignature: false }
+      : options;
+  const signature = verifySignatureForBundle(
+    bundle,
+    signatureOptions,
+    config.repoRoot,
+  );
   if (!signature.ok) {
     throw new VouchError(
       "Evidence bundle signature failed verification; refusing to attest.",
@@ -62,9 +92,9 @@ export async function attestCommand(
       signature.issues,
     );
   }
-  if (bundle.verdict !== "pass") {
+  if (bundle.verdict === "incomplete") {
     throw new VouchError(
-      "Refusing to attest a failed evidence bundle. Run the gate and fix the findings first.",
+      "Refusing to attest an incomplete evidence bundle.",
       2,
     );
   }
@@ -72,6 +102,26 @@ export async function attestCommand(
     throw new VouchError(
       "Refusing to attest a bundle produced from a dirty worktree. Commit and rerun.",
       2,
+    );
+  }
+  if (!options.override && bundle.verdict !== "pass") {
+    throw new VouchError(
+      "Refusing to attest a failed evidence bundle. Run the gate and fix the findings first, or certify an approved exception with a signed human override.",
+      2,
+    );
+  }
+
+  const stackBase = await verifyStackBase(config.repoRoot, bundle.base, {
+    notesRef,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+  });
+  if (!stackBase.ok) {
+    throw new VouchError(
+      "Refusing to attest a stacked PR whose base is not attested.",
+      5,
+      stackBase.issues,
     );
   }
   const unavailable = bundle.claims.filter(
@@ -85,8 +135,16 @@ export async function attestCommand(
   }
 
   const gate = loadGateResult(config.gatePath, bundle.bundle_id);
-  if (signature.signature) {
-    const coverage = verifyGateCoverage(signature.signature, gate);
+  const signingKey = options.key ?? process.env.VOUCH_SIGNING_KEY;
+  let embeddedSignature = signature.signature;
+  if (signingKey && !embeddedSignature) {
+    const keyPath = isAbsolute(signingKey)
+      ? signingKey
+      : resolve(config.repoRoot, signingKey);
+    embeddedSignature = signBundle(bundle, keyPath, undefined, gate);
+  }
+  if (embeddedSignature) {
+    const coverage = verifyGateCoverage(embeddedSignature, gate);
     if (coverage.length > 0) {
       throw new VouchError(
         "The bundle signature does not cover the gate result; refusing to attest.",
@@ -95,12 +153,27 @@ export async function attestCommand(
       );
     }
   }
-  if (
-    gate.verdict !== "pass" ||
-    gate.reasons.some((reason) => reason.severity === "blocker")
-  ) {
+  const gateHasBlockers = gate.reasons.some(
+    (reason) => reason.severity === "blocker",
+  );
+  let override: HumanOverride | undefined;
+  if (options.override) {
+    override = loadOverride(
+      options.override,
+      config.repoRoot,
+      bundle,
+      gate,
+      options.trustKey,
+    );
+    if (!gateHasBlockers) {
+      throw new VouchError(
+        "A human override was provided but the gate has no blockers; attesting normally.",
+        2,
+      );
+    }
+  } else if (gate.verdict !== "pass" || gateHasBlockers) {
     throw new VouchError(
-      "Refusing to attest: the gate result is not a pass for this bundle. Run `vouch gate` and fix the findings first.",
+      "Refusing to attest: the gate result is not a pass for this bundle. Run `vouch gate` and fix the findings first, or create a signed human override if a human approved an exception for this exact commit.",
       2,
     );
   }
@@ -147,35 +220,208 @@ export async function attestCommand(
     schema_version: "1",
     bundle,
     gate,
-    ...(signature.signature ? { signature: signature.signature } : {}),
+    ...(embeddedSignature ? { signature: embeddedSignature } : {}),
+    ...(override ? { decision: "human_override" as const, override } : {}),
   };
-  await writeNote(
-    config.repoRoot,
-    notesRef,
-    bundle.commit,
-    `${JSON.stringify(attestation, null, 2)}\n`,
-  );
+  const serialized = `${JSON.stringify(attestation, null, 2)}\n`;
+  if (options.out) {
+    const outPath = isAbsolute(options.out)
+      ? options.out
+      : resolve(config.repoRoot, options.out);
+    writeFileSync(outPath, serialized);
+  } else {
+    await writeNote(config.repoRoot, notesRef, bundle.commit, serialized);
+  }
 
-  console.log(pc.green("Evidence attested to git notes."));
-  if (signature.keyId) {
+  console.log(
+    override
+      ? pc.yellow(
+          `Evidence ${options.out ? "written" : "attested"} with HUMAN OVERRIDE (${override.id} by ${override.approver}); the gate result remains FAIL.`,
+        )
+      : pc.green(
+          options.out
+            ? "Evidence attestation written to file."
+            : "Evidence attested to git notes.",
+        ),
+  );
+  if (embeddedSignature) {
     console.log(
       pc.dim(
-        `  provenance: signed by ${signature.keyId}; the note carries the signature`,
+        `  provenance: signed by ${embeddedSignature.key_id}; the attestation carries the signature`,
       ),
     );
   } else {
-    console.log(pc.dim("  provenance: hash-only; the note is not signed"));
+    console.log(
+      pc.dim("  provenance: hash-only; the attestation is not signed"),
+    );
   }
-  console.log(`  notes:  ${notesRef}`);
+  if (options.out) {
+    const outPath = isAbsolute(options.out)
+      ? options.out
+      : resolve(config.repoRoot, options.out);
+    console.log(`  file:   ${displayPath(config.repoRoot, outPath)}`);
+  } else {
+    console.log(`  notes:  ${notesRef}`);
+  }
   console.log(`  commit: ${bundle.commit}`);
   console.log(`  bundle: ${bundle.bundle_id}`);
-  console.log(`  gate:   pass (${gate.reasons.length} finding(s))`);
+  console.log(
+    `  gate:   ${override ? "fail (overridden)" : "pass"} (${gate.reasons.length} finding(s))`,
+  );
   console.log(
     pc.dim(
       `  file:   ${displayPath(config.repoRoot, bundlePath)} (not committed)`,
     ),
   );
   return 0;
+}
+
+async function attestFromFile(options: AttestOptions): Promise<number> {
+  const config = loadBaseConfig(options);
+  const path = isAbsolute(options.fromFile!)
+    ? options.fromFile!
+    : resolve(config.repoRoot, options.fromFile!);
+  const loaded = readAttestationFile(path);
+  if ("error" in loaded) {
+    throw new VouchError(loaded.error, 5);
+  }
+  const head = await getHead(config.repoRoot);
+  const expectedBase = options.expectBase
+    ? await getCommit(config.repoRoot, options.expectBase)
+    : undefined;
+  const validation = validateAttestation(loaded, {
+    repoRoot: config.repoRoot,
+    target: head,
+    expectBase: expectedBase,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+    localBundlePath: join(config.repoRoot, ".vouch", "evidence.json"),
+  });
+  const stackBase = await verifyStackBase(config.repoRoot, loaded.bundle.base, {
+    notesRef: options.notesRef,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+  });
+  if (!validation.ok || !stackBase.ok) {
+    throw new VouchError(
+      "Portable attestation failed verification; refusing to publish it.",
+      5,
+      [...validation.issues, ...stackBase.issues],
+    );
+  }
+  const attestation: EvidenceAttestation = { ...loaded };
+  if (options.key) {
+    if (attestation.signature) {
+      throw new VouchError(
+        "Refusing to re-sign a portable attestation that already carries a signature.",
+        2,
+      );
+    }
+    const keyPath = isAbsolute(options.key)
+      ? options.key
+      : resolve(config.repoRoot, options.key);
+    attestation.signature = signBundle(
+      attestation.bundle,
+      keyPath,
+      undefined,
+      attestation.gate,
+    );
+  }
+  const serialized = `${JSON.stringify(attestation, null, 2)}\n`;
+  if (options.out) {
+    const outPath = isAbsolute(options.out)
+      ? options.out
+      : resolve(config.repoRoot, options.out);
+    writeFileSync(outPath, serialized);
+  } else {
+    await writeNote(
+      config.repoRoot,
+      options.notesRef ?? DEFAULT_NOTES_REF,
+      head,
+      serialized,
+    );
+  }
+  const override =
+    attestation.decision === "human_override"
+      ? attestation.override
+      : undefined;
+  console.log(
+    override
+      ? pc.yellow(
+          `Portable attestation ${options.out ? "copied to file" : "written to git notes"} with HUMAN OVERRIDE (${override.id} by ${override.approver}); the gate result remains FAIL.`,
+        )
+      : pc.green(
+          options.out
+            ? "Portable attestation copied to file."
+            : "Portable attestation written to git notes.",
+        ),
+  );
+  if (override) {
+    console.log(
+      pc.yellow(
+        `  WARN HUMAN_OVERRIDE: ${override.id} for ${override.codes.join(", ")}: ${override.reason}`,
+      ),
+    );
+  }
+  if (attestation.signature) {
+    console.log(
+      pc.dim(
+        `  provenance: signed by ${attestation.signature.key_id}; ${validation.signatureTrusted ? "signature trusted" : "signature NOT trusted"}`,
+      ),
+    );
+  }
+  console.log(`  commit: ${head}`);
+  console.log(`  bundle: ${attestation.bundle.bundle_id}`);
+  console.log(
+    `  gate:   ${override ? "fail (human override)" : "pass"} (${attestation.gate.reasons.length} finding(s))`,
+  );
+  return 0;
+}
+
+function loadOverride(
+  overridePath: string,
+  repoRoot: string,
+  bundle: EvidenceBundle,
+  gate: GateResult,
+  trustKey?: string,
+): HumanOverride {
+  const absolute = isAbsolute(overridePath)
+    ? overridePath
+    : resolve(repoRoot, overridePath);
+  if (!trustKey) {
+    throw new VouchError(
+      "--trust-key is required to verify a signed human override.",
+      2,
+    );
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(absolute, "utf8"));
+  } catch {
+    throw new VouchError(`Human override is not valid JSON: ${absolute}`, 2);
+  }
+  const parsed = HumanOverrideSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new VouchError(
+      "Human override does not match schema v1.",
+      2,
+      formatSchemaIssues(parsed.error),
+    );
+  }
+  const trustKeyPath = isAbsolute(trustKey)
+    ? trustKey
+    : resolve(repoRoot, trustKey);
+  const validation = validateOverride(parsed.data, bundle, gate, trustKeyPath);
+  if (!validation.ok) {
+    throw new VouchError(
+      "Human override is invalid; refusing to attest.",
+      5,
+      validation.issues,
+    );
+  }
+  return parsed.data;
 }
 
 function loadGateResult(gatePath: string, bundleId: string): GateResult {

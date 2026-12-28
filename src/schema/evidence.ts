@@ -593,12 +593,15 @@ export interface TestBudgetResult {
   ok: boolean;
 }
 
+export type DocsBudgetResult = TestBudgetResult;
+
 export interface BudgetResult {
   max_files: number;
   files: number;
   max_changed_lines: number;
   changed_lines: number;
   tests?: TestBudgetResult;
+  docs?: DocsBudgetResult;
   excluded_files?: number;
   excluded_lines?: number;
   ok: boolean;
@@ -661,7 +664,7 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
   (value, path, context) => {
     const record = expectRecord(value, path, context);
     if (record === INVALID) return INVALID;
-    rejectUnknownKeys(record, ["max_files", "files", "max_changed_lines", "changed_lines", "tests", "excluded_files", "excluded_lines", "ok"], path, context);
+    rejectUnknownKeys(record, ["max_files", "files", "max_changed_lines", "changed_lines", "tests", "docs", "excluded_files", "excluded_lines", "ok"], path, context);
 
     const maxFiles = parsePositiveInteger(
       record.max_files,
@@ -701,6 +704,12 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       context,
       parserFor(TestBudgetResultSchema),
     );
+    const docs = optionalValue(
+      record.docs,
+      [...path, "docs"],
+      context,
+      parserFor(TestBudgetResultSchema),
+    );
     const ok = expectBoolean(record.ok, [...path, "ok"], context);
 
     if (
@@ -711,6 +720,7 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       excludedFiles === INVALID ||
       excludedLines === INVALID ||
       tests === INVALID ||
+      docs === INVALID ||
       ok === INVALID
     ) {
       return INVALID;
@@ -721,6 +731,7 @@ export const BudgetResultSchema = defineSchema<BudgetResult>(
       max_changed_lines: maxChangedLines,
       changed_lines: changedLines,
       ...optionalField("tests", tests),
+      ...optionalField("docs", docs),
       ...optionalField("excluded_files", excludedFiles),
       ...optionalField("excluded_lines", excludedLines),
       ok,
