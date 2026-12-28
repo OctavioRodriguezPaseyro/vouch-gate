@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `limits.docs` gives documentation its own budget (`budget.docs`, `DOCS_BUDGET_EXCEEDED`) alongside `limits.tests`, so large documentation changes do not compete with code limits.
 - `vouch override` creates a signed, commit-bound human override record for a red gate. `vouch attest --override <file> --trust-key <pub.pem>` certifies that exact commit with `decision: "human_override"` while preserving the failing gate result. `vouch verify --notes-ref` fails closed unless `--trust-key` and `--allow-override` are provided, and then prints `WARN HUMAN_OVERRIDE` instead of a green gate.
 - Only policy-shape blocker codes (`SCOPE_VIOLATION`, budget codes, `CHANGE_FILE_CHANGED`, `TASK_FILE_MISSING_AT_BASE`) can be overridden; integrity, claim-diff, calibration, ownership, and stale-evidence findings cannot. See `docs/overrides.md`.
+- Stacked PRs can use an unmerged parent commit as `--base`/`--expect-base` if that commit has a valid Vouch attestation in `refs/notes/vouch` (`UNATTESTED_STACK_BASE` otherwise). `gate` and `attest` check the parent note's bundle/gate binding, signature (when `--trust-key` is given), and human override (with `--allow-override`). See `docs/stacked-prs.md`.
 
 ## [0.13.7] - 2026-12-09
 

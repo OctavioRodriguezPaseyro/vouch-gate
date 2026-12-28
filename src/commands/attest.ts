@@ -6,6 +6,7 @@ import { loadBaseConfig, type ConfigOptions } from "../core/config.js";
 import { VouchError } from "../core/errors.js";
 import { getCommit, getHead, getParentCount } from "../core/git.js";
 import { DEFAULT_NOTES_REF, writeNote } from "../core/notes.js";
+import { verifyStackBase } from "../core/stack.js";
 import { displayPath } from "../core/paths.js";
 import { validateOverride } from "../core/overrides.js";
 import {
@@ -31,6 +32,7 @@ export interface AttestOptions extends ConfigOptions {
   trustKey?: string;
   requireSignature?: boolean;
   override?: string;
+  allowOverride?: boolean;
 }
 
 export async function attestCommand(
@@ -95,6 +97,20 @@ export async function attestCommand(
     throw new VouchError(
       "Refusing to attest a failed evidence bundle. Run the gate and fix the findings first, or certify an approved exception with a signed human override.",
       2,
+    );
+  }
+
+  const stackBase = await verifyStackBase(config.repoRoot, bundle.base, {
+    notesRef,
+    trustKey: options.trustKey,
+    requireSignature: options.requireSignature,
+    allowOverride: options.allowOverride,
+  });
+  if (!stackBase.ok) {
+    throw new VouchError(
+      "Refusing to attest a stacked PR whose base is not attested.",
+      5,
+      stackBase.issues,
     );
   }
 

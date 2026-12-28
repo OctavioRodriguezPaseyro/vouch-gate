@@ -1,5 +1,7 @@
 # Git-notes attestation without GitHub Actions
 
+For stacked PRs whose base is an unmerged parent commit, see [`stacked-prs.md`](stacked-prs.md).
+
 Vouch can record a passing evidence bundle in git notes and verify it from a
 deploy script. This path needs only git and the `vouch` CLI; no GitHub Actions
 or hosted service is required.
