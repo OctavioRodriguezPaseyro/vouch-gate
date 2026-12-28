@@ -5,7 +5,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import pc from "../core/colors.js";
 import { VouchError } from "../core/errors.js";
 import { VOUCH_DIR_NAME } from "../core/paths.js";
@@ -215,11 +215,29 @@ export function initCommand(options: InitOptions = {}): void {
   const cwd = resolve(options.cwd ?? process.cwd());
   const vouchDir = join(cwd, VOUCH_DIR_NAME);
   const taskName = options.task?.trim();
-  if (taskName && !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(taskName)) {
-    throw new VouchError(
-      `Invalid task name "${taskName}"; use letters, digits, ".", "_", "/", or "-".`,
-      2,
-    );
+  const changesDir = resolve(vouchDir, "changes");
+  if (taskName) {
+    const segments = taskName.split("/");
+    if (
+      !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(taskName) ||
+      segments.some(
+        (segment) => segment === "" || segment === "." || segment === "..",
+      ) ||
+      segments.some((segment) => segment.endsWith("."))
+    ) {
+      throw new VouchError(
+        `Invalid task name "${taskName}"; use letters, digits, ".", "_", "/", or "-" with no "..", empty, or trailing-dot segments.`,
+        2,
+      );
+    }
+    const target = resolve(changesDir, `${taskName}.yaml`);
+    const rel = relative(changesDir, target);
+    if (!rel || rel.startsWith(`..${sep}`) || rel === ".." || isAbsolute(rel)) {
+      throw new VouchError(
+        `Invalid task name "${taskName}"; the task file must stay under .vouch/changes/.`,
+        2,
+      );
+    }
   }
   const changeYaml = taskName
     ? CHANGE_YAML.replace("task: EXAMPLE-1", `task: ${taskName}`)

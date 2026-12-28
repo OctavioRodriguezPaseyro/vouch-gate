@@ -103,9 +103,12 @@ describe("init", () => {
 
   it("rejects an invalid task name", () => {
     const dir = tempRepo();
-    expect(() => initCommand({ cwd: dir, task: "../escape" })).toThrow(
-      /Invalid task name/,
-    );
+    for (const name of ["../escape", "a/../../../escape", "a//b", "a/./b"]) {
+      expect(() => initCommand({ cwd: dir, task: name })).toThrow(
+        /Invalid task name/,
+      );
+    }
+    expect(existsSync(join(dir, "escape.yaml"))).toBe(false);
   });
 
   it("does not warn when .vouch is already ignored", () => {
