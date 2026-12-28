@@ -240,7 +240,7 @@ Hash-only bundles are tamper-evident, not tamper-proof. `vouch sign --key <ed255
 
 For agents that need one command and one JSON object, `vouch check --json` runs the selected claims and the gate together, returning the gate exit code. After merging to the integration branch, use `vouch run --post-merge`, `vouch gate --post-merge`, and `vouch attest --post-merge`. For a merge commit, the first parent (`HEAD^1`) is the base, so post-merge evidence does not need `--allow-trivial-base`. For a rebase or fast-forward, pass the pre-merge base explicitly: `vouch run --post-merge --base <pre-merge-main>`, `vouch gate --post-merge --expect-base <pre-merge-main>`, and the same for attest. A single-parent `HEAD` without an explicit base fails closed.
 
-See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/git-notes.md`](docs/git-notes.md) for local CI and deploy attestation, [`docs/tasks.md`](docs/tasks.md) for parallel task scopes, and [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
+Upgrading? See [`docs/migrations.md`](docs/migrations.md) for version-by-version breaking changes and exact `ci.sh`/`deploy.sh` updates. See [`docs/reliability.md`](docs/reliability.md) for failure behavior, calibration runs, and reproducibility. See [`docs/git-notes.md`](docs/git-notes.md) for local CI and deploy attestation, [`docs/tasks.md`](docs/tasks.md) for parallel task scopes, and [`docs/comparing-evidence.md`](docs/comparing-evidence.md) for base-versus-head comparison.
 
 ---
 

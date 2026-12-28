@@ -100,12 +100,21 @@ export interface PolicyApprovals {
   subject_paths?: string[];
 }
 
+export type PolicyDocsLimits = PolicyTestLimits;
+
 export interface PolicyLimits {
   max_files: number;
   max_changed_lines: number;
   max_bundle_age_hours: number;
   exclude: string[];
   tests?: PolicyTestLimits;
+  docs?: PolicyDocsLimits;
+}
+
+export interface PolicyTaskLimits {
+  max_scope_patterns: number;
+  max_claims: number;
+  max_tasks?: number;
 }
 
 export interface PolicyClaimChanges {
@@ -128,6 +137,8 @@ export interface Policy {
   claim_changes: PolicyClaimChanges;
   waivers: PolicyWaivers;
   approvals?: PolicyApprovals;
+  protected_paths?: string[];
+  task_limits?: PolicyTaskLimits;
 }
 
 export const PolicySchema = defineSchema<Policy>((value, path, context) => {
@@ -135,7 +146,16 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
   if (record === INVALID) return INVALID;
   rejectUnknownKeys(
     record,
-    ["version", "require", "limits", "claim_changes", "waivers", "approvals"],
+    [
+      "version",
+      "require",
+      "limits",
+      "claim_changes",
+      "waivers",
+      "approvals",
+      "protected_paths",
+      "task_limits",
+    ],
     path,
     context,
   );
@@ -222,6 +242,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
         "max_bundle_age_hours",
         "exclude",
         "tests",
+        "docs",
       ],
       [...path, "limits"],
       context,
@@ -260,12 +281,19 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
       context,
       parseTestLimits,
     );
+    const docs = optionalValue(
+      limitsRecord.docs,
+      [...path, "limits", "docs"],
+      context,
+      parseTestLimits,
+    );
     if (
       maxFiles !== INVALID &&
       maxChangedLines !== INVALID &&
       maxBundleAge !== INVALID &&
       exclude !== INVALID &&
-      tests !== INVALID
+      tests !== INVALID &&
+      docs !== INVALID
     ) {
       limitsSection = {
         max_files: maxFiles,
@@ -273,6 +301,7 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
         max_bundle_age_hours: maxBundleAge,
         exclude,
         ...optionalField("tests", tests),
+        ...optionalField("docs", docs),
       };
     }
   }
@@ -448,13 +477,66 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     }
   }
 
+  const protectedPaths = optionalValue(
+    record.protected_paths,
+    [...path, "protected_paths"],
+    context,
+    parseStringArray,
+  );
+
+  const taskLimits = optionalValue(
+    record.task_limits,
+    [...path, "task_limits"],
+    context,
+    (value, taskPath, taskContext) => {
+      const taskRecord = expectRecord(value, taskPath, taskContext);
+      if (taskRecord === INVALID) return INVALID;
+      rejectUnknownKeys(
+        taskRecord,
+        ["max_scope_patterns", "max_claims", "max_tasks"],
+        taskPath,
+        taskContext,
+      );
+      const maxScopePatterns = parsePositiveInteger(
+        taskRecord.max_scope_patterns,
+        [...taskPath, "max_scope_patterns"],
+        taskContext,
+      );
+      const maxClaims = parsePositiveInteger(
+        taskRecord.max_claims,
+        [...taskPath, "max_claims"],
+        taskContext,
+      );
+      const maxTasks = optionalValue(
+        taskRecord.max_tasks,
+        [...taskPath, "max_tasks"],
+        taskContext,
+        parsePositiveInteger,
+      );
+      if (
+        maxScopePatterns === INVALID ||
+        maxClaims === INVALID ||
+        maxTasks === INVALID
+      ) {
+        return INVALID;
+      }
+      return {
+        max_scope_patterns: maxScopePatterns,
+        max_claims: maxClaims,
+        ...optionalField("max_tasks", maxTasks),
+      };
+    },
+  );
+
   if (
     version === INVALID ||
     requireSection === INVALID ||
     limitsSection === INVALID ||
     claimChangesSection === INVALID ||
     waiversSection === INVALID ||
-    approvalsSection === INVALID
+    approvalsSection === INVALID ||
+    protectedPaths === INVALID ||
+    taskLimits === INVALID
   ) {
     return INVALID;
   }
@@ -466,6 +548,8 @@ export const PolicySchema = defineSchema<Policy>((value, path, context) => {
     claim_changes: claimChangesSection,
     waivers: waiversSection,
     approvals: approvalsSection,
+    ...optionalField("protected_paths", protectedPaths),
+    ...optionalField("task_limits", taskLimits),
   };
 });
 

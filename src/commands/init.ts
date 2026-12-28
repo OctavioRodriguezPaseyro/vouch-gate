@@ -5,7 +5,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import pc from "../core/colors.js";
 import { VouchError } from "../core/errors.js";
 import { VOUCH_DIR_NAME } from "../core/paths.js";
@@ -13,6 +13,7 @@ import { VOUCH_DIR_NAME } from "../core/paths.js";
 export interface InitOptions {
   cwd?: string;
   force?: boolean;
+  task?: string;
 }
 
 const CLAIMS_YAML = `version: 1
@@ -72,6 +73,9 @@ waivers:
   enabled: true
   max_days: 7
   require_approver: true
+# Declare your local CI entrypoint and deploy verifier here so agents cannot
+# edit the runner or the verifier. Run vouch doctor to check coverage.
+protected_paths: []
 `;
 
 const WAIVERS_YAML = `# Human-owned exceptions. Keep this file protected.
@@ -213,6 +217,37 @@ const FILES: Array<{ path: string; content: string; mode?: number }> = [
 export function initCommand(options: InitOptions = {}): void {
   const cwd = resolve(options.cwd ?? process.cwd());
   const vouchDir = join(cwd, VOUCH_DIR_NAME);
+  const taskName = options.task?.trim();
+  const changesDir = resolve(vouchDir, "changes");
+  if (taskName) {
+    const segments = taskName.split("/");
+    if (
+      !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(taskName) ||
+      segments.some(
+        (segment) => segment === "" || segment === "." || segment === "..",
+      ) ||
+      segments.some((segment) => segment.endsWith("."))
+    ) {
+      throw new VouchError(
+        `Invalid task name "${taskName}"; use letters, digits, ".", "_", "/", or "-" with no "..", empty, or trailing-dot segments.`,
+        2,
+      );
+    }
+    const target = resolve(changesDir, `${taskName}.yaml`);
+    const rel = relative(changesDir, target);
+    if (!rel || rel.startsWith(`..${sep}`) || rel === ".." || isAbsolute(rel)) {
+      throw new VouchError(
+        `Invalid task name "${taskName}"; the task file must stay under .vouch/changes/.`,
+        2,
+      );
+    }
+  }
+  const changeYaml = taskName
+    ? CHANGE_YAML.replace("task: EXAMPLE-1", `task: ${taskName}`)
+    : CHANGE_YAML;
+  const changeFilePath = taskName
+    ? join("changes", `${taskName}.yaml`)
+    : "change.yaml";
 
   if (existsSync(vouchDir) && !options.force) {
     throw new VouchError(
@@ -222,7 +257,13 @@ export function initCommand(options: InitOptions = {}): void {
 
   mkdirSync(vouchDir, { recursive: true });
 
-  for (const file of FILES) {
+  const files = FILES.map((file) =>
+    file.path === "change.yaml"
+      ? { ...file, path: changeFilePath, content: changeYaml }
+      : file,
+  );
+
+  for (const file of files) {
     const target = join(vouchDir, file.path);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, file.content);
@@ -271,7 +312,9 @@ export function initCommand(options: InitOptions = {}): void {
   }
   console.log("");
   console.log("Next:");
-  console.log("  1. Edit .vouch/claims.yaml and .vouch/change.yaml");
+  console.log(
+    `  1. Edit .vouch/claims.yaml and .vouch/${changeFilePath.replace(/\\/g, "/")}`,
+  );
   console.log("  2. vouch validate");
   console.log("  3. Commit the scaffold before `vouch run`");
   console.log("  4. vouch run");
@@ -285,7 +328,7 @@ export function initCommand(options: InitOptions = {}): void {
   );
   console.log(
     pc.dim(
-      "The generated workflow is a starting point. Protect .vouch/** with CODEOWNERS, pin GitHub Actions by SHA, and pin the vouch-gate version before production use.",
+      "The generated workflow is a starting point. Protect .vouch/** with CODEOWNERS, pin GitHub Actions by SHA, and pin the vouch-gate version before production use. For local CI/deploy scripts, declare protected_paths in policy.yaml and run `vouch doctor`.",
     ),
   );
 }

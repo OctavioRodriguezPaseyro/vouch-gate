@@ -4,18 +4,19 @@ A check is any executable that can read environment variables and return a verdi
 
 ## Environment
 
-| Variable              | Meaning                                                                  |
-| --------------------- | ------------------------------------------------------------------------ |
-| `VOUCH_CLAIM_ID`      | Claim being checked                                                      |
-| `VOUCH_COMMIT`        | Head commit                                                              |
-| `VOUCH_BASE`          | Base commit                                                              |
-| `VOUCH_REPO_ROOT`     | Repository root                                                          |
-| `VOUCH_ARTIFACT_DIR`  | Directory for artifacts from this run                                    |
-| `VOUCH_RESULT_FILE`   | Recommended path for the JSON result                                     |
-| `VOUCH_CHANGED_FILES` | Newline-delimited file of repo-relative changed paths                    |
-| `VOUCH_MODE`          | `normal`, `calibration_good`, `calibration_bad`, or `calibration_mutant` |
-| `VOUCH_FIXTURE`       | Fixture path during fixture calibration                                  |
-| `VOUCH_MUTANT`        | Human-readable mutant applied during calibration                         |
+| Variable                  | Meaning                                                                  |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `VOUCH_CLAIM_ID`          | Claim being checked                                                      |
+| `VOUCH_COMMIT`            | Head commit                                                              |
+| `VOUCH_BASE`              | Base commit                                                              |
+| `VOUCH_REPO_ROOT`         | Repository root                                                          |
+| `VOUCH_ARTIFACT_DIR`      | Directory for artifacts from this run                                    |
+| `VOUCH_RESULT_FILE`       | Recommended path for the JSON result                                     |
+| `VOUCH_CHANGED_FILES`     | Newline-delimited file of repo-relative changed paths                    |
+| `VOUCH_MODE`              | `normal`, `calibration_good`, `calibration_bad`, or `calibration_mutant` |
+| `VOUCH_FIXTURE`           | Fixture path during fixture calibration                                  |
+| `VOUCH_MUTANT`            | Human-readable mutant applied during calibration                         |
+| `VOUCH_REQUIRES_SERVICES` | Comma-separated services declared by the claim (`requires_services`)     |
 
 Checks run from `VOUCH_REPO_ROOT`. They inherit the process environment; do not put production secrets in a PR workflow.
 
@@ -50,6 +51,12 @@ Write JSON to `VOUCH_RESULT_FILE`, or print it to stdout:
 - `artifacts` are paths relative to `VOUCH_ARTIFACT_DIR` or the repository root.
 - `metrics` must be a flat object of finite numbers.
 - `failing` is an optional array of test names that failed. Test-backed checks use it so a calibration case can require specific tests with `expect.failing`.
+
+If a claim declares `requires_services` and the service is not reachable, the
+check should return `{"status": "error", "code": "SERVICE_UNAVAILABLE",
+"summary": "..."}`. That code is explicit: a generic connection error remains
+`CHECK_ERROR` and is never downgraded. See `docs/gate-rules.md` for the
+local-only `--allow-missing-services` behavior.
 
 `status` is required in any JSON result. A result file that contains `{}` or an
 object without `status` is `CHECK_RESULT_INVALID`; it does not fall back to the
