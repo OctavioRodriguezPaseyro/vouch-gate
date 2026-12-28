@@ -35,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Shallow clones now fail with an explicit Vouch error and the `fetch-depth: 0`/`git fetch --unshallow` instruction instead of a raw git merge-base failure.
 - `vouch run`, `vouch gate`, and `vouch attest` accept an explicit pre-merge base with `--post-merge` for a rebase or fast-forward. A single-parent `HEAD` without an explicit base now fails closed instead of using `HEAD^1` and warning.
-- `vouch verify --since <ref>` verifies every attested commit after the ref through HEAD. Missing, stale, or invalid notes fail the range and list the affected commits.
+- `vouch verify --since <ref>` verifies every attested commit after the ref through HEAD. Missing, stale, or invalid notes fail the range and list the affected commits. The catalog hash must also remain constant across every commit in the range (`CLAIM_CATALOG_CHANGED_IN_RANGE`), so a claim deleted and restored inside a rebase merge cannot pass on the net diff.
 
 ## [0.13.7] - 2026-12-09
 

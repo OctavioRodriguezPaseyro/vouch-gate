@@ -319,6 +319,21 @@ async function verifyAttestationFile(
   return 0;
 }
 
+async function readCatalogHash(
+  repoRoot: string,
+  notesRef: string,
+  commit: string,
+): Promise<string | null> {
+  const note = await readNote(repoRoot, notesRef, commit);
+  if (!note) return null;
+  try {
+    const parsed = EvidenceAttestationSchema.safeParse(JSON.parse(note));
+    return parsed.success ? parsed.data.bundle.catalog_hash : null;
+  } catch {
+    return null;
+  }
+}
+
 async function verifyFromNotesRange(
   options: VerifyOptions,
   repoRoot: string,
@@ -346,6 +361,7 @@ async function verifyFromNotesRange(
   }
 
   const failed: string[] = [];
+  const catalogHashes: Array<{ commit: string; hash: string | null }> = [];
   for (const commit of commits) {
     const code = await verifyFromNotes(
       {
@@ -359,13 +375,38 @@ async function verifyFromNotesRange(
       repoRoot,
     );
     if (code === 0) {
+      catalogHashes.push({
+        commit,
+        hash: await readCatalogHash(repoRoot, notesRef, commit),
+      });
       if (!options.silent) console.log(`  ok ${commit.slice(0, 12)}`);
     } else {
       failed.push(commit);
     }
   }
 
-  if (failed.length > 0) {
+  // A net diff cannot see a claim deleted in one commit and restored in the
+  // next. The catalog hash must stay constant across every attested commit.
+  const continuityIssues: string[] = [];
+  const sinceHash = await readCatalogHash(repoRoot, notesRef, since);
+  let previous: { commit: string; hash: string | null } | undefined = sinceHash
+    ? { commit: since, hash: sinceHash }
+    : undefined;
+  for (const current of catalogHashes) {
+    if (
+      previous &&
+      previous.hash &&
+      current.hash &&
+      previous.hash !== current.hash
+    ) {
+      continuityIssues.push(
+        `CLAIM_CATALOG_CHANGED_IN_RANGE: catalog hash changed from ${previous.hash.slice(0, 18)} at ${previous.commit.slice(0, 12)} to ${current.hash.slice(0, 18)} at ${current.commit.slice(0, 12)}; a claim may have been removed, downgraded, or altered in an intermediate commit`,
+      );
+    }
+    previous = current.hash ? current : previous;
+  }
+
+  if (failed.length > 0 || continuityIssues.length > 0) {
     console.error(
       pc.red(
         `Evidence range failed for ${failed.length} of ${commits.length} commit(s):`,
@@ -373,6 +414,9 @@ async function verifyFromNotesRange(
     );
     for (const commit of failed) {
       console.error(pc.red(`  - ${commit}`));
+    }
+    for (const issue of continuityIssues) {
+      console.error(pc.red(`  - ${issue}`));
     }
     console.error(
       pc.red(

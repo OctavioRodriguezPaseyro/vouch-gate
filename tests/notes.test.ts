@@ -465,3 +465,63 @@ describe("git notes attestation", () => {
     );
   });
 });
+
+describe("verify --since claim continuity", () => {
+  function attestWithCatalog(dir: string, catalogHash: string): void {
+    const bundle = bundleFor(dir, { catalogHash });
+    writeLocalBundle(dir, bundle);
+    writeLocalGate(dir, bundle);
+  }
+
+  it("accepts a range where the catalog hash is constant", async () => {
+    const dir = tempRepo();
+    const since = git(dir, "rev-parse", "HEAD");
+    attestWithCatalog(dir, "sha256:catalog");
+    await attestCommand({ cwd: dir });
+    writeFileSync(join(dir, "one"), "one\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "one");
+    attestWithCatalog(dir, "sha256:catalog");
+    await attestCommand({ cwd: dir });
+
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        since,
+        notesRef: "refs/notes/vouch",
+      }),
+    ).toBe(0);
+  });
+
+  it("rejects a claim deleted in an intermediate commit and restored later", async () => {
+    const dir = tempRepo();
+    const since = git(dir, "rev-parse", "HEAD");
+    attestWithCatalog(dir, "sha256:catalog");
+    await attestCommand({ cwd: dir });
+
+    writeFileSync(join(dir, "one"), "one\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "one");
+    attestWithCatalog(dir, "sha256:catalog-without-claim");
+    await attestCommand({ cwd: dir });
+
+    writeFileSync(join(dir, "two"), "two\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "two");
+    attestWithCatalog(dir, "sha256:catalog");
+    await attestCommand({ cwd: dir });
+
+    const errors: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((message) => {
+      errors.push(String(message));
+    });
+    expect(
+      await verifyCommand({
+        cwd: dir,
+        since,
+        notesRef: "refs/notes/vouch",
+      }),
+    ).toBe(5);
+    expect(errors.join("\n")).toContain("CLAIM_CATALOG_CHANGED_IN_RANGE");
+  });
+});
