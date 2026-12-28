@@ -238,6 +238,53 @@ export function verifyBundleSignature(
   };
 }
 
+export function signEd25519Payload(
+  payload: string,
+  privateKeyPath: string,
+): { key_id: string; signature: string } {
+  const privateKey = loadPrivateKey(privateKeyPath);
+  const publicKey = createPublicKey(privateKey);
+  return {
+    key_id: signatureKeyId(publicKey),
+    signature: sign(null, Buffer.from(payload), privateKey).toString("base64"),
+  };
+}
+
+export interface PayloadVerification {
+  ok: boolean;
+  issues: string[];
+  keyId: string;
+}
+
+export function verifyEd25519Payload(
+  payload: string,
+  signature: string,
+  keyId: string,
+  publicKeyPath: string,
+): PayloadVerification {
+  const publicKey = loadPublicKey(publicKeyPath);
+  const trustedKeyId = signatureKeyId(publicKey);
+  const issues: string[] = [];
+  if (keyId !== trustedKeyId) {
+    issues.push(
+      `signature key id ${keyId} does not match the trust key ${trustedKeyId}`,
+    );
+  }
+  let valid = false;
+  try {
+    valid = verify(
+      null,
+      Buffer.from(payload),
+      publicKey,
+      Buffer.from(signature, "base64"),
+    );
+  } catch {
+    valid = false;
+  }
+  if (!valid) issues.push("signature does not verify with the trust key");
+  return { ok: issues.length === 0, issues, keyId: trustedKeyId };
+}
+
 function loadPrivateKey(path: string): KeyObject {
   if (!existsSync(path)) {
     throw new VouchError(`Signing key not found: ${path}`, 2);
