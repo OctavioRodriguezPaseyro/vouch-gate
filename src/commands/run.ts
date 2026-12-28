@@ -359,10 +359,14 @@ function evidenceWaivers(
               max_changed_lines: policy.limits.max_changed_lines,
             }
           : category;
+      const actualFiles = category ? category.files : budget.files;
+      const actualChangedLines = category
+        ? category.changed_lines
+        : budget.changed_lines;
       const exceeded =
         !!limits &&
-        (budget.files > (waiver.max_files ?? limits.max_files) ||
-          budget.changed_lines >
+        (actualFiles > (waiver.max_files ?? limits.max_files) ||
+          actualChangedLines >
             (waiver.max_changed_lines ?? limits.max_changed_lines));
       // A budget waiver is applied when it matches the commit and raises the
       // effective limit above the policy default for this bundle.

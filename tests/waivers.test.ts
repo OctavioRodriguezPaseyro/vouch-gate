@@ -449,6 +449,27 @@ describe("scope and budget waivers", () => {
     ).toBe(true);
   });
 
+  it("rejects a concrete path under .vouch/ and policy-protected paths", () => {
+    const direct = gate({
+      currentWaivers: [scopeWaiver({ paths: [".vouch/changes/TASK.yaml"] })],
+      currentWaiversHash: "sha256:waivers",
+    });
+    expect(direct.verdict).toBe("fail");
+    expect(
+      direct.reasons.some((reason) => reason.code === "WAIVER_PROTECTED_PATH"),
+    ).toBe(true);
+
+    const ci = gate({
+      currentWaivers: [scopeWaiver({ paths: ["tools/**"] })],
+      currentWaiversHash: "sha256:waivers",
+      protectedPaths: ["tools/ci.sh"],
+    });
+    expect(ci.verdict).toBe("fail");
+    expect(
+      ci.reasons.some((reason) => reason.code === "WAIVER_PROTECTED_PATH"),
+    ).toBe(true);
+  });
+
   it("waives a code budget overrun only for the exact commit", () => {
     const b = bundle({
       claims: [evidenceClaim("pass", { status: "pass" })],

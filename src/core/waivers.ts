@@ -76,7 +76,14 @@ export function waiverStructureIssues(
             continue;
           }
           for (const protectedPath of [".vouch/**", ...protectedPaths]) {
-            if (isMatch(protectedPath, pattern)) {
+            // Check both directions: a concrete waiver path such as
+            // ".vouch/changes/TASK.yaml" must not slip past the ".vouch/**"
+            // sentinel, and a broad waiver glob must not cover a concrete
+            // protected path such as "tools/ci.sh".
+            if (
+              isMatch(pattern, protectedPath) ||
+              isMatch(protectedPath, pattern)
+            ) {
               issues.push({
                 code: "WAIVER_PROTECTED_PATH",
                 waiver_id: waiver.id,
